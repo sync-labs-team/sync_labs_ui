@@ -1,0 +1,172 @@
+# sync_labs_ui
+
+> Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.
+
+- [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.
+- [README.md](README.md): facade usage. App screens import `sync_labs_ui` only; state and callbacks belong to the app.
+- [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.
+
+## Entries
+
+- theme · Theme — candidate (runtime pending, approval pending); `Theme, Tone, ColorTheme, Accent, FONTS, Icon` · `v2-theme`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-theme --theme light`
+- 01 · Button — candidate (runtime pending, approval pending); `Button` · `v2-01-button`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-01-button --theme light`
+- 02 · Segmented — candidate (runtime pending, approval pending); `Segmented` · `v2-02-segmented`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-02-segmented --theme light`
+- 03 · Switch — candidate (runtime pending, approval pending); `Switch` · `v2-03-switch`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-03-switch --theme light`
+- 04 · CheckCircle — candidate (runtime pending, approval pending); `CheckCircle` · `v2-04-check-circle`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-04-check-circle --theme light`
+- 05 · CheckBox — candidate (runtime pending, approval pending); `CheckBox` · `v2-05-check-box`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-05-check-box --theme light`
+- 06 · TextField — candidate (runtime pending, approval pending); `TextField` · `v2-06-text-field`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-06-text-field --theme light`
+- 07 · EditableText — candidate (runtime pending, approval pending); `EditableText` · `v2-07-editable-text`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-07-editable-text --theme light`
+- 08 · ChipMenu — candidate (runtime pending, approval pending); `ChipMenu` · `v2-08-chip-menu`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-08-chip-menu --theme light`
+- 09 · Swatches — candidate (runtime pending, approval pending); `Swatches` · `v2-09-swatches`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-09-swatches --theme light`
+- 10 · Select and Combobox — candidate (runtime pending, approval pending); `Select, Combobox` · `v2-10-select-combobox`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-10-select-combobox --theme light`
+- 11 · Field and Form — candidate (runtime pending, approval pending); `Field, Form` · `v2-11-field-form`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-11-field-form --theme light`
+- 12 · MaskedField — candidate (runtime pending, approval pending); `MaskedField, Mask` · `v2-12-masked-field`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-12-masked-field --theme light`
+- 13 · NumberField — candidate (runtime pending, approval pending); `NumberField` · `v2-13-number-field`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-13-number-field --theme light`
+- 14 · DatePicker — candidate (runtime pending, approval pending); `DatePicker, CivilDate` · `v2-14-date-picker`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-14-date-picker --theme light`
+- 15 · TimePicker — candidate (runtime pending, approval pending); `TimePicker, CivilTime` · `v2-15-time-picker`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-15-time-picker --theme light`
+- 16 · Upload — candidate (runtime pending, approval pending); `Upload, UploadFile` · `v2-16-upload`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-16-upload --theme light`
+- 17 · SuggestionSearch — candidate (runtime pending, approval pending); `SuggestionSearch` · `v2-17-suggestion-search`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-17-suggestion-search --theme light`
+- 18 · AudioRecorder — candidate (runtime pending, approval pending); `AudioRecorder, RecorderState` · `v2-18-audio-recorder`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-18-audio-recorder --theme light`
+- 19 · RadioGroup — candidate (runtime pending, approval pending); `RadioGroup` · `v2-19-radio-group`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-19-radio-group --theme light`
+- 20 · Slider — candidate (runtime pending, approval pending); `Slider` · `v2-20-slider`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-20-slider --theme light`
+- 21 · Tags — candidate (runtime pending, approval pending); `Tags, Tag` · `v2-21-tags`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-21-tags --theme light`
+- 22 · Rating — candidate (runtime pending, approval pending); `Rating` · `v2-22-rating`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-22-rating --theme light`
+- 23 · Sidebar — candidate (runtime pending, approval pending); `Sidebar, SidebarRow, SidebarSection` · `v2-23-sidebar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-23-sidebar --theme light`
+- 24 · TopBar — candidate (runtime pending, approval pending); `TopBar` · `v2-24-top-bar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-24-top-bar --theme light`
+- 25 · ContextMenu — candidate (runtime pending, approval pending); `ContextMenu, MenuItem, MenuStatus` · `v2-25-context-menu`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-25-context-menu --theme light`
+- 26 · CommandPalette — candidate (runtime pending, approval pending); `CommandPalette, PaletteRow` · `v2-26-command-palette`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-26-command-palette --theme light`
+- 27 · TreeBranch — candidate (runtime pending, approval pending); `TreeBranch, tree_group` · `v2-27-tree-branch`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-27-tree-branch --theme light`
+- 28 · Tabs — candidate (runtime pending, approval pending); `Tabs` · `v2-28-tabs`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-28-tabs --theme light`
+- 29 · BottomNav — candidate (runtime pending, approval pending); `BottomNav, NavItem` · `v2-29-bottom-nav`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-29-bottom-nav --theme light`
+- 30 · Stepper — candidate (runtime pending, approval pending); `Stepper, StepItem` · `v2-30-stepper`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-30-stepper --theme light`
+- 31 · Pagination — candidate (runtime pending, approval pending); `Pagination` · `v2-31-pagination`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-31-pagination --theme light`
+- 32 · Breadcrumbs — candidate (runtime pending, approval pending); `Breadcrumbs, Crumb` · `v2-32-breadcrumbs`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-32-breadcrumbs --theme light`
+- 33 · Link — candidate (runtime pending, approval pending); `Link` · `v2-33-link`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-33-link --theme light`
+- 34 · Tree — candidate (runtime pending, approval pending); `Tree, TreeNode` · `v2-34-tree`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-34-tree --theme light`
+- 35 · Avatar — candidate (runtime pending, approval pending); `Avatar, AvatarKind` · `v2-35-avatar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-35-avatar --theme light`
+- 36 · Surface — candidate (runtime pending, approval pending); `Surface` · `v2-36-surface`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-36-surface --theme light`
+- 37 · FitGrid — candidate (runtime pending, approval pending); `FitGrid` · `v2-37-fit-grid`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-37-fit-grid --theme light`
+- 38 · Markdown — candidate (runtime pending, approval pending); `Markdown` · `v2-38-markdown`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-38-markdown --theme light`
+- 39 · DataTable — candidate (runtime pending, approval pending); `DataTable, Column, Row, TablePresentation, ColumnView, Density, TableFont` · `v2-39-data-table`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-39-data-table --theme light`
+- 40 · Board — candidate (runtime pending, approval pending); `Board, BoardColumn, BoardCard` · `v2-40-board`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-40-board --theme light`
+- 41 · GroupedCardList — candidate (runtime pending, approval pending); `GroupedCardList` · `v2-41-grouped-card-list`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-41-grouped-card-list --theme light`
+- 42 · Stat and KPI — candidate (runtime pending, approval pending); `Stat, Kpi` · `v2-42-stat-kpi`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-42-stat-kpi --theme light`
+- 43 · Badge and StatusPill — candidate (runtime pending, approval pending); `Badge, StatusPill, StatusKind` · `v2-43-badge-status-pill`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-43-badge-status-pill --theme light`
+- 44 · Chip — candidate (runtime pending, approval pending); `Chip` · `v2-44-chip`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-44-chip --theme light`
+- 45 · Timeline — candidate (runtime pending, approval pending); `Timeline, TimelineItem` · `v2-45-timeline`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-45-timeline --theme light`
+- 46 · GraphView — candidate (runtime pending, approval pending); `GraphView, GraphNode, GraphEdge, Viewport` · `v2-46-graph-view`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-46-graph-view --theme light`
+- 47 · AvatarGroup — candidate (runtime pending, approval pending); `AvatarGroup` · `v2-47-avatar-group`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-47-avatar-group --theme light`
+- 48 · Accordion and Collapsible — candidate (runtime pending, approval pending); `Accordion, Collapsible` · `v2-48-accordion-collapsible`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-48-accordion-collapsible --theme light`
+- 49 · EmptyState — candidate (runtime pending, approval pending); `EmptyState` · `v2-49-empty-state`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-49-empty-state --theme light`
+- 50 · Skeleton — candidate (runtime pending, approval pending); `Skeleton` · `v2-50-skeleton`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-50-skeleton --theme light`
+- 51 · AgendaCalendar — candidate (runtime pending, approval pending); `AgendaCalendar, AgendaEvent` · `v2-51-agenda-calendar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-51-agenda-calendar --theme light`
+- 52 · Divider — candidate (runtime pending, approval pending); `Divider` · `v2-52-divider`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-52-divider --theme light`
+- 53 · Live — candidate (runtime pending, approval pending); `live_dot, live_strip, live_dot_with_motion, live_strip_with_motion` · `v2-53-live`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-53-live --theme light`
+- 54 · CountUp — candidate (runtime pending, approval pending); `CountUp` · `v2-54-count-up`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-54-count-up --theme light`
+- 55 · RollClock — candidate (runtime pending, approval pending); `RollClock, ClockSize` · `v2-55-roll-clock`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-55-roll-clock --theme light`
+- 56 · Ring — candidate (runtime pending, approval pending); `Ring, RingSize` · `v2-56-ring`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-56-ring --theme light`
+- 57 · Toast — candidate (runtime pending, approval pending); `Toast, toast_stack` · `v2-57-toast`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-57-toast --theme light`
+- 58 · Banner — candidate (runtime pending, approval pending); `Banner, BannerKind` · `v2-58-banner`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-58-banner --theme light`
+- 59 · ProgressBar — candidate (runtime pending, approval pending); `ProgressBar, BarSize` · `v2-59-progress-bar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-59-progress-bar --theme light`
+- 60 · InlineAlert — candidate (runtime pending, approval pending); `InlineAlert` · `v2-60-inline-alert`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-60-inline-alert --theme light`
+- 61 · Spinner — candidate (runtime pending, approval pending); `Spinner` · `v2-61-spinner`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-61-spinner --theme light`
+- 62 · Tooltip — candidate (runtime pending, approval pending); `Tooltip` · `v2-62-tooltip`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-62-tooltip --theme light`
+- 63 · Popover and Menu (internal ChipMenu) — candidate (runtime pending, approval pending); `ChipMenu` · `v2-63-popover-menu`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-63-popover-menu --theme light`
+- 64 · Sheet — candidate (runtime pending, approval pending); `Sheet` · `v2-64-sheet`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-64-sheet --theme light`
+- 65 · Dialog — candidate (runtime pending, approval pending); `Dialog` · `v2-65-dialog`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-65-dialog --theme light`
+- 66 · DropZone — candidate (runtime pending, approval pending); `DropZone, drag_copy` · `v2-66-drop-zone`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-66-drop-zone --theme light`
+- 67 · BottomSheet — candidate (runtime pending, approval pending); `BottomSheet` · `v2-67-bottom-sheet`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-67-bottom-sheet --theme light`
+- 68 · HoverCard — candidate (runtime pending, approval pending); `HoverCard` · `v2-68-hover-card`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-68-hover-card --theme light`
+- 69 · ConfirmDestructive — candidate (runtime pending, approval pending); `ConfirmDestructive` · `v2-69-confirm-destructive`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-69-confirm-destructive --theme light`
+- 70 · BarChart — candidate (runtime pending, approval pending); `BarChart` · `v2-70-bar-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-70-bar-chart --theme light`
+- 71 · LineChart and AreaChart — candidate (runtime pending, approval pending); `LineChart` · `v2-71-line-area-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-71-line-area-chart --theme light`
+- 72 · FunnelChart — candidate (runtime pending, approval pending); `FunnelChart` · `v2-72-funnel-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-72-funnel-chart --theme light`
+- 73 · Sparkline — candidate (runtime pending, approval pending); `Sparkline` · `v2-73-sparkline`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-73-sparkline --theme light`
+- 74 · DonutChart — candidate (runtime pending, approval pending); `DonutChart` · `v2-74-donut-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-74-donut-chart --theme light`
+- 75 · Heatmap — candidate (runtime pending, approval pending); `Heatmap` · `v2-75-heatmap`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-75-heatmap --theme light`
+- 76 · DockableWorkspace — candidate (runtime pending, approval pending); `DockableWorkspace, WorkspaceLayout, PanelFrame, WorkspaceRect, DockTarget` · `v2-76-dockable-workspace`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-76-dockable-workspace --theme light`
+- 77 · InteractiveSeriesChart — candidate (runtime pending, approval pending); `InteractiveSeriesChart, ChartData, SeriesPoint, OhlcBar, ChartWindow, ChartLayer` · `v2-77-interactive-series-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-77-interactive-series-chart --theme light`
+- 78 · DepthLadder — candidate (runtime pending, approval pending); `DepthLadder, DepthLevel` · `v2-78-depth-ladder`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-78-depth-ladder --theme light`
+- 79 · EventTape — candidate (runtime pending, approval pending); `EventTape, EventItem` · `v2-79-event-tape`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-79-event-tape --theme light`
+- 80 · QuoteStrip and InstrumentCard — candidate (runtime pending, approval pending); `QuoteStrip, InstrumentCard, QuoteItem` · `v2-80-quote-strip`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-80-quote-strip --theme light`

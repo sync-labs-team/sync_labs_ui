@@ -1,0 +1,2649 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1280.0,
+          800.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              20.0,
+              1240.0,
+              29.0
+            ],
+            "name": "Campos",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              20.0,
+              61.0,
+              1240.0,
+              21.0
+            ],
+            "name": "Menu de chip, campo que envia e texto que salva sozinho aceitos na R3.",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              20.0,
+              94.0,
+              420.0,
+              256.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  36.0,
+                  110.0,
+                  388.0,
+                  22.0
+                ],
+                "name": "Detalhe de uma tarefa",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  144.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Abra Prioridade ou Projeto; o outro menu fecha.",
+                "role": "label"
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "collapse"
+                ],
+                "bounds": [
+                  36.0,
+                  177.0,
+                  157.1,
+                  39.0
+                ],
+                "controls": [
+                  "cm-prioridade-menu"
+                ],
+                "hasPopup": "menu",
+                "key": "cm-prioridade",
+                "name": "Prioridade Normal",
+                "role": "button",
+                "states": [
+                  "expanded"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus",
+                  "expand"
+                ],
+                "bounds": [
+                  201.1,
+                  177.0,
+                  144.8,
+                  39.0
+                ],
+                "hasPopup": "menu",
+                "key": "cm-projeto",
+                "name": "Projeto Org Alfa",
+                "role": "button",
+                "states": [
+                  "collapsed"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  36.0,
+                  228.0,
+                  388.0,
+                  37.0
+                ],
+                "key": "cm-fora",
+                "name": "Área fora dos menus",
+                "role": "button"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  277.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Menu de Prioridade aberto.",
+                "role": "label",
+                "states": [
+                  "live-polite"
+                ]
+              }
+            ],
+            "key": "cf-chip-menu",
+            "role": "group"
+          },
+          {
+            "bounds": [
+              20.0,
+              362.0,
+              420.0,
+              284.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  36.0,
+                  378.0,
+                  388.0,
+                  22.0
+                ],
+                "name": "Nova tarefa",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  412.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Texto da tarefa",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  445.0,
+                  388.0,
+                  37.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      64.0,
+                      453.0,
+                      348.0,
+                      21.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "click",
+                          "focus",
+                          "set-value",
+                          "replace-selected-text",
+                          "set-text-selection"
+                        ],
+                        "bounds": [
+                          72.0,
+                          453.0,
+                          340.0,
+                          21.0
+                        ],
+                        "key": "input",
+                        "name": "Texto da tarefa",
+                        "placeholder": "Ex.: revisar relatório",
+                        "role": "text-input",
+                        "value": ""
+                      }
+                    ],
+                    "key": "value",
+                    "role": "group"
+                  }
+                ],
+                "key": "tf-task",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  494.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Pressione Enter para enviar.",
+                "role": "label",
+                "states": [
+                  "live-polite"
+                ]
+              },
+              {
+                "bounds": [
+                  36.0,
+                  527.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Seu comentário",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  560.0,
+                  388.0,
+                  37.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      72.0,
+                      568.0,
+                      340.0,
+                      21.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-up",
+                          "scroll-down",
+                          "set-scroll-offset"
+                        ],
+                        "bounds": [
+                          72.0,
+                          568.0,
+                          340.0,
+                          21.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "focus",
+                              "set-value",
+                              "replace-selected-text",
+                              "set-text-selection",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              72.0,
+                              568.0,
+                              340.0,
+                              21.0
+                            ],
+                            "key": "tf-comment-input",
+                            "name": "Seu comentário",
+                            "placeholder": "Digite ou cole texto",
+                            "role": "multiline-text-input",
+                            "value": ""
+                          }
+                        ],
+                        "key": "scroll",
+                        "role": "scroll-view",
+                        "scroll": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "states": [
+                          "clips"
+                        ]
+                      }
+                    ],
+                    "key": "tf-comment-rows",
+                    "role": "group"
+                  }
+                ],
+                "key": "tf-comment",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  36.0,
+                  609.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Enter envia. Shift+Enter quebra a linha.",
+                "role": "label",
+                "states": [
+                  "live-polite"
+                ]
+              }
+            ],
+            "key": "cf-text-field",
+            "role": "group"
+          },
+          {
+            "bounds": [
+              460.0,
+              94.0,
+              420.0,
+              492.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  476.0,
+                  110.0,
+                  388.0,
+                  22.0
+                ],
+                "name": "Detalhe da tarefa",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  177.0,
+                  388.0,
+                  35.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "set-value",
+                      "replace-selected-text",
+                      "set-text-selection"
+                    ],
+                    "bounds": [
+                      484.0,
+                      181.0,
+                      372.0,
+                      26.0
+                    ],
+                    "key": "et-titulo",
+                    "name": "Título",
+                    "role": "text-input",
+                    "selection": [
+                      1,
+                      16,
+                      1,
+                      16
+                    ],
+                    "value": "Planejar revisão"
+                  }
+                ],
+                "key": "et-titulo-field",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  224.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Edite o título.",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  290.0,
+                  388.0,
+                  51.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      484.0,
+                      294.0,
+                      372.0,
+                      42.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-up",
+                          "scroll-down",
+                          "set-scroll-offset"
+                        ],
+                        "bounds": [
+                          484.0,
+                          294.0,
+                          372.0,
+                          42.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "focus",
+                              "set-value",
+                              "replace-selected-text",
+                              "set-text-selection",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              484.0,
+                              294.0,
+                              372.0,
+                              21.0
+                            ],
+                            "key": "et-descricao",
+                            "name": "Descrição",
+                            "role": "multiline-text-input",
+                            "selection": [
+                              1,
+                              29,
+                              1,
+                              29
+                            ],
+                            "value": "Organizar os próximos passos."
+                          }
+                        ],
+                        "key": "scroll",
+                        "role": "scroll-view",
+                        "scroll": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "states": [
+                          "clips"
+                        ]
+                      }
+                    ],
+                    "key": "et-descricao-rows",
+                    "role": "group"
+                  }
+                ],
+                "key": "et-descricao-field",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  353.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "O texto salva após a pausa.",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  386.0,
+                  388.0,
+                  22.0
+                ],
+                "name": "Campo estruturado",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  453.0,
+                  388.0,
+                  30.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "click",
+                      "focus",
+                      "set-value",
+                      "replace-selected-text",
+                      "set-text-selection"
+                    ],
+                    "bounds": [
+                      484.0,
+                      457.0,
+                      372.0,
+                      21.0
+                    ],
+                    "key": "et-codigo",
+                    "name": "Identificador",
+                    "role": "text-input",
+                    "selection": [
+                      1,
+                      7,
+                      1,
+                      7
+                    ],
+                    "value": "ALFA-01"
+                  }
+                ],
+                "key": "et-codigo-field",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  495.0,
+                  388.0,
+                  21.0
+                ],
+                "name": "Salva apenas ao pressionar Enter ou sair.",
+                "role": "label"
+              },
+              {
+                "bounds": [
+                  476.0,
+                  528.0,
+                  388.0,
+                  42.0
+                ],
+                "name": "Nenhum botão de salvar. A confirmação desaparece depois de 1,5 s.",
+                "role": "label"
+              }
+            ],
+            "key": "cf-editable-text",
+            "role": "group"
+          },
+          {
+            "actions": [
+              "focus"
+            ],
+            "bounds": [
+              36.0,
+              220.0,
+              230.0,
+              122.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  40.0,
+                  224.0,
+                  222.0,
+                  38.0
+                ],
+                "key": "cm-prioridade-item-0",
+                "name": "Normal",
+                "role": "menu-item-radio",
+                "states": [
+                  "focused",
+                  "checked"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  40.0,
+                  262.0,
+                  222.0,
+                  38.0
+                ],
+                "key": "cm-prioridade-item-1",
+                "name": "Alta",
+                "role": "menu-item-radio",
+                "states": [
+                  "unchecked"
+                ]
+              },
+              {
+                "actions": [
+                  "click",
+                  "focus"
+                ],
+                "bounds": [
+                  40.0,
+                  300.0,
+                  222.0,
+                  38.0
+                ],
+                "key": "cm-prioridade-item-2",
+                "name": "Urgente",
+                "role": "menu-item-radio",
+                "states": [
+                  "unchecked"
+                ]
+              }
+            ],
+            "key": "cm-prioridade-menu",
+            "name": "Prioridade",
+            "role": "menu"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        20.0,
+        1240.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Campos",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        61.0,
+        1240.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Menu de chip, campo que envia e texto que salva sozinho aceitos na R3.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        1240.0,
+        552.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        420.0,
+        552.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cf-chip-menu",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu",
+      "radius": 14.0,
+      "rect": [
+        20.0,
+        94.0,
+        420.0,
+        256.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#0",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        110.0,
+        388.0,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Detalhe de uma tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#1",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        144.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abra Prioridade ou Projeto; o outro menu fecha.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        177.0,
+        388.0,
+        39.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#9ea7b5ff",
+      "expanded": true,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade",
+      "label": "Prioridade Normal",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-prioridade",
+      "radius": 12.0,
+      "rect": [
+        36.0,
+        177.0,
+        157.06,
+        39.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-prioridade/cm-prioridade-label",
+      "radius": 0.0,
+      "rect": [
+        49.0,
+        186.0,
+        58.38,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Prioridade",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-prioridade/cm-prioridade-value",
+      "radius": 0.0,
+      "rect": [
+        111.38,
+        186.0,
+        48.69,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Normal",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-arrow",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-prioridade/cm-prioridade-arrow",
+      "radius": 0.0,
+      "rect": [
+        164.06,
+        188.5,
+        16.0,
+        16.0
+      ],
+      "role": "image",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#9ea7b5ff",
+      "expanded": false,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-projeto",
+      "label": "Projeto Org Alfa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-projeto",
+      "radius": 12.0,
+      "rect": [
+        201.06,
+        177.0,
+        144.83,
+        39.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-projeto-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-projeto/cm-projeto-label",
+      "radius": 0.0,
+      "rect": [
+        214.06,
+        186.0,
+        40.09,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-projeto-value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-projeto/cm-projeto-value",
+      "radius": 0.0,
+      "rect": [
+        258.16,
+        186.0,
+        54.73,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-projeto-arrow",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#2/cm-projeto/cm-projeto-arrow",
+      "radius": 0.0,
+      "rect": [
+        316.89,
+        188.5,
+        16.0,
+        16.0
+      ],
+      "role": "image",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-fora",
+      "label": "Área fora dos menus",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/cm-fora",
+      "radius": 10.0,
+      "rect": [
+        36.0,
+        228.0,
+        388.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/cm-fora/#0",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        236.0,
+        136.17,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Área fora dos menus",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-chip-menu/#4",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        277.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Menu de Prioridade aberto.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cf-text-field",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field",
+      "radius": 14.0,
+      "rect": [
+        20.0,
+        362.0,
+        420.0,
+        284.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/#0",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        378.0,
+        388.0,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Nova tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/#1",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        412.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Texto da tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tf-task",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task",
+      "radius": 12.0,
+      "rect": [
+        36.0,
+        445.0,
+        388.0,
+        37.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tf-task-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task/tf-task-icon",
+      "radius": 0.0,
+      "rect": [
+        48.0,
+        455.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task/#1",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        453.0,
+        356.0,
+        21.0
+      ],
+      "role": "textbox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task/#1/value",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        453.0,
+        348.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task/#1/value/#0",
+      "radius": 0.0,
+      "rect": [
+        64.0,
+        463.5,
+        2.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "input",
+      "label": "Texto da tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-task/#1/value/input",
+      "radius": 0.0,
+      "rect": [
+        72.0,
+        453.0,
+        340.0,
+        21.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/#3",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        494.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Pressione Enter para enviar.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/#4",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        527.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Seu comentário",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tf-comment",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-comment",
+      "radius": 12.0,
+      "rect": [
+        36.0,
+        560.0,
+        388.0,
+        37.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tf-comment-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-comment/tf-comment-icon",
+      "radius": 0.0,
+      "rect": [
+        48.0,
+        570.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tf-comment-rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-comment/tf-comment-rows",
+      "radius": 0.0,
+      "rect": [
+        72.0,
+        568.0,
+        340.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-comment/tf-comment-rows/scroll",
+      "radius": 0.0,
+      "rect": [
+        72.0,
+        568.0,
+        340.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "tf-comment-input",
+      "label": "Seu comentário",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/tf-comment/tf-comment-rows/scroll/tf-comment-input",
+      "radius": 0.0,
+      "rect": [
+        72.0,
+        568.0,
+        340.0,
+        21.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/#0/cf-text-field/#6",
+      "radius": 0.0,
+      "rect": [
+        36.0,
+        609.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Enter envia. Shift+Enter quebra a linha.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cf-editable-text",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text",
+      "radius": 14.0,
+      "rect": [
+        460.0,
+        94.0,
+        420.0,
+        492.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#0",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        110.0,
+        388.0,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Detalhe da tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#1",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        144.0,
+        388.0,
+        68.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        144.0,
+        388.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-titulo-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#1/#0/et-titulo-label",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        144.0,
+        31.78,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Título",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-titulo-field",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#1/et-titulo-field",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        177.0,
+        388.0,
+        35.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "et-titulo",
+      "label": "Título",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#1/et-titulo-field/et-titulo",
+      "radius": 0.0,
+      "rect": [
+        484.0,
+        181.0,
+        372.0,
+        26.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "Planejar revisão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 26.0,
+        "size": 20.0,
+        "tracking": -0.52,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#2",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        224.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Edite o título.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        257.0,
+        388.0,
+        84.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/#0",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        257.0,
+        388.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-descricao-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/#0/et-descricao-label",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        257.0,
+        57.3,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Descrição",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-descricao-field",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/et-descricao-field",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        290.0,
+        388.0,
+        51.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-descricao-rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/et-descricao-field/et-descricao-rows",
+      "radius": 0.0,
+      "rect": [
+        484.0,
+        294.0,
+        372.0,
+        42.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/et-descricao-field/et-descricao-rows/scroll",
+      "radius": 0.0,
+      "rect": [
+        484.0,
+        294.0,
+        372.0,
+        42.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "et-descricao",
+      "label": "Descrição",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#3/et-descricao-field/et-descricao-rows/scroll/et-descricao",
+      "radius": 0.0,
+      "rect": [
+        484.0,
+        294.0,
+        372.0,
+        21.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "Organizar os próximos passos.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#4",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        353.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "O texto salva após a pausa.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#5",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        386.0,
+        388.0,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Campo estruturado",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#6",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        420.0,
+        388.0,
+        63.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#6/#0",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        420.0,
+        388.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-codigo-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#6/#0/et-codigo-label",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        420.0,
+        71.61,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Identificador",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "et-codigo-field",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#6/et-codigo-field",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        453.0,
+        388.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "et-codigo",
+      "label": "Identificador",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#6/et-codigo-field/et-codigo",
+      "radius": 0.0,
+      "rect": [
+        484.0,
+        457.0,
+        372.0,
+        21.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "text": "ALFA-01",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#7",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        495.0,
+        388.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Salva apenas ao pressionar Enter ou sair.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/#0/#2/cf-editable-text/#8",
+      "radius": 0.0,
+      "rect": [
+        476.0,
+        528.0,
+        388.0,
+        42.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Nenhum botão de salvar. A confirmação desaparece depois de 1,5 s.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2a303aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-menu",
+      "label": "Prioridade",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu",
+      "radius": 14.0,
+      "rect": [
+        36.0,
+        220.0,
+        230.0,
+        122.0
+      ],
+      "role": "menu",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 50.0,
+          "color": "#00000038",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 18.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff17",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": true,
+      "focusable": true,
+      "focused": true,
+      "hover": 1.0,
+      "inert": false,
+      "key": "cm-prioridade-item-0",
+      "label": "Normal",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-0",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        224.0,
+        222.0,
+        38.0
+      ],
+      "role": "menuitemradio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-0-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-0/cm-prioridade-item-0-label",
+      "radius": 0.0,
+      "rect": [
+        48.0,
+        232.0,
+        48.69,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Normal",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#8ab4ffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-0-mark",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-0/cm-prioridade-item-0-mark",
+      "radius": 0.0,
+      "rect": [
+        238.0,
+        234.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-1",
+      "label": "Alta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-1",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        262.0,
+        222.0,
+        38.0
+      ],
+      "role": "menuitemradio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-1-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-1/cm-prioridade-item-1-label",
+      "radius": 0.0,
+      "rect": [
+        48.0,
+        270.0,
+        25.45,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Alta",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-2",
+      "label": "Urgente",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-2",
+      "radius": 0.0,
+      "rect": [
+        40.0,
+        300.0,
+        222.0,
+        38.0
+      ],
+      "role": "menuitemradio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cm-prioridade-item-2-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/cm-prioridade-menu/cm-prioridade-item-2/cm-prioridade-item-2-label",
+      "radius": 0.0,
+      "rect": [
+        48.0,
+        308.0,
+        52.53,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Urgente",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}

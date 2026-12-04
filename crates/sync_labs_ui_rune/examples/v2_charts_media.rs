@@ -1,0 +1,47 @@
+#[path = "vitrine_v2/charts_media.rs"]
+mod charts_media;
+use rune as r;
+use sync_labs_ui_rune as ui;
+struct State {
+    charts_media: charts_media::State,
+}
+fn main() {
+    r::run(r::AppSpec::<State> {
+        scenes: &[
+            ("v2-70-bar-chart", |s| {
+                s.charts_media = charts_media::State::new(70)
+            }),
+            ("v2-71-line-area-chart", |s| {
+                s.charts_media = charts_media::State::new(71)
+            }),
+            ("v2-72-funnel-chart", |s| {
+                s.charts_media = charts_media::State::new(72)
+            }),
+            ("v2-73-sparkline", |s| {
+                s.charts_media = charts_media::State::new(73)
+            }),
+            ("v2-74-donut-chart", |s| {
+                s.charts_media = charts_media::State::new(74)
+            }),
+            ("v2-75-heatmap", |s| {
+                s.charts_media = charts_media::State::new(75)
+            }),
+            ("v2-16-upload", |s| {
+                s.charts_media = charts_media::State::new(16)
+            }),
+            ("v2-18-audio-recorder", |s| {
+                s.charts_media = charts_media::State::new(18)
+            }),
+        ],
+        fonts: &ui::FONTS,
+        families: ("Inter", "Inter"),
+        ..r::AppSpec::new(
+            "v2-charts-media",
+            (900., 700.),
+            || State {
+                charts_media: charts_media::State::new(70),
+            },
+            charts_media::view,
+        )
+    });
+}

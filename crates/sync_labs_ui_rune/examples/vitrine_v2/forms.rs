@@ -1,0 +1,346 @@
+//! Candidate batch F scenes; registration remains a serial integration step.
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+use ui::*;
+
+#[derive(Clone, Copy, Default)]
+pub(crate) enum Section {
+    #[default]
+    Select,
+    Form,
+    Mask,
+    Number,
+    Date,
+    Time,
+    Suggestion,
+    Radio,
+    Slider,
+    Tags,
+    Rating,
+}
+
+pub(crate) struct SampleState {
+    pub section: Section,
+    selected: Option<usize>,
+    select_open: bool,
+    combo_open: bool,
+    combo_selected: Option<usize>,
+    combo_query: TextEdit,
+    search_confirmed: String,
+    search_generation: u64,
+    open: bool,
+    query: TextEdit,
+    field: TextEdit,
+    sent: bool,
+    mask: [TextEdit; 4],
+    digits: [String; 4],
+    number: i64,
+    number_edit: TextEdit,
+    date: Option<CivilDate>,
+    date_draft: TextEdit,
+    month: CivilDate,
+    time: Option<CivilTime>,
+    hour: TextEdit,
+    minute: TextEdit,
+    radio: Option<usize>,
+    slider: f64,
+    slider_width: f32,
+    tags: Vec<Tag>,
+    tag_edit: TextEdit,
+    rating: Option<u8>,
+}
+impl Default for SampleState {
+    fn default() -> Self {
+        Self {
+            section: Section::Select,
+            selected: Some(0),
+            select_open: true,
+            combo_open: false,
+            combo_selected: None,
+            combo_query: TextEdit::new(""),
+            search_confirmed: String::new(),
+            search_generation: 0,
+            open: true,
+            query: TextEdit::new(""),
+            field: TextEdit::new(""),
+            sent: false,
+            mask: std::array::from_fn(|_| TextEdit::new("")),
+            digits: std::array::from_fn(|_| String::new()),
+            number: 400,
+            number_edit: TextEdit::new("4,00"),
+            date: None,
+            date_draft: TextEdit::new(""),
+            month: CivilDate::new(2024, 2, 1).unwrap(),
+            time: CivilTime::new(9, 30),
+            hour: TextEdit::new("09"),
+            minute: TextEdit::new("30"),
+            radio: Some(0),
+            slider: 40.,
+            slider_width: 180.,
+            tags: vec![
+                Tag {
+                    id: "draft".into(),
+                    label: "Draft".into(),
+                },
+                Tag {
+                    id: "design".into(),
+                    label: "Design".into(),
+                },
+            ],
+            tag_edit: TextEdit::new(""),
+            rating: Some(3),
+        }
+    }
+}
+
+const OPTIONS: [&str; 3] = ["Design", "Quality assurance", "Documentation"];
+pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
+    let a = &s.forms;
+    let t = Theme::new(cx.system_dark, Accent::Blue);
+    let q = t.tone();
+    let title = |words: &str| {
+        text(words)
+            .style(tok::TYPE.large_title)
+            .color(q.text)
+            .wrap()
+    };
+    let status = |words: String| text(words).style(tok::TYPE.callout).color(q.text2).wrap();
+    let base = col()
+        .key("forms-sample")
+        .w_full()
+        .h_full()
+        .fill(q.page)
+        .pad(tok::SPACE.l)
+        .gap(tok::SPACE.m);
+    match a.section {
+        Section::Select => base
+            .child(title("Select and combobox"))
+            .child(
+                Select::new("area-select", "Area", &OPTIONS)
+                    .open(a.select_open)
+                    .current(a.selected)
+                    .disabled_indices(&[2])
+                    .on_toggle(|s: &mut super::State, b, _| s.forms.select_open = b)
+                    .on_pick(|s: &mut super::State, i, _| {
+                        s.forms.selected = Some(i);
+                        s.forms.select_open = false
+                    })
+                    .build(&t),
+            )
+            .child(
+                Combobox::new("area-combo", "Find area", &a.combo_query, &OPTIONS)
+                    .show_all_when_empty(true)
+                    .open(a.combo_open)
+                    .on_open(|s: &mut super::State, _| s.forms.combo_open = true)
+                    .disabled_indices(&[2])
+                    .on_query(
+                        |s: &mut super::State| &mut s.forms.combo_query,
+                        |s: &mut super::State, _, _| s.forms.combo_open = true,
+                    )
+                    .on_pick(|s: &mut super::State, i, _| {
+                        s.forms.combo_selected = Some(i);
+                        s.forms.combo_query.set_text(OPTIONS[i]);
+                        s.forms.combo_open = false
+                    })
+                    .on_cancel(
+                        |s: &mut super::State| &mut s.forms.combo_query,
+                        a.combo_selected.map(|i| OPTIONS[i]).unwrap_or(""),
+                        |s: &mut super::State, _| s.forms.combo_open = false,
+                    )
+                    .build(&t),
+            ),
+        Section::Form => {
+            let invalid = a.field.text().trim().is_empty();
+            let mut f = Field::editor(
+                "name-field",
+                "Project name",
+                TextField::new("name-input", &a.field, false)
+                    .label("Project name")
+                    .on_edit(|s: &mut super::State| &mut s.forms.field),
+            )
+            .input_key("name-input-input")
+            .required(true)
+            .help("Use a fictional name");
+            if invalid {
+                f = f.error("Name is required")
+            };
+            let mut form = Form::new("form")
+                .field(f.build(&t))
+                .on_submit(|s: &mut super::State, _| s.forms.sent = true);
+            if invalid {
+                form = form.first_error("name-input-input")
+            };
+            base.child(title("Project form"))
+                .child(form.build(&t))
+                .child(status(
+                    if a.sent { "Sample submitted" } else { "Draft" }.into(),
+                ))
+        }
+        Section::Mask => {
+            let mut content = base.child(title("Masked fields"));
+            for (i, (key, label, mask, example)) in [
+                ("cpf", "CPF (fictional)", Mask::Cpf, "000.000.000-00"),
+                ("cnpj", "CNPJ (fictional)", Mask::Cnpj, "00.000.000/0000-00"),
+                ("phone", "Phone (fictional)", Mask::Phone, "(00) 00000-0000"),
+                ("money", "Decimal amount", Mask::Money, "0,00"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                content = content
+                    .child(
+                        MaskedField::new(key, label, mask, &a.mask[i])
+                            .on_change(
+                                move |s: &mut super::State| &mut s.forms.mask[i],
+                                move |s: &mut super::State, d, _| s.forms.digits[i] = d,
+                            )
+                            .build(&t),
+                    )
+                    .child(status(format!(
+                        "Format: {example} - digits: {}",
+                        a.digits[i]
+                    )));
+            }
+            content
+        }
+        Section::Number => base.child(title("Number field")).child(
+            NumberField::new("number", "Quantity", a.number, -1000, 1000, 25)
+                .scale(2)
+                .edit(&a.number_edit, |s: &mut super::State| {
+                    &mut s.forms.number_edit
+                })
+                .on_change(|s: &mut super::State, v, _| {
+                    s.forms.number = v;
+                    s.forms
+                        .number_edit
+                        .set_text(&sync_labs_ui_core::fields::display_scaled(v, 2).unwrap())
+                })
+                .on_draft_submit(
+                    |s: &mut super::State| &mut s.forms.number_edit,
+                    |s: &mut super::State, v, _| s.forms.number = v,
+                )
+                .build(&t),
+        ),
+        Section::Date => base.child(title("Date picker")).child(
+            DatePicker::new("date", "Due date", a.date, a.month)
+                .draft(
+                    &a.date_draft,
+                    |s: &mut super::State| &mut s.forms.date_draft,
+                    |s: &mut super::State, d, tx| {
+                        s.forms.date = Some(d);
+                        s.forms.open = false;
+                        tx.focus("date");
+                    },
+                )
+                .open(a.open)
+                .on_toggle(|s: &mut super::State, b, _| {
+                    s.forms.open = b;
+                    if !b {
+                        s.forms
+                            .date_draft
+                            .set_text(&s.forms.date.map(CivilDate::display).unwrap_or_default());
+                    }
+                })
+                .on_month(|s: &mut super::State, d, _| s.forms.month = d)
+                .on_pick(|s: &mut super::State, d, tx| {
+                    s.forms.date = Some(d);
+                    tx.focus("date");
+                    s.forms.date_draft.set_text(&d.display());
+                    s.forms.open = false
+                })
+                .build(&t),
+        ),
+        Section::Time => base.child(title("Time picker")).child(
+            TimePicker::new("time", "Time", a.time)
+                .drafts(
+                    &a.hour,
+                    &a.minute,
+                    |s: &mut super::State| &mut s.forms.hour,
+                    |s: &mut super::State| &mut s.forms.minute,
+                    |s: &mut super::State, v, tx| {
+                        s.forms.time = Some(v);
+                        s.forms.open = false;
+                        tx.focus("time");
+                    },
+                )
+                .open(a.open)
+                .on_toggle(|s: &mut super::State, b, _| {
+                    s.forms.open = b;
+                    if !b && let Some(time) = s.forms.time {
+                        s.forms.hour.set_text(&format!("{:02}", time.hour()));
+                        s.forms.minute.set_text(&format!("{:02}", time.minute()));
+                    }
+                })
+                .on_pick(|s: &mut super::State, v, _| {
+                    s.forms.time = Some(v);
+                    s.forms.hour.set_text(&format!("{:02}", v.hour()));
+                    s.forms.minute.set_text(&format!("{:02}", v.minute()));
+                })
+                .build(&t),
+        ),
+        Section::Suggestion => base.child(title("Search suggestions")).child(
+            SuggestionSearch::new("search", "Search", &a.query, &OPTIONS)
+                .open(a.open)
+                .on_open(|s: &mut super::State, _| s.forms.open = true)
+                .result_query(a.query.text())
+                .request_generation(a.search_generation)
+                .result_generation(a.search_generation)
+                .on_query(
+                    |s: &mut super::State| &mut s.forms.query,
+                    |s: &mut super::State, _, _| {
+                        s.forms.search_generation = s.forms.search_generation.saturating_add(1);
+                        s.forms.open = true
+                    },
+                )
+                .on_pick(|s: &mut super::State, i, _| {
+                    s.forms.search_confirmed = OPTIONS[i].into();
+                    s.forms.query.set_text(OPTIONS[i]);
+                    s.forms.open = false
+                })
+                .on_cancel(
+                    |s: &mut super::State| &mut s.forms.query,
+                    a.search_confirmed.clone(),
+                    |s: &mut super::State, _| s.forms.open = false,
+                )
+                .build(&t),
+        ),
+        Section::Radio => base.child(title("Radio group")).child(
+            RadioGroup::new("radio", "Visibility", &["Private", "Team", "Unavailable"])
+                .selected(a.radio)
+                .disabled_indices(&[2])
+                .on_pick(|s: &mut super::State, i, _| s.forms.radio = Some(i))
+                .build(&t),
+        ),
+        Section::Slider => base.child(title("Slider")).child(
+            Slider::new("slider", "Width", 0., 100., 5., a.slider)
+                .track_width(a.slider_width)
+                .on_change(|s: &mut super::State, v, _| s.forms.slider = v)
+                .build(&t)
+                .key("slider-shell")
+                .on_layout(|s: &mut super::State, rect| {
+                    s.forms.slider_width = (rect.w - 32.).max(0.);
+                }),
+        ),
+        Section::Tags => base.child(title("Tags")).child(
+            Tags::new("tags", "Labels", &a.tags)
+                .edit(&a.tag_edit)
+                .on_add(
+                    |s: &mut super::State| &mut s.forms.tag_edit,
+                    |s: &mut super::State, label, _| {
+                        let id = label.to_lowercase();
+                        if !s.forms.tags.iter().any(|t| t.id == id) {
+                            s.forms.tags.push(Tag { id, label });
+                            s.forms.tag_edit.clear();
+                        }
+                    },
+                )
+                .on_remove(|s: &mut super::State, id, _| s.forms.tags.retain(|t| t.id != id))
+                .build(&t),
+        ),
+        Section::Rating => base.child(title("Rating")).child(
+            Rating::new("rating", "Quality", a.rating, 5)
+                .on_pick(|s: &mut super::State, v, _| s.forms.rating = v)
+                .build(&t),
+        ),
+    }
+}

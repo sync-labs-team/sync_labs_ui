@@ -1,0 +1,34 @@
+name: UI check (macOS proof)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    env:
+      CARGO_BUILD_JOBS: '1'
+      UI_CHECK_REPORT_DIR: ${{ github.workspace }}/target/ui-check
+    steps:
+      - name: Display and GPU diagnostics
+        run: system_profiler SPDisplaysDataType
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Run UI checker self-tests
+        shell: bash
+        run: |
+          mkdir -p target/ui-check
+          cargo xtask ci --parte check 2>&1 | tee target/ui-check/ci.log
+      - name: Upload UI check evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-check-macos
+          path: target/ui-check/

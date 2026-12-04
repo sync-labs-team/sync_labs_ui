@@ -1,0 +1,680 @@
+use super::*;
+use crate::testing::{Harness, Key};
+
+#[test]
+fn select_keeps_current_until_pick() {
+    let mut h = Harness::new(
+        (Some(0usize), true),
+        |s, cx| {
+            Select::new("select", "Area", &["Design", "QA", "Docs"])
+                .current(s.0)
+                .open(s.1)
+                .on_toggle(|s: &mut (Option<usize>, bool), b, _| s.1 = b)
+                .on_pick(|s: &mut (Option<usize>, bool), i, _| {
+                    s.0 = Some(i);
+                    s.1 = false;
+                })
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 300.),
+        false,
+    );
+    assert_eq!(h.find("select").unwrap().role, "combobox");
+    h.press("select-option-1");
+    assert_eq!(*h.state(), (Some(1), false));
+}
+#[test]
+fn invalid_form_focuses_first_error_without_submit() {
+    let mut h = Harness::new(
+        (TextEdit::new(""), 0),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            Form::new("form")
+                .field(
+                    Field::editor(
+                        "f",
+                        "Name",
+                        TextField::new("name", &s.0, false)
+                            .label("Name")
+                            .on_edit(|s: &mut (TextEdit, i32)| &mut s.0),
+                    )
+                    .required(true)
+                    .help("Enter a name")
+                    .error("Required")
+                    .build(&t),
+                )
+                .first_error("name-input")
+                .on_submit(|s: &mut (TextEdit, i32), _| s.1 += 1)
+                .build(&t)
+        },
+        (360., 250.),
+        false,
+    );
+    let info = h.inspect("name-input").unwrap();
+    assert_eq!(info.label.as_deref(), Some("Name"));
+    assert!(
+        info.description
+            .as_deref()
+            .unwrap_or("")
+            .contains("Required")
+    );
+    h.press("form-submit");
+    assert_eq!(h.state().1, 0);
+    assert!(h.find("name-input").unwrap().focused);
+}
+#[test]
+fn masked_field_keeps_display_and_digits() {
+    let mut h = Harness::new(
+        (TextEdit::new(""), String::new()),
+        |s, cx| {
+            MaskedField::new("mask", "CPF", Mask::Cpf, &s.0)
+                .on_change(
+                    |s: &mut (TextEdit, String)| &mut s.0,
+                    |s: &mut (TextEdit, String), v, _| s.1 = v,
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 100.),
+        false,
+    );
+    h.press("mask-input");
+    h.paste("123x45678901");
+    h.frame(0.);
+    assert_eq!(h.state().1, "12345678901");
+    assert_eq!(h.state().0.text(), "123.456.789-01");
+}
+#[test]
+fn number_steps_and_time_date_pick() {
+    let mut h = Harness::new(
+        8i64,
+        |s, cx| {
+            NumberField::new("num", "Amount", *s, 0, 10, 3)
+                .on_change(|s: &mut i64, v, _| *s = v)
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (300., 100.),
+        false,
+    );
+    h.press("num-up");
+    assert_eq!(*h.state(), 10);
+    let mut h = Harness::new(
+        None,
+        |s, cx| {
+            DatePicker::new("date", "Date", *s, CivilDate::new(2024, 2, 1).unwrap())
+                .open(true)
+                .on_pick(|s: &mut Option<CivilDate>, v, _| *s = Some(v))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 540.),
+        false,
+    );
+    h.press("date-day-29");
+    assert_eq!(*h.state(), CivilDate::new(2024, 2, 29));
+    let mut h = Harness::new(
+        None,
+        |s, cx| {
+            TimePicker::new("time", "Time", *s)
+                .open(true)
+                .on_pick(|s: &mut Option<CivilTime>, v, _| *s = Some(v))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 540.),
+        false,
+    );
+    h.press("time-hour-23");
+    assert_eq!(*h.state(), CivilTime::new(23, 0));
+}
+#[test]
+fn suggestion_does_not_offer_stale_result() {
+    let h = Harness::new(
+        TextEdit::new("new"),
+        |s, cx| {
+            SuggestionSearch::new("search", "Find", s, &["Old"])
+                .result_query("old")
+                .open(true)
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 200.),
+        false,
+    );
+    assert!(h.find("search-option-0").is_none());
+}
+#[test]
+fn radio_slider_and_rating_have_value_actions() {
+    let mut h = Harness::new(
+        None,
+        |s, cx| {
+            RadioGroup::new("radio", "Choice", &["A", "B", "C"])
+                .selected(*s)
+                .disabled_indices(&[1])
+                .on_pick(|s: &mut Option<usize>, i, _| *s = Some(i))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 200.),
+        false,
+    );
+    h.press("radio-option-1");
+    assert_eq!(*h.state(), None);
+    h.press("radio-option-2");
+    assert_eq!(*h.state(), Some(2));
+    let mut h = Harness::new(
+        5.,
+        |s, cx| {
+            Slider::new("slider", "Value", 0., 10., 1., *s)
+                .on_change(|s: &mut f64, v, _| *s = v)
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 120.),
+        false,
+    );
+    h.key(Key::Tab);
+    h.key(Key::End);
+    h.frame(0.);
+    assert_eq!(*h.state(), 10.);
+    let mut h = Harness::new(
+        Some(1),
+        |s, cx| {
+            Rating::new("rating", "Score", *s, 5)
+                .on_pick(|s: &mut Option<u8>, v, _| *s = v)
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 120.),
+        false,
+    );
+    h.press("rating-option-4");
+    assert_eq!(*h.state(), Some(5));
+    h.press("rating-clear");
+    assert_eq!(*h.state(), None);
+}
+#[test]
+fn tags_remove_by_identity() {
+    let mut h = Harness::new(
+        vec![
+            Tag {
+                id: "a".into(),
+                label: "Same".into(),
+            },
+            Tag {
+                id: "b".into(),
+                label: "Same".into(),
+            },
+        ],
+        |s, cx| {
+            Tags::new("tags", "Tags", s)
+                .on_remove(|s: &mut Vec<Tag>, id, _| s.retain(|x| x.id != id))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 150.),
+        false,
+    );
+    h.press("tags-remove-b");
+    assert_eq!(h.state()[0].id, "a");
+    assert_eq!(h.state().len(), 1);
+}
+
+#[test]
+fn suggestion_keyboard_moves_from_editor_to_result() {
+    let mut h = Harness::new(
+        (TextEdit::new("ca"), None::<usize>),
+        |s, cx| {
+            SuggestionSearch::new("search", "Find", &s.0, &["Cafe", "Camera"])
+                .open(true)
+                .on_query(|s: &mut (TextEdit, Option<usize>)| &mut s.0, |_, _, _| {})
+                .on_pick(|s: &mut (TextEdit, Option<usize>), i, _| s.1 = Some(i))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 250.),
+        false,
+    );
+    h.press("search-input");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert!(h.find("search-option-0").unwrap().focused);
+    h.key(Key::Down);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().1, Some(1));
+}
+
+#[test]
+fn date_escape_preserves_value_and_returns_trigger() {
+    let initial = CivilDate::new(2024, 2, 3).unwrap();
+    let mut h = Harness::new(
+        (true, Some(initial)),
+        |s, cx| {
+            DatePicker::new("date", "Date", s.1, CivilDate::new(2024, 2, 1).unwrap())
+                .open(s.0)
+                .on_toggle(|s: &mut (bool, Option<CivilDate>), b, _| s.0 = b)
+                .on_pick(|s: &mut (bool, Option<CivilDate>), v, _| s.1 = Some(v))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 450.),
+        false,
+    );
+    h.press("date-day-3");
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert_eq!(*h.state(), (false, Some(initial)));
+    assert!(h.find("date").unwrap().focused);
+}
+
+#[test]
+fn time_invalid_draft_does_not_commit() {
+    let mut h = Harness::new(
+        (
+            TextEdit::new("24"),
+            TextEdit::new("00"),
+            CivilTime::new(9, 30),
+        ),
+        |s, cx| {
+            TimePicker::new("time", "Time", s.2)
+                .open(true)
+                .drafts(
+                    &s.0,
+                    &s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>)| &mut s.0,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>)| &mut s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>), v, _| s.2 = Some(v),
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 450.),
+        false,
+    );
+    h.press("time-hour-draft-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().2, CivilTime::new(9, 30));
+}
+
+#[test]
+fn slider_decimal_ticks_and_real_range() {
+    let mut h = Harness::new(
+        0.3f64,
+        |s, cx| {
+            Slider::new("decimal-slider", "Width", 0., 1., 0.3, *s)
+                .on_change(|s: &mut f64, v, _| *s = v)
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 120.),
+        false,
+    );
+    assert_eq!(h.find("decimal-slider").unwrap().role, "slider");
+    h.key(Key::Tab);
+    h.key(Key::End);
+    h.frame(0.);
+    assert_eq!(*h.state(), 1.);
+    h.key(Key::Left);
+    h.frame(0.);
+    assert!((*h.state() - 0.9).abs() < 1e-12);
+}
+
+#[test]
+fn money_sequential_edits_skip_virtual_zeroes() {
+    let mut h = Harness::new(
+        (TextEdit::new(""), String::new()),
+        |s, cx| {
+            MaskedField::new("money", "Money", Mask::Money, &s.0)
+                .on_change(
+                    |s: &mut (TextEdit, String)| &mut s.0,
+                    |s: &mut (TextEdit, String), v, _| s.1 = v,
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 100.),
+        false,
+    );
+    h.press("money-input");
+    h.key(Key::Char('1'));
+    h.frame(0.);
+    assert_eq!(h.state().1, "1");
+    h.key(Key::Char('2'));
+    h.frame(0.);
+    assert_eq!(h.state().1, "12");
+    assert_eq!(h.state().0.text(), "0,12");
+}
+
+#[test]
+fn number_decimal_draft_commits_on_blur_to_exact_units() {
+    let mut h = Harness::new(
+        (TextEdit::new("1,23"), 0i64),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    NumberField::new("num", "Value", s.1, -1000, 1000, 1)
+                        .scale(2)
+                        .edit(&s.0, |s: &mut (TextEdit, i64)| &mut s.0)
+                        .on_change(|s: &mut (TextEdit, i64), v, _| s.1 = v)
+                        .on_draft_submit(
+                            |s: &mut (TextEdit, i64)| &mut s.0,
+                            |s: &mut (TextEdit, i64), v, _| s.1 = v,
+                        )
+                        .build(&t),
+                )
+                .child(
+                    Button::row("other", "Other")
+                        .on_press(|_: &mut (TextEdit, i64), _| {})
+                        .build(&t),
+                )
+        },
+        (360., 180.),
+        false,
+    );
+    assert_eq!(h.find("num-draft-input").unwrap().role, "spinbutton");
+    h.press("num-draft-input");
+    h.press("other");
+    assert_eq!(h.state().1, 123);
+}
+
+#[test]
+fn select_skips_disabled_and_closes_on_outside() {
+    let mut h = Harness::new(
+        (Some(0usize), true),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    Select::new("select", "Area", &["A", "B", "C"])
+                        .current(s.0)
+                        .disabled_indices(&[1])
+                        .open(s.1)
+                        .on_toggle(|s: &mut (Option<usize>, bool), b, _| s.1 = b)
+                        .on_pick(|s: &mut (Option<usize>, bool), i, _| {
+                            s.0 = Some(i);
+                            s.1 = false
+                        })
+                        .build(&t),
+                )
+                .child(
+                    Button::row("outside", "Outside")
+                        .on_press(|_: &mut (Option<usize>, bool), _| {})
+                        .build(&t),
+                )
+        },
+        (360., 400.),
+        false,
+    );
+    h.press("select-option-1");
+    assert_eq!(h.state().0, Some(0));
+    if !h.state().1 {
+        h.press("select");
+    }
+    h.press("select-option-0");
+    assert!(!h.state().1);
+    h.press("select");
+    h.press("outside");
+    assert_eq!(*h.state(), (Some(0), false));
+}
+
+#[test]
+fn suggestion_aba_generation_dismisses_stale_and_restores_confirmed() {
+    let mut h = Harness::new(
+        (TextEdit::new("a"), true),
+        |s, cx| {
+            SuggestionSearch::new("search", "Find", &s.0, &["A"])
+                .result_query("a")
+                .request_generation(3)
+                .result_generation(1)
+                .open(s.1)
+                .on_query(|s: &mut (TextEdit, bool)| &mut s.0, |_, _, _| {})
+                .on_cancel(
+                    |s: &mut (TextEdit, bool)| &mut s.0,
+                    "Confirmed",
+                    |s: &mut (TextEdit, bool), _| s.1 = false,
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 250.),
+        false,
+    );
+    assert!(h.find("search-option-0").is_none());
+    h.press("search-input");
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert_eq!(h.state().0.text(), "Confirmed");
+    assert!(!h.state().1);
+}
+
+#[test]
+fn date_arrows_navigate_without_committing() {
+    let initial = CivilDate::new(2024, 2, 1).unwrap();
+    let mut h = Harness::new(
+        Some(initial),
+        |s, cx| {
+            DatePicker::new("date", "Date", *s, CivilDate::new(2024, 2, 1).unwrap())
+                .open(true)
+                .on_pick(|s: &mut Option<CivilDate>, v, _| *s = Some(v))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 450.),
+        false,
+    );
+    h.key(Key::Tab);
+    h.key(Key::Tab);
+    h.frame(0.);
+    h.key(Key::Right);
+    h.frame(0.);
+    assert_eq!(*h.state(), Some(initial));
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!(*h.state(), Some(initial));
+}
+
+#[test]
+fn time_draft_steps_without_commit_until_apply() {
+    let mut h = Harness::new(
+        (
+            TextEdit::new("09"),
+            TextEdit::new("59"),
+            CivilTime::new(9, 59),
+        ),
+        |s, cx| {
+            TimePicker::new("time", "Time", s.2)
+                .open(true)
+                .drafts(
+                    &s.0,
+                    &s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>)| &mut s.0,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>)| &mut s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>), v, _| s.2 = Some(v),
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 500.),
+        false,
+    );
+    h.press("time-plus");
+    assert_eq!(h.state().0.text(), "10");
+    assert_eq!(h.state().1.text(), "00");
+    assert_eq!(h.state().2, CivilTime::new(9, 59));
+    h.press("time-apply");
+    assert_eq!(h.state().2, CivilTime::new(10, 0));
+}
+
+#[test]
+fn tags_add_button_retains_duplicate_draft() {
+    let mut h = Harness::new(
+        (
+            vec![Tag {
+                id: "draft".into(),
+                label: "Draft".into(),
+            }],
+            TextEdit::new("draft"),
+        ),
+        |s, cx| {
+            Tags::new("tags", "Labels", &s.0)
+                .edit(&s.1)
+                .on_add(
+                    |s: &mut (Vec<Tag>, TextEdit)| &mut s.1,
+                    |s: &mut (Vec<Tag>, TextEdit), label, _| {
+                        s.0.push(Tag {
+                            id: label.clone(),
+                            label,
+                        });
+                        s.1.clear()
+                    },
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 200.),
+        false,
+    );
+    h.press("tags-add-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().0.len(), 1);
+    assert_eq!(h.state().1.text(), "draft");
+    assert!(h.find("tags-duplicate").is_some());
+}
+
+#[test]
+fn number_disabled_draft_blur_cannot_commit() {
+    let mut h = Harness::new(
+        (TextEdit::new("2"), 1i64, 0usize),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    NumberField::new("num", "Value", s.1, 0, 10, 1)
+                        .disabled(true)
+                        .edit(&s.0, |s: &mut (TextEdit, i64, usize)| &mut s.0)
+                        .on_change(|s: &mut (TextEdit, i64, usize), v, _| {
+                            s.1 = v;
+                            s.2 += 1
+                        })
+                        .on_draft_submit(
+                            |s: &mut (TextEdit, i64, usize)| &mut s.0,
+                            |s: &mut (TextEdit, i64, usize), v, _| {
+                                s.1 = v;
+                                s.2 += 1
+                            },
+                        )
+                        .build(&t),
+                )
+                .child(
+                    Button::row("other", "Other")
+                        .on_press(|_: &mut (TextEdit, i64, usize), _| {})
+                        .build(&t),
+                )
+        },
+        (360., 180.),
+        false,
+    );
+    h.press("num-draft-input");
+    h.press("other");
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (1, 0));
+}
+#[test]
+fn time_enter_commits_valid_draft_from_either_editor() {
+    let mut h = Harness::new(
+        (TextEdit::new("12"), TextEdit::new("34"), None, 0usize),
+        |s, cx| {
+            TimePicker::new("time", "Time", s.2)
+                .open(true)
+                .drafts(
+                    &s.0,
+                    &s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize)| &mut s.0,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize)| &mut s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize), v, _| {
+                        s.2 = Some(v);
+                        s.3 += 1
+                    },
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 500.),
+        false,
+    );
+    h.press("time-hour-draft-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().2, CivilTime::new(12, 34));
+    assert_eq!(h.state().3, 1);
+    h.press("time-minute-draft-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().3, 2);
+}
+#[test]
+fn suggestion_arrow_reopens_without_picking() {
+    let mut h = Harness::new(
+        (TextEdit::new("ca"), false, None::<usize>),
+        |s, cx| {
+            SuggestionSearch::new("search", "Find", &s.0, &["Cafe", "Camera"])
+                .open(s.1)
+                .on_query(
+                    |s: &mut (TextEdit, bool, Option<usize>)| &mut s.0,
+                    |_, _, _| {},
+                )
+                .on_open(|s: &mut (TextEdit, bool, Option<usize>), _| s.1 = true)
+                .on_pick(|s: &mut (TextEdit, bool, Option<usize>), i, _| s.2 = Some(i))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 250.),
+        false,
+    );
+    h.press("search-input");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert!(h.state().1);
+    assert_eq!(h.state().2, None);
+    assert!(h.find("search-option-0").is_some());
+}
+
+fn number_host(s: &(TextEdit, i64), cx: &Ctx) -> Node {
+    let t = Theme::new(cx.system_dark, Accent::Blue);
+    col()
+        .child(
+            NumberField::new("num", "Value", s.1, -1000, 1000, 1)
+                .scale(2)
+                .edit(&s.0, |s: &mut (TextEdit, i64)| &mut s.0)
+                .on_change(|s: &mut (TextEdit, i64), v, _| s.1 = v)
+                .on_draft_submit(
+                    |s: &mut (TextEdit, i64)| &mut s.0,
+                    |s: &mut (TextEdit, i64), v, _| s.1 = v,
+                )
+                .build(&t),
+        )
+        .child(
+            Button::row("other", "Other")
+                .on_press(|_: &mut (TextEdit, i64), _| {})
+                .build(&t),
+        )
+}
+
+#[test]
+fn number_step_then_blur_keeps_stepped_value() {
+    let mut h = Harness::new(
+        (TextEdit::new("1.00"), 100i64),
+        number_host,
+        (360., 180.),
+        false,
+    );
+    h.press("num-up");
+    assert_eq!(h.state().1, 101);
+    h.press("num-draft-input");
+    h.press("other");
+    assert_eq!(h.state().1, 101, "the blur undid the step");
+}
+
+// Guard (passes today): a typed draft is confirmed by the blur before "+" steps from it.
+#[test]
+fn number_typed_draft_then_plus_steps_from_typed() {
+    let mut h = Harness::new(
+        (TextEdit::new("1.00"), 100i64),
+        number_host,
+        (360., 180.),
+        false,
+    );
+    h.press("num-draft-input");
+    h.update(|s, _| s.0.set_text("5.00"));
+    h.press("num-up");
+    assert_eq!(
+        h.state().1,
+        501,
+        "the step started from the old value and dropped the typed one"
+    );
+}

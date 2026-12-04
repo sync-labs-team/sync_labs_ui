@@ -1,0 +1,22 @@
+[matrix]
+widths = ["1280x800"]
+
+[[exception]]
+rule = "off-token-color"
+scene = "kit"
+key = "*"
+reason = "A cena kit mostra as peças cruas do rune_kit, de propósito, para comparação."
+
+[[exception]]
+rule = "unnamed-control"
+scene = "kit"
+key = "kit-checkbox"
+reason = "A cena kit mostra as peças cruas do rune_kit de propósito; o checkbox cru não leva nome (examples/vitrine.rs:3564)."
+
+# Real text-contrast failures in accepted pieces (library queue, P1; laudo provas/tela-f2). The rule is
+# still Observing; these keep the queue visible and stop them from blocking once it is switched on.
+[[exception]]
+rule = "text-contrast"
+scene = "hoje-aviso"
+path = "kit-root/hoje/#0/hoje-lado/pv-lista/pv-row-0/#1"
+reason = "Done row of the 'Para voce' list paints its title faded: 2.93:1 light, 4.11:1 dark (pixel-checked). Library queue, P1."

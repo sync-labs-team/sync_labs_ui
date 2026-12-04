@@ -1,0 +1,82 @@
+id	family	name	symbols	aliases	paths	scene	implementation	runtime_proof
+theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs,r:fonts.rs,r:icons.rs,e:vitrine_v2/mod.rs	v2-theme	candidate	pending
+01	input	Button	Button		r:button.rs,e:vitrine_v2/b.rs	v2-01-button	candidate	pending
+02	input	Segmented	Segmented		r:segmented.rs,c:choice.rs,e:vitrine_v2/b.rs	v2-02-segmented	candidate	pending
+03	input	Switch	Switch		r:switch.rs,e:vitrine_v2/b.rs	v2-03-switch	candidate	pending
+04	input	CheckCircle	CheckCircle		r:check.rs,c:delayed.rs,e:vitrine_v2/b.rs	v2-04-check-circle	candidate	pending
+05	input	CheckBox	CheckBox		r:check.rs,e:vitrine_v2/b.rs	v2-05-check-box	candidate	pending
+06	input	TextField	TextField		r:text_field.rs,c:submit.rs,e:vitrine_v2/c.rs	v2-06-text-field	candidate	pending
+07	input	EditableText	EditableText		r:editable_text.rs,c:autosave.rs,e:vitrine_v2/c.rs	v2-07-editable-text	candidate	pending
+08	input	ChipMenu	ChipMenu		r:chip_menu.rs,c:one_open.rs,c:choice.rs,c:list_nav.rs,e:vitrine_v2/c.rs	v2-08-chip-menu	candidate	pending
+09	input	Swatches	Swatches		r:swatches.rs,c:choice.rs,e:vitrine_v2/p2_new.rs	v2-09-swatches	candidate	pending
+10	input	Select and Combobox	Select,Combobox	Combobox	r:select.rs,e:vitrine_v2/forms.rs,r:suggestion_search.rs	v2-10-select-combobox	candidate	pending
+11	input	Field and Form	Field,Form	Form	r:field.rs,e:vitrine_v2/forms.rs	v2-11-field-form	candidate	pending
+12	input	MaskedField	MaskedField,Mask		r:masked_field.rs,c:fields.rs,e:vitrine_v2/forms.rs	v2-12-masked-field	candidate	pending
+13	input	NumberField	NumberField		r:number_field.rs,c:fields.rs,e:vitrine_v2/forms.rs	v2-13-number-field	candidate	pending
+14	input	DatePicker	DatePicker,CivilDate		r:date_picker.rs,c:date.rs,e:vitrine_v2/forms.rs	v2-14-date-picker	candidate	pending
+15	input	TimePicker	TimePicker,CivilTime		r:time_picker.rs,c:date.rs,e:vitrine_v2/forms.rs	v2-15-time-picker	candidate	pending
+16	input	Upload	Upload,UploadFile		r:upload.rs,e:vitrine_v2/charts_media.rs	v2-16-upload	candidate	pending
+17	input	SuggestionSearch	SuggestionSearch		r:suggestion_search.rs,e:vitrine_v2/forms.rs	v2-17-suggestion-search	candidate	pending
+18	input	AudioRecorder	AudioRecorder,RecorderState		r:audio_recorder.rs,e:vitrine_v2/charts_media.rs	v2-18-audio-recorder	candidate	pending
+19	input	RadioGroup	RadioGroup		r:radio_group.rs,c:choice.rs,e:vitrine_v2/forms.rs	v2-19-radio-group	candidate	pending
+20	input	Slider	Slider		r:slider.rs,c:fields.rs,e:vitrine_v2/forms.rs	v2-20-slider	candidate	pending
+21	input	Tags	Tags,Tag		r:tags.rs,e:vitrine_v2/forms.rs	v2-21-tags	candidate	pending
+22	input	Rating	Rating		r:rating.rs,e:vitrine_v2/forms.rs	v2-22-rating	candidate	pending
+23	navigation	Sidebar	Sidebar,SidebarRow,SidebarSection		r:sidebar.rs,e:vitrine_v2/c.rs	v2-23-sidebar	candidate	pending
+24	navigation	TopBar	TopBar		r:top_bar.rs,e:vitrine_v2/c.rs	v2-24-top-bar	candidate	pending
+25	navigation	ContextMenu	ContextMenu,MenuItem,MenuStatus		r:context_menu.rs,c:list_nav.rs,e:vitrine_v2/d.rs	v2-25-context-menu	candidate	pending
+26	navigation	CommandPalette	CommandPalette,PaletteRow		r:command_palette.rs,c:search.rs,c:list_nav.rs,e:vitrine_v2/d.rs	v2-26-command-palette	candidate	pending
+27	navigation	TreeBranch	TreeBranch,tree_group		r:tree_branch.rs,e:vitrine_v2/p2_new.rs	v2-27-tree-branch	candidate	pending
+28	navigation	Tabs	Tabs		r:tabs.rs,e:vitrine_v2/navigation.rs	v2-28-tabs	candidate	pending
+29	navigation	BottomNav	BottomNav,NavItem		r:bottom_nav.rs,e:vitrine_v2/navigation.rs	v2-29-bottom-nav	candidate	pending
+30	navigation	Stepper	Stepper,StepItem		r:stepper.rs,e:vitrine_v2/navigation.rs	v2-30-stepper	candidate	pending
+31	navigation	Pagination	Pagination		r:pagination.rs,e:vitrine_v2/navigation.rs	v2-31-pagination	candidate	pending
+32	navigation	Breadcrumbs	Breadcrumbs,Crumb		r:breadcrumbs.rs,e:vitrine_v2/navigation.rs	v2-32-breadcrumbs	candidate	pending
+33	navigation	Link	Link		r:link.rs,e:vitrine_v2/navigation.rs	v2-33-link	candidate	pending
+34	navigation	Tree	Tree,TreeNode		r:tree.rs,c:tree.rs,e:vitrine_v2/navigation.rs	v2-34-tree	candidate	pending
+35	data	Avatar	Avatar,AvatarKind		r:avatar.rs,c:avatar.rs,e:vitrine_v2/c.rs	v2-35-avatar	candidate	pending
+36	data	Surface	Surface		r:surface.rs,e:vitrine_v2/c.rs	v2-36-surface	candidate	pending
+37	data	FitGrid	FitGrid		r:fit_grid.rs,c:fit.rs,e:vitrine_v2/c.rs	v2-37-fit-grid	candidate	pending
+38	data	Markdown	Markdown		r:markdown.rs,e:vitrine_v2/p2_new.rs	v2-38-markdown	candidate	pending
+39	data	DataTable	DataTable,Column,Row,TablePresentation,ColumnView,Density,TableFont		r:data_table.rs,e:vitrine_v2/data.rs	v2-39-data-table	candidate	pending
+40	data	Board	Board,BoardColumn,BoardCard		r:board.rs,c:drag.rs,e:vitrine_v2/data.rs	v2-40-board	candidate	pending
+41	data	GroupedCardList	GroupedCardList		r:card_list.rs,e:vitrine_v2/data.rs	v2-41-grouped-card-list	candidate	pending
+42	data	Stat and KPI	Stat,Kpi	Kpi	r:stat.rs,e:vitrine_v2/data.rs	v2-42-stat-kpi	candidate	pending
+43	data	Badge and StatusPill	Badge,StatusPill,StatusKind	StatusPill	r:status_pill.rs,e:vitrine_v2/data.rs	v2-43-badge-status-pill	candidate	pending
+44	data	Chip	Chip		r:chip.rs,e:vitrine_v2/data.rs	v2-44-chip	candidate	pending
+45	data	Timeline	Timeline,TimelineItem		r:timeline.rs,e:vitrine_v2/data.rs	v2-45-timeline	candidate	pending
+46	data	GraphView	GraphView,GraphNode,GraphEdge,Viewport		r:graph.rs,e:vitrine_v2/data.rs	v2-46-graph-view	candidate	pending
+47	data	AvatarGroup	AvatarGroup		r:avatar_group.rs,e:vitrine_v2/data.rs	v2-47-avatar-group	candidate	pending
+48	data	Accordion and Collapsible	Accordion,Collapsible	Collapsible	r:accordion.rs,e:vitrine_v2/feedback.rs	v2-48-accordion-collapsible	candidate	pending
+49	data	EmptyState	EmptyState		r:empty_state.rs,e:vitrine_v2/feedback.rs	v2-49-empty-state	candidate	pending
+50	data	Skeleton	Skeleton		r:skeleton.rs,e:vitrine_v2/feedback.rs	v2-50-skeleton	candidate	pending
+51	data	AgendaCalendar	AgendaCalendar,AgendaEvent		r:agenda_calendar.rs,c:date.rs,e:vitrine_v2/feedback.rs	v2-51-agenda-calendar	candidate	pending
+52	data	Divider	Divider		r:divider.rs,e:vitrine_v2/data.rs	v2-52-divider	candidate	pending
+53	feedback	Live	live_dot,live_strip,live_dot_with_motion,live_strip_with_motion		r:live.rs,e:vitrine_v2/c.rs	v2-53-live	candidate	pending
+54	feedback	CountUp	CountUp		r:count_up.rs,c:tween.rs,e:vitrine_v2/d.rs	v2-54-count-up	candidate	pending
+55	feedback	RollClock	RollClock,ClockSize		r:roll_clock.rs,c:mmss.rs,e:vitrine_v2/d.rs	v2-55-roll-clock	candidate	pending
+56	feedback	Ring	Ring,RingSize		r:ring.rs,c:tween.rs,e:vitrine_v2/d.rs	v2-56-ring	candidate	pending
+57	feedback	Toast	Toast,toast_stack		r:toast.rs,c:notice.rs,e:vitrine_v2/d.rs	v2-57-toast	candidate	pending
+58	feedback	Banner	Banner,BannerKind		r:banner.rs,c:notice.rs,e:vitrine_v2/d.rs	v2-58-banner	candidate	pending
+59	feedback	ProgressBar	ProgressBar,BarSize		r:progress_bar.rs,e:vitrine_v2/d.rs	v2-59-progress-bar	candidate	pending
+60	feedback	InlineAlert	InlineAlert		r:inline_alert.rs,e:vitrine_v2/feedback.rs	v2-60-inline-alert	candidate	pending
+61	feedback	Spinner	Spinner		r:spinner.rs,e:vitrine_v2/feedback.rs	v2-61-spinner	candidate	pending
+62	feedback	Tooltip	Tooltip		r:tooltip.rs,e:vitrine_v2/feedback.rs	v2-62-tooltip	candidate	pending
+63	overlay	Popover and Menu (internal ChipMenu)	ChipMenu	Popover,Menu	r:chip_menu.rs,e:vitrine_v2/c.rs	v2-63-popover-menu	candidate	pending
+64	overlay	Sheet	Sheet		r:sheet.rs,r:overlay.rs,c:sheet.rs,e:vitrine_v2/d.rs	v2-64-sheet	candidate	pending
+65	overlay	Dialog	Dialog		r:dialog.rs,r:overlay.rs,e:vitrine_v2/p2_new.rs	v2-65-dialog	candidate	pending
+66	overlay	DropZone	DropZone,drag_copy		r:drop_zone.rs,c:drag.rs,e:vitrine_v2/d.rs	v2-66-drop-zone	candidate	pending
+67	overlay	BottomSheet	BottomSheet		r:bottom_sheet.rs,r:overlay.rs,e:vitrine_v2/feedback.rs	v2-67-bottom-sheet	candidate	pending
+68	overlay	HoverCard	HoverCard		r:hover_card.rs,e:vitrine_v2/feedback.rs	v2-68-hover-card	candidate	pending
+69	overlay	ConfirmDestructive	ConfirmDestructive		r:confirm.rs,e:vitrine_v2/feedback.rs	v2-69-confirm-destructive	candidate	pending
+70	chart	BarChart	BarChart		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-70-bar-chart	candidate	pending
+71	chart	LineChart and AreaChart	LineChart	AreaChart	r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-71-line-area-chart	candidate	pending
+72	chart	FunnelChart	FunnelChart		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-72-funnel-chart	candidate	pending
+73	chart	Sparkline	Sparkline		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-73-sparkline	candidate	pending
+74	chart	DonutChart	DonutChart		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-74-donut-chart	candidate	pending
+75	chart	Heatmap	Heatmap		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-75-heatmap	candidate	pending
+76	market	DockableWorkspace	DockableWorkspace,WorkspaceLayout,PanelFrame,WorkspaceRect,DockTarget		r:dockable_workspace.rs,c:workspace_layout.rs,e:vitrine_v2/market.rs	v2-76-dockable-workspace	candidate	pending
+77	market	InteractiveSeriesChart	InteractiveSeriesChart,ChartData,SeriesPoint,OhlcBar,ChartWindow,ChartLayer	OhlcChart	r:interactive_series_chart.rs,c:chart.rs,e:vitrine_v2/market.rs,c:series_view.rs	v2-77-interactive-series-chart	candidate	pending
+78	market	DepthLadder	DepthLadder,DepthLevel		r:depth_ladder.rs,e:vitrine_v2/market.rs	v2-78-depth-ladder	candidate	pending
+79	market	EventTape	EventTape,EventItem		r:event_tape.rs,e:vitrine_v2/market.rs	v2-79-event-tape	candidate	pending
+80	market	QuoteStrip and InstrumentCard	QuoteStrip,InstrumentCard,QuoteItem	InstrumentCard	r:quote_strip.rs,e:vitrine_v2/market.rs	v2-80-quote-strip	candidate	pending

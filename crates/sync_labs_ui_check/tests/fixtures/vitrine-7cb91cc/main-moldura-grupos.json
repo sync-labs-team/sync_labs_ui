@@ -1,0 +1,4135 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1280.0,
+          800.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              236.0,
+              800.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  236.0,
+                  800.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      12.0,
+                      12.0,
+                      212.0,
+                      50.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          16.0,
+                          16.0,
+                          204.0,
+                          21.0
+                        ],
+                        "name": "Org Alfa",
+                        "role": "label"
+                      },
+                      {
+                        "bounds": [
+                          16.0,
+                          37.0,
+                          204.0,
+                          21.0
+                        ],
+                        "name": "Espaço de trabalho",
+                        "role": "label"
+                      }
+                    ],
+                    "key": "sidebar-header",
+                    "role": "group"
+                  },
+                  {
+                    "bounds": [
+                      12.0,
+                      74.0,
+                      212.0,
+                      309.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          74.0,
+                          212.0,
+                          41.0
+                        ],
+                        "key": "sb-hoje",
+                        "name": "Hoje",
+                        "role": "button"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          115.0,
+                          212.0,
+                          37.0
+                        ],
+                        "key": "sb-tarefas",
+                        "name": "Tarefas",
+                        "role": "button"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          152.0,
+                          212.0,
+                          37.0
+                        ],
+                        "key": "sb-projetos",
+                        "name": "Projetos",
+                        "role": "button"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          189.0,
+                          212.0,
+                          37.0
+                        ],
+                        "key": "sb-agentes",
+                        "name": "Agentes",
+                        "role": "button"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          226.0,
+                          212.0,
+                          37.0
+                        ],
+                        "key": "sb-rotinas",
+                        "name": "Rotinas",
+                        "role": "button"
+                      },
+                      {
+                        "bounds": [
+                          12.0,
+                          263.0,
+                          212.0,
+                          120.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              12.0,
+                              279.0,
+                              212.0,
+                              30.0
+                            ],
+                            "key": "sb-orgs-title",
+                            "name": "Organizações",
+                            "role": "heading"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "focus"
+                            ],
+                            "bounds": [
+                              12.0,
+                              309.0,
+                              212.0,
+                              37.0
+                            ],
+                            "key": "sb-org-alfa",
+                            "name": "Org Alfa",
+                            "role": "button"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "focus"
+                            ],
+                            "bounds": [
+                              12.0,
+                              346.0,
+                              212.0,
+                              37.0
+                            ],
+                            "key": "sb-org-beta",
+                            "name": "Org Beta",
+                            "role": "button"
+                          }
+                        ],
+                        "key": "sb-orgs",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "sidebar-list",
+                    "role": "group"
+                  },
+                  {
+                    "bounds": [
+                      12.0,
+                      730.0,
+                      212.0,
+                      58.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          20.0,
+                          738.0,
+                          196.0,
+                          21.0
+                        ],
+                        "name": "Sincronizado",
+                        "role": "label"
+                      },
+                      {
+                        "bounds": [
+                          44.0,
+                          759.0,
+                          34.5,
+                          21.0
+                        ],
+                        "name": "Você",
+                        "role": "label"
+                      }
+                    ],
+                    "key": "sidebar-footer",
+                    "role": "group"
+                  }
+                ],
+                "key": "sidebar-inner",
+                "role": "group"
+              }
+            ],
+            "key": "sidebar",
+            "name": "Navegação de exemplo",
+            "role": "navigation"
+          },
+          {
+            "actions": [
+              "scroll-up",
+              "scroll-down",
+              "set-scroll-offset"
+            ],
+            "bounds": [
+              236.0,
+              0.0,
+              1044.0,
+              800.0
+            ],
+            "children": [
+              {
+                "actions": [
+                  "scroll-into-view"
+                ],
+                "bounds": [
+                  236.0,
+                  0.0,
+                  1044.0,
+                  1302.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      236.0,
+                      0.0,
+                      1044.0,
+                      54.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          248.0,
+                          11.0,
+                          32.0,
+                          32.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "focus",
+                              "collapse",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              248.0,
+                              11.0,
+                              32.0,
+                              32.0
+                            ],
+                            "controls": [
+                              "sidebar"
+                            ],
+                            "key": "bar-sidebar",
+                            "name": "Recolher barra lateral",
+                            "role": "button",
+                            "states": [
+                              "expanded"
+                            ]
+                          }
+                        ],
+                        "key": "bar-leading",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          1200.0,
+                          11.0,
+                          68.0,
+                          32.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "focus",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              1200.0,
+                              11.0,
+                              32.0,
+                              32.0
+                            ],
+                            "key": "bar-search",
+                            "name": "Buscar",
+                            "role": "button"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "focus",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              1236.0,
+                              11.0,
+                              32.0,
+                              32.0
+                            ],
+                            "key": "bar-new",
+                            "name": "Criar tarefa",
+                            "role": "button"
+                          }
+                        ],
+                        "key": "bar-trailing",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "bar",
+                    "name": "Hoje",
+                    "role": "banner"
+                  },
+                  {
+                    "actions": [
+                      "scroll-into-view"
+                    ],
+                    "bounds": [
+                      236.0,
+                      54.0,
+                      1044.0,
+                      1248.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          70.0,
+                          1012.0,
+                          21.0
+                        ],
+                        "name": "Sync Labs / Org Alfa",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          103.0,
+                          1012.0,
+                          29.0
+                        ],
+                        "key": "frame-title",
+                        "name": "Hoje",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          144.0,
+                          1012.0,
+                          224.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              252.0,
+                              144.0,
+                              244.0,
+                              106.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  156.0,
+                                  220.0,
+                                  32.0
+                                ],
+                                "name": "4",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  192.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Em andamento",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  217.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Org Alfa",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "fg-0",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              508.0,
+                              144.0,
+                              244.0,
+                              106.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  520.0,
+                                  156.0,
+                                  220.0,
+                                  32.0
+                                ],
+                                "name": "12",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  520.0,
+                                  192.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Aguardando revisão",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  520.0,
+                                  217.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Org Alfa",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "fg-1",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              764.0,
+                              144.0,
+                              244.0,
+                              106.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  776.0,
+                                  156.0,
+                                  220.0,
+                                  32.0
+                                ],
+                                "name": "8",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  776.0,
+                                  192.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Concluídas",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  776.0,
+                                  217.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Org Alfa",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "fg-2",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              1020.0,
+                              144.0,
+                              244.0,
+                              106.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  1032.0,
+                                  156.0,
+                                  220.0,
+                                  32.0
+                                ],
+                                "name": "3",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  1032.0,
+                                  192.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Projetos com texto mais longo",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  1032.0,
+                                  217.0,
+                                  220.0,
+                                  21.0
+                                ],
+                                "name": "Org Alfa",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "fg-3",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              252.0,
+                              262.0,
+                              1012.0,
+                              106.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  274.0,
+                                  988.0,
+                                  32.0
+                                ],
+                                "name": "6",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  310.0,
+                                  988.0,
+                                  21.0
+                                ],
+                                "name": "Rotinas",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  264.0,
+                                  335.0,
+                                  988.0,
+                                  21.0
+                                ],
+                                "name": "Org Alfa",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "fg-4",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "fg-grid",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          380.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              392.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 1",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              413.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-1",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          482.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              494.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 2",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              515.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-2",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          584.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              596.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 3",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              617.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-3",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          686.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              698.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 4",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              719.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-4",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          788.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              800.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 5",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              821.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-5",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          890.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              902.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 6",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              923.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-6",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          992.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1004.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 7",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1025.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-7",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          1094.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1106.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 8",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1127.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-8",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          252.0,
+                          1196.0,
+                          1012.0,
+                          90.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1208.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Projeto 9",
+                            "role": "label"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              264.0,
+                              1229.0,
+                              988.0,
+                              21.0
+                            ],
+                            "name": "Tarefas e progresso de exemplo",
+                            "role": "label"
+                          }
+                        ],
+                        "key": "proj-9",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "frame-content",
+                    "role": "group"
+                  }
+                ],
+                "key": "frame-body",
+                "role": "group"
+              }
+            ],
+            "key": "frame-main",
+            "role": "scroll-view",
+            "scroll": [
+              0.0,
+              0.0,
+              502.0
+            ],
+            "states": [
+              "clips"
+            ]
+          }
+        ],
+        "key": "frame",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1a1e24ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "label": "Navegação de exemplo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        236.0,
+        800.0
+      ],
+      "role": "navigation",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-inner",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        236.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-header",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-header",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        12.0,
+        212.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-header/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        16.0,
+        204.0,
+        42.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-header/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        16.0,
+        204.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-header/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        37.0,
+        204.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Espaço de trabalho",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-list",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        74.0,
+        212.0,
+        309.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#2f6bdbff",
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "sb-hoje",
+      "label": "Hoje",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-hoje",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        74.0,
+        212.0,
+        41.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#8ab4ffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-hoje-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-hoje/sb-hoje-icon",
+      "radius": 0.0,
+      "rect": [
+        22.0,
+        86.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-hoje-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-hoje/sb-hoje-label",
+      "radius": 0.0,
+      "rect": [
+        46.0,
+        84.0,
+        152.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Hoje",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-hoje-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-hoje/sb-hoje-count",
+      "radius": 0.0,
+      "rect": [
+        206.0,
+        84.0,
+        8.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "4",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-tarefas",
+      "label": "Tarefas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-tarefas",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        115.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-tarefas-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-tarefas/sb-tarefas-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        125.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-tarefas-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-tarefas/sb-tarefas-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        123.0,
+        151.8,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-tarefas-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-tarefas/sb-tarefas-count",
+      "radius": 0.0,
+      "rect": [
+        203.8,
+        123.0,
+        12.2,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-projetos",
+      "label": "Projetos",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-projetos",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        152.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-projetos-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-projetos/sb-projetos-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        162.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-projetos-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-projetos/sb-projetos-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        160.0,
+        156.58,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projetos",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-projetos-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-projetos/sb-projetos-count",
+      "radius": 0.0,
+      "rect": [
+        208.58,
+        160.0,
+        7.42,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-agentes",
+      "label": "Agentes",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-agentes",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        189.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-agentes-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-agentes/sb-agentes-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        199.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-agentes-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-agentes/sb-agentes-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        197.0,
+        156.67,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Agentes",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-agentes-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-agentes/sb-agentes-count",
+      "radius": 0.0,
+      "rect": [
+        208.67,
+        197.0,
+        7.33,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "2",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-rotinas",
+      "label": "Rotinas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-rotinas",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        226.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-rotinas-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-rotinas/sb-rotinas-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        236.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-rotinas-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-rotinas/sb-rotinas-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        234.0,
+        172.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rotinas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-orgs",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        263.0,
+        212.0,
+        120.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-orgs-title",
+      "label": "Organizações",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-orgs-title",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        279.0,
+        212.0,
+        30.0
+      ],
+      "role": "heading",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-orgs-title-text",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-orgs-title/sb-orgs-title-text",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        288.0,
+        204.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Organizações",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-alfa",
+      "label": "Org Alfa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-alfa",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        309.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-alfa-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-alfa/sb-org-alfa-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        319.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-alfa-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-alfa/sb-org-alfa-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        317.0,
+        156.56,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-alfa-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-alfa/sb-org-alfa-count",
+      "radius": 0.0,
+      "rect": [
+        208.56,
+        317.0,
+        7.44,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "8",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-beta",
+      "label": "Org Beta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-beta",
+      "radius": 10.0,
+      "rect": [
+        12.0,
+        346.0,
+        212.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-beta-icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-beta/sb-org-beta-icon",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        356.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-beta-label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-beta/sb-org-beta-label",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        354.0,
+        156.88,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Beta",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sb-org-beta-count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-list/sb-orgs/sb-org-beta/sb-org-beta-count",
+      "radius": 0.0,
+      "rect": [
+        208.88,
+        354.0,
+        7.13,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "5",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/#2",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        395.0,
+        212.0,
+        323.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-footer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        730.0,
+        212.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        738.0,
+        196.0,
+        42.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        738.0,
+        196.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sincronizado",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        759.0,
+        196.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer/#0/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        761.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/sidebar/sidebar-inner/sidebar-footer/#0/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        44.0,
+        759.0,
+        34.45,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Você",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame-main",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main",
+      "radius": 0.0,
+      "rect": [
+        236.0,
+        0.0,
+        1044.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame-body",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body",
+      "radius": 0.0,
+      "rect": [
+        236.0,
+        0.0,
+        1044.0,
+        1302.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 24.0,
+      "blur": 0.0,
+      "fill": "#1a1e24eb",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar",
+      "label": "Hoje",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar",
+      "radius": 0.0,
+      "rect": [
+        236.0,
+        0.0,
+        1044.0,
+        54.0
+      ],
+      "role": "banner",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-leading",
+      "radius": 0.0,
+      "rect": [
+        248.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "expanded": true,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "bar-sidebar",
+      "label": "Recolher barra lateral",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-leading/bar-sidebar",
+      "radius": 999.0,
+      "rect": [
+        248.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-leading/bar-sidebar/#0",
+      "radius": 0.0,
+      "rect": [
+        254.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "frame/frame-main/frame-body/bar/bar-title",
+      "radius": 0.0,
+      "rect": [
+        725.81,
+        16.5,
+        28.39,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Hoje",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-trailing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-trailing",
+      "radius": 0.0,
+      "rect": [
+        1200.0,
+        11.0,
+        68.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "bar-search",
+      "label": "Buscar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-trailing/bar-search",
+      "radius": 999.0,
+      "rect": [
+        1200.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-trailing/bar-search/#0",
+      "radius": 0.0,
+      "rect": [
+        1206.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "bar-new",
+      "label": "Criar tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-trailing/bar-new",
+      "radius": 999.0,
+      "rect": [
+        1236.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 12.0,
+          "color": "#2f6bdb59",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/bar/bar-trailing/bar-new/#0",
+      "radius": 0.0,
+      "rect": [
+        1242.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame-content",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content",
+      "radius": 0.0,
+      "rect": [
+        236.0,
+        54.0,
+        1044.0,
+        1248.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/#0",
+      "radius": 0.0,
+      "rect": [
+        252.0,
+        70.0,
+        1012.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sync Labs / Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/frame-title",
+      "radius": 0.0,
+      "rect": [
+        252.0,
+        103.0,
+        1012.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Hoje",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-grid",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid",
+      "radius": 0.0,
+      "rect": [
+        252.0,
+        144.0,
+        1012.0,
+        224.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-0",
+      "radius": 14.0,
+      "rect": [
+        252.0,
+        144.0,
+        244.0,
+        106.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-0/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        156.0,
+        220.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "4",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-0/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        192.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Em andamento",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-0/#2",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        217.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-1",
+      "radius": 14.0,
+      "rect": [
+        508.0,
+        144.0,
+        244.0,
+        106.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-1/#0",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        156.0,
+        220.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-1/#1",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        192.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Aguardando revisão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-1/#2",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        217.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-2",
+      "radius": 14.0,
+      "rect": [
+        764.0,
+        144.0,
+        244.0,
+        106.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-2/#0",
+      "radius": 0.0,
+      "rect": [
+        776.0,
+        156.0,
+        220.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "8",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-2/#1",
+      "radius": 0.0,
+      "rect": [
+        776.0,
+        192.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Concluídas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-2/#2",
+      "radius": 0.0,
+      "rect": [
+        776.0,
+        217.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-3",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-3",
+      "radius": 14.0,
+      "rect": [
+        1020.0,
+        144.0,
+        244.0,
+        106.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-3/#0",
+      "radius": 0.0,
+      "rect": [
+        1032.0,
+        156.0,
+        220.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-3/#1",
+      "radius": 0.0,
+      "rect": [
+        1032.0,
+        192.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projetos com texto mais longo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-3/#2",
+      "radius": 0.0,
+      "rect": [
+        1032.0,
+        217.0,
+        220.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fg-4",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-4",
+      "radius": 14.0,
+      "rect": [
+        252.0,
+        262.0,
+        1012.0,
+        106.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-4/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        274.0,
+        988.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "6",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-4/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        310.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rotinas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/fg-grid/fg-4/#2",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        335.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-1",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        380.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-1/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        392.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 1",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-1/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        413.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-2",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        482.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-2/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        494.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 2",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-2/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        515.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-3",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-3",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        584.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-3/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        596.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 3",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-3/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        617.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-4",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-4",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        686.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-4/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        698.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 4",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-4/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        719.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-5",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-5",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        788.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-5/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        800.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 5",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-5/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        821.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-6",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-6",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        890.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-6/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        902.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 6",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-6/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        923.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-7",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-7",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        992.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-7/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1004.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 7",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-7/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1025.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-8",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-8",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        1094.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-8/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1106.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 8",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-8/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1127.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#20252dff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "proj-9",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-9",
+      "radius": 16.0,
+      "rect": [
+        252.0,
+        1196.0,
+        1012.0,
+        90.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-9/#0",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1208.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto 9",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "frame/frame-main/frame-body/frame-content/proj-9/#1",
+      "radius": 0.0,
+      "rect": [
+        264.0,
+        1229.0,
+        988.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas e progresso de exemplo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}

@@ -1,0 +1,38 @@
+name: Feature request
+description: Something that would make sync_labs_ui simpler, faster or more useful.
+labels: [enhancement]
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Library and Rune revisions
+      description: Full Git revisions pinned by the app.
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Rust toolchain version
+      description: Output of rustc --version.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: What you were doing
+      description: The situation that made you want this. No secrets, client or project names, or private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: wanted
+    attributes:
+      label: What would have helped
+      description: What you expected, and why it would be better.
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+[package]
+name = "sync_labs_ui_rune"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "sync_labs_ui shell that draws the components with the Rune UI framework."
+keywords = ["ui", "components", "design-system", "gui"]
+categories = ["gui"]
+
+[dependencies]
+rune.workspace = true
+rune-kit = { workspace = true, features = ["markdown"] }
+sync_labs_ui_tokens = { path = "../sync_labs_ui_tokens" }
+sync_labs_ui_core = { path = "../sync_labs_ui_core" }
+
+[dev-dependencies]
+serde_json.workspace = true

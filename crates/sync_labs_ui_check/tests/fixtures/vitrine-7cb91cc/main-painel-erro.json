@@ -1,0 +1,3854 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1280.0,
+          800.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              1280.0,
+              800.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  1280.0,
+                  54.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      12.0,
+                      11.0,
+                      32.0,
+                      32.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "focus"
+                        ],
+                        "bounds": [
+                          12.0,
+                          11.0,
+                          32.0,
+                          32.0
+                        ],
+                        "key": "pn-side",
+                        "name": "Abrir barra lateral",
+                        "role": "button"
+                      }
+                    ],
+                    "key": "pn-bar-leading",
+                    "role": "group"
+                  },
+                  {
+                    "bounds": [
+                      1200.0,
+                      11.0,
+                      68.0,
+                      32.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          1200.0,
+                          11.0,
+                          32.0,
+                          32.0
+                        ],
+                        "key": "pn-buscar",
+                        "name": "Buscar (Ctrl K)",
+                        "role": "button"
+                      },
+                      {
+                        "actions": [
+                          "focus"
+                        ],
+                        "bounds": [
+                          1236.0,
+                          11.0,
+                          32.0,
+                          32.0
+                        ],
+                        "key": "pn-criar",
+                        "name": "Criar tarefa",
+                        "role": "button"
+                      }
+                    ],
+                    "key": "pn-bar-trailing",
+                    "role": "group"
+                  }
+                ],
+                "key": "pn-bar",
+                "name": "Tarefas",
+                "role": "banner"
+              },
+              {
+                "bounds": [
+                  0.0,
+                  70.0,
+                  1280.0,
+                  246.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      16.0,
+                      74.0,
+                      1248.0,
+                      21.0
+                    ],
+                    "name": "Org Alfa",
+                    "role": "label"
+                  },
+                  {
+                    "bounds": [
+                      16.0,
+                      95.0,
+                      1248.0,
+                      29.0
+                    ],
+                    "name": "Tarefas",
+                    "role": "label"
+                  },
+                  {
+                    "bounds": [
+                      28.0,
+                      136.0,
+                      41.5,
+                      16.0
+                    ],
+                    "name": "A fazer",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      16.0,
+                      160.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          283.0,
+                          198.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Ana",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-16",
+                    "name": "ALF-16 · Conferir as cópias diárias",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      16.0,
+                      242.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          283.0,
+                          280.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Bruno",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-19",
+                    "name": "ALF-19 · Atualizar o guia de marca",
+                    "role": "button"
+                  },
+                  {
+                    "bounds": [
+                      343.0,
+                      136.0,
+                      49.5,
+                      16.0
+                    ],
+                    "name": "Fazendo",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      331.0,
+                      160.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          598.0,
+                          198.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Agente Alfa",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-15",
+                    "name": "ALF-15 · Revisar material de lançamento",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      331.0,
+                      242.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          598.0,
+                          280.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Agente Beta",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-17",
+                    "name": "ALF-17 · Preparar a apresentação para a Org Beta",
+                    "role": "button"
+                  },
+                  {
+                    "bounds": [
+                      658.0,
+                      136.0,
+                      45.5,
+                      16.0
+                    ],
+                    "name": "Revisão",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      646.0,
+                      160.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          913.0,
+                          198.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Ana",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-18",
+                    "name": "ALF-18 · Revisão do contrato de suporte",
+                    "role": "button"
+                  },
+                  {
+                    "bounds": [
+                      973.0,
+                      136.0,
+                      34.7,
+                      16.0
+                    ],
+                    "name": "Feitas",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      961.0,
+                      160.0,
+                      303.0,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          1228.0,
+                          198.0,
+                          24.0,
+                          24.0
+                        ],
+                        "name": "Bruno",
+                        "role": "image"
+                      }
+                    ],
+                    "key": "pn-card-ALF-12",
+                    "name": "ALF-12 · Revisão de acessos do time",
+                    "role": "button"
+                  }
+                ],
+                "key": "pn-board",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  0.0,
+                  332.0,
+                  1280.0,
+                  151.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      16.0,
+                      332.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-abrir-cartao",
+                    "name": "Abrir pelo cartão",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      264.0,
+                      332.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-abrir-outro",
+                    "name": "Abrir de outro lugar",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      512.0,
+                      332.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-trocar",
+                    "name": "Trocar de tarefa",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      760.0,
+                      332.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-paleta",
+                    "name": "Abrir a paleta (Ctrl K)",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      1008.0,
+                      332.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-revisao",
+                    "name": "Digitar “revisao”",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      16.0,
+                      377.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-nada",
+                    "name": "Sem resultado",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      264.0,
+                      377.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-chegar",
+                    "name": "Chegar outra",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      512.0,
+                      377.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-tres",
+                    "name": "3 seguidas",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      760.0,
+                      377.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-pessoa",
+                    "name": "Atividade de pessoa",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      1008.0,
+                      377.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-erro1",
+                    "name": "Erro ao mover cartão",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      16.0,
+                      422.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-erro2",
+                    "name": "Agendamento inválido",
+                    "role": "button"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      264.0,
+                      422.0,
+                      240.0,
+                      37.0
+                    ],
+                    "key": "pn-repetir",
+                    "name": "Repetir",
+                    "role": "button"
+                  },
+                  {
+                    "bounds": [
+                      16.0,
+                      467.0,
+                      1248.0,
+                      16.0
+                    ],
+                    "key": "pn-estado",
+                    "name": "",
+                    "role": "label"
+                  }
+                ],
+                "key": "pn-demo",
+                "role": "group"
+              }
+            ],
+            "key": "painel",
+            "role": "group"
+          },
+          {
+            "bounds": [
+              16.0,
+              16.0,
+              1248.0,
+              98.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  475.0,
+                  16.0,
+                  330.0,
+                  98.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      489.0,
+                      28.0,
+                      209.4,
+                      74.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          537.0,
+                          28.0,
+                          161.4,
+                          16.0
+                        ],
+                        "key": "pn-aviso-title",
+                        "name": "Agendamento inválido",
+                        "role": "label"
+                      },
+                      {
+                        "bounds": [
+                          537.0,
+                          46.0,
+                          161.4,
+                          32.0
+                        ],
+                        "key": "pn-aviso-text",
+                        "name": "Rotina Relatório semanal: “61 * * * *” não é um horário válido.",
+                        "role": "label"
+                      },
+                      {
+                        "actions": [
+                          "click",
+                          "focus"
+                        ],
+                        "bounds": [
+                          537.0,
+                          82.0,
+                          90.8,
+                          20.0
+                        ],
+                        "key": "pn-aviso-action",
+                        "name": "Corrigir a rotina",
+                        "role": "button"
+                      }
+                    ],
+                    "key": "pn-aviso-main",
+                    "role": "group"
+                  },
+                  {
+                    "bounds": [
+                      710.4,
+                      28.0,
+                      44.6,
+                      18.0
+                    ],
+                    "key": "pn-aviso-more",
+                    "name": "+1 erro",
+                    "role": "label"
+                  },
+                  {
+                    "actions": [
+                      "click",
+                      "focus"
+                    ],
+                    "bounds": [
+                      767.0,
+                      28.0,
+                      24.0,
+                      24.0
+                    ],
+                    "key": "pn-aviso-close",
+                    "name": "Fechar aviso de erro",
+                    "role": "button"
+                  }
+                ],
+                "key": "pn-aviso",
+                "name": "Agendamento inválido: Rotina Relatório semanal: “61 * * * *” não é um horário válido.",
+                "role": "alert",
+                "states": [
+                  "live-assertive"
+                ]
+              }
+            ],
+            "key": "pn-aviso-layer",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "painel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 24.0,
+      "blur": 0.0,
+      "fill": "#1a1e24eb",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-bar",
+      "label": "Tarefas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        54.0
+      ],
+      "role": "banner",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-bar-leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-side",
+      "label": "Abrir barra lateral",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading/pn-side",
+      "radius": 999.0,
+      "rect": [
+        12.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading/pn-side/#0",
+      "radius": 0.0,
+      "rect": [
+        18.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-bar-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-title",
+      "radius": 0.0,
+      "rect": [
+        598.73,
+        16.5,
+        46.53,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-bar-trailing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing",
+      "radius": 0.0,
+      "rect": [
+        1200.0,
+        11.0,
+        68.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-buscar",
+      "label": "Buscar (Ctrl K)",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-buscar",
+      "radius": 999.0,
+      "rect": [
+        1200.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-buscar/#0",
+      "radius": 0.0,
+      "rect": [
+        1206.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-criar",
+      "label": "Criar tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-criar",
+      "radius": 999.0,
+      "rect": [
+        1236.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 12.0,
+          "color": "#2f6bdb59",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-criar/#0",
+      "radius": 0.0,
+      "rect": [
+        1242.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-board",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        70.0,
+        1280.0,
+        246.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        74.0,
+        1248.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        74.0,
+        1248.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        95.0,
+        1248.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        1248.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        303.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        16.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        136.0,
+        41.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-16",
+      "label": "ALF-16 · Conferir as cópias diárias",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16",
+      "radius": 14.0,
+      "rect": [
+        16.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Conferir as cópias diárias",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        202.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-16",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        68.45,
+        210.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Ana",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        283.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        290.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-19",
+      "label": "ALF-19 · Atualizar o guia de marca",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19",
+      "radius": 14.0,
+      "rect": [
+        16.0,
+        242.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        254.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Atualizar o guia de marca",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        280.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        284.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-19",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        68.45,
+        292.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#4d49d3ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Bruno",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        283.0,
+        280.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        291.03,
+        280.0,
+        7.95,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "B",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        331.0,
+        136.0,
+        303.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        331.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f5a742ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        331.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        136.0,
+        49.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Fazendo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-15",
+      "label": "ALF-15 · Revisar material de lançamento",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15",
+      "radius": 14.0,
+      "rect": [
+        331.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisar material de lançamento",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        202.0,
+        40.14,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-15",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        383.14,
+        210.0,
+        214.86,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Agente Alfa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        598.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        605.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-17",
+      "label": "ALF-17 · Preparar a apresentação para a Org Beta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17",
+      "radius": 14.0,
+      "rect": [
+        331.0,
+        242.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        254.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Preparar a apresentação para a Org Beta",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        280.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        284.0,
+        39.75,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-17",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        382.75,
+        292.0,
+        215.25,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Agente Beta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        598.0,
+        280.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        605.52,
+        280.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        646.0,
+        136.0,
+        303.0,
+        98.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        646.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#c9a2ffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        646.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        136.0,
+        45.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-18",
+      "label": "ALF-18 · Revisão do contrato de suporte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18",
+      "radius": 14.0,
+      "rect": [
+        646.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#0",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão do contrato de suporte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        202.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-18",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        698.45,
+        210.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Ana",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        913.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        920.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3",
+      "radius": 0.0,
+      "rect": [
+        961.0,
+        136.0,
+        303.0,
+        98.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0",
+      "radius": 0.0,
+      "rect": [
+        961.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#45cf7fff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        961.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        136.0,
+        34.69,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Feitas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-card-ALF-12",
+      "label": "ALF-12 · Revisão de acessos do time",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12",
+      "radius": 14.0,
+      "rect": [
+        961.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#0",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão de acessos do time",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        202.0,
+        40.3,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        1013.3,
+        210.0,
+        214.7,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#4d49d3ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Bruno",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        1228.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        1236.03,
+        198.0,
+        7.95,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "B",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-demo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        332.0,
+        1280.0,
+        151.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        332.0,
+        1248.0,
+        127.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-abrir-cartao",
+      "label": "Abrir pelo cartão",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-cartao",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-cartao/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        340.0,
+        109.73,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir pelo cartão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-abrir-outro",
+      "label": "Abrir de outro lugar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-outro",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-outro/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        340.0,
+        127.33,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir de outro lugar",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-trocar",
+      "label": "Trocar de tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-trocar",
+      "radius": 10.0,
+      "rect": [
+        512.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-trocar/#0",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        340.0,
+        104.81,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Trocar de tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta",
+      "label": "Abrir a paleta (Ctrl K)",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-paleta",
+      "radius": 10.0,
+      "rect": [
+        760.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-paleta/#0",
+      "radius": 0.0,
+      "rect": [
+        768.0,
+        340.0,
+        138.02,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir a paleta (Ctrl K)",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-revisao",
+      "label": "Digitar “revisao”",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-revisao",
+      "radius": 10.0,
+      "rect": [
+        1008.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-revisao/#0",
+      "radius": 0.0,
+      "rect": [
+        1016.0,
+        340.0,
+        105.66,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Digitar “revisao”",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-nada",
+      "label": "Sem resultado",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-nada",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-nada/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        385.0,
+        94.25,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sem resultado",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-chegar",
+      "label": "Chegar outra",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-chegar",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-chegar/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        385.0,
+        85.75,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chegar outra",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-tres",
+      "label": "3 seguidas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-tres",
+      "radius": 10.0,
+      "rect": [
+        512.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-tres/#0",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        385.0,
+        71.42,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3 seguidas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-pessoa",
+      "label": "Atividade de pessoa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-pessoa",
+      "radius": 10.0,
+      "rect": [
+        760.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-pessoa/#0",
+      "radius": 0.0,
+      "rect": [
+        768.0,
+        385.0,
+        132.78,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Atividade de pessoa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-erro1",
+      "label": "Erro ao mover cartão",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro1",
+      "radius": 10.0,
+      "rect": [
+        1008.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro1/#0",
+      "radius": 0.0,
+      "rect": [
+        1016.0,
+        385.0,
+        137.61,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Erro ao mover cartão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-erro2",
+      "label": "Agendamento inválido",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro2",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        422.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro2/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        430.0,
+        145.86,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Agendamento inválido",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-repetir",
+      "label": "Repetir",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-repetir",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        422.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-repetir/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        430.0,
+        46.39,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Repetir",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-estado",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/pn-estado",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        467.0,
+        1248.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-layer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        16.0,
+        1248.0,
+        98.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 30.0,
+      "blur": 0.0,
+      "fill": "#1e232ad6",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso",
+      "label": "Agendamento inválido: Rotina Relatório semanal: “61 * * * *” não é um horário válido.",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso",
+      "radius": 18.0,
+      "rect": [
+        475.0,
+        16.0,
+        330.0,
+        98.0
+      ],
+      "role": "alert",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 44.0,
+          "color": "#00000033",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 16.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff17",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-main",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main",
+      "radius": 0.0,
+      "rect": [
+        489.0,
+        28.0,
+        209.38,
+        74.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ff7a6eff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#0",
+      "radius": 999.0,
+      "rect": [
+        489.0,
+        47.0,
+        36.0,
+        36.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        504.42,
+        54.0,
+        5.16,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "!",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#1",
+      "radius": 0.0,
+      "rect": [
+        537.0,
+        28.0,
+        161.38,
+        74.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ff8075ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#1/pn-aviso-title",
+      "radius": 0.0,
+      "rect": [
+        537.0,
+        28.0,
+        161.38,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Agendamento inválido",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-text",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#1/pn-aviso-text",
+      "radius": 0.0,
+      "rect": [
+        537.0,
+        46.0,
+        161.38,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rotina Relatório semanal: “61 * * * *” não é um horário válido.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-action",
+      "label": "Corrigir a rotina",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#1/pn-aviso-action",
+      "radius": 0.0,
+      "rect": [
+        537.0,
+        82.0,
+        90.78,
+        20.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#8ab4ffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-main/#1/pn-aviso-action/#0",
+      "radius": 0.0,
+      "rect": [
+        537.0,
+        84.0,
+        90.78,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Corrigir a rotina",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#ff7a6eff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-more",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-more",
+      "radius": 999.0,
+      "rect": [
+        710.38,
+        28.0,
+        44.63,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "+1 erro",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pn-aviso-close",
+      "label": "Fechar aviso de erro",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-close",
+      "radius": 999.0,
+      "rect": [
+        767.0,
+        28.0,
+        24.0,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-aviso-layer/pn-aviso/pn-aviso-close/#0",
+      "radius": 0.0,
+      "rect": [
+        773.0,
+        34.0,
+        12.0,
+        12.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}

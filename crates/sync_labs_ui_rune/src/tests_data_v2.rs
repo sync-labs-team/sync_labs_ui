@@ -1,0 +1,642 @@
+use super::*;
+use crate::testing::Harness;
+
+fn theme(cx: &Ctx) -> Theme {
+    Theme::new(cx.system_dark, Accent::Blue)
+}
+#[test]
+fn v2_39_table_sort_select_and_independent_settings() {
+    let mut h = Harness::new(
+        (String::new(), String::new()),
+        |_, cx| {
+            let cols = [
+                Column::new("name", "Nome").mandatory(true),
+                Column::new("qty", "Qtd").align(CellAlign::End),
+            ];
+            let rows = [
+                Row::new("a", vec!["Zero".into(), "0".into()]),
+                Row::new("b", vec!["B".into(), "12".into()]),
+            ];
+            let t = theme(cx);
+            col()
+                .child(
+                    DataTable::new("table", &cols, &rows)
+                        .selected(&["b".to_owned()])
+                        .on_sort(|s: &mut (String, String), id, _, _| s.0 = id)
+                        .on_select(|s: &mut (String, String), id, _| s.1 = id)
+                        .build(&t),
+                )
+                .child(
+                    DataTable::new("empty", &cols, &[])
+                        .state(TableState::Loading)
+                        .build(&t),
+                )
+        },
+        (480., 600.),
+        false,
+    );
+    h.press("table-head-name");
+    assert_eq!(h.state().0, "name");
+    h.press("table-row-b");
+    assert_eq!(h.state().1, "b");
+    assert_eq!(h.find("table-cell-a-qty").unwrap().text, "0");
+    assert!(h.find("empty-row-a").is_none());
+    assert!(h.a11y("empty-state").is_some());
+}
+#[test]
+fn v2_40_board_move_by_keyboard() {
+    let mut h = Harness::new(
+        String::new(),
+        |_, cx| {
+            Board::new(
+                "board",
+                vec![
+                    BoardColumn::new("a", "A", vec![BoardCard::new("x", "X", text("Item"))]),
+                    BoardColumn::new("b", "B", vec![]),
+                ],
+            )
+            .on_move(|s: &mut String, id, column, _, _| *s = format!("{id}:{column}"))
+            .build(&theme(cx))
+        },
+        (560., 500.),
+        false,
+    );
+    h.press("board-move-x-b");
+    assert_eq!(h.state(), "x:b");
+}
+#[test]
+fn v2_41_grouped_list_order_and_action() {
+    let mut h = Harness::new(
+        String::new(),
+        |_, cx| {
+            GroupedCardList::new(
+                "list",
+                vec![
+                    Group::new(
+                        "a",
+                        "Alpha",
+                        vec![CardListItem::new("x", "X", text("First"))],
+                    ),
+                    Group::new("b", "Beta", vec![]),
+                ],
+            )
+            .on_pick(|s: &mut String, id, _| *s = id)
+            .build(&theme(cx))
+        },
+        (360., 500.),
+        false,
+    );
+    h.press("list-item-x");
+    assert_eq!(h.state(), "x");
+    assert!(h.find("list-empty-b").is_some());
+}
+#[test]
+fn v2_42_43_zero_missing_and_freshness() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            col()
+                .child(
+                    Stat::new("stat", "Itens", "0")
+                        .freshness(Freshness::Stale)
+                        .build(&t),
+                )
+                .child(Stat::new("missing", "Itens", "0").missing().build(&t))
+                .child(
+                    StatusPill::new("status", "Fonte", StatusKind::Neutral)
+                        .freshness(Freshness::Missing)
+                        .value(None)
+                        .origin("DEMO", "09:41")
+                        .build(&t),
+                )
+        },
+        (400., 500.),
+        false,
+    );
+    assert_eq!(h.find("stat-value").unwrap().text, "0");
+    assert_ne!(h.find("missing-value").unwrap().text, "0");
+    assert!(
+        h.a11y("status").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Ausente")
+    );
+}
+#[test]
+fn v2_44_chip_independent_actions() {
+    let mut h = Harness::new(
+        (false, 0u32),
+        |s, cx| {
+            Chip::new("chip", "Filter")
+                .selected(s.0)
+                .on_toggle(|s: &mut (bool, u32), v, _| s.0 = v)
+                .on_remove(|s: &mut (bool, u32), _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (360., 160.),
+        false,
+    );
+    h.press("chip-toggle");
+    assert!(h.state().0);
+    h.press("chip-remove");
+    assert_eq!(h.state().1, 1);
+}
+#[test]
+fn v2_45_timeline_order_and_empty() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            col()
+                .child(
+                    Timeline::new(
+                        "times",
+                        &[
+                            TimelineItem::new("b", "B", "10:00"),
+                            TimelineItem::new("a", "A", "09:00"),
+                        ],
+                    )
+                    .build(&t),
+                )
+                .child(Timeline::new("empty-time", &[]).build(&t))
+        },
+        (360., 500.),
+        false,
+    );
+    assert!(h.find("times-b").unwrap().rect.y < h.find("times-a").unwrap().rect.y);
+    assert!(h.find("empty-time-empty").is_some());
+}
+#[test]
+fn v2_46_graph_zoom_and_pick() {
+    let mut h = Harness::new(
+        (Viewport::default(), String::new()),
+        |s, cx| {
+            GraphView::new(
+                "graph",
+                &[
+                    GraphNode::new("a", "A", 60., 60.),
+                    GraphNode::new("b", "B", 180., 100.),
+                ],
+                &[GraphEdge::new("a", "b")],
+            )
+            .viewport(s.0)
+            .on_viewport(|s: &mut (Viewport, String), v, _| s.0 = v)
+            .on_pick(|s: &mut (Viewport, String), id, _| s.1 = id)
+            .build(&theme(cx))
+        },
+        (360., 600.),
+        false,
+    );
+    h.press("graph-plus");
+    assert!(h.state().0.zoom > 1.);
+    h.press("graph-list-a");
+    assert_eq!(h.state().1, "a");
+    h.press("graph-reset");
+    assert_eq!(h.state().0, Viewport::default());
+}
+#[test]
+fn v2_47_52_avatar_group_and_divider() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            col()
+                .child(
+                    AvatarGroup::new(
+                        "avatars",
+                        &[
+                            AvatarMember::new("a", "Ana", AvatarKind::Person),
+                            AvatarMember::new("b", "Bia", AvatarKind::Person),
+                        ],
+                    )
+                    .max_visible(1)
+                    .build(&t),
+                )
+                .child(
+                    Divider::new("line", DividerOrientation::Horizontal)
+                        .semantic(true)
+                        .build(&t),
+                )
+        },
+        (360., 160.),
+        false,
+    );
+    assert_eq!(h.find("avatars-more").unwrap().text, "+1");
+    assert!(
+        h.a11y("avatars").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Bia")
+    );
+    let separator = h.a11y("line").unwrap();
+    assert_eq!(separator["role"], "group");
+    assert_eq!(separator["roleDescription"], "separator");
+    assert_eq!(separator["name"], "Separador");
+    assert!(!h.find("line").unwrap().focused);
+    assert!(
+        !separator["actions"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|x| x == "click" || x == "focus"))
+    );
+}
+#[test]
+fn v2_39_presentation_preview_is_scoped_to_instance() {
+    let mut h = Harness::new(
+        TablePresentation::default(),
+        |s, cx| {
+            let cols = [
+                Column::new("name", "Nome").mandatory(true),
+                Column::new("qty", "Qtd").align(CellAlign::End),
+            ];
+            let rows = [Row::new("x", vec!["Item".into(), "0".into()])];
+            let t = theme(cx);
+            col()
+                .child(DataTable::new("independent", &cols, &rows).build(&t))
+                .child(
+                    DataTable::new("editable", &cols, &rows)
+                        .presentation(s)
+                        .presentation_controls(true)
+                        .on_presentation(|s: &mut TablePresentation, e, _| {
+                            let specs = [
+                                ColumnSpec::new("name").mandatory(true),
+                                ColumnSpec::new("qty").align(CellAlign::End),
+                            ];
+                            if let Ok(p) = s.clone().edited(e, &specs) {
+                                *s = p;
+                            }
+                        })
+                        .build(&t),
+                )
+        },
+        (900., 800.),
+        false,
+    );
+    h.press("editable-pref-scale-150");
+    assert_eq!(h.state().scale_pct, 150);
+    assert_eq!(h.find("editable-cell-x-qty").unwrap().text, "0");
+    let first = h
+        .inspect("independent-cell-x-qty")
+        .unwrap()
+        .text_style
+        .unwrap()
+        .size;
+    let second = h
+        .inspect("editable-cell-x-qty")
+        .unwrap()
+        .text_style
+        .unwrap()
+        .size;
+    assert!((second - first * 1.5).abs() < 0.1);
+    assert!(!h.state().columns.is_empty() && h.state().columns[0].visible);
+}
+#[derive(Default)]
+struct DragBoardTest {
+    interaction: BoardInteraction,
+    moves: Vec<(String, String, usize)>,
+}
+fn drag_board_view(s: &DragBoardTest, cx: &Ctx) -> Node {
+    let t = theme(cx);
+    let mut layer = Vec::new();
+    let board = Board::new(
+        "drag-board",
+        vec![
+            BoardColumn::new("a", "A", vec![BoardCard::new("x", "X", text("Item"))]),
+            BoardColumn::new("b", "B", vec![]),
+        ],
+    )
+    .interaction(&s.interaction, |s: &mut DragBoardTest| &mut s.interaction)
+    .on_move(|s: &mut DragBoardTest, id, dest, index, _| s.moves.push((id, dest, index)))
+    .reduced_motion(true)
+    .build_in(&t, &mut layer);
+    root(col().pad(24.).child(text("Offset")).child(board), layer)
+}
+#[test]
+fn v2_40_drag_preview_uses_window_layer_cancels_and_moves() {
+    let mut h = Harness::app(
+        DragBoardTest::default(),
+        drag_board_view,
+        (600., 500.),
+        false,
+    );
+    h.reduced_motion(true);
+    h.frame(0.);
+    let card = h.find("drag-board-card-x").unwrap().rect;
+    let dest = h.find("drag-board-column-b").unwrap().rect;
+    let start = (card.x + 12., card.y + 12.);
+    let target = (dest.x + 20., dest.y + 80.);
+    h.pointer_down(start.0, start.1);
+    h.pointer_move(target.0, target.1);
+    h.frame(0.);
+    let preview = h.find("drag-board-drag-preview").unwrap();
+    assert!((preview.rect.x - (target.0 - 12.)).abs() < 2.);
+    assert!((preview.rect.y - (target.1 - 12.)).abs() < 2.);
+    let ghost = h.find("drag-board-card-x").unwrap();
+    assert!(ghost.opacity < 0.5, "lifted card must dim: {ghost:?}");
+    assert!(h.find("drag-board-zone-b-slot").is_some());
+    h.key(crate::testing::Key::Escape);
+    h.frame(0.);
+    h.pointer_up(target.0, target.1);
+    h.frame(0.);
+    assert!(h.state().moves.is_empty());
+    assert!(h.find("drag-board-drag-preview").is_none());
+    h.pointer_down(start.0, start.1);
+    h.pointer_move(590., 480.);
+    h.frame(0.);
+    h.pointer_up(590., 480.);
+    h.frame(0.);
+    assert!(h.state().moves.is_empty());
+    h.pointer_down(start.0, start.1);
+    h.pointer_move(target.0, target.1);
+    h.frame(0.);
+    h.pointer_up(target.0, target.1);
+    h.frame(0.);
+    assert_eq!(h.state().moves, [("x".to_owned(), "b".to_owned(), 0)]);
+}
+
+#[test]
+fn v2_40_board_slot_keeps_card_height_option_1() {
+    let mut h = Harness::app(
+        DragBoardTest::default(),
+        drag_board_view,
+        (600., 500.),
+        false,
+    );
+    h.reduced_motion(true);
+    h.frame(0.);
+    let card = h.find("drag-board-card-x").unwrap().rect;
+    let dest = h.find("drag-board-column-b").unwrap().rect;
+    h.pointer_down(card.x + 12., card.y + 12.);
+    h.pointer_move(dest.x + 20., dest.y + 80.);
+    h.frame(0.);
+    let slot = h.find("drag-board-zone-b-slot").expect("slot opens").rect;
+    assert!(
+        (slot.h - card.h).abs() < 1.,
+        "board (option 1) slot keeps the card height: {} vs {}",
+        slot.h,
+        card.h
+    );
+    let info = h.inspect("drag-board-zone-b-slot").unwrap();
+    let q = Theme::new(false, Accent::Blue).tone();
+    assert_eq!(info.fill, crate::theme::colour(q.fill2));
+    assert_eq!(info.radius, sync_labs_ui_tokens::RADIUS.card);
+}
+#[test]
+fn v2_39_table_aria_indices_visible_and_preference_state() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let cols = [
+                Column::new("a", "Name"),
+                Column::new("b", "Hidden"),
+                Column::new("c", "Quantity"),
+            ];
+            let p = TablePresentation {
+                columns: vec![ColumnView {
+                    id: "b".into(),
+                    visible: false,
+                    width: 120.,
+                    align: CellAlign::Start,
+                }],
+                ..TablePresentation::default()
+            };
+            DataTable::new(
+                "indexed",
+                &cols,
+                &[Row::new(
+                    "x",
+                    vec!["Item".into(), "Hidden".into(), "0".into()],
+                )],
+            )
+            .presentation(&p)
+            .presentation_controls(true)
+            .on_presentation(|_: &mut (), _, _| {})
+            .build(&theme(cx))
+        },
+        (900., 700.),
+        false,
+    );
+    assert_eq!(h.a11y("indexed-table").unwrap()["rowCount"], 2);
+    assert_eq!(h.a11y("indexed-table").unwrap()["columnCount"], 2);
+    assert_eq!(h.a11y("indexed-header").unwrap()["rowIndex"], 1);
+    assert_eq!(h.a11y("indexed-row-x").unwrap()["rowIndex"], 2);
+    assert_eq!(h.a11y("indexed-cell-x-c").unwrap()["columnIndex"], 2);
+    assert!(
+        h.find("indexed-pref-wide-c")
+            .unwrap()
+            .label
+            .contains("Quantity")
+    );
+    assert!(
+        h.a11y("indexed-pref-scale-100").unwrap()["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "checked")
+    );
+}
+#[test]
+fn v2_45_timeline_selected_survives_empty_rerender() {
+    let mut h = Harness::new(
+        (false, String::new()),
+        |s, cx| {
+            let items = [TimelineItem::new("a", "A", "09:00")];
+            Timeline::new("selected-time", if s.0 { &[] } else { &items })
+                .selected(Some(&s.1))
+                .on_pick(|s: &mut (bool, String), id, _| s.1 = id)
+                .build(&theme(cx))
+        },
+        (360., 300.),
+        false,
+    );
+    h.press("selected-time-a");
+    assert_eq!(h.state().1, "a");
+    h.update(|s, _| s.0 = true);
+    h.frame(0.);
+    assert!(h.find("selected-time-a").is_none());
+    h.update(|s, _| s.0 = false);
+    h.frame(0.);
+    assert_eq!(h.a11y("selected-time-a").unwrap()["value"], "Selecionado");
+}
+#[test]
+fn v2_46_invalid_geometry_preserves_textual_topology() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            GraphView::<()>::new(
+                "topology",
+                &[
+                    GraphNode::new("a", "A", 60., 60.),
+                    GraphNode::new("b", "B", f32::NAN, 40.),
+                ],
+                &[GraphEdge::new("a", "b")],
+            )
+            .build(&theme(cx))
+        },
+        (360., 500.),
+        false,
+    );
+    assert!(h.find("topology-node-b").is_none());
+    assert!(h.find("topology-list-b").is_some());
+    assert!(h.find("topology-edges").unwrap().text.contains("A – B"));
+    assert!(h.find("topology-viewport").unwrap().text.contains("Pan"));
+}
+#[test]
+fn v2_43_long_source_zero_and_avatar_stack_narrow() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            let members: Vec<_> = (0..20)
+                .map(|i| {
+                    AvatarMember::new(i.to_string(), format!("Member {i}"), AvatarKind::Person)
+                })
+                .collect();
+            col()
+                .w_full()
+                .child(
+                    StatusPill::new("long-pill", "Fonte", StatusKind::Warn)
+                        .freshness(Freshness::Stale)
+                        .value(Some("0"))
+                        .origin("Origem fictícia longa com muitas palavras", "09:41")
+                        .build(&t),
+                )
+                .child(
+                    StatusPill::new("missing-pill", "Ausente", StatusKind::Neutral)
+                        .freshness(Freshness::Missing)
+                        .value(None)
+                        .build(&t),
+                )
+                .child(
+                    AvatarGroup::new("many-avatars", &members)
+                        .max_visible(20)
+                        .build(&t),
+                )
+        },
+        (200., 400.),
+        false,
+    );
+    let node = h.find("long-pill").unwrap().rect;
+    assert!(node.x + node.w <= 200.5);
+    let pill = h.find("long-pill-chip").unwrap().rect;
+    assert!(pill.x + pill.w <= 200.5);
+    let val = h.a11y("long-pill").unwrap()["value"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(val.contains("Atrasado") && val.contains("0") && val.contains("Origem"));
+    assert!(
+        h.a11y("missing-pill").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Ausente")
+    );
+    let stack = h.find("many-avatars-stack").unwrap().rect;
+    assert!(stack.x + stack.w <= 200.5);
+}
+#[test]
+fn v2_41_actionable_card_has_single_focus_and_long_label() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            let content = col()
+                .child(text("Um título comprido para uma área estreita").wrap())
+                .child(
+                    Button::row("nested", "Não deve ser ação de um cartão acionável")
+                        .on_press(|_: &mut (), _| {})
+                        .build(&t),
+                );
+            GroupedCardList::new(
+                "cards",
+                vec![Group::new(
+                    "group",
+                    "Grupo",
+                    vec![CardListItem::new(
+                        "x",
+                        "Um título comprido para uma área estreita",
+                        content,
+                    )],
+                )],
+            )
+            .selected(Some("x"))
+            .on_pick(|_: &mut (), _, _| {})
+            .build(&t)
+        },
+        (220., 350.),
+        false,
+    );
+    assert_eq!(h.a11y("cards-item-x").unwrap()["value"], "Selecionado");
+    assert!(h.a11y("nested").is_none());
+    let r = h.find("cards-item-x").unwrap().rect;
+    assert!(r.x + r.w <= 220.5);
+}
+#[test]
+fn v2_41_card_description_preserves_detail_without_nested_action() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            GroupedCardList::new(
+                "described",
+                vec![Group::new(
+                    "g",
+                    "Group",
+                    vec![
+                        CardListItem::new(
+                            "a",
+                            "Title",
+                            col().child(text("Meaningful detail")).child(
+                                Button::row("nested-action", "Nested")
+                                    .on_press(|_: &mut (), _| {})
+                                    .build(&t),
+                            ),
+                        )
+                        .description("Meaningful detail"),
+                    ],
+                )],
+            )
+            .on_pick(|_: &mut (), _, _| {})
+            .build(&t)
+        },
+        (360., 400.),
+        false,
+    );
+    let node = h.a11y("described-item-a").unwrap();
+    assert_eq!(node["name"], "Title");
+    assert_eq!(node["description"], "Meaningful detail");
+    assert!(h.a11y("nested-action").is_none());
+}
+#[test]
+fn v2_43_unbroken_values_and_source_wrap_without_losing_text() {
+    let digits = "1234567890".repeat(24);
+    let source = "SOURCE".repeat(58);
+    let h = Harness::new(
+        (digits.clone(), source.clone()),
+        |s, cx| {
+            let t = theme(cx);
+            col().w_full().child(
+                StatusPill::new("unbroken", "Long", StatusKind::Neutral)
+                    .value(Some(&s.0))
+                    .origin(&s.1, "09:41")
+                    .build(&t),
+            )
+        },
+        (160., 800.),
+        false,
+    );
+    for id in [
+        "unbroken",
+        "unbroken-chip",
+        "unbroken-value",
+        "unbroken-source",
+    ] {
+        let r = h.find(id).unwrap().rect;
+        assert!(r.x >= 0. && r.x + r.w <= 160.5, "{id}: {r:?}");
+    }
+    let speech = h.a11y("unbroken").unwrap()["value"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(speech.contains(&digits) && speech.contains(&source));
+}

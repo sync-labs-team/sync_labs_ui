@@ -1,0 +1,1144 @@
+//! Candidate charts use a responsive view box plus visible, keyed textual observations.
+use crate::button::{act, ring};
+use crate::theme::{colour, text_style};
+use crate::{Accent, Node, Theme, Tx};
+use rune as r;
+use std::rc::Rc;
+pub use sync_labs_ui_core::chart::{ChartPoint, ChartSeries};
+use sync_labs_ui_core::chart::{
+    HeatDomain, Scale, Total, cell, fraction, line_position, line_runs, nonnegative_total, shares,
+};
+use sync_labs_ui_tokens as tok;
+
+const W: f32 = 320.;
+const H: f32 = 160.;
+const PAD: f32 = 8.;
+fn paint(t: &Theme, i: usize) -> r::Color {
+    colour(
+        t.with_accent(Accent::ALL[i % Accent::ALL.len()])
+            .tone()
+            .accent,
+    )
+}
+fn say(value: Option<f64>) -> String {
+    value
+        .filter(|v| v.is_finite())
+        .map(|v| {
+            let plain = v.to_string();
+            if plain.len() > 20 {
+                format!("{v:e}")
+            } else {
+                plain
+            }
+        })
+        .unwrap_or_else(|| "Sem dado".into())
+}
+fn percent(value: Option<f64>) -> String {
+    value
+        .filter(|v| v.is_finite() && (*v * 100.).is_finite())
+        .map(|v| format!("{:.1}%", v * 100.).replace(".0%", "%"))
+        .unwrap_or_else(|| "\u{2014}".into())
+}
+fn heading(label: &str, t: &Theme) -> r::El {
+    r::text(label)
+        .role("heading")
+        .font(text_style(tok::TYPE.section))
+        .color(colour(t.tone().text))
+        .wrap_anywhere()
+        .min_w(0.)
+        .shrink()
+}
+fn frame(key: &str, label: &str, t: &Theme) -> r::El {
+    r::col()
+        .key(key.to_owned())
+        .role("group")
+        .label(label.to_owned())
+        .w_full()
+        .gap(tok::SPACE.s)
+        .padding(tok::SPACE.m)
+        .radius(tok::RADIUS.card)
+        .border(1., colour(t.tone().sep))
+        .fill(colour(t.tone().card))
+        .child(heading(label, t))
+}
+fn compact_frame(key: &str, label: &str, t: &Theme) -> r::El {
+    // .chart-wrap{border-radius:5px} (line-area-chart-2.html, funnel-chart-2.html, sparkline-2.html):
+    // nearest token radius.check, 1 px off.
+    frame(key, label, t).radius(tok::RADIUS.check)
+}
+fn empty(key: &str, t: &Theme) -> r::El {
+    r::text("Sem dados v\u{e1}lidos")
+        .key(format!("{key}-empty"))
+        .role("status")
+        .color(colour(t.tone().text2))
+        .wrap_anywhere()
+        .min_w(0.)
+        .shrink()
+}
+fn plot(key: &str, shape: r::Shape, height: f32) -> r::El {
+    r::canvas(shape.view_box(W, H))
+        .key(format!("{key}-plot"))
+        .w_full()
+        .h(height)
+        .a11y_hidden()
+}
+fn plot_with_mark(key: &str, shape: r::Shape, mark: Option<r::Shape>, height: f32) -> r::El {
+    let mut root = r::el()
+        .key(format!("{key}-plot-frame"))
+        .w_full()
+        .h(height)
+        .shrink()
+        .min_w(0.)
+        .child(plot(key, shape, height));
+    if let Some(mark) = mark {
+        root = root.child(
+            r::canvas(mark.view_box(W, H))
+                .key(format!("{key}-selected-mark"))
+                .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                .a11y_hidden(),
+        );
+    }
+    root
+}
+fn grid_shape(t: &Theme, vertical: bool) -> r::Shape {
+    let mut shape = r::Shape::new();
+    for p in [0., 0.5, 1.] {
+        shape = if vertical {
+            let y = xy([0., p])[1];
+            shape.stroke([[PAD, y], [W - PAD, y]], 1., colour(t.tone().sep))
+        } else {
+            let x = xy([p, 0.])[0];
+            shape.stroke([[x, PAD], [x, H - PAD]], 1., colour(t.tone().sep))
+        };
+    }
+    shape
+}
+fn axis_text(label: impl Into<String>, t: &Theme) -> r::El {
+    r::text(label)
+        .font(text_style(tok::TYPE.caption))
+        .color(colour(t.tone().text2))
+        .wrap_anywhere()
+        .min_w(0.)
+        .shrink()
+}
+fn chart_legend(key: &str, series: &[ChartSeries], t: &Theme) -> r::El {
+    r::row()
+        .key(format!("{key}-legend"))
+        .role("group")
+        .label("Séries")
+        .w_full()
+        .flex_wrap()
+        .gap(tok::SPACE.s)
+        .children(series.iter().enumerate().map(|(i, s)| {
+            r::row()
+                .shrink()
+                .min_w(0.)
+                .gap(tok::SPACE.xs)
+                .center_y()
+                .child(
+                    r::el()
+                        .size(10., 10.)
+                        .radius(3.)
+                        .fill(paint(t, i))
+                        .a11y_hidden(),
+                )
+                .child(axis_text(s.label.clone(), t))
+        }))
+}
+type Pick<E> = Rc<dyn Fn(E, usize, usize) -> E>;
+
+/// Line categories use the very same padded view-box fractions as their plotted points.
+/// Endpoint labels wrap inward; interior labels are centered on their observation.
+fn vertical_categories(key: &str, categories: Vec<String>, line: bool, t: &Theme) -> r::El {
+    let slots = categories.len();
+    let pad = PAD / W;
+    let width = 1. - 2. * pad;
+    let step = if line && slots > 1 {
+        line_position(1, slots) * width
+    } else {
+        width / slots.max(1) as f32
+    };
+    r::row()
+        .key(format!("{key}-categories"))
+        .role("group")
+        .label("Categorias")
+        .w_full()
+        .child(r::el().w_frac(pad).a11y_hidden())
+        .children(categories.into_iter().enumerate().map(|(i, v)| {
+            let (span, align) = if !line || slots <= 1 {
+                (step, r::Align::Center)
+            } else if i == 0 {
+                (step / 2., r::Align::Start)
+            } else if i == slots - 1 {
+                (step / 2., r::Align::End)
+            } else {
+                (step, r::Align::Center)
+            };
+            axis_text(v, t)
+                .key(format!("{key}-category-{i}"))
+                .w_frac(span)
+                .align(align)
+        }))
+        .child(r::el().w_frac(pad).a11y_hidden())
+}
+fn chart_axes(
+    key: &str,
+    series: &[ChartSeries],
+    scale: Scale,
+    plot: r::El,
+    vertical: bool,
+    line: bool,
+    t: &Theme,
+) -> r::El {
+    let slots = series
+        .iter()
+        .map(|s| s.points.len())
+        .max()
+        .unwrap_or(0)
+        .max(1);
+    let categories: Vec<_> = (0..slots)
+        .map(|i| {
+            let mut labels = Vec::new();
+            for s in series {
+                if let Some(p) = s.points.get(i)
+                    && !labels.contains(&p.label)
+                {
+                    labels.push(p.label.clone());
+                }
+            }
+            labels.join(" / ")
+        })
+        .collect();
+    let [min, mid, max] = scale.ticks();
+    let mut root = r::col()
+        .w_full()
+        .gap(tok::SPACE.xs)
+        .child(chart_legend(key, series, t));
+    if vertical {
+        let ticks = r::col()
+            .key(format!("{key}-axis-values"))
+            .label("Valores do eixo")
+            .role("group")
+            .w(72.)
+            .h(H)
+            .justify_between()
+            .children(
+                [max, mid, min]
+                    .into_iter()
+                    .map(|v| axis_text(say(Some(v)), t)),
+            );
+        root = root.child(
+            r::row().w_full().gap(tok::SPACE.xs).child(ticks).child(
+                r::col()
+                    .grow(1.)
+                    .shrink()
+                    .min_w(0.)
+                    .gap(tok::SPACE.xs)
+                    .child(plot)
+                    .child(vertical_categories(key, categories, line, t)),
+            ),
+        );
+    } else {
+        let cats = r::col()
+            .key(format!("{key}-categories"))
+            .role("group")
+            .label("Categorias")
+            .w(72.)
+            .h(H)
+            .children(
+                categories
+                    .into_iter()
+                    .map(|v| axis_text(v, t).h(H / slots as f32)),
+            );
+        root = root.child(
+            r::row()
+                .w_full()
+                .gap(tok::SPACE.xs)
+                .child(cats)
+                .child(plot.grow(1.).shrink().min_w(0.)),
+        );
+        root = root.child(
+            r::row()
+                .key(format!("{key}-axis-values"))
+                .role("group")
+                .label("Valores do eixo")
+                .w_full()
+                .pl(76.)
+                .justify_between()
+                .children(
+                    [min, mid, max]
+                        .into_iter()
+                        .map(|v| axis_text(say(Some(v)), t)),
+                ),
+        );
+    }
+    root
+}
+fn selected_bar(x0: f32, y0: f32, x1: f32, y1: f32, t: &Theme) -> r::Shape {
+    let (x0, x1) = if (x1 - x0).abs() < 2. {
+        (x0 - 1.5, x1 + 1.5)
+    } else {
+        (x0, x1)
+    };
+    let (y0, y1) = if (y1 - y0).abs() < 2. {
+        (y0 - 1.5, y1 + 1.5)
+    } else {
+        (y0, y1)
+    };
+    r::Shape::new().stroke_with(
+        vec![[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
+        true,
+        2.5,
+        r::LineCap::Round,
+        colour(t.tone().text),
+    )
+}
+fn line_mark(
+    series: &[ChartSeries],
+    scale: Scale,
+    selected: Option<(usize, usize)>,
+    t: &Theme,
+) -> Option<r::Shape> {
+    let (s, i) = selected?;
+    let value = series.get(s)?.points.get(i)?.value?;
+    let y = scale.position(value)?;
+    let len = series.iter().map(|s| s.points.len()).max().unwrap_or(0);
+    let x = line_position(i, len);
+    let [x, y] = xy([x, 1. - y as f32]);
+    let points = (0..24)
+        .map(|i| {
+            let a = std::f32::consts::TAU * i as f32 / 24.;
+            [x + 6. * a.cos(), y + 6. * a.sin()]
+        })
+        .collect::<Vec<_>>();
+    Some(r::Shape::new().stroke_with(points, true, 2.5, r::LineCap::Round, colour(t.tone().text)))
+}
+#[derive(Default)]
+struct PointActions {
+    selected: Option<(usize, usize)>,
+    pick: Option<Pick<r::El>>,
+}
+impl PointActions {
+    fn bind<S: 'static>(&mut self, f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static) {
+        let f = Rc::new(f);
+        self.pick = Some(Rc::new(move |el, s, i| {
+            let f = f.clone();
+            act(move |state: &mut S, tx| f(state, s, i, tx)).apply(el)
+        }));
+    }
+    fn apply(&self, el: r::El, s: usize, i: usize, t: &Theme) -> r::El {
+        let selected = self.selected == Some((s, i));
+        let el = if selected {
+            el.description("Selecionado")
+                .border(1., colour(t.tone().accent_text))
+        } else {
+            el
+        };
+        if let Some(f) = &self.pick {
+            let el = el
+                .role("button")
+                .checked(selected)
+                .focus_selected(selected)
+                .min_h(28.)
+                .padding(tok::SPACE.xs)
+                .radius(tok::RADIUS.control);
+            f(ring(el, t, 1.), s, i)
+        } else {
+            el
+        }
+    }
+}
+fn observation(
+    key: &str,
+    point: (usize, usize),
+    name: String,
+    value: String,
+    t: &Theme,
+    palette: usize,
+    actions: &PointActions,
+) -> r::El {
+    let (s, i) = point;
+    let el = r::row()
+        .key(format!("{key}-point-{s}-{i}"))
+        .role("listitem")
+        .label(format!("{name}, {value}"))
+        .a11y_value(value.clone())
+        .w_full()
+        .gap(tok::SPACE.s)
+        .center_y()
+        .child(
+            r::el()
+                .size(8., 8.)
+                .radius(4.)
+                .fill(paint(t, palette))
+                .a11y_hidden(),
+        )
+        .child(
+            r::text(name)
+                .font(text_style(tok::TYPE.callout))
+                .color(colour(t.tone().text))
+                .grow(1.)
+                .wrap_anywhere()
+                .min_w(0.)
+                .shrink()
+                .a11y_hidden(),
+        )
+        .child(
+            r::text(value)
+                .w_frac(0.42)
+                .font(text_style(tok::TYPE.callout_strong))
+                .color(colour(t.tone().text))
+                .wrap_anywhere()
+                .min_w(0.)
+                .shrink()
+                .a11y_hidden(),
+        );
+    actions.apply(el, s, i, t)
+}
+fn observations(key: &str, series: &[ChartSeries], t: &Theme, actions: &PointActions) -> r::El {
+    let mut list = r::col()
+        .role("list")
+        .label("Valores")
+        .w_full()
+        .gap(tok::SPACE.xs);
+    if actions.pick.is_some() {
+        list = list.focus_group();
+    }
+    for (s, series) in series.iter().enumerate() {
+        for (i, p) in series.points.iter().enumerate() {
+            list = list.child(observation(
+                key,
+                (s, i),
+                format!("{}: {}", series.label, p.label),
+                say(p.value),
+                t,
+                s,
+                actions,
+            ))
+        }
+    }
+    list
+}
+fn scale(series: &[ChartSeries]) -> Option<Scale> {
+    Scale::new(
+        series.iter().flat_map(|s| s.points.iter().map(|p| p.value)),
+        true,
+    )
+}
+fn rect(shape: r::Shape, x0: f32, y0: f32, x1: f32, y1: f32, ink: r::Color) -> r::Shape {
+    shape.fill([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ink)
+}
+fn xy(point: [f32; 2]) -> [f32; 2] {
+    [
+        PAD + point[0] * (W - 2. * PAD),
+        PAD + point[1] * (H - 2. * PAD),
+    ]
+}
+/// Normalized area baseline facing zero, including constant axes.
+pub(crate) fn baseline(scale: Scale) -> f32 {
+    let [min, _, max] = scale.ticks();
+    if min == max && min != 0. {
+        return if min > 0. { 1. } else { 0. };
+    }
+    1. - scale.position(0.).unwrap_or(0.5) as f32
+}
+/// Host chooses the axis direction; series are grouped in their original order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BarOrientation {
+    Vertical,
+    Horizontal,
+}
+/// A signed grouped bar chart with a zero axis, no inferred data, and textual values.
+/// ```
+/// use sync_labs_ui_rune::{BarChart,ChartPoint,ChartSeries,Theme,Accent};
+/// let s=[ChartSeries::new("a","A",vec![ChartPoint::new("One",3.)])];
+/// let _=BarChart::new("bars","Sample",&s).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct BarChart<'a> {
+    key: String,
+    label: String,
+    series: &'a [ChartSeries],
+    orientation: BarOrientation,
+    actions: PointActions,
+}
+impl<'a> BarChart<'a> {
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        series: &'a [ChartSeries],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            series,
+            orientation: BarOrientation::Vertical,
+            actions: PointActions::default(),
+        }
+    }
+    pub fn orientation(mut self, o: BarOrientation) -> Self {
+        self.orientation = o;
+        self
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let mut frame = frame(&self.key, &self.label, t);
+        let q = t.tone();
+        if let Some(scale) = scale(self.series) {
+            let mut mark = None;
+            let slots = self
+                .series
+                .iter()
+                .map(|s| s.points.len())
+                .max()
+                .unwrap_or(0)
+                .max(1);
+            let groups = self.series.len().max(1);
+            let baseline = baseline(scale);
+            let vertical = self.orientation == BarOrientation::Vertical;
+            let mut shape = grid_shape(t, vertical);
+            let zero = if vertical {
+                xy([0., baseline])[1]
+            } else {
+                xy([1. - baseline, 0.])[0]
+            };
+            shape = if vertical {
+                shape.stroke([[PAD, zero], [W - PAD, zero]], 1., colour(q.text2))
+            } else {
+                shape.stroke([[zero, PAD], [zero, H - PAD]], 1., colour(q.text2))
+            };
+            for (s, series) in self.series.iter().enumerate() {
+                for (i, p) in series.points.iter().enumerate() {
+                    let Some(value) = p.value.and_then(|v| scale.position(v)) else {
+                        continue;
+                    };
+                    let band = (1. / slots as f32) / groups as f32;
+                    let left = i as f32 / slots as f32 + (s as f32 + 0.12) * band;
+                    let right = left + 0.76 * band;
+                    let ink = paint(t, s);
+                    if vertical {
+                        let x0 = xy([left, 0.])[0];
+                        let x1 = xy([right, 0.])[0];
+                        let y = xy([0., 1. - value as f32])[1];
+                        if self.actions.selected == Some((s, i)) {
+                            mark = Some(selected_bar(x0, y.min(zero), x1, y.max(zero), t));
+                        }
+                        if (y - zero).abs() < 0.01 {
+                            shape = shape.stroke([[x0, zero], [x1, zero]], 2., ink)
+                        } else {
+                            shape = rect(shape, x0, y.min(zero), x1, y.max(zero), ink)
+                        }
+                    } else {
+                        let y0 = xy([0., left])[1];
+                        let y1 = xy([0., right])[1];
+                        let x = xy([value as f32, 0.])[0];
+                        if self.actions.selected == Some((s, i)) {
+                            mark = Some(selected_bar(x.min(zero), y0, x.max(zero), y1, t));
+                        }
+                        if (x - zero).abs() < 0.01 {
+                            shape = shape.stroke([[zero, y0], [zero, y1]], 2., ink)
+                        } else {
+                            shape = rect(shape, x.min(zero), y0, x.max(zero), y1, ink)
+                        }
+                    }
+                }
+            }
+            frame = frame.child(chart_axes(
+                &self.key,
+                self.series,
+                scale,
+                plot_with_mark(&self.key, shape, mark, H),
+                vertical,
+                false,
+                t,
+            ));
+        } else {
+            frame = frame.child(empty(&self.key, t))
+        }
+        Node::from_el(frame.child(observations(&self.key, self.series, t, &self.actions)))
+    }
+}
+fn line_shape(series: &[ChartSeries], scale: Scale, t: &Theme, area: bool) -> r::Shape {
+    let base = baseline(scale);
+    let zero = xy([0., base])[1];
+    let mut shape =
+        grid_shape(t, true).stroke([[PAD, zero], [W - PAD, zero]], 1., colour(t.tone().text2));
+    let len = series.iter().map(|s| s.points.len()).max().unwrap_or(0);
+    for (s, series) in series.iter().enumerate() {
+        let mut values: Vec<_> = series.points.iter().map(|p| p.value).collect();
+        values.resize(len, None);
+        let ink = paint(t, s);
+        for run in line_runs(&values, scale) {
+            let points: Vec<_> = run.into_iter().map(xy).collect();
+            if area {
+                for seg in points.windows(2) {
+                    let a = seg[0];
+                    let b = seg[1];
+                    if (a[1] - zero) * (b[1] - zero) < 0. {
+                        let cross = a[0] + (b[0] - a[0]) * (zero - a[1]) / (b[1] - a[1]);
+                        shape = shape
+                            .fill([a, [cross, zero], [a[0], zero]], ink.alpha(0.20))
+                            .fill([[cross, zero], b, [b[0], zero]], ink.alpha(0.20));
+                    } else {
+                        shape = shape.fill([a, b, [b[0], zero], [a[0], zero]], ink.alpha(0.20));
+                    }
+                }
+            }
+            if points.len() > 1 {
+                shape = shape.stroke(points.clone(), 2., ink)
+            }
+            for p in points {
+                shape = rect(shape, p[0] - 2., p[1] - 2., p[0] + 2., p[1] + 2., ink)
+            }
+        }
+    }
+    shape
+}
+/// Ordered line or area chart. Missing samples split the stroke and area instead of connecting them.
+/// ```
+/// use sync_labs_ui_rune::{LineChart,ChartSeries,ChartPoint,Theme,Accent};
+/// let s=[ChartSeries::new("a","A",vec![ChartPoint::new("One",3.)])];
+/// let _=LineChart::new("line","Sample",&s).area(true).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct LineChart<'a> {
+    key: String,
+    label: String,
+    series: &'a [ChartSeries],
+    area: bool,
+    actions: PointActions,
+}
+impl<'a> LineChart<'a> {
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        series: &'a [ChartSeries],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            series,
+            area: false,
+            actions: PointActions::default(),
+        }
+    }
+    pub fn area(mut self, on: bool) -> Self {
+        self.area = on;
+        self
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let mut frame = compact_frame(&self.key, &self.label, t);
+        if let Some(scale) = scale(self.series) {
+            frame = frame.child(chart_axes(
+                &self.key,
+                self.series,
+                scale,
+                plot_with_mark(
+                    &self.key,
+                    line_shape(self.series, scale, t, self.area),
+                    line_mark(self.series, scale, self.actions.selected, t),
+                    H,
+                ),
+                true,
+                true,
+                t,
+            ));
+        } else {
+            frame = frame.child(empty(&self.key, t))
+        }
+        Node::from_el(frame.child(observations(&self.key, self.series, t, &self.actions)))
+    }
+}
+/// Ordered funnel stages. The host may supply a denominator; default is the first stage only.
+/// ```
+/// use sync_labs_ui_rune::{FunnelChart,ChartPoint,Theme,Accent};
+/// let s=[ChartPoint::new("Start",100.),ChartPoint::new("Finish",40.)];
+/// let _=FunnelChart::new("funnel","Stages",&s).denominator(100.).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct FunnelChart<'a> {
+    key: String,
+    label: String,
+    stages: &'a [ChartPoint],
+    denominator: Option<f64>,
+    align_start: bool,
+    actions: PointActions,
+}
+impl<'a> FunnelChart<'a> {
+    pub fn new(key: impl Into<String>, label: impl Into<String>, stages: &'a [ChartPoint]) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            stages,
+            denominator: None,
+            align_start: false,
+            actions: PointActions::default(),
+        }
+    }
+    /// Align stages to the content start instead of centring them.
+    pub fn align_start(mut self, on: bool) -> Self {
+        self.align_start = on;
+        self
+    }
+    pub fn denominator(mut self, d: f64) -> Self {
+        self.denominator = Some(d);
+        self
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let mut root = compact_frame(&self.key, &self.label, t);
+        let q = t.tone();
+        let d = self
+            .denominator
+            .or_else(|| self.stages.first().and_then(|p| p.value));
+        root = root.child(
+            r::text(format!("Base: {}", say(d)))
+                .color(colour(q.text2))
+                .wrap_anywhere()
+                .min_w(0.)
+                .shrink(),
+        );
+        if self.stages.is_empty()
+            || !self
+                .stages
+                .iter()
+                .any(|p| p.value.is_some_and(|v| v.is_finite() && v >= 0.))
+        {
+            root = root.child(empty(&self.key, t))
+        }
+        for (i, p) in self.stages.iter().enumerate() {
+            let value = p.value.filter(|v| v.is_finite() && *v >= 0.);
+            let share = d.and_then(|d| fraction(value, d));
+            let row = r::row().w_full();
+            let row = if self.align_start { row } else { row.center() };
+            let bar = row
+                .child(
+                    r::el()
+                        .key(format!("{}-stage-{i}", self.key))
+                        .w_frac(share.unwrap_or(0.).clamp(0., 1.) as f32)
+                        .h(18.)
+                        .radius(tok::RADIUS.control)
+                        .fill(paint(t, 0)),
+                )
+                .a11y_hidden();
+            root = root
+                .child(observation(
+                    &self.key,
+                    (0, i),
+                    p.label.clone(),
+                    format!("{} ({})", say(value), percent(share)),
+                    t,
+                    0,
+                    &self.actions,
+                ))
+                .child(bar)
+        }
+        Node::from_el(root)
+    }
+}
+/// Mini trend with explicit min, max and final observation, even if the final one is missing.
+/// ```
+/// use sync_labs_ui_rune::{Sparkline,ChartPoint,Theme,Accent};
+/// let p=[ChartPoint::new("A",1.),ChartPoint::missing("B")];let _=Sparkline::new("spark","Trend",&p).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct Sparkline<'a> {
+    key: String,
+    label: String,
+    points: &'a [ChartPoint],
+    area: bool,
+    actions: PointActions,
+}
+impl<'a> Sparkline<'a> {
+    pub fn new(key: impl Into<String>, label: impl Into<String>, points: &'a [ChartPoint]) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            points,
+            area: false,
+            actions: PointActions::default(),
+        }
+    }
+    /// Draw a translucent area from the trend line to zero, or to the edge if zero is outside the values.
+    pub fn area(mut self, on: bool) -> Self {
+        self.area = on;
+        self
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub(crate) fn plot_shape(&self, t: &Theme) -> Option<r::Shape> {
+        let series = [ChartSeries::new(
+            "sample",
+            self.label.clone(),
+            self.points.to_vec(),
+        )];
+        let scale = Scale::new(self.points.iter().map(|p| p.value), false)?;
+        Some(line_shape(&series, scale, t, self.area))
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let series = [ChartSeries::new(
+            "sample",
+            self.label.clone(),
+            self.points.to_vec(),
+        )];
+        let mut root = compact_frame(&self.key, &self.label, t);
+        let values = self
+            .points
+            .iter()
+            .filter_map(|p| p.value.filter(|v| v.is_finite()));
+        let min = values.clone().reduce(f64::min);
+        let max = values.reduce(f64::max);
+        let final_value = self.points.last().and_then(|p| p.value);
+        if let Some(s) = Scale::new(self.points.iter().map(|p| p.value), false) {
+            root = root.child(plot_with_mark(
+                &self.key,
+                self.plot_shape(t).expect("valid sparkline scale"),
+                line_mark(&series, s, self.actions.selected, t),
+                64.,
+            ));
+        } else {
+            root = root.child(empty(&self.key, t));
+        }
+        root = root.child(
+            r::text(format!(
+                "Min: {} | Max: {} | Final: {}",
+                say(min),
+                say(max),
+                say(final_value)
+            ))
+            .key(format!("{}-summary", self.key))
+            .color(colour(t.tone().text2))
+            .wrap_anywhere()
+            .min_w(0.)
+            .shrink(),
+        );
+        Node::from_el(root.child(observations(&self.key, &series, t, &self.actions)))
+    }
+}
+/// Nonnegative composition ring. Missing, negative or empty totals never produce a segment.
+/// ```
+/// use sync_labs_ui_rune::{DonutChart,ChartPoint,Theme,Accent};
+/// let p=[ChartPoint::new("A",3.),ChartPoint::new("B",2.)];let _=DonutChart::new("d","Parts",&p).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct DonutChart<'a> {
+    key: String,
+    label: String,
+    segments: &'a [ChartPoint],
+    actions: PointActions,
+}
+impl<'a> DonutChart<'a> {
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        segments: &'a [ChartPoint],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            segments,
+            actions: PointActions::default(),
+        }
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let mut root = frame(&self.key, &self.label, t);
+        let q = t.tone();
+        let values: Vec<_> = self
+            .segments
+            .iter()
+            .map(|p| p.value.filter(|v| v.is_finite() && *v >= 0.))
+            .collect();
+        let shares = shares(&values);
+        let total = nonnegative_total(values.iter().copied());
+        let tau = std::f32::consts::TAU;
+        let arc = |start: f32, sweep: f32| {
+            let count = ((sweep / tau * 128.).ceil() as usize).max(1);
+            (0..=count)
+                .map(|n| {
+                    let a = start + sweep * n as f32 / count as f32;
+                    [72. + 52. * a.sin(), 72. - 52. * a.cos()]
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut shape =
+            r::Shape::new().stroke_with(arc(0., tau), true, 18., r::LineCap::Butt, colour(q.fill2));
+        let mut start = 0.;
+        for (i, share) in shares.iter().enumerate() {
+            if let Some(v) = share.filter(|v| *v > 0.) {
+                let sweep = (v as f32 * tau).min(tau - start);
+                if sweep > 0. {
+                    shape = shape.stroke_with(
+                        arc(start, sweep),
+                        false,
+                        18.,
+                        r::LineCap::Butt,
+                        paint(t, i),
+                    );
+                    start += sweep;
+                }
+            }
+        }
+        let center = match total {
+            Total::Missing => "Sem dado".to_owned(),
+            Total::Finite(v) => say(Some(v)),
+            Total::Overflow => "Acima do limite".into(),
+        };
+        root = root.child(
+            r::row().w_full().center().child(
+                r::el()
+                    .w_full()
+                    .max_w(144.)
+                    .h(144.)
+                    .shrink()
+                    .min_w(0.)
+                    .child(
+                        r::canvas(shape.view_box(144., 144.))
+                            .key(format!("{}-plot", self.key))
+                            .w_full()
+                            .h(144.)
+                            .a11y_hidden(),
+                    )
+                    .child(
+                        r::col()
+                            .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                            .center()
+                            .child(axis_text("Total", t).a11y_hidden())
+                            .child(
+                                r::text(center.clone())
+                                    .key(format!("{}-total", self.key))
+                                    .font(text_style(tok::TYPE.caption_strong))
+                                    .color(colour(q.text))
+                                    .w(92.)
+                                    .wrap_anywhere()
+                                    .min_w(0.)
+                                    .shrink()
+                                    .align(r::Align::Center),
+                            ),
+                    ),
+            ),
+        );
+        if total == Total::Missing {
+            root = root.child(empty(&self.key, t));
+        } else if matches!(total,Total::Finite(v) if v==0.) {
+            root = root.child(
+                r::text("Total zero")
+                    .key(format!("{}-total-zero", self.key))
+                    .role("status")
+                    .color(colour(q.text2))
+                    .wrap_anywhere(),
+            );
+        } else if total == Total::Overflow {
+            root = root.child(
+                r::text("Total acima do limite de representação")
+                    .role("status")
+                    .color(colour(q.text2))
+                    .wrap_anywhere(),
+            );
+        }
+        for (i, p) in self.segments.iter().enumerate() {
+            root = root.child(observation(
+                &self.key,
+                (0, i),
+                p.label.clone(),
+                format!("{} ({})", say(values[i]), percent(shares[i])),
+                t,
+                i,
+                &self.actions,
+            ))
+        }
+        Node::from_el(root)
+    }
+}
+/// Row-major nonnegative heatmap with a zero-inclusive domain. Negative, short and nonfinite inputs are missing.
+/// ```
+/// use sync_labs_ui_rune::{Heatmap,Theme,Accent};
+/// let _=Heatmap::new("heat","Cells",&["R"],&["C"],&[Some(0.)]).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct Heatmap<'a> {
+    key: String,
+    label: String,
+    rows: Vec<String>,
+    columns: Vec<String>,
+    cells: &'a [Option<f64>],
+    actions: PointActions,
+}
+impl<'a> Heatmap<'a> {
+    pub fn new<R: AsRef<str>, C: AsRef<str>>(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        rows: &[R],
+        columns: &[C],
+        cells: &'a [Option<f64>],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            rows: rows.iter().map(|x| x.as_ref().into()).collect(),
+            columns: columns.iter().map(|x| x.as_ref().into()).collect(),
+            cells,
+            actions: PointActions::default(),
+        }
+    }
+    /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection; never changes the dataset.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let mut root = frame(&self.key, &self.label, t);
+        let q = t.tone();
+        let length = self.rows.len().saturating_mul(self.columns.len());
+        let domain = HeatDomain::new(self.cells.iter().take(length).copied());
+        if let Some(domain) = domain {
+            root = root.child(
+                r::text(format!(
+                    "Escala: 0 a {} | Sem dado",
+                    say(Some(domain.max()))
+                ))
+                .key(format!("{}-legend", self.key))
+                .color(colour(q.text2))
+                .wrap_anywhere()
+                .min_w(0.)
+                .shrink(),
+            );
+        } else {
+            root = root.child(empty(&self.key, t));
+        }
+        for (r, row) in self.rows.into_iter().enumerate() {
+            let mut line = r::row().w_full().flex_wrap().gap(tok::SPACE.xs);
+            for (c, col) in self.columns.iter().enumerate() {
+                let v = cell(self.cells, self.columns.len(), r, c).filter(|v| *v >= 0.);
+                let name = format!("{row} / {col}");
+                let value = say(v);
+                let fraction = domain.and_then(|d| d.position(v)).unwrap_or(0.);
+                let cell = r::col()
+                    .key(format!("{}-cell-{r}-{c}", self.key))
+                    .role("group")
+                    .label(format!("{name}, {value}"))
+                    .a11y_value(value.clone())
+                    .w(96.)
+                    .min_w(0.)
+                    .shrink()
+                    .grow(1.)
+                    .padding(tok::SPACE.xs)
+                    .gap(tok::SPACE.xs)
+                    .radius(tok::RADIUS.control)
+                    .border(1., colour(q.sep))
+                    .fill(colour(if v.is_some() { q.fill } else { q.card }))
+                    .child(
+                        r::text(name)
+                            .w_full()
+                            .font(text_style(tok::TYPE.caption))
+                            .color(colour(q.text2))
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .shrink()
+                            .a11y_hidden(),
+                    )
+                    .child(
+                        r::text(value)
+                            .font(text_style(tok::TYPE.callout_strong))
+                            .color(colour(q.text))
+                            .w_full()
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .shrink()
+                            .a11y_hidden(),
+                    )
+                    .child(
+                        r::el()
+                            .w_full()
+                            .h(24.)
+                            .radius(tok::RADIUS.control)
+                            .border(1., colour(q.sep))
+                            .fill(if v.is_some() {
+                                colour(q.accent).alpha(fraction as f32)
+                            } else {
+                                colour(q.card)
+                            })
+                            .a11y_hidden(),
+                    );
+                line = line.child(self.actions.apply(cell, r, c, t))
+            }
+            root = root.child(line)
+        }
+        Node::from_el(root)
+    }
+}
+
+#[cfg(test)]
+mod baseline_tests {
+    use super::*;
+
+    #[test]
+    fn constant_axis_area_baseline_faces_zero() {
+        let s = |v: f64| Scale::new([Some(v), Some(v)], false).unwrap();
+        assert_eq!(baseline(s(5.)), 1., "zero below the values: bottom edge");
+        assert_eq!(baseline(s(-5.)), 0., "zero above the values: top edge");
+        assert_eq!(baseline(s(0.)), 0.5, "the line lies on zero");
+    }
+}

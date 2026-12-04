@@ -1,0 +1,2593 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          20.0,
+          20.0,
+          1240.0,
+          29.0
+        ],
+        "name": "Tipografia",
+        "role": "label"
+      },
+      {
+        "bounds": [
+          20.0,
+          61.0,
+          1240.0,
+          21.0
+        ],
+        "name": "Inter 4.001 com as quatro faces aprovadas.",
+        "role": "label"
+      },
+      {
+        "bounds": [
+          20.0,
+          94.0,
+          400.0,
+          29.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              94.0,
+              158.9,
+              29.0
+            ],
+            "name": "Título grande",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              186.9,
+              100.5,
+              47.6,
+              16.0
+            ],
+            "name": "26 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Título grande",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          127.0,
+          400.0,
+          32.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              127.0,
+              240.5,
+              32.0
+            ],
+            "name": "Número 012345",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              268.5,
+              135.0,
+              47.6,
+              16.0
+            ],
+            "name": "32 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Número",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          163.0,
+          400.0,
+          26.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              163.0,
+              141.9,
+              26.0
+            ],
+            "name": "Título do painel",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              169.9,
+              168.0,
+              47.7,
+              16.0
+            ],
+            "name": "20 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Título do painel",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          193.0,
+          400.0,
+          24.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              193.0,
+              139.8,
+              24.0
+            ],
+            "name": "Título do diálogo",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              167.8,
+              197.0,
+              45.1,
+              16.0
+            ],
+            "name": "18 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Título do diálogo",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          221.0,
+          400.0,
+          24.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              221.0,
+              188.0,
+              24.0
+            ],
+            "name": "Relógio maior 012345",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              216.0,
+              225.0,
+              45.1,
+              16.0
+            ],
+            "name": "18 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Relógio maior",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          249.0,
+          400.0,
+          22.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              249.0,
+              49.8,
+              22.0
+            ],
+            "name": "Seção",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              77.8,
+              252.0,
+              45.3,
+              16.0
+            ],
+            "name": "17 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Seção",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          275.0,
+          400.0,
+          22.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              275.0,
+              49.1,
+              22.0
+            ],
+            "name": "Busca",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              77.1,
+              278.0,
+              45.7,
+              16.0
+            ],
+            "name": "17 / 400",
+            "role": "label"
+          }
+        ],
+        "key": "type-Busca",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          301.0,
+          400.0,
+          20.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              301.0,
+              53.5,
+              20.0
+            ],
+            "name": "Projeto",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              81.5,
+              303.0,
+              45.2,
+              16.0
+            ],
+            "name": "16 / 700",
+            "role": "label"
+          }
+        ],
+        "key": "type-Projeto",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          325.0,
+          400.0,
+          20.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              325.0,
+              76.0,
+              20.0
+            ],
+            "name": "Cabeçalho",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              104.0,
+              327.0,
+              45.7,
+              16.0
+            ],
+            "name": "15 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Cabeçalho",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          20.0,
+          349.0,
+          400.0,
+          21.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              20.0,
+              349.0,
+              40.7,
+              21.0
+            ],
+            "name": "Corpo",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              68.7,
+              351.5,
+              46.6,
+              16.0
+            ],
+            "name": "14 / 400",
+            "role": "label"
+          }
+        ],
+        "key": "type-Corpo",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          94.0,
+          400.0,
+          20.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              94.0,
+              89.7,
+              20.0
+            ],
+            "name": "Corpo ênfase",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              549.7,
+              96.0,
+              46.0,
+              16.0
+            ],
+            "name": "14 / 500",
+            "role": "label"
+          }
+        ],
+        "key": "type-Corpo ênfase",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          118.0,
+          400.0,
+          20.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              118.0,
+              77.0,
+              20.0
+            ],
+            "name": "Corpo forte",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              537.0,
+              120.0,
+              46.3,
+              16.0
+            ],
+            "name": "14 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Corpo forte",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          142.0,
+          400.0,
+          18.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              142.0,
+              55.1,
+              18.0
+            ],
+            "name": "Interface",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              515.1,
+              143.0,
+              45.7,
+              16.0
+            ],
+            "name": "13 / 500",
+            "role": "label"
+          }
+        ],
+        "key": "type-Interface",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          164.0,
+          400.0,
+          18.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              164.0,
+              88.9,
+              18.0
+            ],
+            "name": "Interface forte",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              548.9,
+              165.0,
+              46.0,
+              16.0
+            ],
+            "name": "13 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Interface forte",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          186.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              186.0,
+              63.5,
+              16.0
+            ],
+            "name": "Metadados",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              523.5,
+              186.0,
+              46.2,
+              16.0
+            ],
+            "name": "12 / 400",
+            "role": "label"
+          }
+        ],
+        "key": "type-Metadados",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          206.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              206.0,
+              60.3,
+              16.0
+            ],
+            "name": "Meta forte",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              520.3,
+              206.0,
+              45.9,
+              16.0
+            ],
+            "name": "12 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Meta forte",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          226.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              226.0,
+              93.0,
+              16.0
+            ],
+            "name": "Relógio 012345",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              553.0,
+              226.0,
+              45.9,
+              16.0
+            ],
+            "name": "12 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Relógio",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          246.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              246.0,
+              99.7,
+              16.0
+            ],
+            "name": "Legenda 012345",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              559.7,
+              246.0,
+              45.6,
+              16.0
+            ],
+            "name": "12 / 500",
+            "role": "label"
+          }
+        ],
+        "key": "type-Legenda",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          266.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              266.0,
+              131.1,
+              16.0
+            ],
+            "name": "Legenda forte 012345",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              591.1,
+              266.0,
+              45.9,
+              16.0
+            ],
+            "name": "12 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Legenda forte",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          452.0,
+          286.0,
+          400.0,
+          16.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              452.0,
+              287.0,
+              23.3,
+              14.0
+            ],
+            "name": "Selo",
+            "role": "label"
+          },
+          {
+            "bounds": [
+              483.3,
+              286.0,
+              43.4,
+              16.0
+            ],
+            "name": "11 / 600",
+            "role": "label"
+          }
+        ],
+        "key": "type-Selo",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        20.0,
+        1240.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tipografia",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#1",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        61.0,
+        1240.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Inter 4.001 com as quatro faces aprovadas.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        1240.0,
+        276.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        400.0,
+        276.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Título grande",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título grande",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        400.0,
+        29.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título grande/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        158.94,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Título grande",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título grande/#1",
+      "radius": 0.0,
+      "rect": [
+        186.94,
+        100.5,
+        47.58,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "26 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Número",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Número",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        127.0,
+        400.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Número/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        127.0,
+        240.53,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Número 012345",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 32.0,
+        "tracking": -1.28,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Número/#1",
+      "radius": 0.0,
+      "rect": [
+        268.53,
+        135.0,
+        47.56,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "32 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Título do painel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do painel",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        163.0,
+        400.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do painel/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        163.0,
+        141.88,
+        26.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Título do painel",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 26.0,
+        "size": 20.0,
+        "tracking": -0.52,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do painel/#1",
+      "radius": 0.0,
+      "rect": [
+        169.88,
+        168.0,
+        47.72,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "20 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Título do diálogo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do diálogo",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        193.0,
+        400.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do diálogo/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        193.0,
+        139.73,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Título do diálogo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 18.0,
+        "tracking": -0.4,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Título do diálogo/#1",
+      "radius": 0.0,
+      "rect": [
+        167.73,
+        197.0,
+        45.13,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "18 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Relógio maior",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Relógio maior",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        221.0,
+        400.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Relógio maior/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        221.0,
+        187.95,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Relógio maior 012345",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 18.0,
+        "tracking": -0.36,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Relógio maior/#1",
+      "radius": 0.0,
+      "rect": [
+        215.95,
+        225.0,
+        45.13,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "18 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Seção",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Seção",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        249.0,
+        400.0,
+        22.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Seção/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        249.0,
+        49.75,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Seção",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.31,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Seção/#1",
+      "radius": 0.0,
+      "rect": [
+        77.75,
+        252.0,
+        45.33,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "17 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Busca",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Busca",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        275.0,
+        400.0,
+        22.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Busca/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        275.0,
+        49.08,
+        22.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Busca",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.1,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Busca/#1",
+      "radius": 0.0,
+      "rect": [
+        77.08,
+        278.0,
+        45.64,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "17 / 400",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Projeto",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Projeto",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        301.0,
+        400.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Projeto/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        301.0,
+        53.45,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Projeto",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 16.0,
+        "tracking": -0.32,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Projeto/#1",
+      "radius": 0.0,
+      "rect": [
+        81.45,
+        303.0,
+        45.14,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "16 / 700",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Cabeçalho",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Cabeçalho",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        325.0,
+        400.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Cabeçalho/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        325.0,
+        76.03,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Cabeçalho",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": -0.18,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Cabeçalho/#1",
+      "radius": 0.0,
+      "rect": [
+        104.03,
+        327.0,
+        45.66,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "15 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Corpo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Corpo",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        349.0,
+        400.0,
+        21.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Corpo/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        349.0,
+        40.69,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Corpo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/type-Corpo/#1",
+      "radius": 0.0,
+      "rect": [
+        68.69,
+        351.5,
+        46.61,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "14 / 400",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        94.0,
+        400.0,
+        276.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Corpo ênfase",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo ênfase",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        94.0,
+        400.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo ênfase/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        94.0,
+        89.64,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Corpo ênfase",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo ênfase/#1",
+      "radius": 0.0,
+      "rect": [
+        549.64,
+        96.0,
+        45.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "14 / 500",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Corpo forte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo forte",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        118.0,
+        400.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo forte/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        118.0,
+        76.97,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Corpo forte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Corpo forte/#1",
+      "radius": 0.0,
+      "rect": [
+        536.97,
+        120.0,
+        46.3,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "14 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Interface",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        142.0,
+        400.0,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        142.0,
+        55.06,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Interface",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface/#1",
+      "radius": 0.0,
+      "rect": [
+        515.06,
+        143.0,
+        45.64,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "13 / 500",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Interface forte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface forte",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        164.0,
+        400.0,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface forte/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        164.0,
+        88.92,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Interface forte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Interface forte/#1",
+      "radius": 0.0,
+      "rect": [
+        548.92,
+        165.0,
+        45.95,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "13 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Metadados",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Metadados",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        186.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Metadados/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        186.0,
+        63.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Metadados",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Metadados/#1",
+      "radius": 0.0,
+      "rect": [
+        523.53,
+        186.0,
+        46.17,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12 / 400",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Meta forte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Meta forte",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        206.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Meta forte/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        206.0,
+        60.27,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Meta forte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Meta forte/#1",
+      "radius": 0.0,
+      "rect": [
+        520.27,
+        206.0,
+        45.86,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Relógio",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Relógio",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        226.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Relógio/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        226.0,
+        92.98,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Relógio 012345",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Relógio/#1",
+      "radius": 0.0,
+      "rect": [
+        552.98,
+        226.0,
+        45.86,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Legenda",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        246.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        246.0,
+        99.66,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Legenda 012345",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda/#1",
+      "radius": 0.0,
+      "rect": [
+        559.66,
+        246.0,
+        45.55,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12 / 500",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Legenda forte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda forte",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        266.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda forte/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        266.0,
+        131.11,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Legenda forte 012345",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Legenda forte/#1",
+      "radius": 0.0,
+      "rect": [
+        591.11,
+        266.0,
+        45.86,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "type-Selo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Selo",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        286.0,
+        400.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Selo/#0",
+      "radius": 0.0,
+      "rect": [
+        452.0,
+        287.0,
+        23.23,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Selo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#1/type-Selo/#1",
+      "radius": 0.0,
+      "rect": [
+        483.23,
+        286.0,
+        43.42,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "11 / 600",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}

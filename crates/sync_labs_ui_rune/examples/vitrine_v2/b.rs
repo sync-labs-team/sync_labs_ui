@@ -1,0 +1,385 @@
+//! Five real Rune scenes for the provisional v2-r1 control materials (no approval or persistence).
+//! App screens use the neutral public API; Rune is used here only for the example's shell/bridge.
+
+use sync_labs_ui_core::delayed::Delayed;
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+
+#[derive(Clone, Copy)]
+pub enum Scene {
+    Button,
+    Segmented,
+    Switch,
+    CheckCircle,
+    CheckBox,
+}
+
+pub struct State {
+    scene: Scene,
+    actions: [u32; 3],
+    expanded: bool,
+    selected: [usize; 3],
+    notifications: bool,
+    circle_done: [bool; 2],
+    timer: Delayed<usize>,
+    prepare_pending: bool,
+    confirmations: u32,
+    checked: bool,
+}
+
+impl State {
+    fn new(scene: Scene) -> Self {
+        Self {
+            scene,
+            actions: [0; 3],
+            expanded: false,
+            selected: [0; 3],
+            notifications: false,
+            circle_done: [false; 2],
+            timer: Delayed::default(),
+            prepare_pending: matches!(scene, Scene::CheckCircle),
+            confirmations: 0,
+            checked: false,
+        }
+    }
+
+    fn circle_press(&mut self, i: usize, tx: &mut ui::Tx<'_>) {
+        if self.circle_done[i] {
+            self.circle_done[i] = false; // undo is an app state change, not another confirmation
+        } else if !self.timer.cancel(&i) && self.timer.press(i, tx.clock(), 2.) {
+            tx.wake_after(2.);
+        }
+    }
+
+    fn circle_phase(&self, i: usize) -> &'static str {
+        if self.circle_done[i] {
+            "Concluída"
+        } else if self.timer.is_pending(&i) {
+            "Aguardando (clique para cancelar)"
+        } else {
+            "Pendente"
+        }
+    }
+}
+
+fn caption(t: &ui::Theme, value: impl Into<String>) -> ui::Node {
+    ui::text(value)
+        .style(tok::TYPE.caption)
+        .color(t.tone().text2)
+        .wrap()
+}
+
+fn title(t: &ui::Theme, value: &str) -> ui::Node {
+    ui::text(value)
+        .style(tok::TYPE.headline)
+        .color(t.tone().text)
+        .role(ui::Role::Heading)
+        .wrap()
+}
+
+fn button<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let mut panel = ui::col()
+        .gap(tok::SPACE.m)
+        .child(
+            ui::row()
+                .gap(tok::SPACE.s)
+                .align(ui::Align::Center)
+                .child(
+                    ui::Button::accent_round("b-create", &ui::icons::MAIS, "Criar tarefa")
+                        .expanded(s.expanded)
+                        .controls("b-details")
+                        .on_press(|host: &mut S, _| {
+                            let s = host.as_mut();
+                            s.actions[0] += 1;
+                            s.expanded = !s.expanded;
+                        })
+                        .build(t),
+                )
+                .child(
+                    ui::Button::icon("b-search", &ui::icons::BUSCAR, "Buscar projeto")
+                        .on_press(|s: &mut S, _| s.as_mut().actions[1] += 1)
+                        .build(t),
+                )
+                .child(
+                    ui::Button::icon("b-disabled", &ui::icons::AJUSTES, "Ajustes indisponíveis")
+                        .disabled(true)
+                        .build(t),
+                ),
+        )
+        .child(
+            ui::Button::task_row("b-review", "Revisar a documentação com um título longo")
+                .leading_icon(&ui::icons::PROJETOS)
+                .chevron(true)
+                .on_press(|s: &mut S, _| s.as_mut().actions[2] += 1)
+                .build(t),
+        )
+        .child(caption(
+            t,
+            format!(
+                "Criar: {} · Buscar: {} · Revisar: {}",
+                s.actions[0], s.actions[1], s.actions[2]
+            ),
+        ));
+    if s.expanded {
+        panel = panel.child(
+            ui::col()
+                .key("b-details")
+                .role(ui::Role::Group)
+                .label("Detalhes")
+                .pad(tok::SPACE.m)
+                .radius(tok::RADIUS.row)
+                .fill(t.tone().tile)
+                .child(caption(t, "Nova tarefa do Projeto Alfa (dado fictício)")),
+        );
+    }
+    panel
+}
+
+fn segmented<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let q = t.tone();
+    let ink = [q.green_text, q.red_text, q.accent_text][s.selected[2].min(2)];
+    ui::col()
+        .gap(tok::SPACE.m)
+        .child(title(t, "Vista"))
+        .child(
+            ui::Segmented::new("b-view", &["Quadro", "Lista", "Agenda"], s.selected[0])
+                .label("Vista")
+                .disabled_options(&[2])
+                .on_pick(|s: &mut S, i, _| s.as_mut().selected[0] = i)
+                .build(t),
+        )
+        .child(title(t, "Filtro"))
+        .child(
+            ui::Segmented::new("b-filter", &["Todas", "Em curso"], s.selected[1])
+                .label("Filtro")
+                .on_pick(|s: &mut S, i, _| s.as_mut().selected[1] = i)
+                .build(t),
+        )
+        .child(title(t, "Status"))
+        .child(
+            ui::Segmented::new("b-status", &["Ativo", "Revisar", "Pendente"], s.selected[2])
+                .label("Status")
+                .selected_ink(ink)
+                .on_pick(|s: &mut S, i, _| s.as_mut().selected[2] = i)
+                .build(t),
+        )
+        .child(caption(
+            t,
+            "Use Tab, setas, Home e End. Agenda está desabilitada pelo app.",
+        ))
+        .child(caption(t, "Sem opções"))
+        .child(
+            ui::Segmented::new("b-empty", &[] as &[&str], 0)
+                .label("Sem opções")
+                .build(t),
+        )
+}
+
+fn switch<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let label = |name: &str, state: &str| {
+        ui::col()
+            .grow(1.)
+            .gap(tok::SPACE.xxs)
+            .child(title(t, name))
+            .child(caption(t, state))
+    };
+    ui::col()
+        .gap(tok::SPACE.xl)
+        .child(
+            ui::row()
+                .gap(tok::SPACE.m)
+                .align(ui::Align::Center)
+                .child(label(
+                    "Notificações",
+                    if s.notifications {
+                        "Ligado"
+                    } else {
+                        "Desligado"
+                    },
+                ))
+                .child(
+                    ui::Switch::new("b-notifications", s.notifications, "Receber notificações")
+                        .on_toggle(|host: &mut S, _| {
+                            let s = host.as_mut();
+                            s.notifications = !s.notifications;
+                        })
+                        .build(t),
+                ),
+        )
+        .child(
+            ui::row()
+                .gap(tok::SPACE.m)
+                .align(ui::Align::Center)
+                .child(label("Lembretes", "Indisponível no projeto fictício"))
+                .child(
+                    ui::Switch::new("b-reminder-disabled", true, "Receber lembretes")
+                        .disabled(true)
+                        .build(t),
+                ),
+        )
+}
+
+fn circle<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let tasks = ["Revisar material", "Conferir descrição"];
+    let mut node = ui::col().gap(tok::SPACE.l);
+    for (i, name) in tasks.into_iter().enumerate() {
+        node = node.child(
+            ui::row()
+                .gap(tok::SPACE.m)
+                .align(ui::Align::Center)
+                .child(
+                    ui::CheckCircle::new(
+                        format!("b-circle-{i}"),
+                        s.circle_done[i],
+                        format!("Concluir {name}"),
+                    )
+                    .pending(s.timer.is_pending(&i))
+                    .on_press(move |s: &mut S, tx| s.as_mut().circle_press(i, tx))
+                    .build(t),
+                )
+                .child(
+                    ui::col()
+                        .grow(1.)
+                        .gap(tok::SPACE.xxs)
+                        .child(title(t, name))
+                        .child(caption(t, s.circle_phase(i))),
+                ),
+        );
+    }
+    node.child(
+        ui::row()
+            .gap(tok::SPACE.m)
+            .align(ui::Align::Center)
+            .child(
+                ui::CheckCircle::new("b-circle-disabled", false, "Tarefa indisponível")
+                    .disabled(true)
+                    .build(t),
+            )
+            .child(caption(t, "Indisponível")),
+    )
+    .child(caption(
+        t,
+        format!(
+            "Janela de cancelamento: 2 segundos. Confirmações: {}",
+            s.confirmations
+        ),
+    ))
+}
+
+fn check_box<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    ui::col()
+        .gap(tok::SPACE.l)
+        .child(
+            ui::row()
+                .gap(tok::SPACE.m)
+                .align(ui::Align::Center)
+                .child(
+                    ui::CheckBox::new("b-checkbox", s.checked, "Marcar tarefa Revisar material")
+                        .on_toggle(|host: &mut S, _| {
+                            let s = host.as_mut();
+                            s.checked = !s.checked;
+                        })
+                        .build(t),
+                )
+                .child(
+                    ui::col()
+                        .grow(1.)
+                        .gap(tok::SPACE.xxs)
+                        .child(title(t, "Revisar material"))
+                        .child(caption(
+                            t,
+                            if s.checked { "Marcada" } else { "Não marcada" },
+                        )),
+                ),
+        )
+        .child(
+            ui::row()
+                .gap(tok::SPACE.m)
+                .align(ui::Align::Center)
+                .child(
+                    ui::CheckBox::new("b-checkbox-disabled", true, "Item indisponível e marcado")
+                        .disabled(true)
+                        .build(t),
+                )
+                .child(caption(t, "Marcada e desabilitada")),
+        )
+}
+
+pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
+    let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
+    let (name, piece) = match s.scene {
+        Scene::Button => ("01 · Button", button::<S>(s, &t)),
+        Scene::Segmented => ("02 · Segmented", segmented::<S>(s, &t)),
+        Scene::Switch => ("03 · Switch", switch::<S>(s, &t)),
+        Scene::CheckCircle => ("04 · CheckCircle", circle::<S>(s, &t)),
+        Scene::CheckBox => ("05 · CheckBox", check_box::<S>(s, &t)),
+    };
+    ui::col()
+        .key("v2-controls-root")
+        .w_full()
+        .h_full()
+        .fill(t.tone().page)
+        .pad(tok::SPACE.xxl)
+        .gap(tok::SPACE.l)
+        .child(
+            ui::text(name)
+                .style(tok::TYPE.large_title)
+                .color(t.tone().text)
+                .role(ui::Role::Heading),
+        )
+        .child(caption(
+            &t,
+            "Sync Labs UI · Candidata provisória · Sem voto",
+        ))
+        .child(
+            ui::col()
+                .w_full()
+                .max_w(640.)
+                .gap(tok::SPACE.l)
+                .pad(tok::SPACE.l)
+                .radius(tok::RADIUS.card)
+                .fill(t.tone().card)
+                .border(1., t.tone().sep)
+                .child(piece),
+        )
+}
+
+pub fn poll(s: &mut State, now: f64, tx: &mut ui::Tx<'_>) -> bool {
+    let mut changed = false;
+    if s.prepare_pending {
+        // Start the second fictional task in its cancellable wait on the app's first poll.
+        s.prepare_pending = false;
+        s.timer.press(1, now, 2.);
+        tx.wake_after(2.);
+        changed = true;
+    }
+    for i in s.timer.due(now) {
+        s.circle_done[i] = true;
+        s.confirmations += 1;
+        changed = true;
+    }
+    changed
+}
+
+impl AsMut<State> for State {
+    fn as_mut(&mut self) -> &mut State {
+        self
+    }
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self::new(Scene::Button)
+    }
+}
+
+type SceneSetup = (&'static str, fn(&mut State));
+pub const SCENES: &[SceneSetup] = &[
+    ("v2-01-button", |s| *s = State::new(Scene::Button)),
+    ("v2-02-segmented", |s| *s = State::new(Scene::Segmented)),
+    ("v2-03-switch", |s| *s = State::new(Scene::Switch)),
+    ("v2-04-check-circle", |s| {
+        *s = State::new(Scene::CheckCircle)
+    }),
+    ("v2-05-check-box", |s| *s = State::new(Scene::CheckBox)),
+];

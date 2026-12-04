@@ -1,0 +1,560 @@
+use crate::button::{Act, act, ring};
+use crate::theme::{colour, text_style};
+use crate::{Node, Theme, Tx};
+use rune as r;
+use std::{collections::HashSet, rc::Rc};
+pub use sync_labs_ui_core::table::{
+    CellAlign, ColumnSpec, ColumnView, Density, PresentationEdit, PresentationError, TableFont,
+    TablePresentation,
+};
+use sync_labs_ui_tokens as tok;
+
+/// Viewport separator ring of 1px (data-table option 3, `data-table-3.html`, `.table-scroll`).
+pub(crate) const VIEWPORT_RING: f32 = 1.;
+
+#[derive(Clone, Debug)]
+pub struct Column {
+    pub id: String,
+    pub label: String,
+    pub required: bool,
+    pub width: f32,
+    pub align: CellAlign,
+}
+impl Column {
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            required: false,
+            width: 120.,
+            align: CellAlign::Start,
+        }
+    }
+    pub fn mandatory(mut self, v: bool) -> Self {
+        self.required = v;
+        self
+    }
+    pub fn width(mut self, v: f32) -> Self {
+        self.width = v;
+        self
+    }
+    pub fn align(mut self, v: CellAlign) -> Self {
+        self.align = v;
+        self
+    }
+    pub fn spec(&self) -> ColumnSpec {
+        ColumnSpec::new(self.id.clone())
+            .mandatory(self.required)
+            .width(self.width)
+            .align(self.align)
+    }
+}
+#[derive(Clone, Debug)]
+pub struct Row {
+    pub id: String,
+    pub cells: Vec<String>,
+}
+impl Row {
+    pub fn new(id: impl Into<String>, cells: Vec<String>) -> Self {
+        Self {
+            id: id.into(),
+            cells,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortDirection {
+    Ascending,
+    Descending,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sort {
+    pub column: String,
+    pub direction: SortDirection,
+}
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum TableState {
+    #[default]
+    Ready,
+    Loading,
+    Error(String),
+}
+type Pick = Rc<dyn Fn(String) -> Act>;
+type SortPick = Rc<dyn Fn(String, SortDirection) -> Act>;
+type Edit = Rc<dyn Fn(PresentationEdit) -> Act>;
+
+/// Application owns rows, order, sorting, selection, draft and applied presentation.
+/// Column edits affect this instance only; the renderer never sorts or persists rows.
+/// ```
+/// use sync_labs_ui_rune::{DataTable,Column,Row,Theme,Accent};
+/// let _=DataTable::new("table",&[Column::new("title","Title")],&[Row::new("a",vec!["Demo".into()])]).build(&Theme::new(false,Accent::Blue));
+/// ```
+pub struct DataTable {
+    key: String,
+    label: String,
+    columns: Vec<Column>,
+    rows: Vec<Row>,
+    selected: Vec<String>,
+    sort: Option<Sort>,
+    state: TableState,
+    presentation: TablePresentation,
+    pick: Option<Pick>,
+    sort_pick: Option<SortPick>,
+    edit: Option<Edit>,
+    controls: bool,
+    banded: bool,
+    row_decor: Option<fn(r::El, &Theme) -> r::El>,
+}
+impl DataTable {
+    pub fn new(key: impl Into<String>, columns: &[Column], rows: &[Row]) -> Self {
+        Self {
+            key: key.into(),
+            label: "Tabela".into(),
+            columns: columns.to_vec(),
+            rows: rows.to_vec(),
+            selected: Vec::new(),
+            sort: None,
+            state: TableState::Ready,
+            presentation: TablePresentation::default(),
+            pick: None,
+            sort_pick: None,
+            edit: None,
+            controls: false,
+            banded: false,
+            row_decor: None,
+        }
+    }
+    /// Opt into data-table option 3 (`data-table-3.html`): even `.demo-table` rows
+    /// use side fill, and `.table-scroll` has a separator ring.
+    pub fn banded(mut self) -> Self {
+        self.banded = true;
+        self
+    }
+    pub fn label(mut self, v: impl Into<String>) -> Self {
+        self.label = v.into();
+        self
+    }
+    pub fn selected(mut self, ids: &[String]) -> Self {
+        self.selected = ids.to_vec();
+        self
+    }
+    pub fn sort(mut self, s: Option<Sort>) -> Self {
+        self.sort = s;
+        self
+    }
+    pub fn state(mut self, s: TableState) -> Self {
+        self.state = s;
+        self
+    }
+    pub fn presentation(mut self, p: &TablePresentation) -> Self {
+        self.presentation = p.clone();
+        self
+    }
+    pub fn presentation_controls(mut self, on: bool) -> Self {
+        self.controls = on;
+        self
+    }
+    pub(crate) fn row_decor(mut self, decor: fn(r::El, &Theme) -> r::El) -> Self {
+        self.row_decor = Some(decor);
+        self
+    }
+    pub fn on_select<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, String, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        self.pick = Some(Rc::new(move |id| {
+            let f = f.clone();
+            act(move |s, tx| f(s, id.clone(), tx))
+        }));
+        self
+    }
+    pub fn on_sort<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, String, SortDirection, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        self.sort_pick = Some(Rc::new(move |id, direction| {
+            let f = f.clone();
+            act(move |s, tx| f(s, id.clone(), direction, tx))
+        }));
+        self
+    }
+    pub fn on_presentation<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, PresentationEdit, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        self.edit = Some(Rc::new(move |edit| {
+            let f = f.clone();
+            act(move |s, tx| f(s, edit.clone(), tx))
+        }));
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let q = t.tone();
+        let schema: Vec<_> = self.columns.iter().map(Column::spec).collect();
+        let mut root = r::col().key(self.key.clone()).w_full().gap(tok::SPACE.s);
+        let Ok(p) = self.presentation.validated(&schema) else {
+            return Node::from_el(
+                root.child(
+                    r::text("Configuração de tabela inválida")
+                        .key(format!("{}-state", self.key))
+                        .role("alert")
+                        .color(colour(q.red_text))
+                        .wrap(),
+                ),
+            );
+        };
+        let visible: Vec<_> = p
+            .columns
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| v.visible)
+            .collect();
+        if visible.is_empty() {
+            return Node::from_el(
+                root.child(
+                    r::text("Sem colunas")
+                        .key(format!("{}-state", self.key))
+                        .role("status")
+                        .color(colour(q.text2))
+                        .wrap(),
+                ),
+            );
+        }
+        let width = visible.iter().map(|(_, c)| c.width).sum::<f32>();
+        let size = p.font_size();
+        let font = |header: bool, numeric: bool| {
+            let base = tok::Text {
+                size: if header { size * 0.85 } else { size },
+                line: size * 1.4,
+                tnum: numeric,
+                weight: if header { 600 } else { 400 },
+                ..tok::TYPE.body
+            };
+            let style = text_style(base);
+            if p.font == TableFont::Mono {
+                style.mono()
+            } else {
+                style
+            }
+        };
+        let height = match p.density {
+            Density::Comfortable => 44.,
+            Density::Compact => 36.,
+            Density::Dense => 32.,
+        };
+        let mut table = r::col()
+            .role("table")
+            .focus_group()
+            .label(self.label)
+            .key(format!("{}-table", self.key))
+            .w(width.max(48.))
+            .radius(tok::RADIUS.card)
+            .fill(colour(q.card));
+        let mut header = r::row()
+            .role("row")
+            .row_index(1)
+            .key(format!("{}-header", self.key))
+            .w(width.max(48.))
+            .min_h(height)
+            .fill(colour(q.tile));
+        for (at, &(i, v)) in visible.iter().enumerate() {
+            let column = &self.columns[i];
+            let ordering = self
+                .sort
+                .as_ref()
+                .filter(|s| s.column == column.id)
+                .map(|s| s.direction);
+            let label = match ordering {
+                Some(SortDirection::Ascending) => format!("{} ↑", column.label),
+                Some(SortDirection::Descending) => format!("{} ↓", column.label),
+                None => column.label.clone(),
+            };
+            let mut cell = r::row()
+                .key(format!("{}-head-{}", self.key, column.id))
+                .role("columnheader")
+                .column_index(at + 1)
+                .label(column.label.clone())
+                .sorted(ordering.map(|d| d == SortDirection::Ascending))
+                .w(v.width)
+                .min_h(32.)
+                .px(tok::SPACE.s)
+                .center_y()
+                .child(
+                    r::text(label)
+                        .font(font(true, false))
+                        .color(colour(q.text))
+                        .w_full()
+                        .wrap()
+                        .a11y_hidden(),
+                );
+            if let Some(f) = &self.sort_pick {
+                cell = f(
+                    column.id.clone(),
+                    if ordering == Some(SortDirection::Ascending) {
+                        SortDirection::Descending
+                    } else {
+                        SortDirection::Ascending
+                    },
+                )
+                .apply(ring(cell, t, -2.));
+            }
+            header = header.child(cell);
+        }
+        table = table.child(header);
+        let mut seen = HashSet::new();
+        if self.state == TableState::Ready {
+            for row in self.rows {
+                if row.id.is_empty() || !seen.insert(row.id.clone()) {
+                    continue;
+                }
+                let selected = self.selected.contains(&row.id);
+                let row_name = row
+                    .cells
+                    .first()
+                    .filter(|v| !v.is_empty())
+                    .cloned()
+                    .unwrap_or_else(|| row.id.clone());
+                let mut el = r::row()
+                    .key(format!("{}-row-{}", self.key, row.id))
+                    .role("row")
+                    .label(row_name)
+                    .row_index(seen.len() + 1)
+                    .focus_selected(selected)
+                    .a11y_value(if selected {
+                        "Selecionada"
+                    } else {
+                        "Não selecionada"
+                    })
+                    .w(width.max(48.))
+                    .min_h(height)
+                    .center_y()
+                    .fill(colour(if selected {
+                        q.fill2
+                    } else if self.banded && seen.len().is_multiple_of(2) {
+                        q.side
+                    } else {
+                        q.card
+                    }))
+                    .border_sides([1., 0., 0., 0.], colour(q.sep));
+                if let Some(decor) = self.row_decor {
+                    el = decor(el, t);
+                }
+                for (at, &(ci, v)) in visible.iter().enumerate() {
+                    let value = row.cells.get(ci).map(String::as_str).unwrap_or("Ausente");
+                    el = el.child(
+                        r::text(value)
+                            .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
+                            .role("cell")
+                            .column_index(at + 1)
+                            .font(font(false, v.align == CellAlign::End))
+                            .color(colour(q.text))
+                            .w(v.width)
+                            .px(tok::SPACE.s)
+                            .wrap()
+                            .align(if v.align == CellAlign::End {
+                                r::Align::End
+                            } else {
+                                r::Align::Start
+                            }),
+                    );
+                }
+                if let Some(f) = &self.pick {
+                    el = f(row.id).apply(ring(el, t, -2.));
+                }
+                table = table.child(el);
+            }
+        }
+        let status = match self.state {
+            TableState::Loading => Some(("Carregando".to_owned(), false)),
+            TableState::Error(msg) => Some((msg, true)),
+            TableState::Ready if seen.is_empty() => Some(("Sem dados".into(), false)),
+            _ => None,
+        };
+        if let Some((msg, error)) = status {
+            table = table.child(
+                r::text(msg)
+                    .key(format!("{}-state", self.key))
+                    .role(if error { "alert" } else { "status" })
+                    .color(colour(if error { q.red_text } else { q.text2 }))
+                    .padding(tok::SPACE.m)
+                    .wrap(),
+            );
+        }
+        table = table.row_count(seen.len() + 1).column_count(visible.len());
+        let mut viewport = r::row().w_full().scroll_x();
+        if self.banded {
+            viewport = viewport
+                .key(format!("{}-viewport", self.key))
+                // data-table-3.html: `.table-scroll{border-radius:10px}`.
+                .radius(tok::RADIUS.field)
+                .clip_rounded(tok::RADIUS.field)
+                .box_shadow(r::Shadow {
+                    x: 0.,
+                    y: 0.,
+                    blur: 0.,
+                    spread: VIEWPORT_RING,
+                    color: colour(q.sep),
+                    inset: false,
+                });
+        }
+        root = root.child(viewport.child(table));
+        if self.controls
+            && let Some(edit) = self.edit
+        {
+            let button = |id: &str, name: String, request: PresentationEdit, disabled: bool| {
+                let checked = match &request {
+                    PresentationEdit::Density(v) => Some(*v == p.density),
+                    PresentationEdit::Font(_) => Some(p.font == TableFont::Mono),
+                    PresentationEdit::Scale(v) => Some(*v == p.scale_pct),
+                    PresentationEdit::Visibility(id, _) => {
+                        p.columns.iter().find(|c| &c.id == id).map(|c| c.visible)
+                    }
+                    PresentationEdit::Align(id, _) => p
+                        .columns
+                        .iter()
+                        .find(|c| &c.id == id)
+                        .map(|c| c.align == CellAlign::End),
+                    _ => None,
+                };
+                let mut el = r::row()
+                    .key(format!("{}-pref-{id}", self.key))
+                    .role("button")
+                    .label(name.clone())
+                    .min_w(32.)
+                    .min_h(32.)
+                    .padding(tok::SPACE.s)
+                    .radius(tok::RADIUS.control)
+                    .fill(colour(if checked == Some(true) {
+                        q.fill2
+                    } else {
+                        q.fill
+                    }))
+                    .child(r::text(name).color(colour(q.text)).wrap().a11y_hidden());
+                if let Some(on) = checked {
+                    el = el.checked(on);
+                }
+                if disabled {
+                    el.disabled(true)
+                } else {
+                    edit(request).apply(ring(el, t, -2.))
+                }
+            };
+            let mut options = r::col()
+                .role("group")
+                .label("Preferências desta instância")
+                .w_full()
+                .gap(tok::SPACE.s)
+                .padding(tok::SPACE.s)
+                .fill(colour(q.tile))
+                .radius(tok::RADIUS.card);
+            let mut modes = r::row().w_full().flex_wrap().gap(tok::SPACE.xs);
+            for density in [Density::Dense, Density::Compact, Density::Comfortable] {
+                modes = modes.child(button(
+                    &format!("density-{density:?}"),
+                    format!("{density:?}"),
+                    PresentationEdit::Density(density),
+                    false,
+                ));
+            }
+            modes = modes
+                .child(button(
+                    "font",
+                    format!("Fonte {:?}", p.font),
+                    PresentationEdit::Font(if p.font == TableFont::Mono {
+                        TableFont::System
+                    } else {
+                        TableFont::Mono
+                    }),
+                    false,
+                ))
+                .child(button(
+                    "size-less",
+                    format!("Tamanho {} −", p.base_size),
+                    PresentationEdit::BaseSize(p.base_size.saturating_sub(1)),
+                    p.base_size <= 10,
+                ))
+                .child(button(
+                    "size-more",
+                    format!("Tamanho {} +", p.base_size),
+                    PresentationEdit::BaseSize(p.base_size.saturating_add(1)),
+                    p.base_size >= 16,
+                ));
+            for scale in [100, 125, 150] {
+                modes = modes.child(button(
+                    &format!("scale-{scale}"),
+                    format!("{scale}%"),
+                    PresentationEdit::Scale(scale),
+                    false,
+                ));
+            }
+            options = options.child(modes);
+            for ((c, spec), column) in p.columns.iter().zip(&schema).zip(&self.columns) {
+                options = options.child(
+                    r::row()
+                        .w_full()
+                        .flex_wrap()
+                        .gap(tok::SPACE.xs)
+                        .child(button(
+                            &format!("visible-{}", c.id),
+                            format!("{} {}", if c.visible { "✓" } else { "○" }, column.label),
+                            PresentationEdit::Visibility(c.id.clone(), !c.visible),
+                            spec.mandatory || (c.visible && visible.len() == 1),
+                        ))
+                        .child(button(
+                            &format!("narrow-{}", c.id),
+                            format!("Largura {}: {} −", column.label, c.width),
+                            PresentationEdit::Width(c.id.clone(), c.width - 24.),
+                            c.width <= 48.,
+                        ))
+                        .child(button(
+                            &format!("wide-{}", c.id),
+                            format!("Largura {}: {} +", column.label, c.width),
+                            PresentationEdit::Width(c.id.clone(), c.width + 24.),
+                            c.width >= 640.,
+                        ))
+                        .child(button(
+                            &format!("align-{}", c.id),
+                            format!("Alinhar {} {:?}", column.label, c.align),
+                            PresentationEdit::Align(
+                                c.id.clone(),
+                                if c.align == CellAlign::End {
+                                    CellAlign::Start
+                                } else {
+                                    CellAlign::End
+                                },
+                            ),
+                            false,
+                        )),
+                );
+            }
+            options = options.child(
+                r::row()
+                    .flex_wrap()
+                    .gap(tok::SPACE.s)
+                    .child(button(
+                        "apply",
+                        "Aplicar".into(),
+                        PresentationEdit::Apply,
+                        false,
+                    ))
+                    .child(button(
+                        "cancel",
+                        "Cancelar".into(),
+                        PresentationEdit::Cancel,
+                        false,
+                    ))
+                    .child(button(
+                        "reset",
+                        "Restaurar".into(),
+                        PresentationEdit::Reset,
+                        false,
+                    )),
+            );
+            root = root.child(options);
+        }
+        Node::from_el(root)
+    }
+}

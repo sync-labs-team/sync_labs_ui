@@ -1,0 +1,743 @@
+//! P1 composition candidate scenes: all state and simulated responses are local to the example.
+//! The screen uses the shell's neutral public API, not Rune internals; main supplies the bridge.
+use sync_labs_ui_core::{
+    autosave::{Autosave, Draft, SAVED_FOR},
+    one_open::OneOpen,
+    submit::Submit,
+};
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+use ui::{
+    Accent, Avatar, AvatarKind, Button, ChipMenu, ColorTheme, Ctx, EditableText, FitGrid, Node,
+    Sidebar, SidebarRow, SidebarSection, Surface, TextEdit, TextField, Theme, TopBar, Tx, col,
+    icons, row, text,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scene {
+    Avatar,
+    Surface,
+    Live,
+    ChipMenu,
+    PopoverMenu,
+    TextField,
+    TextError,
+    TextPending,
+    EditableText,
+    EditableError,
+    Sidebar,
+    SidebarGrouped,
+    TopBar,
+    FitGrid,
+    FitGridNarrow,
+}
+
+pub struct State {
+    scene: Scene,
+    base: ColorTheme,
+    accent: Accent,
+    lifted: bool,
+    opens: u32,
+    live: bool,
+    menu: OneOpen<&'static str>,
+    project: Option<usize>,
+    priority: Option<usize>,
+    edit: TextEdit,
+    subject: TextEdit,
+    submit: Submit,
+    submit_due: Option<f64>,
+    fail_send: bool,
+    title: TextEdit,
+    description: TextEdit,
+    drafts: Autosave<&'static str>,
+    outbox: Vec<(&'static str, String)>,
+    responses: Vec<(&'static str, f64)>,
+    fail_title: bool,
+    now: f64,
+    route: usize,
+    sidebar_open: bool,
+    sidebar_grouped: bool,
+    action: &'static str,
+}
+
+impl AsMut<State> for State {
+    fn as_mut(&mut self) -> &mut State {
+        self
+    }
+}
+
+impl Default for State {
+    fn default() -> Self {
+        let mut drafts = Autosave::default();
+        for (key, value) in [
+            ("title", "Projeto sintético"),
+            ("description", "Descrição de exemplo"),
+        ] {
+            let mut draft = Draft::new(false);
+            draft.load(value.into());
+            drafts.drafts.insert(key, draft);
+        }
+        Self {
+            scene: Scene::Avatar,
+            base: ColorTheme::Standard,
+            accent: Accent::Blue,
+            lifted: false,
+            opens: 0,
+            live: true,
+            menu: OneOpen::default(),
+            project: Some(0),
+            priority: None,
+            edit: TextEdit::new("Olá, equipe"),
+            subject: TextEdit::new("Atualização"),
+            submit: Submit::default(),
+            submit_due: None,
+            fail_send: true,
+            title: TextEdit::new("Projeto sintético"),
+            description: TextEdit::new("Descrição de exemplo"),
+            drafts,
+            outbox: Vec::new(),
+            responses: Vec::new(),
+            fail_title: true,
+            now: 0.,
+            route: 0,
+            sidebar_open: true,
+            sidebar_grouped: false,
+            action: "Nenhuma ação",
+        }
+    }
+}
+
+pub fn start(state: &mut State, scene: Scene) {
+    *state = State::default();
+    state.scene = scene;
+    match scene {
+        Scene::PopoverMenu => state.menu.toggle("c-priority"),
+        Scene::TextError | Scene::TextPending => {
+            state.submit.text = state.edit.text().into();
+            let _ = state.submit.submit();
+            if scene == Scene::TextError {
+                state.submit.failed();
+                state.fail_send = false;
+            } else {
+                state.submit_due = Some(30.);
+            }
+        }
+        Scene::EditableError => {
+            if let Some(d) = state.drafts.drafts.get_mut("title") {
+                d.edit("Projeto sintético".into(), 0.);
+                let _ = d.submit();
+                d.failed();
+            }
+            state.fail_title = false;
+        }
+        Scene::SidebarGrouped => state.sidebar_grouped = true,
+        _ => {}
+    }
+}
+
+type SceneSetup = (&'static str, fn(&mut State));
+pub const SCENES: &[SceneSetup] = &[
+    ("v2-35-avatar", |s| start(s, Scene::Avatar)),
+    ("v2-36-surface", |s| start(s, Scene::Surface)),
+    ("v2-53-live", |s| start(s, Scene::Live)),
+    ("v2-08-chip-menu", |s| start(s, Scene::ChipMenu)),
+    ("v2-63-popover-menu", |s| start(s, Scene::PopoverMenu)),
+    ("v2-06-text-field", |s| start(s, Scene::TextField)),
+    ("v2-06-text-field-error", |s| start(s, Scene::TextError)),
+    ("v2-06-text-field-pending", |s| start(s, Scene::TextPending)),
+    ("v2-07-editable-text", |s| start(s, Scene::EditableText)),
+    ("v2-07-editable-text-error", |s| {
+        start(s, Scene::EditableError)
+    }),
+    ("v2-23-sidebar", |s| start(s, Scene::Sidebar)),
+    ("v2-23-sidebar-grouped", |s| start(s, Scene::SidebarGrouped)),
+    ("v2-24-top-bar", |s| start(s, Scene::TopBar)),
+    ("v2-37-fit-grid", |s| start(s, Scene::FitGrid)),
+    ("v2-37-fit-grid-narrow", |s| start(s, Scene::FitGridNarrow)),
+];
+
+fn theme(s: &State, cx: &Ctx) -> Theme {
+    Theme::new(cx.system_dark, s.accent).with_color_theme(s.base)
+}
+fn label(t: &Theme, s: impl Into<String>) -> Node {
+    text(s).color(t.tone().text).style(tok::TYPE.body).wrap()
+}
+fn caption(t: &Theme, s: impl Into<String>) -> Node {
+    text(s)
+        .color(t.tone().text2)
+        .style(tok::TYPE.caption)
+        .wrap()
+}
+fn heading(t: &Theme, s: &str) -> Node {
+    text(s)
+        .color(t.tone().text)
+        .style(tok::TYPE.large_title)
+        .wrap()
+        .role(ui::Role::Heading)
+}
+fn controls<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    col()
+        .gap(tok::SPACE.xs)
+        .child(
+            Button::row("c-theme", format!("Tema base: {}", s.base.key()))
+                .on_press(|host: &mut S, _| {
+                    let s = host.as_mut();
+                    s.base = match s.base {
+                        ColorTheme::Standard => ColorTheme::SyncLabs,
+                        ColorTheme::SyncLabs => ColorTheme::Standard,
+                    }
+                })
+                .build(t)
+                .value(s.base.key()),
+        )
+        .child(
+            Button::row("c-accent", format!("Destaque: {}", s.accent.key()))
+                .on_press(|host: &mut S, _| {
+                    let s = host.as_mut();
+                    s.accent = Accent::ALL[(s.accent as usize + 1) % 5];
+                })
+                .build(t)
+                .value(s.accent.key()),
+        )
+}
+
+fn avatar(t: &Theme) -> Node {
+    col().gap(tok::SPACE.m).children(
+        [
+            ("person", "Pessoa", "Áurea", AvatarKind::Person, false),
+            ("agent", "Agente", "Agente Alfa", AvatarKind::Agent, false),
+            ("self", "Você", "Renata", AvatarKind::Person, true),
+            ("blank", "Sem nome", "", AvatarKind::Person, false),
+            ("unicode", "Unicode", "李", AvatarKind::Agent, false),
+        ]
+        .into_iter()
+        .map(|(id, kind, name, shape, me)| {
+            let mut a = Avatar::new(id, name, shape, 36.).key(format!("c-avatar-{id}"));
+            if me {
+                a = a.me();
+            }
+            row()
+                .gap(tok::SPACE.s)
+                .align(ui::Align::Center)
+                .child(a.build(t))
+                .child(label(t, if name.is_empty() { "Sem nome" } else { name }))
+                .child(ui::kind_tag(t, format!("c-kind-{id}"), kind))
+        }),
+    )
+}
+
+fn surfaces<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
+    let body = || {
+        label(
+            t,
+            "Conteúdo longo sintético, com ritmo e leitura em largura estreita.",
+        )
+    };
+    col()
+        .gap(tok::SPACE.m)
+        .child(
+            Surface::flat_card(
+                "c-card",
+                col()
+                    .gap(tok::SPACE.s)
+                    .child(heading(t, "Cartão"))
+                    .child(body()),
+            )
+            .build(t)
+            .w_full(),
+        )
+        .child(
+            Surface::tile("c-tile", col().child(heading(t, "Bloco")).child(body()))
+                .build(t)
+                .w_full(),
+        )
+        .child(
+            col()
+                .fill(t.tone().tile)
+                .pad(tok::SPACE.s)
+                .radius(tok::RADIUS.tile)
+                .child(
+                    Surface::glass("c-glass", col().child(heading(t, "Vidro")).child(body()))
+                        .reduced_transparency(cx.reduced_transparency)
+                        .build(t)
+                        .w_full(),
+                ),
+        )
+        .child(
+            Surface::flat_card("c-action-card", label(t, "Abrir detalhes de exemplo"))
+                .lifted(s.lifted)
+                .on_lift(|s: &mut S, on, _| s.as_mut().lifted = on)
+                .action("Abrir detalhes", |s: &mut S, _| s.as_mut().opens += 1)
+                .build(t),
+        )
+        .child(caption(t, format!("Aberturas: {}", s.opens)).role(ui::Role::Status))
+}
+
+fn live<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
+    col()
+        .gap(tok::SPACE.m)
+        .child(
+            row()
+                .gap(tok::SPACE.s)
+                .align(ui::Align::Center)
+                .child(ui::live_dot_with_motion(
+                    "c-live-dot",
+                    if s.live { t.tone().live } else { t.tone().gray },
+                    s.live,
+                    cx.reduced_motion,
+                ))
+                .child(
+                    label(t, if s.live { "Ativo" } else { "Inativo" })
+                        .key("c-live-status")
+                        .role(ui::Role::Status),
+                ),
+        )
+        .child(ui::live_strip_with_motion(
+            t,
+            "c-live-strip",
+            t.tone().accent,
+            cx.reduced_motion || !s.live,
+        ))
+        .child(
+            Button::row("c-live-toggle", "Alternar atividade")
+                .on_press(|host: &mut S, _| {
+                    let s = host.as_mut();
+                    s.live = !s.live;
+                })
+                .build(t)
+                .value(if s.live { "ativo" } else { "inativo" }),
+        )
+        .child(caption(
+            t,
+            if cx.reduced_motion {
+                "Movimento reduzido: estático"
+            } else {
+                "Movimento normal"
+            },
+        ))
+}
+
+fn chips<S: AsMut<State> + 'static>(s: &State, t: &Theme, layer: &mut Vec<Node>) -> Node {
+    let project = ChipMenu::new("c-project", "Projeto", &["Alfa", "Beta", "Sem vínculo"])
+        .current(s.project)
+        .open(s.menu.is_open(&"c-project"))
+        .on_toggle(|s: &mut S, _| s.as_mut().menu.toggle("c-project"))
+        .on_close(|s: &mut S, _| s.as_mut().menu.close())
+        .on_pick(|host: &mut S, i, _| {
+            let s = host.as_mut();
+            s.project = Some(i);
+            s.menu.close();
+        })
+        .build(t, layer);
+    let priority = ChipMenu::new("c-priority", "Prioridade", &["Normal", "Alta", "Urgente"])
+        .current(s.priority)
+        .open(s.menu.is_open(&"c-priority"))
+        .on_toggle(|s: &mut S, _| s.as_mut().menu.toggle("c-priority"))
+        .on_close(|s: &mut S, _| s.as_mut().menu.close())
+        .on_pick(|host: &mut S, i, _| {
+            let s = host.as_mut();
+            s.priority = Some(i);
+            s.menu.close();
+        })
+        .build(t, layer);
+    let empty = ChipMenu::new::<&str>("c-empty", "Sem opções", &[]).build(t, layer);
+    col()
+        .gap(tok::SPACE.m)
+        .child(
+            row()
+                .wrap_children()
+                .gap(tok::SPACE.s)
+                .child(project)
+                .child(priority)
+                .child(empty),
+        )
+        .child(
+            caption(
+                t,
+                format!("Projeto: {:?} · Prioridade: {:?}", s.project, s.priority),
+            )
+            .key("c-chip-state")
+            .role(ui::Role::Status),
+        )
+}
+
+fn send<S: AsMut<State> + 'static>(host: &mut S, tx: &mut Tx<'_>) {
+    let s = host.as_mut();
+    s.submit.text = s.edit.text().into();
+    if s.submit.submit().is_some() {
+        let due = tx.clock() + 0.4;
+        s.submit_due = Some(due);
+        tx.wake_at(due);
+    }
+}
+fn field<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let mut field = TextField::new("c-message", &s.edit, s.submit.locked())
+        .label("Mensagem")
+        .placeholder("Escreva uma mensagem")
+        .icon(&icons::MAIS)
+        .multiline()
+        .rows(2, 6)
+        .sending("Enviando…")
+        .on_edit(|s: &mut S| &mut s.as_mut().edit)
+        .on_submit(send::<S>);
+    if s.submit.retry_needed() {
+        field = field
+            .error("Falha simulada. O texto foi preservado.")
+            .on_retry(send::<S>);
+    }
+    let mut result = col().gap(tok::SPACE.s);
+    if s.scene == Scene::TextField {
+        result = result.child(
+            TextField::new("c-subject", &s.subject, false)
+                .label("Assunto")
+                .placeholder("Assunto da mensagem")
+                .on_edit(|s: &mut S| &mut s.as_mut().subject)
+                .build(t),
+        );
+    }
+    result.child(field.build(t)).child(caption(
+        t,
+        "Enter envia; Shift+Enter cria uma linha. Resposta local fictícia.",
+    ))
+}
+fn draft_edit<S: AsMut<State> + 'static>(
+    s: &State,
+    t: &Theme,
+    key: &'static str,
+    edit: &TextEdit,
+    multiline: bool,
+) -> Node {
+    let draft = s.drafts.drafts.get(key).expect("example draft");
+    let mut field = EditableText::new(format!("c-{key}"), key, edit)
+        .label(if key == "title" {
+            "Título"
+        } else {
+            "Descrição"
+        })
+        .saved("Salvo", draft.saved_visible(s.now))
+        .pending(draft.pending())
+        .bind(
+            move |host: &mut S| {
+                let s = host.as_mut();
+                if key == "title" {
+                    &mut s.title
+                } else {
+                    &mut s.description
+                }
+            },
+            |s: &mut S| &mut s.as_mut().drafts,
+            |s: &mut S| &mut s.as_mut().outbox,
+        );
+    if multiline {
+        field = field.multiline().rows(2, 6);
+    }
+    if draft.retry_needed() {
+        field = field
+            .error("Falha simulada no salvamento")
+            .on_retry(move |host: &mut S, tx| {
+                let s = host.as_mut();
+                if let Some(value) = s.drafts.drafts.get_mut(key).and_then(Draft::submit) {
+                    s.outbox.push((key, value));
+                    tx.wake_at(tx.clock());
+                }
+            });
+    }
+    field.build(t)
+}
+
+pub fn poll(s: &mut State, now: f64, tx: &mut Tx<'_>) -> bool {
+    let old_saved = s
+        .drafts
+        .drafts
+        .values()
+        .filter(|d| d.saved_visible(s.now))
+        .count();
+    s.now = now;
+    let mut changed = false;
+    if s.submit_due.is_some_and(|due| now >= due) {
+        s.submit_due = None;
+        if s.fail_send {
+            s.submit.failed();
+            s.fail_send = false;
+        } else {
+            s.submit.done();
+            if s.submit.text.is_empty() {
+                s.edit.clear();
+            }
+        }
+        changed = true;
+    }
+    if matches!(s.scene, Scene::EditableText | Scene::EditableError) {
+        s.outbox.extend(s.drafts.tick_all(now));
+        for (key, _) in std::mem::take(&mut s.outbox) {
+            s.responses.push((key, now + 0.3));
+            tx.wake_at(now + 0.3);
+            changed = true;
+        }
+        let mut ready = Vec::new();
+        s.responses.retain(|(key, due)| {
+            if now >= *due {
+                ready.push(*key);
+                false
+            } else {
+                true
+            }
+        });
+        for key in ready {
+            if let Some(d) = s.drafts.drafts.get_mut(key) {
+                if key == "title" && s.fail_title {
+                    d.failed();
+                    s.fail_title = false;
+                } else {
+                    d.done(now);
+                    tx.wake_after(SAVED_FOR);
+                }
+            }
+            changed = true;
+        }
+    }
+    changed
+        || old_saved
+            != s.drafts
+                .drafts
+                .values()
+                .filter(|d| d.saved_visible(now))
+                .count()
+}
+
+fn sidebar<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let route = |i, key: &str, name: &str, glyph: &'static ui::Icon, count| {
+        SidebarRow::new(key, name)
+            .icon(glyph)
+            .selected(s.route == i)
+            .count(count)
+            .on_select(move |s: &mut S, _| s.as_mut().route = i)
+    };
+    let mut nav = Sidebar::new(s.sidebar_open)
+        .key("c-nav")
+        .label("Navegação de exemplo")
+        .header(label(t, "Workspace"))
+        .row(route(0, "c-route-home", "Hoje", &icons::HOJE, 4))
+        .section(
+            SidebarSection::new("c-nav-section", "Projetos")
+                .count(2)
+                .row(route(1, "c-route-alpha", "Alfa", &icons::PROJETOS, 3))
+                .row(route(2, "c-route-beta", "Beta", &icons::PROJETOS, 9)),
+        )
+        .footer(caption(t, "Conta fictícia"));
+    if s.sidebar_grouped {
+        nav = nav.grouped();
+    }
+    row().w_full().h_full().child(nav.build(t)).child(
+        col()
+            .grow(1.)
+            .shrink()
+            .gap(tok::SPACE.s)
+            .pad(tok::SPACE.s)
+            .child(
+                Button::row("c-collapse", "Alternar navegação")
+                    .expanded(s.sidebar_open)
+                    .controls("c-nav")
+                    .on_press(|host: &mut S, tx| {
+                        let s = host.as_mut();
+                        s.sidebar_open = !s.sidebar_open;
+                        tx.animated();
+                    })
+                    .build(t),
+            )
+            .child(
+                label(
+                    t,
+                    format!("Rota: {}", ["Hoje", "Alfa", "Beta"][s.route.min(2)]),
+                )
+                .key("c-route-current")
+                .role(ui::Role::Status),
+            )
+            .child(controls::<S>(s, t)),
+    )
+}
+fn topbar<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
+    let bar = TopBar::new("c-bar", "Projetos")
+        .reduced_transparency(cx.reduced_transparency)
+        .leading(
+            Button::icon("c-bar-back", &icons::BARRA_LATERAL, "Voltar")
+                .on_press(|s: &mut S, _| s.as_mut().action = "Voltar")
+                .build(t),
+        )
+        .trailing(
+            Button::icon("c-bar-search", &icons::BUSCAR, "Buscar")
+                .on_press(|s: &mut S, _| s.as_mut().action = "Buscar")
+                .build(t),
+        )
+        .build(t);
+    col()
+        .w_full()
+        .h_full()
+        .scroll_y()
+        .key("c-scroll")
+        .child(bar)
+        .child(
+            col()
+                .gap(tok::SPACE.m)
+                .pad(tok::SPACE.m)
+                .child(heading(t, "Projetos"))
+                .child(label(t, s.action).role(ui::Role::Status))
+                .child(controls::<S>(s, t))
+                .children((0..16).map(|i| {
+                    Surface::tile(
+                        format!("c-bar-tile-{i}"),
+                        label(t, format!("Item sintético {i:02}")),
+                    )
+                    .build(t)
+                    .h(80.)
+                })),
+        )
+}
+fn fit(s: &State, t: &Theme) -> Node {
+    let mut grid = FitGrid::new(
+        "c-grid",
+        if s.scene == Scene::FitGridNarrow {
+            240.
+        } else {
+            170.
+        },
+        tok::SPACE.m,
+    )
+    .cells((0..5).map(|i| {
+        Surface::card(
+            format!("c-grid-card-{i}"),
+            label(t, format!("Indicador {i:02}")),
+        )
+        .build(t)
+        .h(80.)
+    }));
+    if s.scene == Scene::FitGridNarrow {
+        grid = grid.available_width(300.);
+    }
+    col()
+        .w_full()
+        .gap(tok::SPACE.m)
+        .child(grid.build())
+        .child(caption(
+            t,
+            "Última linha preenche a largura; tamanho conhecido limita o mínimo.",
+        ))
+}
+
+pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
+    let t = theme(s, cx);
+    let mut layer = Vec::new();
+    if matches!(s.scene, Scene::Sidebar | Scene::SidebarGrouped) {
+        return sidebar::<S>(s, &t).fill(t.tone().page);
+    }
+    if s.scene == Scene::TopBar {
+        return topbar::<S>(s, cx, &t).fill(t.tone().page);
+    }
+    let (title, body) = match s.scene {
+        Scene::Avatar => ("Avatar", avatar(&t)),
+        Scene::Surface => ("Surface", surfaces::<S>(s, cx, &t)),
+        Scene::Live => ("Live", live::<S>(s, cx, &t)),
+        Scene::ChipMenu | Scene::PopoverMenu => {
+            ("ChipMenu / Popover", chips::<S>(s, &t, &mut layer))
+        }
+        Scene::TextField | Scene::TextError | Scene::TextPending => {
+            ("TextField", field::<S>(s, &t))
+        }
+        Scene::EditableText | Scene::EditableError => (
+            "EditableText",
+            col()
+                .gap(tok::SPACE.l)
+                .child(draft_edit::<S>(s, &t, "title", &s.title, false))
+                .child(draft_edit::<S>(s, &t, "description", &s.description, true)),
+        ),
+        Scene::FitGrid | Scene::FitGridNarrow => ("FitGrid", fit(s, &t)),
+        Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
+    };
+    ui::root(
+        col().w_full().h_full().fill(t.tone().page).child(
+            col()
+                .w_full()
+                .h_full()
+                .scroll_y()
+                .pad(tok::SPACE.m)
+                .gap(tok::SPACE.m)
+                .child(heading(&t, title))
+                .child(caption(&t, "Candidato privado 2.0 · dados fictícios"))
+                .child(controls::<S>(s, &t))
+                .child(body),
+        ),
+        layer,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+    fn scene(which: Scene) -> Harness<State> {
+        let mut s = State::default();
+        start(&mut s, which);
+        Harness::new(s, view::<State>, (360., 800.), false).with_poll(poll)
+    }
+
+    #[test]
+    fn v2_c_scene_manifest_and_identity_surface_live() {
+        assert_eq!(SCENES.len(), 15);
+        let avatar = scene(Scene::Avatar);
+        assert_eq!(avatar.find("c-avatar-unicode").unwrap().label, "李");
+        let mut surface = scene(Scene::Surface);
+        surface.press("c-action-card");
+        assert_eq!(surface.state().opens, 1);
+        let mut live = scene(Scene::Live);
+        live.reduced_motion(true);
+        live.frame(0.);
+        assert!(live.find("c-live-dot-ring").is_none());
+        live.press("c-live-toggle");
+        assert_eq!(live.find("c-live-status").unwrap().text, "Inativo");
+    }
+    #[test]
+    fn v2_c_scene_chip_selection_and_menu_return() {
+        let mut h = scene(Scene::PopoverMenu);
+        h.frame(0.01);
+        assert!(h.find("c-priority-menu").is_some());
+        h.key(Key::Down);
+        h.frame(0.01);
+        h.key(Key::Enter);
+        h.frame(0.01);
+        assert_eq!(h.state().priority, Some(1));
+        assert!(h.find("c-priority-menu").is_none());
+        assert!(h.find("c-priority").unwrap().focused);
+    }
+    #[test]
+    fn v2_c_scene_retries_use_fictitious_app_state() {
+        let mut h = scene(Scene::TextError);
+        assert!(h.state().submit.retry_needed());
+        h.press("c-message-retry");
+        assert!(h.state().submit.locked());
+        h.frame(0.5);
+        assert!(!h.state().submit.locked());
+        assert!(h.state().edit.text().is_empty());
+        let mut h = scene(Scene::EditableError);
+        h.press("c-title-retry");
+        h.frame(0.01);
+        assert!(h.state().drafts.drafts["title"].pending());
+        h.frame(0.5);
+        assert!(!h.state().drafts.drafts["title"].retry_needed());
+        assert_eq!(h.state().description.text(), "Descrição de exemplo");
+    }
+    #[test]
+    fn v2_c_scene_sidebar_topbar_fit() {
+        let mut h = scene(Scene::SidebarGrouped);
+        h.press("c-route-alpha");
+        h.press("c-collapse");
+        h.frame(1.);
+        assert_eq!(h.state().route, 1);
+        assert!(h.find("c-nav").unwrap().rect.w.abs() < 0.5);
+        let mut h = scene(Scene::TopBar);
+        h.wheel("c-scroll", -60.);
+        h.frame(0.);
+        assert!(h.find("c-bar-title").unwrap().opacity > 0.9);
+        let h = scene(Scene::FitGridNarrow);
+        assert!((h.find("c-grid-card-0").unwrap().rect.w - 300.).abs() < 0.5);
+    }
+}

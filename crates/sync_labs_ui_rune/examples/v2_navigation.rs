@@ -1,0 +1,38 @@
+#[path = "vitrine_v2/navigation.rs"]
+mod navigation;
+use rune as r;
+use sync_labs_ui_rune as ui;
+struct State {
+    navigation: navigation::State,
+}
+fn main() {
+    r::run(r::AppSpec::<State> {
+        scenes: &[
+            ("v2-28-tabs", |s| s.navigation = navigation::State::new(28)),
+            ("v2-29-bottom-nav", |s| {
+                s.navigation = navigation::State::new(29)
+            }),
+            ("v2-30-stepper", |s| {
+                s.navigation = navigation::State::new(30)
+            }),
+            ("v2-31-pagination", |s| {
+                s.navigation = navigation::State::new(31)
+            }),
+            ("v2-32-breadcrumbs", |s| {
+                s.navigation = navigation::State::new(32)
+            }),
+            ("v2-33-link", |s| s.navigation = navigation::State::new(33)),
+            ("v2-34-tree", |s| s.navigation = navigation::State::new(34)),
+        ],
+        fonts: &ui::FONTS,
+        families: ("Inter", "Inter"),
+        ..r::AppSpec::new(
+            "v2-navigation",
+            (1280., 800.),
+            || State {
+                navigation: navigation::State::new(28),
+            },
+            navigation::view,
+        )
+    });
+}

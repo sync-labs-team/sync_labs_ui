@@ -1,0 +1,31 @@
+[package]
+name = "sync_labs_ui_check_cli"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "sync_labs_ui screen judge: command line, configuration and rev check."
+
+[lib]
+name = "sync_labs_ui_check_cli"
+
+[[bin]]
+name = "sync_labs_ui_check"
+path = "src/main.rs"
+
+[dependencies]
+sync_labs_ui_check = { path = "../sync_labs_ui_check" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json.workspace = true
+toml = "1.2.3"
+sha2 = "=0.10.9"
+rmcp = { version = "=3.12.0", default-features = false, features = ["server", "macros", "transport-io", "base64"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std"] }
+base64 = "0.23"
+
+[dev-dependencies]
+png = "0.18.1"

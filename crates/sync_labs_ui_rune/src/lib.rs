@@ -1,0 +1,252 @@
+#![forbid(unsafe_code)]
+
+//! The Rune shell. Apps consume the neutral facade, not framework types.
+
+mod fonts;
+pub mod icons;
+mod theme;
+
+pub use fonts::FONTS;
+pub use icons::Icon;
+pub use theme::{Accent, ColorTheme, Theme, Tone, avatar_color};
+
+#[cfg(test)]
+mod tests_theme;
+
+pub mod bridge;
+mod edit;
+mod layout;
+mod node;
+mod root;
+pub mod testing;
+#[cfg(test)]
+mod tests_layout;
+mod tx;
+pub use edit::TextEdit;
+pub use layout::{Align, Drag, Enter, Phase, Rect, Role, Side};
+pub use node::{Node, col, icon, layers, row, spacer, text};
+pub use root::root;
+pub use tx::Tx;
+
+mod button;
+mod check;
+mod segmented;
+mod switch;
+#[cfg(test)]
+mod tests_controls;
+#[cfg(test)]
+mod tests_l1_v2;
+pub use button::Button;
+pub use check::{CheckBox, CheckCircle};
+pub use segmented::Segmented;
+pub use switch::Switch;
+
+mod avatar;
+mod live;
+mod surface;
+#[cfg(test)]
+mod tests_identity;
+pub use avatar::{Avatar, AvatarKind, kind_tag};
+pub use live::{live_dot, live_dot_with_motion, live_strip, live_strip_with_motion};
+pub use surface::Surface;
+
+mod chip_menu;
+mod editable_text;
+#[cfg(test)]
+mod tests_fields;
+#[cfg(test)]
+mod tests_rune_proofs;
+mod text_field;
+pub use chip_menu::ChipMenu;
+pub use editable_text::EditableText;
+pub use text_field::TextField;
+
+mod fit_grid;
+mod sidebar;
+#[cfg(test)]
+mod tests_frame;
+mod top_bar;
+pub use fit_grid::FitGrid;
+pub use sidebar::{Sidebar, SidebarRow, SidebarSection};
+pub use top_bar::TopBar;
+
+mod count_up;
+pub(crate) mod ring;
+mod roll_clock;
+#[cfg(test)]
+mod tests_p2_v2;
+#[cfg(test)]
+mod tests_today;
+mod toast;
+pub use count_up::CountUp;
+pub use ring::{Ring, RingSize};
+pub use roll_clock::{ClockSize, RollClock};
+pub use toast::{Toast, toast_stack};
+
+mod context_menu;
+mod drop_zone;
+mod progress_bar;
+#[cfg(test)]
+mod tests_board;
+pub use context_menu::{ContextMenu, MenuItem, MenuStatus};
+pub use drop_zone::{DropZone, drag_copy};
+pub use progress_bar::{BarSize, ProgressBar};
+
+mod banner;
+mod command_palette;
+mod markdown;
+mod overlay;
+mod sheet;
+#[cfg(test)]
+mod tests_panel;
+pub use banner::{Banner, BannerKind};
+pub use command_palette::{CommandPalette, PaletteRow, fold_matches};
+pub use markdown::Markdown;
+pub use sheet::Sheet;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Ctx {
+    pub system_dark: bool,
+    pub reduced_motion: bool,
+    /// The system asks for less transparency (Windows without transparency effects, macOS
+    /// Reduce Transparency, or `RUNE_REDUCE_TRANSPARENCY=1`): Rune drops backdrop blur.
+    pub reduced_transparency: bool,
+}
+
+mod swatches;
+pub use swatches::Swatches;
+mod tree_branch;
+pub use tree_branch::{TreeBranch, tree_group};
+mod dialog;
+pub use dialog::Dialog;
+mod navigation;
+#[cfg(test)]
+mod tests_navigation;
+#[cfg(test)]
+mod tests_p2_new;
+
+mod date_picker;
+mod field;
+mod masked_field;
+mod number_field;
+mod select;
+mod suggestion_search;
+mod time_picker;
+pub use date_picker::{CivilDate, DatePicker};
+pub use field::{Field, Form};
+pub use masked_field::{Mask, MaskedField};
+pub use number_field::NumberField;
+pub use select::Select;
+pub use suggestion_search::{Combobox, SuggestionSearch};
+pub use time_picker::{CivilTime, TimePicker};
+mod radio_group;
+mod rating;
+mod slider;
+mod tags;
+pub use radio_group::RadioGroup;
+pub use rating::Rating;
+pub use slider::Slider;
+pub use tags::{Tag, Tags};
+#[cfg(test)]
+mod tests_forms_v2;
+pub use navigation::NavItem;
+mod tabs;
+pub use tabs::Tabs;
+mod bottom_nav;
+pub use bottom_nav::BottomNav;
+mod stepper;
+pub use stepper::{StepItem, StepStatus, Stepper};
+mod pagination;
+pub use pagination::Pagination;
+mod link;
+pub use link::Link;
+mod breadcrumbs;
+pub use breadcrumbs::{Breadcrumbs, Crumb};
+mod tree;
+pub use tree::{Tree, TreeNode};
+mod status_pill;
+#[cfg(test)]
+mod tests_data_v2;
+pub use status_pill::{Badge, Freshness, StatusKind, StatusPill};
+mod stat;
+pub use stat::{Kpi, Stat, Trend, TrendDirection};
+mod chip;
+pub use chip::Chip;
+mod timeline;
+pub use timeline::{Timeline, TimelineItem};
+mod avatar_group;
+pub use avatar_group::{AvatarGroup, AvatarMember};
+mod divider;
+pub use divider::{Divider, DividerOrientation};
+mod data_table;
+pub use data_table::{
+    CellAlign, Column, ColumnSpec, ColumnView, DataTable, Density, PresentationEdit,
+    PresentationError, Row, Sort, SortDirection, TableFont, TablePresentation, TableState,
+};
+mod card_list;
+pub use card_list::{CardListItem, Group, GroupedCardList};
+mod board;
+pub use board::{Board, BoardCard, BoardColumn, BoardInteraction};
+mod graph;
+pub use graph::{GraphEdge, GraphNode, GraphPan, GraphView, Viewport};
+mod accordion;
+#[cfg(test)]
+mod tests_feedback_v2;
+pub use accordion::{Accordion, Collapsible};
+mod empty_state;
+pub use empty_state::{EmptyState, EmptyStateKind};
+mod skeleton;
+pub use skeleton::{Skeleton, SkeletonVariant};
+mod spinner;
+pub use spinner::Spinner;
+mod inline_alert;
+pub use inline_alert::{InlineAlert, InlineAlertKind};
+mod agenda_calendar;
+pub use agenda_calendar::{AgendaCalendar, AgendaEvent, WeekStart};
+mod bottom_sheet;
+pub use bottom_sheet::BottomSheet;
+mod confirm;
+pub use confirm::ConfirmDestructive;
+mod preview_wiring;
+mod tooltip;
+pub use tooltip::Tooltip;
+mod hover_card;
+pub use hover_card::HoverCard;
+pub use preview_wiring::{PreviewEvent, PreviewState};
+mod audio_recorder;
+mod charts;
+mod upload;
+pub use audio_recorder::{AudioRecorder, RecorderState};
+pub use charts::{
+    BarChart, BarOrientation, ChartPoint, ChartSeries, DonutChart, FunnelChart, Heatmap, LineChart,
+    Sparkline,
+};
+pub use upload::{Upload, UploadFile, UploadStatus};
+#[cfg(test)]
+mod tests_charts_media;
+#[cfg(test)]
+mod tests_l3_v2;
+
+mod depth_ladder;
+mod dockable_workspace;
+mod event_tape;
+mod interactive_series_chart;
+mod quote_strip;
+pub use depth_ladder::{CenterLabel, DepthLadder, DepthLevel, DepthSide, depth_columns};
+pub use dockable_workspace::{
+    DockTarget, DockableWorkspace, LayoutError, PanelFrame, PresetAction, ResizeHandle,
+    RestoreFrame, TabMeta, WorkspaceEdit, WorkspaceLayout, WorkspacePreset, WorkspaceRect,
+    apply_layout_edit, validate_layout, validate_preset,
+};
+pub use event_tape::{EventItem, EventStatus, EventTape, event_columns};
+pub use interactive_series_chart::{
+    ChartData, ChartLayer, ChartWindow, InteractiveSeriesChart, IntervalOption, LayerEdit,
+    LayerKind, OhlcBar, SeriesPoint, SupportedView, sample_at_plot_x, valid_anchors,
+    valid_layer_anchors, valid_volume, validate_ohlc,
+};
+pub use quote_strip::{InstrumentCard, QuoteItem, QuoteStrip};
+#[cfg(test)]
+mod tests_market_ui;
+
+#[cfg(test)]
+mod tests_l2_v2;

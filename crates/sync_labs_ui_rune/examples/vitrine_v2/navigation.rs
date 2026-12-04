@@ -1,0 +1,342 @@
+use rune as r;
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+
+pub(crate) struct State {
+    scene: u8,
+    selected: usize,
+    page: usize,
+    total: usize,
+    step: usize,
+    validated: [bool; 4],
+    crumbs_compact: bool,
+    crumb_depth: usize,
+    crumbs_open: bool,
+    message: String,
+    expanded: Vec<String>,
+    tree_id: String,
+    remove: bool,
+}
+impl State {
+    pub(crate) fn new(scene: u8) -> Self {
+        Self {
+            scene,
+            selected: 0,
+            page: 1,
+            total: 12,
+            step: 0,
+            validated: [false; 4],
+            crumbs_compact: false,
+            crumb_depth: 4,
+            crumbs_open: false,
+            message: String::new(),
+            expanded: vec!["projects".into()],
+            tree_id: "alpha".into(),
+            remove: false,
+        }
+    }
+}
+fn caption(t: &ui::Theme, words: impl Into<String>) -> ui::Node {
+    ui::text(words).color(t.tone().text).wrap()
+}
+fn action(
+    t: &ui::Theme,
+    key: &str,
+    label: &str,
+    f: impl Fn(&mut State, &mut ui::Tx<'_>) + 'static,
+) -> ui::Node {
+    ui::Button::row(key, label)
+        .on_press(move |s: &mut super::State, tx| f(&mut s.navigation, tx))
+        .build(t)
+}
+fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
+    let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
+    let name = match s.scene {
+        28 => "Tabs",
+        29 => "BottomNav",
+        30 => "Stepper",
+        31 => "Pagination",
+        32 => "Breadcrumbs",
+        33 => "Link",
+        34 => "Tree",
+        _ => "Navigation",
+    };
+    let mut body = ui::col().gap(tok::SPACE.m).w_full();
+    match s.scene {
+        28 => {
+            let items = [
+                ui::NavItem::new("overview", "Visão geral"),
+                ui::NavItem::new("notes", "Anotações"),
+                ui::NavItem::new("history", "Histórico completo de atividades"),
+                ui::NavItem::new("off", "Indisponível").disabled(true),
+            ];
+            let mut tabs = ui::Tabs::new("g-tabs", "Seções", &items)
+                .selected(Some(s.selected))
+                .on_pick(|root: &mut super::State, i, _| {
+                    let s = &mut root.navigation;
+                    s.selected = i
+                });
+            for (i, item) in items.iter().enumerate() {
+                tabs = tabs.panel(
+                    i,
+                    ui::col()
+                        .gap(12.)
+                        .pad(12.)
+                        .fill(t.tone().card)
+                        .radius(tok::RADIUS.card)
+                        .child(caption(&t, format!("Painel fictício: {}", item.label)))
+                        .child(action(
+                            &t,
+                            &format!("g-panel-{i}"),
+                            "Selecionar contexto",
+                            |s, _| s.message = "Contexto selecionado".into(),
+                        )),
+                );
+            }
+            body = body.child(tabs.build(&t));
+        }
+        29 => {
+            let items = [
+                ui::NavItem::new("today", "Hoje").icon(&ui::icons::HOJE),
+                ui::NavItem::new("tasks", "Tarefas").icon(&ui::icons::TAREFAS),
+                ui::NavItem::new("projects", "Projetos de exemplo").icon(&ui::icons::PROJETOS),
+                ui::NavItem::new("agents", "Agentes")
+                    .icon(&ui::icons::AGENTES)
+                    .disabled(true),
+            ];
+            body = body
+                .child(caption(
+                    &t,
+                    format!(
+                        "Contexto fictício: {}",
+                        items[s.selected.min(items.len() - 1)].label
+                    ),
+                ))
+                .child(
+                    ui::BottomNav::new("g-nav", "Navegação inferior", &items)
+                        .selected(Some(s.selected))
+                        .on_pick(|root: &mut super::State, i, _| {
+                            let s = &mut root.navigation;
+                            s.selected = i
+                        })
+                        .build(&t),
+                );
+        }
+        30 => {
+            let reachable = s
+                .validated
+                .iter()
+                .take_while(|&&valid| valid)
+                .count()
+                .min(3);
+            let steps: Vec<_> = ["Contexto", "Dados de exemplo", "Validação", "Revisão final"]
+                .into_iter()
+                .enumerate()
+                .map(|(i, l)| {
+                    ui::StepItem::new(
+                        format!("{i}"),
+                        l,
+                        if i == s.step {
+                            ui::StepStatus::Current
+                        } else if s.validated[i] {
+                            ui::StepStatus::Completed
+                        } else {
+                            ui::StepStatus::Pending
+                        },
+                    )
+                    .disabled(i > reachable)
+                })
+                .collect();
+            body = body
+                .child(
+                    ui::Stepper::new("g-steps", "Etapas", &steps, s.step)
+                        .on_pick(|root: &mut super::State, i, _| {
+                            let s = &mut root.navigation;
+                            s.step = i;
+                        })
+                        .build(&t),
+                )
+                .child(action(
+                    &t,
+                    "g-validate",
+                    if s.validated[s.step] {
+                        "Dados válidos ✓"
+                    } else {
+                        "Validar dados fictícios"
+                    },
+                    |s, _| s.validated[s.step] = !s.validated[s.step],
+                ))
+                .child(
+                    ui::Button::row("g-next", "Avançar")
+                        .disabled(!s.validated[s.step] || s.step >= 3)
+                        .on_press(|root: &mut super::State, _| {
+                            let s = &mut root.navigation;
+                            if s.validated[s.step] && s.step < 3 {
+                                s.step += 1;
+                            }
+                        })
+                        .build(&t),
+                );
+        }
+        31 => {
+            body = body
+                .child(caption(
+                    &t,
+                    if s.total == 0 {
+                        "Sem itens".into()
+                    } else {
+                        format!("Página {} de {}", s.page, s.total)
+                    },
+                ))
+                .child(
+                    ui::Pagination::new("g-pages", "Páginas", s.page, s.total)
+                        .on_pick(|root: &mut super::State, i, _| {
+                            let s = &mut root.navigation;
+                            s.page = i
+                        })
+                        .build(&t),
+                )
+                .child(action(&t, "g-empty", "Alternar lista vazia", |s, _| {
+                    s.total = if s.total == 0 { 12 } else { 0 };
+                    s.page = if s.total == 0 { 0 } else { 1 };
+                }));
+        }
+        32 => {
+            let crumbs = [
+                ui::Crumb::new("home", "Início"),
+                ui::Crumb::new("team", "Equipe de exemplo"),
+                ui::Crumb::new("project", "Projeto fictício"),
+                ui::Crumb::new("doc", "Revisão de material"),
+            ];
+            body = body
+                .child(
+                    ui::Breadcrumbs::new("g-path", &crumbs[..s.crumb_depth])
+                        .compact(s.crumbs_compact)
+                        .expanded(s.crumbs_open)
+                        .on_expand(|root: &mut super::State, on, _| {
+                            let s = &mut root.navigation;
+                            s.crumbs_open = on
+                        })
+                        .on_pick(|root: &mut super::State, id, tx| {
+                            let s = &mut root.navigation;
+                            s.message = format!("Contexto: {id}");
+                            s.crumb_depth = match id.as_str() {
+                                "home" => 1,
+                                "team" => 2,
+                                "project" => 3,
+                                _ => 4,
+                            };
+                            s.crumbs_open = false;
+                            tx.focus("g-path-destination");
+                        })
+                        .build(&t),
+                )
+                .child(
+                    ui::text(crumbs[s.crumb_depth - 1].label.clone())
+                        .key("g-path-destination")
+                        .role(ui::Role::Heading)
+                        .focusable(true)
+                        .style(tok::TYPE.headline)
+                        .color(t.tone().text),
+                )
+                .on_layout(|root: &mut super::State, rect| {
+                    let s = &mut root.navigation;
+                    let compact = rect.w < 480.;
+                    if compact != s.crumbs_compact {
+                        s.crumbs_compact = compact;
+                        s.crumbs_open = false;
+                    }
+                });
+        }
+        33 => {
+            body = body
+                .child(
+                    ui::Link::new("g-link", "Abrir conteúdo local")
+                        .on_activate(|root: &mut super::State, _| {
+                            let s = &mut root.navigation;
+                            s.message = "Conteúdo local selecionado".into()
+                        })
+                        .build(&t),
+                )
+                .child(
+                    ui::Link::new("g-link-disabled", "Destino indisponível")
+                        .disabled(true)
+                        .on_activate(|root: &mut super::State, _| {
+                            let s = &mut root.navigation;
+                            s.message = "Não deveria abrir".into()
+                        })
+                        .build(&t),
+                );
+        }
+        34 => {
+            let mut children = vec![
+                ui::TreeNode::new("alpha", "Alfa"),
+                ui::TreeNode::new("beta", "Beta")
+                    .children(vec![ui::TreeNode::new("note", "Anotações")]),
+            ];
+            if s.remove {
+                children.retain(|x| x.id != "alpha");
+            }
+            let nodes = [
+                ui::TreeNode::new("projects", "Projetos").children(children),
+                ui::TreeNode::new("archive", "Arquivo"),
+            ];
+            body = body
+                .child(
+                    ui::Tree::new("g-tree", "Projetos fictícios", &nodes)
+                        .expanded(&s.expanded)
+                        .selected(Some(&s.tree_id))
+                        .on_toggle(|root: &mut super::State, id, on, _| {
+                            let s = &mut root.navigation;
+                            if on {
+                                s.expanded.push(id)
+                            } else {
+                                s.expanded.retain(|v| v != &id)
+                            }
+                        })
+                        .on_pick(|root: &mut super::State, id, _| {
+                            let s = &mut root.navigation;
+                            s.tree_id = id
+                        })
+                        .build(&t),
+                )
+                .child(action(&t, "g-remove", "Alternar nó Alfa", |s, tx| {
+                    s.remove = !s.remove;
+                    if s.remove && s.tree_id == "alpha" {
+                        s.tree_id = "projects".into();
+                        tx.focus("g-tree-row-8-projects");
+                    }
+                }))
+                .child(caption(&t, format!("ID selecionado: {}", s.tree_id)));
+        }
+        _ => {}
+    }
+    ui::col()
+        .w_full()
+        .h_full()
+        .fill(t.tone().page)
+        .pad(tok::SPACE.l)
+        .gap(tok::SPACE.l)
+        .child(
+            ui::text(format!("{} · {name}", s.scene))
+                .style(tok::TYPE.headline)
+                .role(ui::Role::Heading)
+                .color(t.tone().text),
+        )
+        .child(caption(
+            &t,
+            "Sync Labs UI · Candidata provisória · Sem voto",
+        ))
+        .child(body)
+        .child(caption(&t, s.message.clone()))
+}
+pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
+    let s = &s.navigation;
+    ui::bridge::el(screen(s, &ui::bridge::ctx(cx)))
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self::new(28)
+    }
+}

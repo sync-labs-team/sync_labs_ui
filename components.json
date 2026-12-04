@@ -1,0 +1,1935 @@
+{
+  "components": [
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-theme --theme light",
+      "family": "theme",
+      "id": "theme",
+      "implementation": "candidate",
+      "name": "Theme",
+      "paths": [
+        "crates/sync_labs_ui_tokens/src/theme.rs",
+        "crates/sync_labs_ui_rune/src/theme.rs",
+        "crates/sync_labs_ui_rune/src/fonts.rs",
+        "crates/sync_labs_ui_rune/src/icons.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/mod.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-theme",
+      "scene_declared": true,
+      "scenes": [
+        "v2-theme",
+        "v2-theme-brand",
+        "v2-theme-icons",
+        "v2-theme-motion",
+        "v2-theme-palette",
+        "v2-theme-shape",
+        "v2-theme-standard-blue",
+        "v2-theme-standard-ember",
+        "v2-theme-standard-forest",
+        "v2-theme-standard-indigo",
+        "v2-theme-standard-sync-labs",
+        "v2-theme-sync-labs-blue",
+        "v2-theme-sync-labs-ember",
+        "v2-theme-sync-labs-forest",
+        "v2-theme-sync-labs-indigo",
+        "v2-theme-sync-labs-sync-labs",
+        "v2-theme-type"
+      ],
+      "symbols": [
+        "Theme",
+        "Tone",
+        "ColorTheme",
+        "Accent",
+        "FONTS",
+        "Icon"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-01-button --theme light",
+      "family": "input",
+      "id": "01",
+      "implementation": "candidate",
+      "name": "Button",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/button.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-01-button",
+      "scene_declared": true,
+      "scenes": [
+        "v2-01-button"
+      ],
+      "symbols": [
+        "Button"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-02-segmented --theme light",
+      "family": "input",
+      "id": "02",
+      "implementation": "candidate",
+      "name": "Segmented",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/segmented.rs",
+        "crates/sync_labs_ui_core/src/choice.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-02-segmented",
+      "scene_declared": true,
+      "scenes": [
+        "v2-02-segmented"
+      ],
+      "symbols": [
+        "Segmented"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-03-switch --theme light",
+      "family": "input",
+      "id": "03",
+      "implementation": "candidate",
+      "name": "Switch",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/switch.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-03-switch",
+      "scene_declared": true,
+      "scenes": [
+        "v2-03-switch"
+      ],
+      "symbols": [
+        "Switch"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-04-check-circle --theme light",
+      "family": "input",
+      "id": "04",
+      "implementation": "candidate",
+      "name": "CheckCircle",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/check.rs",
+        "crates/sync_labs_ui_core/src/delayed.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-04-check-circle",
+      "scene_declared": true,
+      "scenes": [
+        "v2-04-check-circle"
+      ],
+      "symbols": [
+        "CheckCircle"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-05-check-box --theme light",
+      "family": "input",
+      "id": "05",
+      "implementation": "candidate",
+      "name": "CheckBox",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/check.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-05-check-box",
+      "scene_declared": true,
+      "scenes": [
+        "v2-05-check-box"
+      ],
+      "symbols": [
+        "CheckBox"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-06-text-field --theme light",
+      "family": "input",
+      "id": "06",
+      "implementation": "candidate",
+      "name": "TextField",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/text_field.rs",
+        "crates/sync_labs_ui_core/src/submit.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-06-text-field",
+      "scene_declared": true,
+      "scenes": [
+        "v2-06-text-field",
+        "v2-06-text-field-error",
+        "v2-06-text-field-pending"
+      ],
+      "symbols": [
+        "TextField"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-07-editable-text --theme light",
+      "family": "input",
+      "id": "07",
+      "implementation": "candidate",
+      "name": "EditableText",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/editable_text.rs",
+        "crates/sync_labs_ui_core/src/autosave.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-07-editable-text",
+      "scene_declared": true,
+      "scenes": [
+        "v2-07-editable-text",
+        "v2-07-editable-text-error"
+      ],
+      "symbols": [
+        "EditableText"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-08-chip-menu --theme light",
+      "family": "input",
+      "id": "08",
+      "implementation": "candidate",
+      "name": "ChipMenu",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/chip_menu.rs",
+        "crates/sync_labs_ui_core/src/one_open.rs",
+        "crates/sync_labs_ui_core/src/choice.rs",
+        "crates/sync_labs_ui_core/src/list_nav.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-08-chip-menu",
+      "scene_declared": true,
+      "scenes": [
+        "v2-08-chip-menu"
+      ],
+      "symbols": [
+        "ChipMenu"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-09-swatches --theme light",
+      "family": "input",
+      "id": "09",
+      "implementation": "candidate",
+      "name": "Swatches",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/swatches.rs",
+        "crates/sync_labs_ui_core/src/choice.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-09-swatches",
+      "scene_declared": true,
+      "scenes": [
+        "v2-09-swatches"
+      ],
+      "symbols": [
+        "Swatches"
+      ]
+    },
+    {
+      "aliases": [
+        "Combobox"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-10-select-combobox --theme light",
+      "family": "input",
+      "id": "10",
+      "implementation": "candidate",
+      "name": "Select and Combobox",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/select.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs",
+        "crates/sync_labs_ui_rune/src/suggestion_search.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-10-select-combobox",
+      "scene_declared": true,
+      "scenes": [
+        "v2-10-select-combobox"
+      ],
+      "symbols": [
+        "Select",
+        "Combobox"
+      ]
+    },
+    {
+      "aliases": [
+        "Form"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-11-field-form --theme light",
+      "family": "input",
+      "id": "11",
+      "implementation": "candidate",
+      "name": "Field and Form",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/field.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-11-field-form",
+      "scene_declared": true,
+      "scenes": [
+        "v2-11-field-form"
+      ],
+      "symbols": [
+        "Field",
+        "Form"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-12-masked-field --theme light",
+      "family": "input",
+      "id": "12",
+      "implementation": "candidate",
+      "name": "MaskedField",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/masked_field.rs",
+        "crates/sync_labs_ui_core/src/fields.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-12-masked-field",
+      "scene_declared": true,
+      "scenes": [
+        "v2-12-masked-field"
+      ],
+      "symbols": [
+        "MaskedField",
+        "Mask"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-13-number-field --theme light",
+      "family": "input",
+      "id": "13",
+      "implementation": "candidate",
+      "name": "NumberField",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/number_field.rs",
+        "crates/sync_labs_ui_core/src/fields.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-13-number-field",
+      "scene_declared": true,
+      "scenes": [
+        "v2-13-number-field"
+      ],
+      "symbols": [
+        "NumberField"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-14-date-picker --theme light",
+      "family": "input",
+      "id": "14",
+      "implementation": "candidate",
+      "name": "DatePicker",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/date_picker.rs",
+        "crates/sync_labs_ui_core/src/date.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-14-date-picker",
+      "scene_declared": true,
+      "scenes": [
+        "v2-14-date-picker"
+      ],
+      "symbols": [
+        "DatePicker",
+        "CivilDate"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-15-time-picker --theme light",
+      "family": "input",
+      "id": "15",
+      "implementation": "candidate",
+      "name": "TimePicker",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/time_picker.rs",
+        "crates/sync_labs_ui_core/src/date.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-15-time-picker",
+      "scene_declared": true,
+      "scenes": [
+        "v2-15-time-picker"
+      ],
+      "symbols": [
+        "TimePicker",
+        "CivilTime"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-16-upload --theme light",
+      "family": "input",
+      "id": "16",
+      "implementation": "candidate",
+      "name": "Upload",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/upload.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-16-upload",
+      "scene_declared": true,
+      "scenes": [
+        "v2-16-upload"
+      ],
+      "symbols": [
+        "Upload",
+        "UploadFile"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-17-suggestion-search --theme light",
+      "family": "input",
+      "id": "17",
+      "implementation": "candidate",
+      "name": "SuggestionSearch",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/suggestion_search.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-17-suggestion-search",
+      "scene_declared": true,
+      "scenes": [
+        "v2-17-suggestion-search"
+      ],
+      "symbols": [
+        "SuggestionSearch"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-18-audio-recorder --theme light",
+      "family": "input",
+      "id": "18",
+      "implementation": "candidate",
+      "name": "AudioRecorder",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/audio_recorder.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-18-audio-recorder",
+      "scene_declared": true,
+      "scenes": [
+        "v2-18-audio-recorder"
+      ],
+      "symbols": [
+        "AudioRecorder",
+        "RecorderState"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-19-radio-group --theme light",
+      "family": "input",
+      "id": "19",
+      "implementation": "candidate",
+      "name": "RadioGroup",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/radio_group.rs",
+        "crates/sync_labs_ui_core/src/choice.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-19-radio-group",
+      "scene_declared": true,
+      "scenes": [
+        "v2-19-radio-group"
+      ],
+      "symbols": [
+        "RadioGroup"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-20-slider --theme light",
+      "family": "input",
+      "id": "20",
+      "implementation": "candidate",
+      "name": "Slider",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/slider.rs",
+        "crates/sync_labs_ui_core/src/fields.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-20-slider",
+      "scene_declared": true,
+      "scenes": [
+        "v2-20-slider"
+      ],
+      "symbols": [
+        "Slider"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-21-tags --theme light",
+      "family": "input",
+      "id": "21",
+      "implementation": "candidate",
+      "name": "Tags",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/tags.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-21-tags",
+      "scene_declared": true,
+      "scenes": [
+        "v2-21-tags"
+      ],
+      "symbols": [
+        "Tags",
+        "Tag"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-22-rating --theme light",
+      "family": "input",
+      "id": "22",
+      "implementation": "candidate",
+      "name": "Rating",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/rating.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-22-rating",
+      "scene_declared": true,
+      "scenes": [
+        "v2-22-rating"
+      ],
+      "symbols": [
+        "Rating"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-23-sidebar --theme light",
+      "family": "navigation",
+      "id": "23",
+      "implementation": "candidate",
+      "name": "Sidebar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/sidebar.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-23-sidebar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-23-sidebar",
+        "v2-23-sidebar-grouped"
+      ],
+      "symbols": [
+        "Sidebar",
+        "SidebarRow",
+        "SidebarSection"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-24-top-bar --theme light",
+      "family": "navigation",
+      "id": "24",
+      "implementation": "candidate",
+      "name": "TopBar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/top_bar.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-24-top-bar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-24-top-bar"
+      ],
+      "symbols": [
+        "TopBar"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-25-context-menu --theme light",
+      "family": "navigation",
+      "id": "25",
+      "implementation": "candidate",
+      "name": "ContextMenu",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/context_menu.rs",
+        "crates/sync_labs_ui_core/src/list_nav.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-25-context-menu",
+      "scene_declared": true,
+      "scenes": [
+        "v2-25-context-menu"
+      ],
+      "symbols": [
+        "ContextMenu",
+        "MenuItem",
+        "MenuStatus"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-26-command-palette --theme light",
+      "family": "navigation",
+      "id": "26",
+      "implementation": "candidate",
+      "name": "CommandPalette",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/command_palette.rs",
+        "crates/sync_labs_ui_core/src/search.rs",
+        "crates/sync_labs_ui_core/src/list_nav.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-26-command-palette",
+      "scene_declared": true,
+      "scenes": [
+        "v2-26-command-palette"
+      ],
+      "symbols": [
+        "CommandPalette",
+        "PaletteRow"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-27-tree-branch --theme light",
+      "family": "navigation",
+      "id": "27",
+      "implementation": "candidate",
+      "name": "TreeBranch",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/tree_branch.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-27-tree-branch",
+      "scene_declared": true,
+      "scenes": [
+        "v2-27-tree-branch"
+      ],
+      "symbols": [
+        "TreeBranch",
+        "tree_group"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-28-tabs --theme light",
+      "family": "navigation",
+      "id": "28",
+      "implementation": "candidate",
+      "name": "Tabs",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/tabs.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-28-tabs",
+      "scene_declared": true,
+      "scenes": [
+        "v2-28-tabs"
+      ],
+      "symbols": [
+        "Tabs"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-29-bottom-nav --theme light",
+      "family": "navigation",
+      "id": "29",
+      "implementation": "candidate",
+      "name": "BottomNav",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/bottom_nav.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-29-bottom-nav",
+      "scene_declared": true,
+      "scenes": [
+        "v2-29-bottom-nav"
+      ],
+      "symbols": [
+        "BottomNav",
+        "NavItem"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-30-stepper --theme light",
+      "family": "navigation",
+      "id": "30",
+      "implementation": "candidate",
+      "name": "Stepper",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/stepper.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-30-stepper",
+      "scene_declared": true,
+      "scenes": [
+        "v2-30-stepper"
+      ],
+      "symbols": [
+        "Stepper",
+        "StepItem"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-31-pagination --theme light",
+      "family": "navigation",
+      "id": "31",
+      "implementation": "candidate",
+      "name": "Pagination",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/pagination.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-31-pagination",
+      "scene_declared": true,
+      "scenes": [
+        "v2-31-pagination"
+      ],
+      "symbols": [
+        "Pagination"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-32-breadcrumbs --theme light",
+      "family": "navigation",
+      "id": "32",
+      "implementation": "candidate",
+      "name": "Breadcrumbs",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/breadcrumbs.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-32-breadcrumbs",
+      "scene_declared": true,
+      "scenes": [
+        "v2-32-breadcrumbs"
+      ],
+      "symbols": [
+        "Breadcrumbs",
+        "Crumb"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-33-link --theme light",
+      "family": "navigation",
+      "id": "33",
+      "implementation": "candidate",
+      "name": "Link",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/link.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-33-link",
+      "scene_declared": true,
+      "scenes": [
+        "v2-33-link"
+      ],
+      "symbols": [
+        "Link"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-34-tree --theme light",
+      "family": "navigation",
+      "id": "34",
+      "implementation": "candidate",
+      "name": "Tree",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/tree.rs",
+        "crates/sync_labs_ui_core/src/tree.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-34-tree",
+      "scene_declared": true,
+      "scenes": [
+        "v2-34-tree"
+      ],
+      "symbols": [
+        "Tree",
+        "TreeNode"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-35-avatar --theme light",
+      "family": "data",
+      "id": "35",
+      "implementation": "candidate",
+      "name": "Avatar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/avatar.rs",
+        "crates/sync_labs_ui_core/src/avatar.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-35-avatar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-35-avatar"
+      ],
+      "symbols": [
+        "Avatar",
+        "AvatarKind"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-36-surface --theme light",
+      "family": "data",
+      "id": "36",
+      "implementation": "candidate",
+      "name": "Surface",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/surface.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-36-surface",
+      "scene_declared": true,
+      "scenes": [
+        "v2-36-surface"
+      ],
+      "symbols": [
+        "Surface"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-37-fit-grid --theme light",
+      "family": "data",
+      "id": "37",
+      "implementation": "candidate",
+      "name": "FitGrid",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/fit_grid.rs",
+        "crates/sync_labs_ui_core/src/fit.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-37-fit-grid",
+      "scene_declared": true,
+      "scenes": [
+        "v2-37-fit-grid",
+        "v2-37-fit-grid-narrow"
+      ],
+      "symbols": [
+        "FitGrid"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-38-markdown --theme light",
+      "family": "data",
+      "id": "38",
+      "implementation": "candidate",
+      "name": "Markdown",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/markdown.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-38-markdown",
+      "scene_declared": true,
+      "scenes": [
+        "v2-38-markdown"
+      ],
+      "symbols": [
+        "Markdown"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-39-data-table --theme light",
+      "family": "data",
+      "id": "39",
+      "implementation": "candidate",
+      "name": "DataTable",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/data_table.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-39-data-table",
+      "scene_declared": true,
+      "scenes": [
+        "v2-39-data-table"
+      ],
+      "symbols": [
+        "DataTable",
+        "Column",
+        "Row",
+        "TablePresentation",
+        "ColumnView",
+        "Density",
+        "TableFont"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-40-board --theme light",
+      "family": "data",
+      "id": "40",
+      "implementation": "candidate",
+      "name": "Board",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/board.rs",
+        "crates/sync_labs_ui_core/src/drag.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-40-board",
+      "scene_declared": true,
+      "scenes": [
+        "v2-40-board"
+      ],
+      "symbols": [
+        "Board",
+        "BoardColumn",
+        "BoardCard"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-41-grouped-card-list --theme light",
+      "family": "data",
+      "id": "41",
+      "implementation": "candidate",
+      "name": "GroupedCardList",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/card_list.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-41-grouped-card-list",
+      "scene_declared": true,
+      "scenes": [
+        "v2-41-grouped-card-list"
+      ],
+      "symbols": [
+        "GroupedCardList"
+      ]
+    },
+    {
+      "aliases": [
+        "Kpi"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-42-stat-kpi --theme light",
+      "family": "data",
+      "id": "42",
+      "implementation": "candidate",
+      "name": "Stat and KPI",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/stat.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-42-stat-kpi",
+      "scene_declared": true,
+      "scenes": [
+        "v2-42-stat-kpi"
+      ],
+      "symbols": [
+        "Stat",
+        "Kpi"
+      ]
+    },
+    {
+      "aliases": [
+        "StatusPill"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-43-badge-status-pill --theme light",
+      "family": "data",
+      "id": "43",
+      "implementation": "candidate",
+      "name": "Badge and StatusPill",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/status_pill.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-43-badge-status-pill",
+      "scene_declared": true,
+      "scenes": [
+        "v2-43-badge-status-pill"
+      ],
+      "symbols": [
+        "Badge",
+        "StatusPill",
+        "StatusKind"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-44-chip --theme light",
+      "family": "data",
+      "id": "44",
+      "implementation": "candidate",
+      "name": "Chip",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/chip.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-44-chip",
+      "scene_declared": true,
+      "scenes": [
+        "v2-44-chip"
+      ],
+      "symbols": [
+        "Chip"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-45-timeline --theme light",
+      "family": "data",
+      "id": "45",
+      "implementation": "candidate",
+      "name": "Timeline",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/timeline.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-45-timeline",
+      "scene_declared": true,
+      "scenes": [
+        "v2-45-timeline"
+      ],
+      "symbols": [
+        "Timeline",
+        "TimelineItem"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-46-graph-view --theme light",
+      "family": "data",
+      "id": "46",
+      "implementation": "candidate",
+      "name": "GraphView",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/graph.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-46-graph-view",
+      "scene_declared": true,
+      "scenes": [
+        "v2-46-graph-view"
+      ],
+      "symbols": [
+        "GraphView",
+        "GraphNode",
+        "GraphEdge",
+        "Viewport"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-47-avatar-group --theme light",
+      "family": "data",
+      "id": "47",
+      "implementation": "candidate",
+      "name": "AvatarGroup",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/avatar_group.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-47-avatar-group",
+      "scene_declared": true,
+      "scenes": [
+        "v2-47-avatar-group"
+      ],
+      "symbols": [
+        "AvatarGroup"
+      ]
+    },
+    {
+      "aliases": [
+        "Collapsible"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-48-accordion-collapsible --theme light",
+      "family": "data",
+      "id": "48",
+      "implementation": "candidate",
+      "name": "Accordion and Collapsible",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/accordion.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-48-accordion-collapsible",
+      "scene_declared": true,
+      "scenes": [
+        "v2-48-accordion-collapsible"
+      ],
+      "symbols": [
+        "Accordion",
+        "Collapsible"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-49-empty-state --theme light",
+      "family": "data",
+      "id": "49",
+      "implementation": "candidate",
+      "name": "EmptyState",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/empty_state.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-49-empty-state",
+      "scene_declared": true,
+      "scenes": [
+        "v2-49-empty-state"
+      ],
+      "symbols": [
+        "EmptyState"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-50-skeleton --theme light",
+      "family": "data",
+      "id": "50",
+      "implementation": "candidate",
+      "name": "Skeleton",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/skeleton.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-50-skeleton",
+      "scene_declared": true,
+      "scenes": [
+        "v2-50-skeleton"
+      ],
+      "symbols": [
+        "Skeleton"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-51-agenda-calendar --theme light",
+      "family": "data",
+      "id": "51",
+      "implementation": "candidate",
+      "name": "AgendaCalendar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/agenda_calendar.rs",
+        "crates/sync_labs_ui_core/src/date.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-51-agenda-calendar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-51-agenda-calendar"
+      ],
+      "symbols": [
+        "AgendaCalendar",
+        "AgendaEvent"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-52-divider --theme light",
+      "family": "data",
+      "id": "52",
+      "implementation": "candidate",
+      "name": "Divider",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/divider.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-52-divider",
+      "scene_declared": true,
+      "scenes": [
+        "v2-52-divider"
+      ],
+      "symbols": [
+        "Divider"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-53-live --theme light",
+      "family": "feedback",
+      "id": "53",
+      "implementation": "candidate",
+      "name": "Live",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/live.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-53-live",
+      "scene_declared": true,
+      "scenes": [
+        "v2-53-live"
+      ],
+      "symbols": [
+        "live_dot",
+        "live_strip",
+        "live_dot_with_motion",
+        "live_strip_with_motion"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-54-count-up --theme light",
+      "family": "feedback",
+      "id": "54",
+      "implementation": "candidate",
+      "name": "CountUp",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/count_up.rs",
+        "crates/sync_labs_ui_core/src/tween.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-54-count-up",
+      "scene_declared": true,
+      "scenes": [
+        "v2-54-count-up"
+      ],
+      "symbols": [
+        "CountUp"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-55-roll-clock --theme light",
+      "family": "feedback",
+      "id": "55",
+      "implementation": "candidate",
+      "name": "RollClock",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/roll_clock.rs",
+        "crates/sync_labs_ui_core/src/mmss.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-55-roll-clock",
+      "scene_declared": true,
+      "scenes": [
+        "v2-55-roll-clock"
+      ],
+      "symbols": [
+        "RollClock",
+        "ClockSize"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-56-ring --theme light",
+      "family": "feedback",
+      "id": "56",
+      "implementation": "candidate",
+      "name": "Ring",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/ring.rs",
+        "crates/sync_labs_ui_core/src/tween.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-56-ring",
+      "scene_declared": true,
+      "scenes": [
+        "v2-56-ring"
+      ],
+      "symbols": [
+        "Ring",
+        "RingSize"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-57-toast --theme light",
+      "family": "feedback",
+      "id": "57",
+      "implementation": "candidate",
+      "name": "Toast",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/toast.rs",
+        "crates/sync_labs_ui_core/src/notice.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-57-toast",
+      "scene_declared": true,
+      "scenes": [
+        "v2-57-toast"
+      ],
+      "symbols": [
+        "Toast",
+        "toast_stack"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-58-banner --theme light",
+      "family": "feedback",
+      "id": "58",
+      "implementation": "candidate",
+      "name": "Banner",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/banner.rs",
+        "crates/sync_labs_ui_core/src/notice.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-58-banner",
+      "scene_declared": true,
+      "scenes": [
+        "v2-58-banner"
+      ],
+      "symbols": [
+        "Banner",
+        "BannerKind"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-59-progress-bar --theme light",
+      "family": "feedback",
+      "id": "59",
+      "implementation": "candidate",
+      "name": "ProgressBar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/progress_bar.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-59-progress-bar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-59-progress-bar"
+      ],
+      "symbols": [
+        "ProgressBar",
+        "BarSize"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-60-inline-alert --theme light",
+      "family": "feedback",
+      "id": "60",
+      "implementation": "candidate",
+      "name": "InlineAlert",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/inline_alert.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-60-inline-alert",
+      "scene_declared": true,
+      "scenes": [
+        "v2-60-inline-alert"
+      ],
+      "symbols": [
+        "InlineAlert"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-61-spinner --theme light",
+      "family": "feedback",
+      "id": "61",
+      "implementation": "candidate",
+      "name": "Spinner",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/spinner.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-61-spinner",
+      "scene_declared": true,
+      "scenes": [
+        "v2-61-spinner"
+      ],
+      "symbols": [
+        "Spinner"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-62-tooltip --theme light",
+      "family": "feedback",
+      "id": "62",
+      "implementation": "candidate",
+      "name": "Tooltip",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/tooltip.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-62-tooltip",
+      "scene_declared": true,
+      "scenes": [
+        "v2-62-tooltip"
+      ],
+      "symbols": [
+        "Tooltip"
+      ]
+    },
+    {
+      "aliases": [
+        "Popover",
+        "Menu"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-63-popover-menu --theme light",
+      "family": "overlay",
+      "id": "63",
+      "implementation": "candidate",
+      "name": "Popover and Menu (internal ChipMenu)",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/chip_menu.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-63-popover-menu",
+      "scene_declared": true,
+      "scenes": [
+        "v2-63-popover-menu"
+      ],
+      "symbols": [
+        "ChipMenu"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-64-sheet --theme light",
+      "family": "overlay",
+      "id": "64",
+      "implementation": "candidate",
+      "name": "Sheet",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/sheet.rs",
+        "crates/sync_labs_ui_rune/src/overlay.rs",
+        "crates/sync_labs_ui_core/src/sheet.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-64-sheet",
+      "scene_declared": true,
+      "scenes": [
+        "v2-64-sheet"
+      ],
+      "symbols": [
+        "Sheet"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-65-dialog --theme light",
+      "family": "overlay",
+      "id": "65",
+      "implementation": "candidate",
+      "name": "Dialog",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/dialog.rs",
+        "crates/sync_labs_ui_rune/src/overlay.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-65-dialog",
+      "scene_declared": true,
+      "scenes": [
+        "v2-65-dialog"
+      ],
+      "symbols": [
+        "Dialog"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-66-drop-zone --theme light",
+      "family": "overlay",
+      "id": "66",
+      "implementation": "candidate",
+      "name": "DropZone",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/drop_zone.rs",
+        "crates/sync_labs_ui_core/src/drag.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/d.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-66-drop-zone",
+      "scene_declared": true,
+      "scenes": [
+        "v2-66-drop-zone"
+      ],
+      "symbols": [
+        "DropZone",
+        "drag_copy"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-67-bottom-sheet --theme light",
+      "family": "overlay",
+      "id": "67",
+      "implementation": "candidate",
+      "name": "BottomSheet",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/bottom_sheet.rs",
+        "crates/sync_labs_ui_rune/src/overlay.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-67-bottom-sheet",
+      "scene_declared": true,
+      "scenes": [
+        "v2-67-bottom-sheet"
+      ],
+      "symbols": [
+        "BottomSheet"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-68-hover-card --theme light",
+      "family": "overlay",
+      "id": "68",
+      "implementation": "candidate",
+      "name": "HoverCard",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/hover_card.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-68-hover-card",
+      "scene_declared": true,
+      "scenes": [
+        "v2-68-hover-card"
+      ],
+      "symbols": [
+        "HoverCard"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-69-confirm-destructive --theme light",
+      "family": "overlay",
+      "id": "69",
+      "implementation": "candidate",
+      "name": "ConfirmDestructive",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/confirm.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/feedback.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-69-confirm-destructive",
+      "scene_declared": true,
+      "scenes": [
+        "v2-69-confirm-destructive"
+      ],
+      "symbols": [
+        "ConfirmDestructive"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-70-bar-chart --theme light",
+      "family": "chart",
+      "id": "70",
+      "implementation": "candidate",
+      "name": "BarChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-70-bar-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-70-bar-chart"
+      ],
+      "symbols": [
+        "BarChart"
+      ]
+    },
+    {
+      "aliases": [
+        "AreaChart"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-71-line-area-chart --theme light",
+      "family": "chart",
+      "id": "71",
+      "implementation": "candidate",
+      "name": "LineChart and AreaChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-71-line-area-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-71-line-area-chart"
+      ],
+      "symbols": [
+        "LineChart"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-72-funnel-chart --theme light",
+      "family": "chart",
+      "id": "72",
+      "implementation": "candidate",
+      "name": "FunnelChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-72-funnel-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-72-funnel-chart"
+      ],
+      "symbols": [
+        "FunnelChart"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-73-sparkline --theme light",
+      "family": "chart",
+      "id": "73",
+      "implementation": "candidate",
+      "name": "Sparkline",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-73-sparkline",
+      "scene_declared": true,
+      "scenes": [
+        "v2-73-sparkline"
+      ],
+      "symbols": [
+        "Sparkline"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-74-donut-chart --theme light",
+      "family": "chart",
+      "id": "74",
+      "implementation": "candidate",
+      "name": "DonutChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-74-donut-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-74-donut-chart"
+      ],
+      "symbols": [
+        "DonutChart"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-75-heatmap --theme light",
+      "family": "chart",
+      "id": "75",
+      "implementation": "candidate",
+      "name": "Heatmap",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-75-heatmap",
+      "scene_declared": true,
+      "scenes": [
+        "v2-75-heatmap"
+      ],
+      "symbols": [
+        "Heatmap"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-76-dockable-workspace --theme light",
+      "family": "market",
+      "id": "76",
+      "implementation": "candidate",
+      "name": "DockableWorkspace",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/dockable_workspace.rs",
+        "crates/sync_labs_ui_core/src/workspace_layout.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-76-dockable-workspace",
+      "scene_declared": true,
+      "scenes": [
+        "v2-76-dockable-workspace"
+      ],
+      "symbols": [
+        "DockableWorkspace",
+        "WorkspaceLayout",
+        "PanelFrame",
+        "WorkspaceRect",
+        "DockTarget"
+      ]
+    },
+    {
+      "aliases": [
+        "OhlcChart"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-77-interactive-series-chart --theme light",
+      "family": "market",
+      "id": "77",
+      "implementation": "candidate",
+      "name": "InteractiveSeriesChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/interactive_series_chart.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs",
+        "crates/sync_labs_ui_core/src/series_view.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-77-interactive-series-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-77-interactive-series-chart"
+      ],
+      "symbols": [
+        "InteractiveSeriesChart",
+        "ChartData",
+        "SeriesPoint",
+        "OhlcBar",
+        "ChartWindow",
+        "ChartLayer"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-78-depth-ladder --theme light",
+      "family": "market",
+      "id": "78",
+      "implementation": "candidate",
+      "name": "DepthLadder",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/depth_ladder.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-78-depth-ladder",
+      "scene_declared": true,
+      "scenes": [
+        "v2-78-depth-ladder"
+      ],
+      "symbols": [
+        "DepthLadder",
+        "DepthLevel"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-79-event-tape --theme light",
+      "family": "market",
+      "id": "79",
+      "implementation": "candidate",
+      "name": "EventTape",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/event_tape.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-79-event-tape",
+      "scene_declared": true,
+      "scenes": [
+        "v2-79-event-tape"
+      ],
+      "symbols": [
+        "EventTape",
+        "EventItem"
+      ]
+    },
+    {
+      "aliases": [
+        "InstrumentCard"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-80-quote-strip --theme light",
+      "family": "market",
+      "id": "80",
+      "implementation": "candidate",
+      "name": "QuoteStrip and InstrumentCard",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/quote_strip.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-80-quote-strip",
+      "scene_declared": true,
+      "scenes": [
+        "v2-80-quote-strip"
+      ],
+      "symbols": [
+        "QuoteStrip",
+        "InstrumentCard",
+        "QuoteItem"
+      ]
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,18 @@
+[package]
+name = "sync_labs_ui"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "sync_labs_ui: the sync_labs component library for Rust apps (the crate apps import)."
+keywords = ["ui", "components", "design-system", "gui"]
+categories = ["gui"]
+
+[dependencies]
+sync_labs_ui_rune = { path = "../sync_labs_ui_rune" }
+sync_labs_ui_core = { path = "../sync_labs_ui_core" }
+sync_labs_ui_tokens = { path = "../sync_labs_ui_tokens" }

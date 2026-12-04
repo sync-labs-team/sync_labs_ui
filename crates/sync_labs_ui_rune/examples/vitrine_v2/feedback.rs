@@ -1,0 +1,491 @@
+use rune as r;
+use sync_labs_ui_core::{date::CivilDate, one_open::OneOpen};
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+pub(crate) struct State {
+    scene: u8,
+    sections: [bool; 2],
+    one: OneOpen<usize>,
+    last_section: Option<usize>,
+    exclusive: bool,
+    variant: usize,
+    loading: bool,
+    phase: f32,
+    reduced_motion: bool,
+    month: CivilDate,
+    day: Option<CivilDate>,
+    open: bool,
+    preview: ui::PreviewState,
+    confirmed: bool,
+    confirm_calls: u32,
+    message: String,
+}
+impl State {
+    pub(crate) fn new(scene: u8) -> Self {
+        let month = CivilDate::new(2024, 2, 1).unwrap();
+        let mut one = OneOpen::default();
+        one.toggle(0);
+        Self {
+            scene,
+            sections: [true, false],
+            one,
+            last_section: Some(0),
+            exclusive: true,
+            variant: 0,
+            loading: true,
+            phase: 0.,
+            reduced_motion: false,
+            month,
+            day: CivilDate::new(2024, 2, 29),
+            open: matches!(scene, 67 | 69),
+            preview: ui::PreviewState::default(),
+            confirmed: false,
+            confirm_calls: 0,
+            message: String::new(),
+        }
+    }
+    fn section_open(&self, i: usize) -> bool {
+        if self.exclusive {
+            self.one.is_open(&i)
+        } else {
+            self.sections[i]
+        }
+    }
+    fn set_section(&mut self, i: usize, on: bool) {
+        if self.exclusive {
+            if on && !self.one.is_open(&i) {
+                self.one.toggle(i);
+            } else if !on && self.one.is_open(&i) {
+                self.one.close();
+            }
+            self.sections = [self.one.is_open(&0), self.one.is_open(&1)];
+        } else {
+            self.sections[i] = on;
+        }
+        if on {
+            self.last_section = Some(i);
+        }
+    }
+    fn toggle_exclusive(&mut self) {
+        if self.exclusive {
+            self.sections = [self.one.is_open(&0), self.one.is_open(&1)];
+            self.exclusive = false;
+        } else {
+            let keep = self
+                .last_section
+                .filter(|&i| self.sections[i])
+                .or_else(|| self.sections.iter().position(|&on| on));
+            self.one.close();
+            if let Some(i) = keep {
+                self.one.toggle(i);
+            }
+            self.sections = [self.one.is_open(&0), self.one.is_open(&1)];
+            self.exclusive = true;
+        }
+    }
+}
+fn caption(t: &ui::Theme, s: impl Into<String>) -> ui::Node {
+    ui::text(s).color(t.tone().text).wrap()
+}
+fn button(
+    t: &ui::Theme,
+    key: &str,
+    label: &str,
+    f: impl Fn(&mut State, &mut ui::Tx<'_>) + 'static,
+) -> ui::Node {
+    ui::Button::row(key, label)
+        .on_press(move |s: &mut super::State, tx| f(&mut s.feedback, tx))
+        .build(t)
+}
+fn cycle(t: &ui::Theme, key: &str, label: &str, max: usize) -> ui::Node {
+    button(t, key, label, move |s, _| s.variant = (s.variant + 1) % max)
+}
+fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
+    let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
+    let title = match s.scene {
+        48 => "Accordion / Collapsible",
+        49 => "EmptyState",
+        50 => "Skeleton",
+        51 => "AgendaCalendar",
+        60 => "InlineAlert",
+        61 => "Spinner",
+        62 => "Tooltip",
+        67 => "BottomSheet",
+        68 => "HoverCard",
+        69 => "ConfirmDestructive",
+        _ => "Feedback",
+    };
+    let mut body = ui::col().w_full().gap(tok::SPACE.m);
+    let mut layer = Vec::new();
+    match s.scene {
+        48 => {
+            for i in 0..2 {
+                let open = s.section_open(i);
+                let pane = ui::col()
+                    .gap(tok::SPACE.s)
+                    .child(caption(
+                        &t,
+                        "Conteúdo fictício que não recebe foco quando fechado",
+                    ))
+                    .child(button(
+                        &t,
+                        &format!("i-close-{i}"),
+                        "Fechar esta seção",
+                        move |s, tx| {
+                            s.set_section(i, false);
+                            tx.focus(&format!("i-acc-{i}-heading"));
+                        },
+                    ));
+                body = body.child(
+                    ui::Accordion::new(format!("i-acc-{i}"), ["Contexto", "Detalhes"][i], pane)
+                        .open(open)
+                        .reduced_motion(cx.reduced_motion)
+                        .on_toggle(move |root: &mut super::State, on, _| {
+                            let s = &mut root.feedback;
+                            s.set_section(i, on);
+                        })
+                        .build(&t),
+                );
+            }
+            body = body.child(button(
+                &t,
+                "i-exclusive",
+                "Alternar exclusividade",
+                |s, _| {
+                    s.toggle_exclusive();
+                },
+            ));
+        }
+        49 => {
+            let mut empty = match s.variant {
+                0 => ui::EmptyState::new("i-empty", "Tudo em dia")
+                    .kind(ui::EmptyStateKind::Success)
+                    .description("Nenhum item fictício pendente"),
+                1 => ui::EmptyState::new("i-empty", "Sem resultados")
+                    .description("Nenhum item corresponde ao filtro")
+                    .action(button(&t, "i-empty-clear", "Limpar filtro", |s, _| {
+                        s.variant = 0
+                    })),
+                _ => ui::EmptyState::new("i-empty", "Indisponível")
+                    .kind(ui::EmptyStateKind::Unavailable)
+                    .description("Não foi possível mostrar os dados fictícios")
+                    .action(button(&t, "i-empty-retry", "Tentar novamente", |s, _| {
+                        s.variant = 0
+                    })),
+            };
+            empty = empty.announce(true);
+            body =
+                body.child(empty.build(&t))
+                    .child(cycle(&t, "i-empty-state", "Alternar estado", 3));
+        }
+        50 => {
+            if s.loading {
+                body = body
+                    .child(
+                        ui::Skeleton::new("i-skeleton", "Carregando estrutura")
+                            .variant(ui::SkeletonVariant::Card)
+                            .phase(s.phase)
+                            .reduced_motion(cx.reduced_motion)
+                            .build(&t),
+                    )
+                    .child(
+                        ui::Skeleton::new("i-line", "Carregando texto")
+                            .variant(ui::SkeletonVariant::Line)
+                            .phase(s.phase)
+                            .reduced_motion(cx.reduced_motion)
+                            .build(&t),
+                    )
+                    .child(
+                        ui::Skeleton::new("i-avatar", "Carregando avatar")
+                            .variant(ui::SkeletonVariant::Avatar)
+                            .phase(s.phase)
+                            .reduced_motion(cx.reduced_motion)
+                            .build(&t),
+                    );
+            } else {
+                body = body.child(caption(&t, "Dados fictícios disponíveis"));
+            }
+            body = body.child(button(
+                &t,
+                "i-load-toggle",
+                "Alternar carregamento",
+                |s, tx| {
+                    s.loading = !s.loading;
+                    tx.wake_after(0.);
+                },
+            ));
+        }
+        51 => {
+            let leap = CivilDate::new(2024, 2, 29).unwrap();
+            let events = [
+                ui::AgendaEvent::new(leap, "a", "Revisão de material"),
+                ui::AgendaEvent::new(leap, "b", "Reunião fictícia"),
+            ];
+            body = body
+                .child(
+                    ui::AgendaCalendar::new("i-calendar", s.month, &events)
+                        .selected(s.day)
+                        .on_month(|root: &mut super::State, m, _| {
+                            let s = &mut root.feedback;
+                            s.month = m;
+                            s.day = None;
+                        })
+                        .on_pick(|root: &mut super::State, d, _| {
+                            let s = &mut root.feedback;
+                            s.day = Some(d)
+                        })
+                        .on_event(|root: &mut super::State, id, _| {
+                            let s = &mut root.feedback;
+                            s.message = format!("Evento {id} selecionado")
+                        })
+                        .build(&t),
+                )
+                .child(button(&t, "i-date-reset", "Restaurar", |s, _| {
+                    s.month = CivilDate::new(2024, 2, 1).unwrap();
+                    s.day = CivilDate::new(2024, 2, 29);
+                }));
+        }
+        60 => {
+            let kind = [
+                ui::InlineAlertKind::Info,
+                ui::InlineAlertKind::Success,
+                ui::InlineAlertKind::Warning,
+                ui::InlineAlertKind::Error,
+            ][s.variant];
+            let mut alert = ui::InlineAlert::new(
+                "i-alert",
+                ["Informação", "Sucesso", "Atenção", "Erro"][s.variant],
+                kind,
+            )
+            .body("Dados locais fictícios. Origem fornecida pelo app, sem tentativa automática.");
+            if kind == ui::InlineAlertKind::Error {
+                alert = alert.action(button(&t, "i-alert-retry", "Tentar novamente", |s, _| {
+                    s.message = "Solicitação local registrada".into()
+                }));
+            }
+            body = body.child(alert.build(&t)).child(cycle(
+                &t,
+                "i-alert-state",
+                "Alternar mensagem",
+                4,
+            ));
+        }
+        61 => {
+            if s.loading {
+                body = body.child(
+                    ui::Spinner::new("i-spinner", "Carregando dados fictícios")
+                        .size(32.)
+                        .phase(s.phase)
+                        .reduced_motion(cx.reduced_motion)
+                        .build(&t),
+                );
+            } else {
+                body = body.child(caption(&t, "Carregamento encerrado"));
+            }
+            body = body.child(button(&t, "i-spin-toggle", "Alternar", |s, tx| {
+                s.loading = !s.loading;
+                tx.wake_after(0.);
+            }));
+        }
+        62 => {
+            body = body
+                .child(
+                    ui::Tooltip::new(
+                        "i-tip",
+                        "A dica mostra apenas contexto complementar.",
+                        caption(&t, "Ajuda sobre a seleção"),
+                    )
+                    .anchor_label("Ajuda sobre a seleção")
+                    .open(s.preview.showing())
+                    .on_toggle(|root: &mut super::State, event, _| {
+                        let s = &mut root.feedback;
+                        s.preview.apply(event)
+                    })
+                    .build(&t, &mut layer),
+                )
+                .child(caption(
+                    &t,
+                    "A seleção é local. Esta informação permanece visível sem a dica.",
+                ));
+        }
+        67 => {
+            body = body.child(button(&t, "i-bottom-opener", "Abrir detalhes", |s, _| {
+                s.open = true
+            }));
+            if s.open {
+                let mut details = ui::col().gap(16.);
+                for i in 1..=12 {
+                    details = details.child(
+                        caption(
+                            &t,
+                            format!("Seção {i} · Conteúdo fictício para rolagem interna"),
+                        )
+                        .h(64.),
+                    );
+                }
+                ui::BottomSheet::new("i-bottom", "Detalhes do item fictício")
+                    .opener("i-bottom-opener")
+                    .body(details)
+                    .footer(button(&t, "i-bottom-confirm", "Concluir", |s, tx| {
+                        s.open = false;
+                        s.message = "Concluído".into();
+                        tx.focus("i-bottom-opener");
+                    }))
+                    .on_close(|root: &mut super::State, _| {
+                        let s = &mut root.feedback;
+                        s.open = false
+                    })
+                    .reduced_motion(cx.reduced_motion)
+                    .build(&t, &mut layer);
+            }
+        }
+        68 => {
+            let info = ui::col()
+                .gap(12.)
+                .child(caption(&t, "Projeto Alfa · Ativo"))
+                .child(caption(&t, "Descrição fictícia sem dados externos"))
+                .child(button(
+                    &t,
+                    "i-peek-details",
+                    "Ver detalhes locais",
+                    |s, _| s.message = "Detalhes selecionados".into(),
+                ));
+            body = body.child(
+                ui::HoverCard::new("i-peek", caption(&t, "Projeto Alfa"), info)
+                    .anchor_label("Projeto Alfa")
+                    .label("Prévia de projeto")
+                    .show(s.preview.showing())
+                    .on_toggle(|root: &mut super::State, event, _| {
+                        let s = &mut root.feedback;
+                        s.preview.apply(event)
+                    })
+                    .build(&t, &mut layer),
+            );
+        }
+        69 => {
+            body = body
+                .child(caption(
+                    &t,
+                    if s.confirmed {
+                        "Ação fictícia confirmada"
+                    } else {
+                        "Item Alfa de demonstração está presente"
+                    },
+                ))
+                .child(
+                    ui::Button::row("i-confirm-open", "Solicitar confirmação")
+                        .disabled(s.confirmed)
+                        .on_press(|root: &mut super::State, _| {
+                            let s = &mut root.feedback;
+                            s.open = true
+                        })
+                        .build(&t),
+                )
+                .child(
+                    ui::Button::row("i-confirm-restore", "Restaurar exemplo")
+                        .disabled(!s.confirmed)
+                        .on_press(|root: &mut super::State, tx| {
+                            let s = &mut root.feedback;
+                            s.confirmed = false;
+                            s.confirm_calls = 0;
+                            tx.focus_when_shown("i-confirm-open");
+                        })
+                        .build(&t),
+                )
+                .child(caption(
+                    &t,
+                    format!("Callbacks explícitos: {}", s.confirm_calls),
+                ));
+            if s.open {
+                ui::ConfirmDestructive::new("i-confirm","Confirmar ação fictícia","Confirmação altera somente o estado de exemplo desta vitrine. Nenhum arquivo ou dado real é modificado.")
+                    .confirm_label("Confirmar ação fictícia").opener("i-confirm-open").reduced_motion(cx.reduced_motion)
+                    .on_cancel(|root: &mut super::State,_| { let s = &mut root.feedback; s.open=false })
+                    .on_confirm(|root: &mut super::State,tx| { let s = &mut root.feedback; if s.open&&!s.confirmed{s.open=false;s.confirmed=true;s.confirm_calls+=1;tx.focus_when_shown("i-confirm-restore");} }).build(&t,&mut layer);
+            }
+        }
+        _ => {}
+    }
+    ui::root(
+        ui::col()
+            .w_full()
+            .h_full()
+            .fill(t.tone().page)
+            .pad(tok::SPACE.l)
+            .gap(tok::SPACE.l)
+            .scroll_y()
+            .child(
+                ui::text(format!("{} · {title}", s.scene))
+                    .style(tok::TYPE.headline)
+                    .role(ui::Role::Heading)
+                    .color(t.tone().text),
+            )
+            .child(caption(
+                &t,
+                "Sync Labs UI · Candidata provisória · Sem voto",
+            ))
+            .child(body)
+            .child(caption(&t, s.message.clone())),
+        layer,
+    )
+}
+pub(crate) fn poll(s: &mut State, now: f64, tx: &mut r::Tx) -> bool {
+    if s.loading && !s.reduced_motion && matches!(s.scene, 50 | 61) {
+        s.phase = (now % 1.) as f32;
+        ui::bridge::tx(tx).wake_after(0.03);
+        true
+    } else {
+        false
+    }
+}
+pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
+    let s = &s.feedback;
+    let context = ui::bridge::ctx(cx);
+    let mut screen = ui::bridge::el(screen(s, &context));
+    // The shell mirrors the system motion setting into the host only when the mode changes.
+    // This inert keyed mount stops recurrent poll wakes while reduced motion is active.
+    if matches!(s.scene, 50 | 61) {
+        let reduced = context.reduced_motion;
+        screen = screen.child(
+            r::el()
+                .key(format!("i-motion-{reduced}"))
+                .absolute(0., 0.)
+                .size(0., 0.)
+                .inert()
+                .a11y_hidden()
+                .on_mount(move |root: &mut super::State, tx| {
+                    let s = &mut root.feedback;
+                    s.reduced_motion = reduced;
+                    if s.loading && !reduced {
+                        ui::bridge::tx(tx).wake_after(0.);
+                    }
+                }),
+        );
+    }
+    screen
+}
+
+#[cfg(test)]
+mod demo_tests {
+    use super::*;
+    #[test]
+    fn exclusive_transition_preserves_current_section() {
+        let mut s = State::new(48);
+        assert!(s.section_open(0));
+        s.toggle_exclusive();
+        assert!(s.section_open(0));
+        s.set_section(1, true);
+        assert!(s.section_open(0) && s.section_open(1));
+        s.toggle_exclusive();
+        assert!(!s.section_open(0) && s.section_open(1));
+        s.toggle_exclusive();
+        assert!(!s.section_open(0) && s.section_open(1));
+        s.set_section(0, true);
+        assert!(s.section_open(0) && s.section_open(1));
+    }
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self::new(48)
+    }
+}

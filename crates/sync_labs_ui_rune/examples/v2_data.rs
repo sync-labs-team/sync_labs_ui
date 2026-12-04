@@ -1,0 +1,35 @@
+#[path = "vitrine_v2/data.rs"]
+mod data;
+use rune as r;
+use sync_labs_ui_rune as ui;
+struct State {
+    data: data::State,
+}
+fn main() {
+    r::run(r::AppSpec::<State> {
+        scenes: &[
+            ("v2-39-data-table", |s| s.data = data::State::new(39)),
+            ("v2-40-board", |s| s.data = data::State::new(40)),
+            ("v2-41-grouped-card-list", |s| s.data = data::State::new(41)),
+            ("v2-42-stat-kpi", |s| s.data = data::State::new(42)),
+            ("v2-43-badge-status-pill", |s| s.data = data::State::new(43)),
+            ("v2-44-chip", |s| s.data = data::State::new(44)),
+            ("v2-45-timeline", |s| s.data = data::State::new(45)),
+            ("v2-46-graph-data::view", |s| s.data = data::State::new(46)),
+            ("v2-47-avatar-group", |s| s.data = data::State::new(47)),
+            ("v2-52-divider", |s| s.data = data::State::new(52)),
+            ("v2-41-card-list", |s| s.data = data::State::new(41)),
+            ("v2-43-badge-status", |s| s.data = data::State::new(43)),
+        ],
+        fonts: &ui::FONTS,
+        families: ("Inter", "Inter"),
+        ..r::AppSpec::new(
+            "v2-data",
+            (1280., 800.),
+            || State {
+                data: data::State::new(39),
+            },
+            data::view,
+        )
+    });
+}

@@ -1,0 +1,1420 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          20.0,
+          20.0,
+          1240.0,
+          29.0
+        ],
+        "name": "Controles",
+        "role": "label"
+      },
+      {
+        "bounds": [
+          20.0,
+          61.0,
+          1240.0,
+          21.0
+        ],
+        "name": "Botão, segmentado, chave e marcas aceitos na R1.",
+        "role": "label"
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          20.0,
+          94.0,
+          32.0,
+          32.0
+        ],
+        "key": "ctl-round",
+        "name": "Nova tarefa",
+        "role": "button"
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          60.0,
+          94.0,
+          32.0,
+          32.0
+        ],
+        "key": "ctl-icon",
+        "name": "Buscar",
+        "role": "button"
+      },
+      {
+        "bounds": [
+          100.0,
+          94.0,
+          32.0,
+          32.0
+        ],
+        "key": "ctl-off",
+        "name": "Preferências",
+        "role": "button",
+        "states": [
+          "disabled"
+        ]
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          20.0,
+          142.0,
+          340.0,
+          37.0
+        ],
+        "key": "ctl-row",
+        "name": "Abrir projetos",
+        "role": "button"
+      },
+      {
+        "bounds": [
+          20.0,
+          195.0,
+          340.0,
+          21.0
+        ],
+        "name": "Buscas: 0 | Projetos abertos: 0",
+        "role": "label"
+      },
+      {
+        "bounds": [
+          20.0,
+          232.0,
+          220.0,
+          42.0
+        ],
+        "children": [
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              22.0,
+              234.0,
+              108.0,
+              37.0
+            ],
+            "key": "ctl-seg-option-0",
+            "name": "Quadro",
+            "position": 1,
+            "role": "radio-button",
+            "states": [
+              "checked"
+            ]
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              130.0,
+              234.0,
+              108.0,
+              37.0
+            ],
+            "key": "ctl-seg-option-1",
+            "name": "Lista",
+            "position": 2,
+            "role": "radio-button",
+            "states": [
+              "unchecked"
+            ]
+          }
+        ],
+        "key": "ctl-seg",
+        "name": "Vista",
+        "role": "radio-group",
+        "setSize": 2
+      },
+      {
+        "bounds": [
+          20.0,
+          290.0,
+          340.0,
+          41.0
+        ],
+        "children": [
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              22.0,
+              292.0,
+              67.2,
+              37.0
+            ],
+            "key": "ctl-status-option-0",
+            "name": "A fazer",
+            "position": 1,
+            "role": "radio-button",
+            "states": [
+              "checked"
+            ]
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              89.2,
+              292.0,
+              67.2,
+              37.0
+            ],
+            "key": "ctl-status-option-1",
+            "name": "Fazendo",
+            "position": 2,
+            "role": "radio-button",
+            "states": [
+              "unchecked"
+            ]
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              156.4,
+              292.0,
+              67.2,
+              37.0
+            ],
+            "key": "ctl-status-option-2",
+            "name": "Aguarda",
+            "position": 3,
+            "role": "radio-button",
+            "states": [
+              "unchecked"
+            ]
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              223.6,
+              292.0,
+              67.2,
+              37.0
+            ],
+            "key": "ctl-status-option-3",
+            "name": "Urgente",
+            "position": 4,
+            "role": "radio-button",
+            "states": [
+              "unchecked"
+            ]
+          },
+          {
+            "actions": [
+              "click",
+              "focus"
+            ],
+            "bounds": [
+              290.8,
+              292.0,
+              67.2,
+              37.0
+            ],
+            "key": "ctl-status-option-4",
+            "name": "Feito",
+            "position": 5,
+            "role": "radio-button",
+            "states": [
+              "unchecked"
+            ]
+          }
+        ],
+        "key": "ctl-status",
+        "name": "Status",
+        "role": "radio-group",
+        "setSize": 5
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          20.0,
+          347.0,
+          48.0,
+          28.0
+        ],
+        "key": "ctl-switch",
+        "name": "Notificações",
+        "role": "switch",
+        "states": [
+          "checked"
+        ]
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          84.0,
+          349.0,
+          24.0,
+          24.0
+        ],
+        "key": "ctl-circle",
+        "name": "Concluir tarefa",
+        "role": "button",
+        "states": [
+          "checked"
+        ]
+      },
+      {
+        "actions": [
+          "click",
+          "focus"
+        ],
+        "bounds": [
+          124.0,
+          351.0,
+          20.0,
+          20.0
+        ],
+        "key": "ctl-box",
+        "name": "Marcar tarefa",
+        "role": "check-box",
+        "states": [
+          "checked"
+        ]
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        20.0,
+        1240.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Controles",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#1",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        61.0,
+        1240.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Botão, segmentado, chave e marcas aceitos na R1.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        340.0,
+        281.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        94.0,
+        340.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-round",
+      "label": "Nova tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-round",
+      "radius": 999.0,
+      "rect": [
+        20.0,
+        94.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 12.0,
+          "color": "#2f6bdb59",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-round/#0",
+      "radius": 0.0,
+      "rect": [
+        26.0,
+        100.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-icon",
+      "label": "Buscar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-icon",
+      "radius": 999.0,
+      "rect": [
+        60.0,
+        94.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-icon/#0",
+      "radius": 0.0,
+      "rect": [
+        66.0,
+        100.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-off",
+      "label": "Preferências",
+      "layerOpacity": 0.55,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-off",
+      "radius": 999.0,
+      "rect": [
+        100.0,
+        94.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 0.55,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#0/ctl-off/#0",
+      "radius": 0.0,
+      "rect": [
+        106.0,
+        100.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-row",
+      "label": "Abrir projetos",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-row",
+      "radius": 10.0,
+      "rect": [
+        20.0,
+        142.0,
+        340.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-row/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        152.5,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-row/#1",
+      "radius": 0.0,
+      "rect": [
+        52.0,
+        150.0,
+        88.91,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir projetos",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#2",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        195.0,
+        340.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Buscas: 0 | Projetos abertos: 0",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-seg",
+      "label": "Vista",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        232.0,
+        220.0,
+        42.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-seg-indicator",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg/ctl-seg-indicator",
+      "radius": 0.0,
+      "rect": [
+        22.0,
+        270.0,
+        108.0,
+        3.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "ctl-seg-option-0",
+      "label": "Quadro",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg/ctl-seg-option-0",
+      "radius": 8.0,
+      "rect": [
+        22.0,
+        234.0,
+        108.0,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#8ab4ffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-seg-label-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg/ctl-seg-option-0/ctl-seg-label-0",
+      "radius": 0.0,
+      "rect": [
+        54.59,
+        244.5,
+        42.81,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Quadro",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-seg-option-1",
+      "label": "Lista",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg/ctl-seg-option-1",
+      "radius": 8.0,
+      "rect": [
+        130.0,
+        234.0,
+        108.0,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-seg-label-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-seg/ctl-seg-option-1/ctl-seg-label-1",
+      "radius": 0.0,
+      "rect": [
+        170.16,
+        244.5,
+        27.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Lista",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status",
+      "label": "Status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status",
+      "radius": 12.0,
+      "rect": [
+        20.0,
+        290.0,
+        340.0,
+        41.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-indicator",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-indicator",
+      "radius": 8.0,
+      "rect": [
+        22.0,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#00000024",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "ctl-status-option-0",
+      "label": "A fazer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-0",
+      "radius": 8.0,
+      "rect": [
+        22.0,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-label-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-0/ctl-status-label-0",
+      "radius": 0.0,
+      "rect": [
+        34.83,
+        302.5,
+        41.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-option-1",
+      "label": "Fazendo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-1",
+      "radius": 8.0,
+      "rect": [
+        89.2,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-label-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-1/ctl-status-label-1",
+      "radius": 0.0,
+      "rect": [
+        98.03,
+        302.5,
+        49.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Fazendo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-option-2",
+      "label": "Aguarda",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-2",
+      "radius": 8.0,
+      "rect": [
+        156.41,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-label-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-2/ctl-status-label-2",
+      "radius": 0.0,
+      "rect": [
+        165.42,
+        302.5,
+        49.17,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Aguarda",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-option-3",
+      "label": "Urgente",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-3",
+      "radius": 8.0,
+      "rect": [
+        223.59,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-label-3",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-3/ctl-status-label-3",
+      "radius": 0.0,
+      "rect": [
+        233.95,
+        302.5,
+        46.5,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Urgente",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-option-4",
+      "label": "Feito",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-4",
+      "radius": 8.0,
+      "rect": [
+        290.8,
+        292.0,
+        67.2,
+        37.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-status-label-4",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/ctl-status/ctl-status-option-4/ctl-status-label-4",
+      "radius": 0.0,
+      "rect": [
+        310.23,
+        302.5,
+        28.34,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Feito",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5",
+      "radius": 0.0,
+      "rect": [
+        20.0,
+        347.0,
+        340.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#45cf7fff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-switch",
+      "label": "Notificações",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-switch",
+      "radius": 999.0,
+      "rect": [
+        20.0,
+        347.0,
+        48.0,
+        28.0
+      ],
+      "role": "switch",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#edf0f4ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-switch-knob",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-switch/ctl-switch-knob",
+      "radius": 999.0,
+      "rect": [
+        43.0,
+        350.0,
+        22.0,
+        22.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#00000038",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#45cf7fff",
+      "fill": "#45cf7fff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-circle",
+      "label": "Concluir tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-circle",
+      "radius": 999.0,
+      "rect": [
+        84.0,
+        349.0,
+        24.0,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-circle-mark",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-circle/ctl-circle-mark",
+      "radius": 0.0,
+      "rect": [
+        88.0,
+        353.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#45cf7fff",
+      "fill": "#45cf7fff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-box",
+      "label": "Marcar tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-box",
+      "radius": 6.0,
+      "rect": [
+        124.0,
+        351.0,
+        20.0,
+        20.0
+      ],
+      "role": "checkbox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ctl-box-mark",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "#0/#2/#5/ctl-box/ctl-box-mark",
+      "radius": 0.0,
+      "rect": [
+        126.0,
+        353.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}

@@ -1,0 +1,397 @@
+//! Private candidate showcase; no native I/O is performed by the fake host.
+use rune as r;
+use sync_labs_ui_rune as ui;
+use sync_labs_ui_tokens as tok;
+use ui::*;
+pub(crate) struct State {
+    scene: u8,
+    mode: usize,
+    selected: Option<(usize, usize)>,
+    area: bool,
+    horizontal: bool,
+    files: Vec<UploadFile>,
+    serial: usize,
+    hover: bool,
+    rec: RecorderState,
+}
+impl State {
+    pub(crate) fn new(scene: u8) -> Self {
+        Self {
+            scene,
+            mode: 0,
+            selected: None,
+            area: scene == 71 || scene == 73,
+            horizontal: false,
+            files: vec![
+                UploadFile::new("a", "demo-alpha.txt", Some(1200), UploadStatus::Uploading)
+                    .progress(Some(0.45)),
+                UploadFile::new(
+                    "b",
+                    "demo-beta.txt",
+                    Some(2400),
+                    UploadStatus::Error("Simulated failure".into()),
+                ),
+                UploadFile::new("c", "demo-finished.txt", Some(300), UploadStatus::Completed),
+            ],
+            serial: 0,
+            hover: false,
+            rec: RecorderState::Idle,
+        }
+    }
+    fn add_fake(&mut self, count: usize) {
+        for _ in 0..count {
+            self.serial = self.serial.saturating_add(1);
+            let id = format!("fake-{}", self.serial);
+            self.files.push(UploadFile::new(
+                id.clone(),
+                format!("{id}.txt"),
+                None,
+                UploadStatus::Queued,
+            ));
+        }
+    }
+}
+fn caption(t: &Theme, words: impl Into<String>) -> Node {
+    text(words)
+        .color(t.tone().text2)
+        .style(tok::TYPE.callout)
+        .wrap()
+}
+fn button(
+    t: &Theme,
+    key: &str,
+    label: &str,
+    f: impl Fn(&mut State, &mut Tx<'_>) + 'static,
+) -> Node {
+    Button::row(key, label)
+        .on_press(move |s: &mut super::State, tx| f(&mut s.charts_media, tx))
+        .build(t)
+}
+fn value_points(mode: usize) -> Vec<ChartPoint> {
+    match mode {
+        0 => vec![
+            ChartPoint::new("Jan", 8.),
+            ChartPoint::new("Fev", 12.),
+            ChartPoint::new("Mar", 10.),
+            ChartPoint::new("Abr", 15.),
+        ],
+        1 => vec![
+            ChartPoint::new("Jan", -4.),
+            ChartPoint::missing("Fev"),
+            ChartPoint::new("Mar", 0.),
+            ChartPoint::new("Abr", 9.),
+        ],
+        _ => vec![],
+    }
+}
+fn parts(mode: usize) -> Vec<ChartPoint> {
+    match mode {
+        0 => vec![
+            ChartPoint::new("Entrada", 100.),
+            ChartPoint::new("Revisao", 60.),
+            ChartPoint::new("Saida", 20.),
+        ],
+        1 => vec![
+            ChartPoint::new("A", 0.),
+            ChartPoint::missing("B"),
+            ChartPoint::new("C", 0.),
+        ],
+        _ => vec![],
+    }
+}
+fn choose_point(s: &mut State, a: usize, b: usize, _: &mut Tx<'_>) {
+    s.selected = Some((a, b));
+}
+fn screen(s: &State, cx: &Ctx) -> Node {
+    let t = Theme::new(cx.system_dark, Accent::Blue);
+    let q = t.tone();
+    let name = match s.scene {
+        70 => "Barras",
+        71 => "Linha / area",
+        72 => "Funil",
+        73 => "Sparkline",
+        74 => "Rosca",
+        75 => "Heatmap",
+        16 => "Upload",
+        18 => "AudioRecorder",
+        _ => "Example",
+    };
+    let mut body = col().w_full().gap(tok::SPACE.m).child(
+        text(format!("{} - {name}", s.scene))
+            .role(Role::Heading)
+            .style(tok::TYPE.large_title)
+            .color(q.text),
+    );
+    body = body.child(caption(
+        &t,
+        "Sync Labs UI - candidata provisoria - dados ficticios",
+    ));
+    if (70..=75).contains(&s.scene) {
+        let controls = row()
+            .w_full()
+            .wrap_children()
+            .gap(tok::SPACE.s)
+            .child(button(&t, "mode-normal", "Dados ficticios", |s, _| {
+                s.mode = 0;
+                s.selected = None
+            }))
+            .child(button(&t, "mode-limits", "Limites", |s, _| {
+                s.mode = 1;
+                s.selected = None
+            }))
+            .child(button(&t, "mode-empty", "Sem dados", |s, _| {
+                s.mode = 2;
+                s.selected = None
+            }));
+        body = body.child(controls);
+        let points = value_points(s.mode);
+        let parts = parts(s.mode);
+        let series = if points.is_empty() {
+            vec![]
+        } else {
+            vec![
+                ChartSeries::new("x", "Serie A", points.clone()),
+                ChartSeries::new(
+                    "y",
+                    "Serie B",
+                    points
+                        .iter()
+                        .map(|p| ChartPoint {
+                            label: p.label.clone(),
+                            value: p.value.map(|v| v / 2.),
+                        })
+                        .collect(),
+                ),
+            ]
+        };
+        let chart = match s.scene {
+            70 => {
+                body = body.child(button(&t, "bar-direction", "Alternar direcao", |s, _| {
+                    s.horizontal = !s.horizontal
+                }));
+                BarChart::new("chart", "Comparativo", &series)
+                    .orientation(if s.horizontal {
+                        BarOrientation::Horizontal
+                    } else {
+                        BarOrientation::Vertical
+                    })
+                    .selected(s.selected)
+                    .on_pick(|s: &mut super::State, a, b, tx| {
+                        choose_point(&mut s.charts_media, a, b, tx)
+                    })
+                    .build(&t)
+            }
+            71 => {
+                body = body.child(button(&t, "line-area", "Alternar area", |s, _| {
+                    s.area = !s.area
+                }));
+                LineChart::new("chart", "Tendencia", &series)
+                    .area(s.area)
+                    .selected(s.selected)
+                    .on_pick(|s: &mut super::State, a, b, tx| {
+                        choose_point(&mut s.charts_media, a, b, tx)
+                    })
+                    .build(&t)
+            }
+            72 => FunnelChart::new("chart", "Etapas", &parts)
+                .align_start(true)
+                .denominator(parts.first().and_then(|p| p.value).unwrap_or(0.))
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t),
+            73 => Sparkline::new("chart", "Microtendencia", &points)
+                .area(s.area)
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t),
+            74 => DonutChart::new("chart", "Composicao", &parts)
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t),
+            _ => {
+                let cells = match s.mode {
+                    0 => vec![Some(0.), Some(2.), Some(4.), Some(8.), Some(12.), Some(3.)],
+                    1 => vec![Some(0.), None, Some(12.), Some(3.), Some(-2.)],
+                    _ => vec![],
+                };
+                Heatmap::new(
+                    "chart",
+                    "Intensidade",
+                    &["A", "B"],
+                    &["X", "Y", "Z"],
+                    &cells,
+                )
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t)
+            }
+        };
+        body = body.child(chart).child(caption(
+            &t,
+            s.selected
+                .map(|(a, b)| format!("Amostra: {a}/{b}"))
+                .unwrap_or_else(|| "Selecione uma amostra".into()),
+        ));
+    } else if s.scene == 16 {
+        body = body
+            .child(caption(
+                &t,
+                "Adaptador ficticio: nenhuma leitura, transferencia ou envio.",
+            ))
+            .child(
+                Upload::new("upload", "Arquivos de exemplo", &s.files)
+                    .reduced_motion(cx.reduced_motion)
+                    .drag_hovered(s.hover)
+                    .on_drag_hover(|root: &mut super::State, b, _| {
+                        let s = &mut root.charts_media;
+                        s.hover = b
+                    })
+                    .on_choose(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        s.add_fake(1)
+                    })
+                    .on_drop(|root: &mut super::State, paths, _| {
+                        let s = &mut root.charts_media;
+                        s.add_fake(paths.len());
+                        s.hover = false
+                    })
+                    .on_cancel(|root: &mut super::State, id, _| {
+                        let s = &mut root.charts_media;
+                        if let Some(f) = s.files.iter_mut().find(|f| f.id == id) {
+                            f.status = UploadStatus::Cancelled
+                        }
+                    })
+                    .on_retry(|root: &mut super::State, id, _| {
+                        let s = &mut root.charts_media;
+                        if let Some(f) = s.files.iter_mut().find(|f| f.id == id) {
+                            f.status = UploadStatus::Uploading;
+                            f.progress = Some(0.)
+                        }
+                    })
+                    .build(&t),
+            )
+            .child(button(
+                &t,
+                "upload-advance",
+                "Avancar progresso ficticio",
+                |s, _| {
+                    for f in &mut s.files {
+                        if matches!(f.status, UploadStatus::Queued | UploadStatus::Uploading) {
+                            let p = (f.progress.unwrap_or(0.) + 0.25).min(1.);
+                            f.progress = Some(p);
+                            f.status = if p == 1. {
+                                UploadStatus::Completed
+                            } else {
+                                UploadStatus::Uploading
+                            }
+                        }
+                    }
+                },
+            ));
+    } else {
+        body = body
+            .child(caption(
+                &t,
+                "Somente estado ficticio; nao acessa microfone nem grava audio.",
+            ))
+            .child(
+                AudioRecorder::new("audio", "Audio de exemplo", &s.rec)
+                    .reduced_motion(cx.reduced_motion)
+                    .on_start(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        s.rec = RecorderState::Recording {
+                            elapsed_ms: 0,
+                            level: Some(0.),
+                        }
+                    })
+                    .on_pause(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        if let RecorderState::Recording { elapsed_ms, level } = &s.rec {
+                            s.rec = RecorderState::Paused {
+                                elapsed_ms: *elapsed_ms,
+                                level: *level,
+                            }
+                        }
+                    })
+                    .on_resume(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        if let RecorderState::Paused { elapsed_ms, level } = &s.rec {
+                            s.rec = RecorderState::Recording {
+                                elapsed_ms: *elapsed_ms,
+                                level: *level,
+                            }
+                        }
+                    })
+                    .on_stop(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        if let RecorderState::Recording { elapsed_ms, .. }
+                        | RecorderState::Paused { elapsed_ms, .. } = &s.rec
+                        {
+                            s.rec = RecorderState::Stopped {
+                                elapsed_ms: *elapsed_ms,
+                            }
+                        }
+                    })
+                    .on_cancel(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        s.rec = RecorderState::Idle
+                    })
+                    .on_retry(|root: &mut super::State, _| {
+                        let s = &mut root.charts_media;
+                        s.rec = RecorderState::Idle
+                    })
+                    .build(&t),
+            )
+            .child(button(
+                &t,
+                "audio-tick",
+                "Avancar amostra ficticia",
+                |s, _| {
+                    if let RecorderState::Recording { elapsed_ms, level } = &mut s.rec {
+                        *elapsed_ms = elapsed_ms.saturating_add(1000);
+                        *level = Some(0.2 + ((*elapsed_ms / 1000) % 5) as f64 * 0.1)
+                    }
+                },
+            ))
+            .child(button(&t, "audio-error", "Simular indisponivel", |s, _| {
+                s.rec = RecorderState::Error {
+                    message: "Dispositivo ficticio indisponivel".into(),
+                }
+            }));
+    }
+    col()
+        .w_full()
+        .h_full()
+        .fill(q.page)
+        .pad(tok::SPACE.l)
+        .child(col().w_full().grow(1.).shrink().scroll_y().child(body))
+}
+pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
+    let s = &s.charts_media;
+    ui::bridge::el(screen(s, &ui::bridge::ctx(cx)))
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self::new(70)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::State;
+
+    #[test]
+    fn line_area_scene_opens_with_area() {
+        assert!(State::new(71).area);
+        assert!(State::new(73).area);
+    }
+}

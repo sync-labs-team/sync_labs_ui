@@ -1,0 +1,45 @@
+name: Bug report
+description: Something broke or behaved in a way the docs do not explain.
+labels: [bug]
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Library and Rune revisions
+      description: Full Git revisions pinned by the app.
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Rust toolchain version
+      description: Output of rustc --version.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: For example "Windows 11" or "Ubuntu 24.04 (WSL2)". Include whether Linux runs under WSL2.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The shortest steps that reproduce it. No secrets, client or project names, or private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The exact output. For checker findings, include scene, theme, window size and sanitized output.
+    validations:
+      required: true

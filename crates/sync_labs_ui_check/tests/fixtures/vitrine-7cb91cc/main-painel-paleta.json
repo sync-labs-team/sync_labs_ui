@@ -1,0 +1,6204 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      1280.0,
+      800.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1280.0,
+          800.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              1280.0,
+              800.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  320.0,
+                  90.0,
+                  640.0,
+                  448.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      320.0,
+                      90.0,
+                      640.0,
+                      54.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "click",
+                          "focus",
+                          "set-value",
+                          "replace-selected-text",
+                          "set-text-selection"
+                        ],
+                        "activeDescendant": "pn-paleta-cp-row-nova",
+                        "autoComplete": "list",
+                        "bounds": [
+                          372.0,
+                          106.0,
+                          528.9,
+                          22.0
+                        ],
+                        "controls": [
+                          "pn-paleta-cp-list"
+                        ],
+                        "key": "pn-paleta-cp-input",
+                        "name": "Buscar ou agir",
+                        "placeholder": "Buscar tarefas ou digitar um comando",
+                        "role": "multiline-text-input",
+                        "states": [
+                          "focused"
+                        ],
+                        "value": ""
+                      }
+                    ],
+                    "key": "pn-paleta-cp-field",
+                    "role": "group"
+                  },
+                  {
+                    "actions": [
+                      "scroll-up",
+                      "scroll-down",
+                      "set-scroll-offset"
+                    ],
+                    "bounds": [
+                      320.0,
+                      144.0,
+                      640.0,
+                      360.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          328.0,
+                          152.0,
+                          624.0,
+                          294.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              152.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-nova",
+                            "name": "Nova tarefa",
+                            "role": "list-box-option",
+                            "states": [
+                              "selected"
+                            ]
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              194.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-hoje",
+                            "name": "Ir para Hoje",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              236.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-tarefas",
+                            "name": "Ir para Tarefas",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              278.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-projetos",
+                            "name": "Ir para Projetos",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              320.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-agentes",
+                            "name": "Ir para Agentes",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              362.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-rotinas",
+                            "name": "Ir para Rotinas",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              404.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-prefs",
+                            "name": "Preferências",
+                            "role": "list-box-option"
+                          }
+                        ],
+                        "name": "Ações",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          328.0,
+                          454.0,
+                          624.0,
+                          376.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              462.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-15",
+                            "name": "Revisar material de lançamento, Fazendo",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              504.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-16",
+                            "name": "Conferir as cópias diárias, A fazer",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              546.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-17",
+                            "name": "Preparar a apresentação para a Org Beta, Fazendo",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              588.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-18",
+                            "name": "Revisão do contrato de suporte, Revisão",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              630.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-19",
+                            "name": "Atualizar o guia de marca, A fazer",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              672.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-20",
+                            "name": "Planejar a revisão trimestral, Backlog",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              714.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-21",
+                            "name": "Revisar textos do aplicativo, A fazer",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "click",
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              756.0,
+                              624.0,
+                              42.0
+                            ],
+                            "key": "pn-paleta-cp-row-ALF-22",
+                            "name": "Separar fotos para o catálogo, Backlog",
+                            "role": "list-box-option"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              328.0,
+                              798.0,
+                              624.0,
+                              32.0
+                            ],
+                            "key": "pn-paleta-cp-more",
+                            "name": "e mais 2 tarefas · continue digitando para refinar",
+                            "role": "label"
+                          }
+                        ],
+                        "name": "Tarefas abertas",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "pn-paleta-cp-list",
+                    "name": "Buscar ou agir",
+                    "role": "list-box",
+                    "scroll": [
+                      0.0,
+                      0.0,
+                      326.0
+                    ],
+                    "states": [
+                      "clips"
+                    ]
+                  }
+                ],
+                "key": "pn-paleta-cp",
+                "name": "Buscar ou agir",
+                "role": "dialog",
+                "states": [
+                  "modal"
+                ]
+              }
+            ],
+            "key": "pn-paleta-cp-layer",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "sync_labs_ui",
+    "role": "window"
+  },
+  "anim_t": 1.0000000000000013,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#14171cff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "painel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 24.0,
+      "blur": 0.0,
+      "fill": "#1a1e24eb",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-bar",
+      "label": "Tarefas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        54.0
+      ],
+      "role": "banner",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-bar-leading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading",
+      "radius": 0.0,
+      "rect": [
+        12.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-side",
+      "label": "Abrir barra lateral",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading/pn-side",
+      "radius": 999.0,
+      "rect": [
+        12.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-leading/pn-side/#0",
+      "radius": 0.0,
+      "rect": [
+        18.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-bar-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-title",
+      "radius": 0.0,
+      "rect": [
+        598.73,
+        16.5,
+        46.53,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-bar-trailing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing",
+      "radius": 0.0,
+      "rect": [
+        1200.0,
+        11.0,
+        68.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-buscar",
+      "label": "Buscar (Ctrl K)",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-buscar",
+      "radius": 999.0,
+      "rect": [
+        1200.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-buscar/#0",
+      "radius": 0.0,
+      "rect": [
+        1206.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-criar",
+      "label": "Criar tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-criar",
+      "radius": 999.0,
+      "rect": [
+        1236.0,
+        11.0,
+        32.0,
+        32.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 12.0,
+          "color": "#2f6bdb59",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 4.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-bar/pn-bar-trailing/pn-criar/#0",
+      "radius": 0.0,
+      "rect": [
+        1242.0,
+        17.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-board",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        70.0,
+        1280.0,
+        246.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        74.0,
+        1248.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        74.0,
+        1248.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Org Alfa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        95.0,
+        1248.0,
+        29.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 29.0,
+        "size": 26.0,
+        "tracking": -0.78,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        1248.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        303.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        16.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        136.0,
+        41.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-16",
+      "label": "ALF-16 · Conferir as cópias diárias",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16",
+      "radius": 14.0,
+      "rect": [
+        16.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Conferir as cópias diárias",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        202.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-16",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        68.45,
+        210.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Ana",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        283.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-16/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        290.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-19",
+      "label": "ALF-19 · Atualizar o guia de marca",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19",
+      "radius": 14.0,
+      "rect": [
+        16.0,
+        242.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        254.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Atualizar o guia de marca",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        280.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        284.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-19",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        68.45,
+        292.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#4d49d3ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Bruno",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        283.0,
+        280.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#0/pn-card-ALF-19/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        291.03,
+        280.0,
+        7.95,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "B",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        331.0,
+        136.0,
+        303.0,
+        180.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        331.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f5a742ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        331.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        136.0,
+        49.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Fazendo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-15",
+      "label": "ALF-15 · Revisar material de lançamento",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15",
+      "radius": 14.0,
+      "rect": [
+        331.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisar material de lançamento",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        202.0,
+        40.14,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-15",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        383.14,
+        210.0,
+        214.86,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Agente Alfa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        598.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-15/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        605.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-17",
+      "label": "ALF-17 · Preparar a apresentação para a Org Beta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17",
+      "radius": 14.0,
+      "rect": [
+        331.0,
+        242.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        254.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Preparar a apresentação para a Org Beta",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        280.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        343.0,
+        284.0,
+        39.75,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-17",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        382.75,
+        292.0,
+        215.25,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Agente Beta",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        598.0,
+        280.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#1/pn-card-ALF-17/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        605.52,
+        280.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2",
+      "radius": 0.0,
+      "rect": [
+        646.0,
+        136.0,
+        303.0,
+        98.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        646.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#c9a2ffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        646.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        136.0,
+        45.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-18",
+      "label": "ALF-18 · Revisão do contrato de suporte",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18",
+      "radius": 14.0,
+      "rect": [
+        646.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#0",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão do contrato de suporte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        658.0,
+        202.0,
+        40.45,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-18",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        698.45,
+        210.0,
+        214.55,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Ana",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        913.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#2/pn-card-ALF-18/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        920.52,
+        198.0,
+        8.97,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3",
+      "radius": 0.0,
+      "rect": [
+        961.0,
+        136.0,
+        303.0,
+        98.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0",
+      "radius": 0.0,
+      "rect": [
+        961.0,
+        136.0,
+        303.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#45cf7fff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0/#0",
+      "radius": 4.0,
+      "rect": [
+        961.0,
+        140.0,
+        8.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/#0/#1",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        136.0,
+        34.69,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Feitas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1e232aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-card-ALF-12",
+      "label": "ALF-12 · Revisão de acessos do time",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12",
+      "radius": 14.0,
+      "rect": [
+        961.0,
+        160.0,
+        303.0,
+        74.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#00000080",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff0f",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#0",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        172.0,
+        279.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão de acessos do time",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 13.0,
+        "tracking": -0.08,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        198.0,
+        279.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        973.0,
+        202.0,
+        40.3,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        1013.3,
+        210.0,
+        214.7,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#4d49d3ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "label": "Bruno",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#2",
+      "radius": 12.0,
+      "rect": [
+        1228.0,
+        198.0,
+        24.0,
+        24.0
+      ],
+      "role": "img",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-board/#1/#3/pn-card-ALF-12/#1/#2/#0",
+      "radius": 0.0,
+      "rect": [
+        1236.03,
+        198.0,
+        7.95,
+        24.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "B",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 24.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-demo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        332.0,
+        1280.0,
+        151.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        332.0,
+        1248.0,
+        127.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-abrir-cartao",
+      "label": "Abrir pelo cartão",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-cartao",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-cartao/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        340.0,
+        109.73,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir pelo cartão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-abrir-outro",
+      "label": "Abrir de outro lugar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-outro",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-abrir-outro/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        340.0,
+        127.33,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir de outro lugar",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-trocar",
+      "label": "Trocar de tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-trocar",
+      "radius": 10.0,
+      "rect": [
+        512.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-trocar/#0",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        340.0,
+        104.81,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Trocar de tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-paleta",
+      "label": "Abrir a paleta (Ctrl K)",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-paleta",
+      "radius": 10.0,
+      "rect": [
+        760.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-paleta/#0",
+      "radius": 0.0,
+      "rect": [
+        768.0,
+        340.0,
+        138.02,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Abrir a paleta (Ctrl K)",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-revisao",
+      "label": "Digitar “revisao”",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-revisao",
+      "radius": 10.0,
+      "rect": [
+        1008.0,
+        332.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-revisao/#0",
+      "radius": 0.0,
+      "rect": [
+        1016.0,
+        340.0,
+        105.66,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Digitar “revisao”",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-nada",
+      "label": "Sem resultado",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-nada",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-nada/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        385.0,
+        94.25,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sem resultado",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-chegar",
+      "label": "Chegar outra",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-chegar",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-chegar/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        385.0,
+        85.75,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Chegar outra",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-tres",
+      "label": "3 seguidas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-tres",
+      "radius": 10.0,
+      "rect": [
+        512.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-tres/#0",
+      "radius": 0.0,
+      "rect": [
+        520.0,
+        385.0,
+        71.42,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3 seguidas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-pessoa",
+      "label": "Atividade de pessoa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-pessoa",
+      "radius": 10.0,
+      "rect": [
+        760.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-pessoa/#0",
+      "radius": 0.0,
+      "rect": [
+        768.0,
+        385.0,
+        132.78,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Atividade de pessoa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-erro1",
+      "label": "Erro ao mover cartão",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro1",
+      "radius": 10.0,
+      "rect": [
+        1008.0,
+        377.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro1/#0",
+      "radius": 0.0,
+      "rect": [
+        1016.0,
+        385.0,
+        137.61,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Erro ao mover cartão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-erro2",
+      "label": "Agendamento inválido",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro2",
+      "radius": 10.0,
+      "rect": [
+        16.0,
+        422.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-erro2/#0",
+      "radius": 0.0,
+      "rect": [
+        24.0,
+        430.0,
+        145.86,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Agendamento inválido",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-repetir",
+      "label": "Repetir",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-repetir",
+      "radius": 10.0,
+      "rect": [
+        264.0,
+        422.0,
+        240.0,
+        37.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/#0/pn-repetir/#0",
+      "radius": 0.0,
+      "rect": [
+        272.0,
+        430.0,
+        46.39,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Repetir",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-estado",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/painel/pn-demo/pn-estado",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        467.0,
+        1248.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#000000b3",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-paleta-cp-scrim",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-scrim",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "pn-paleta-cp-layer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        1280.0,
+        800.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2a303aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp",
+      "label": "Buscar ou agir",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp",
+      "radius": 16.0,
+      "rect": [
+        320.0,
+        90.0,
+        640.0,
+        448.0
+      ],
+      "role": "dialog",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 90.0,
+          "color": "#00000052",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 30.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#ffffff17",
+          "inset": false,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-field",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field",
+      "radius": 0.0,
+      "rect": [
+        320.0,
+        90.0,
+        640.0,
+        54.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field/#0",
+      "radius": 0.0,
+      "rect": [
+        340.0,
+        107.0,
+        20.0,
+        20.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "caret": [
+        372.0,
+        106.0,
+        1.5,
+        22.0
+      ],
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": true,
+      "inert": false,
+      "key": "pn-paleta-cp-input",
+      "label": "Buscar ou agir",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field/pn-paleta-cp-input",
+      "radius": 0.0,
+      "rect": [
+        372.0,
+        106.0,
+        528.89,
+        22.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "selection": [
+        0,
+        0
+      ],
+      "text": "",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 22.0,
+        "size": 17.0,
+        "tracking": -0.1,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field/#2",
+      "radius": 0.0,
+      "rect": [
+        320.0,
+        142.0,
+        640.0,
+        2.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field/#3",
+      "radius": 6.0,
+      "rect": [
+        912.89,
+        108.0,
+        27.11,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-field/#3/#0",
+      "radius": 0.0,
+      "rect": [
+        916.89,
+        110.0,
+        19.11,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Esc",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-list",
+      "label": "Buscar ou agir",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list",
+      "radius": 0.0,
+      "rect": [
+        320.0,
+        144.0,
+        640.0,
+        360.0
+      ],
+      "role": "listbox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Ações",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0",
+      "radius": 0.0,
+      "rect": [
+        328.0,
+        152.0,
+        624.0,
+        294.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "pn-paleta-cp-row-nova",
+      "label": "Nova tarefa",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        152.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-nova-bar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/pn-paleta-cp-row-nova-bar",
+      "radius": 999.0,
+      "rect": [
+        328.0,
+        160.0,
+        4.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/#1",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        160.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        165.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-nova-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/pn-paleta-cp-row-nova-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        162.5,
+        511.47,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Nova tarefa",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/#3",
+      "radius": 6.0,
+      "rect": [
+        901.47,
+        164.0,
+        38.53,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-nova-keys",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-nova/#3/pn-paleta-cp-row-nova-keys",
+      "radius": 0.0,
+      "rect": [
+        905.47,
+        166.0,
+        30.53,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl N",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-hoje",
+      "label": "Ir para Hoje",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-hoje",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        194.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-hoje/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        202.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-hoje/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        207.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-hoje-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-hoje/pn-paleta-cp-row-hoje-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        204.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ir para Hoje",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-tarefas",
+      "label": "Ir para Tarefas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-tarefas",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        236.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-tarefas/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        244.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-tarefas/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        249.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-tarefas-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-tarefas/pn-paleta-cp-row-tarefas-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        246.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ir para Tarefas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-projetos",
+      "label": "Ir para Projetos",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-projetos",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        278.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-projetos/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        286.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-projetos/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        291.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-projetos-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-projetos/pn-paleta-cp-row-projetos-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        288.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ir para Projetos",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-agentes",
+      "label": "Ir para Agentes",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-agentes",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        320.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-agentes/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        328.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-agentes/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        333.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-agentes-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-agentes/pn-paleta-cp-row-agentes-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        330.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ir para Agentes",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-rotinas",
+      "label": "Ir para Rotinas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-rotinas",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        362.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-rotinas/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        370.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-rotinas/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        375.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-rotinas-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-rotinas/pn-paleta-cp-row-rotinas-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        372.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ir para Rotinas",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-prefs",
+      "label": "Preferências",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-prefs",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        404.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff12",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-prefs/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        412.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-prefs/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        417.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-prefs-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#0/pn-paleta-cp-row-prefs/pn-paleta-cp-row-prefs-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        414.5,
+        562.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Preferências",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "label": "Tarefas abertas",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1",
+      "radius": 0.0,
+      "rect": [
+        328.0,
+        454.0,
+        624.0,
+        376.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-15",
+      "label": "Revisar material de lançamento, Fazendo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        462.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        470.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        475.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-15-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15/pn-paleta-cp-row-ALF-15-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        472.5,
+        426.3,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisar material de lançamento",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-15-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15/pn-paleta-cp-row-ALF-15-id",
+      "radius": 0.0,
+      "rect": [
+        816.3,
+        475.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-15",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#f5a742ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-15-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-15/pn-paleta-cp-row-ALF-15-status",
+      "radius": 999.0,
+      "rect": [
+        874.0,
+        473.0,
+        66.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Fazendo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-16",
+      "label": "Conferir as cópias diárias, A fazer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        504.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        512.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        517.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-16-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16/pn-paleta-cp-row-ALF-16-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        514.5,
+        434.31,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Conferir as cópias diárias",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-16-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16/pn-paleta-cp-row-ALF-16-id",
+      "radius": 0.0,
+      "rect": [
+        824.31,
+        517.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-16",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-16-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-16/pn-paleta-cp-row-ALF-16-status",
+      "radius": 999.0,
+      "rect": [
+        882.02,
+        515.0,
+        57.98,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-17",
+      "label": "Preparar a apresentação para a Org Beta, Fazendo",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        546.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        554.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        559.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-17-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17/pn-paleta-cp-row-ALF-17-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        556.5,
+        426.3,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Preparar a apresentação para a Org Beta",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-17-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17/pn-paleta-cp-row-ALF-17-id",
+      "radius": 0.0,
+      "rect": [
+        816.3,
+        559.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-17",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#f5a742ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-17-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-17/pn-paleta-cp-row-ALF-17-status",
+      "radius": 999.0,
+      "rect": [
+        874.0,
+        557.0,
+        66.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Fazendo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-18",
+      "label": "Revisão do contrato de suporte, Revisão",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        588.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        596.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        601.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-18-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18/pn-paleta-cp-row-ALF-18-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        598.5,
+        430.13,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão do contrato de suporte",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-18-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18/pn-paleta-cp-row-ALF-18-id",
+      "radius": 0.0,
+      "rect": [
+        820.13,
+        601.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-18",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#c9a2ffff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-18-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-18/pn-paleta-cp-row-ALF-18-status",
+      "radius": 999.0,
+      "rect": [
+        877.83,
+        599.0,
+        62.17,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisão",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-19",
+      "label": "Atualizar o guia de marca, A fazer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        630.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        638.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        643.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-19-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19/pn-paleta-cp-row-ALF-19-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        640.5,
+        434.31,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Atualizar o guia de marca",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-19-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19/pn-paleta-cp-row-ALF-19-id",
+      "radius": 0.0,
+      "rect": [
+        824.31,
+        643.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-19",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-19-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-19/pn-paleta-cp-row-ALF-19-status",
+      "radius": 999.0,
+      "rect": [
+        882.02,
+        641.0,
+        57.98,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-20",
+      "label": "Planejar a revisão trimestral, Backlog",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        672.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        680.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        685.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-20-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20/pn-paleta-cp-row-ALF-20-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        682.5,
+        429.17,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Planejar a revisão trimestral",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-20-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20/pn-paleta-cp-row-ALF-20-id",
+      "radius": 0.0,
+      "rect": [
+        819.17,
+        685.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-20",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#9ba3b0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-20-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-20/pn-paleta-cp-row-ALF-20-status",
+      "radius": 999.0,
+      "rect": [
+        876.88,
+        683.0,
+        63.13,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Backlog",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-21",
+      "label": "Revisar textos do aplicativo, A fazer",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        714.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        722.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        727.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-21-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21/pn-paleta-cp-row-ALF-21-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        724.5,
+        434.31,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Revisar textos do aplicativo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-21-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21/pn-paleta-cp-row-ALF-21-id",
+      "radius": 0.0,
+      "rect": [
+        824.31,
+        727.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-21",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#2f6bdbff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-21-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-21/pn-paleta-cp-row-ALF-21-status",
+      "radius": 999.0,
+      "rect": [
+        882.02,
+        725.0,
+        57.98,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A fazer",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-22",
+      "label": "Separar fotos para o catálogo, Backlog",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22",
+      "radius": 10.0,
+      "rect": [
+        328.0,
+        756.0,
+        624.0,
+        42.0
+      ],
+      "role": "option",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#1f5fd6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22/#0",
+      "radius": 8.0,
+      "rect": [
+        340.0,
+        764.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#ffffffff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        348.52,
+        769.0,
+        8.97,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "A",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#edf0f4ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-22-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22/pn-paleta-cp-row-ALF-22-title",
+      "radius": 0.0,
+      "rect": [
+        378.0,
+        766.5,
+        429.17,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Separar fotos para o catálogo",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": -0.08,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-22-id",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22/pn-paleta-cp-row-ALF-22-id",
+      "radius": 0.0,
+      "rect": [
+        819.17,
+        769.0,
+        45.7,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "ALF-22",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#14171cff",
+      "fill": "#9ba3b0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-row-ALF-22-status",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-row-ALF-22/pn-paleta-cp-row-ALF-22-status",
+      "radius": 999.0,
+      "rect": [
+        876.88,
+        767.0,
+        63.13,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Backlog",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 700.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-more",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-list/#1/pn-paleta-cp-more",
+      "radius": 0.0,
+      "rect": [
+        328.0,
+        798.0,
+        624.0,
+        32.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "e mais 2 tarefas · continue digitando para refinar",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pn-paleta-cp-foot",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot",
+      "radius": 0.0,
+      "rect": [
+        320.0,
+        504.0,
+        640.0,
+        34.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0",
+      "radius": 0.0,
+      "rect": [
+        340.0,
+        512.0,
+        92.31,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0/#0",
+      "radius": 6.0,
+      "rect": [
+        340.0,
+        512.0,
+        17.7,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        344.0,
+        514.0,
+        9.7,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "↑",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0/#1",
+      "radius": 6.0,
+      "rect": [
+        361.7,
+        512.0,
+        17.7,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0/#1/#0",
+      "radius": 0.0,
+      "rect": [
+        365.7,
+        514.0,
+        9.7,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "↓",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#0/#2",
+      "radius": 0.0,
+      "rect": [
+        383.41,
+        513.0,
+        48.91,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "escolher",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#1",
+      "radius": 0.0,
+      "rect": [
+        448.31,
+        512.0,
+        66.2,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#1/#0",
+      "radius": 6.0,
+      "rect": [
+        448.31,
+        512.0,
+        36.05,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#1/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        452.31,
+        514.0,
+        28.05,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Enter",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#1/#1",
+      "radius": 0.0,
+      "rect": [
+        488.36,
+        513.0,
+        26.16,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "abrir",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#2",
+      "radius": 0.0,
+      "rect": [
+        530.52,
+        512.0,
+        67.41,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#ffffff17",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#2/#0",
+      "radius": 6.0,
+      "rect": [
+        530.52,
+        512.0,
+        27.11,
+        18.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#2/#0/#0",
+      "radius": 0.0,
+      "rect": [
+        534.52,
+        514.0,
+        19.11,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Esc",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 14.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#9ea7b5ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/pn-paleta-cp-layer/pn-paleta-cp/pn-paleta-cp-foot/#2/#1",
+      "radius": 0.0,
+      "rect": [
+        561.63,
+        513.0,
+        36.3,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "fechar",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    }
+  ],
+  "imeArea": [
+    372.0,
+    106.0,
+    2.0,
+    22.0
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 1.0,
+  "time_scale": 1.0,
+  "title": "sync_labs_ui",
+  "viewport": [
+    1280.0,
+    800.0
+  ],
+  "warnings": []
+}
