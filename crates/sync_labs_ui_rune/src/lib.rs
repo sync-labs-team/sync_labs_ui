@@ -252,3 +252,10 @@ mod tests_market_ui;
 
 #[cfg(test)]
 mod tests_l2_v2;
+
+mod render_policy;
+pub use render_policy::{
+    CpuPixelSurface, MAX_SURFACE_DIMENSION, MAX_SURFACE_PIXELS, OpaqueRect, PreferenceStatus,
+    RenderFallback, RenderPlan, RenderPolicy, RenderStartup, RenderTarget, RendererObservation,
+    SurfaceError, WebGpuFailureStage,
+};

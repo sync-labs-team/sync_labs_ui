@@ -37,3 +37,5 @@ pub mod series_view;
 #[cfg(test)]
 mod tests_market_ui;
 pub mod workspace_layout;
+
+pub mod render_policy;
