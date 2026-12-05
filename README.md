@@ -1,5 +1,66 @@
 # sync_labs_ui
 
+## Filosofia e princípios
+
+> Como seria uma biblioteca de interfaces criada sob a exigência de excelência de Steve Jobs, combinando simplicidade, precisão, beleza, desempenho, liberdade criativa e uma experiência de usuário excepcional?
+
+### Os seis pilares da sync_labs_ui
+
+| Pilar | Filosofia |
+|---|---|
+| Simplicidade | Tornar intuitivo aquilo que é complexo. |
+| Excelência visual | Cada detalhe deve ter propósito. |
+| Experiência | Cada interação deve ser natural, precisa e agradável. |
+| Liberdade | Oferecer tecnologia sem impor composições prontas. |
+| Desempenho | Interfaces fluidas, responsivas e confiáveis. |
+| Qualidade verificável | Toda interface deve se provar com critérios objetivos e validação independente. |
+
+A ambição não é simplesmente criar uma biblioteca de componentes bonitos. É criar uma tecnologia que permita construir interfaces extraordinárias.
+
+### Desenvolvida com IA, preparada para IA
+
+A inteligência artificial faz parte de todo o ciclo de vida da biblioteca: da concepção e implementação à revisão, aos testes, à documentação e à evolução contínua.
+
+Uma vez desenvolvidos, os componentes devem ser igualmente compreensíveis e utilizáveis por pessoas e agentes de IA. APIs consistentes, semântica explícita, documentação clara e exemplos verificáveis permitem que agentes descubram, combinem e personalizem componentes para construir interfaces próprias, com previsibilidade e autonomia.
+
+A IA deve potencializar tanto quem desenvolve quanto quem utiliza os sistemas. A tecnologia deve facilitar experiências inteligentes, sem tornar a IA uma dependência obrigatória de cada componente e sem abrir mão de acessibilidade, desempenho, segurança ou controle humano.
+
+## Arquitetura da biblioteca
+
+```text
+Aplicações (Desktop · Web · Mobile)
+                  │
+             sync_labs_ui
+  Design System · Primitivas · Componentes opcionais
+                  │
+          Motor único de interface
+     Layout · Eventos · Acessibilidade
+        Hoje: Rune → Futuro: Sync Labs
+                  │
+  Comandos gráficos próprios (arquitetura-alvo)
+                  │
+       ┌──────────┴──────────┐
+       │                     │
+  Backend CPU           Backend GPU
+  CPU + RAM             GPU + VRAM/RAM
+  Hoje: Rune CPU        Hoje: Rune / wgpu
+  Futuro: Sync Labs     Futuro: Sync Labs
+       └──────────┬──────────┘
+                  │
+         Superfície da plataforma
+```
+
+| Política de renderização | Processamento | Memória predominante |
+|---|---|---|
+| CPU | CPU | RAM |
+| GPU | GPU | VRAM + RAM |
+| Híbrida | CPU + GPU | RAM + VRAM |
+| Automática | Escolha da biblioteca | Conforme o backend ativo |
+
+A aplicação escolhe a política ou delega a decisão à biblioteca, conforme as capacidades da plataforma. Componentes prontos são opcionais: as aplicações podem criar composições próprias sobre a mesma tecnologia e base de design.
+
+Rune é a infraestrutura atual; a arquitetura-alvo evolui para um único motor próprio, com dois backends e quatro políticas. Rune e CPUI permanecem referências técnicas contínuas; **CPUI não será incorporado como dependência ou backend**. A implementação das políticas e o suporte Desktop, Web e Mobile serão validados progressivamente, sem pressupor paridade entre plataformas.
+
 The component library behind sync_labs apps, written in Rust. Content first, edit in place, save on its
 own, a spring on every state change, and respect for the system's reduce-motion setting.
 
