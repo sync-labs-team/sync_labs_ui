@@ -131,8 +131,20 @@ fn focus_image(ring: bool, inside_only: bool) -> Image {
 }
 
 fn focus_output(elements: &str, image: Image) -> sync_labs_ui_check::RuleOutput {
-    let mut normal = capture("synthetic", focus_tree(FOCUSED));
-    normal.image = Some(focus_image(false, false));
+    focus_comparison(UNFOCUSED, focus_image(false, false), elements, image)
+}
+
+const UNFOCUSED: &str = r#"[{"path":"r/button","key":"button","rect":[8,8,8,8],"focusable":true,"focused":false,"focusVisible":false}]"#;
+const PREFOCUSED: &str = r#"[{"path":"r/button","key":"button","rect":[8,8,8,8],"focusable":true,"focused":true,"focusVisible":false}]"#;
+
+fn focus_comparison(
+    normal_elements: &str,
+    before: Image,
+    elements: &str,
+    image: Image,
+) -> sync_labs_ui_check::RuleOutput {
+    let mut normal = capture("synthetic", focus_tree(normal_elements));
+    normal.image = Some(before);
     let mut tab = capture("synthetic", focus_tree(elements));
     tab.context.pass = Pass::Tab;
     tab.image = Some(image);
@@ -217,4 +229,154 @@ fn missing_focus_fields_are_indeterminate() {
 #[test]
 fn focus_visible_starts_observing() {
     assert_eq!(rule("focus-visible").unwrap().status, RuleStatus::Observing);
+}
+#[test]
+fn identical_prefocused_baseline_cannot_prove_focus_ring_absent_or_present() {
+    for ring in [true, false] {
+        let out = focus_comparison(
+            PREFOCUSED,
+            focus_image(ring, false),
+            FOCUSED,
+            focus_image(ring, false),
+        );
+        assert_eq!(out.measured, 0);
+        assert_eq!(out.findings.len(), 1);
+        assert_eq!(out.findings[0].verdict, Verdict::Indeterminate);
+        assert!(
+            out.findings[0]
+                .reason
+                .as_deref()
+                .unwrap()
+                .contains("already focused")
+        );
+    }
+}
+
+#[test]
+fn unrelated_bright_pixels_do_not_prove_focus_ring() {
+    let mut after = focus_image(false, false);
+    for y in 0..2 {
+        for x in 0..2 {
+            let i = (y * 24 + x) * 4;
+            after.rgba[i..i + 3].fill(255);
+        }
+    }
+    let out = focus_output(FOCUSED, after);
+    assert_eq!(out.measured, 1);
+    assert_eq!(out.findings[0].verdict, Verdict::Fail);
+}
+
+#[test]
+fn prefocused_other_key_or_different_geometry_is_not_a_valid_baseline() {
+    let wrong = PREFOCUSED
+        .replace("r/button", "r/other")
+        .replace("\"button\"", "\"other\"");
+    let moved = PREFOCUSED.replace("8,8,8,8", "9,8,8,8");
+    for normal in [wrong, moved] {
+        let out = focus_comparison(
+            &normal,
+            focus_image(false, false),
+            FOCUSED,
+            focus_image(false, false),
+        );
+        assert_eq!(out.measured, 1);
+        assert_eq!(out.findings[0].verdict, Verdict::Fail);
+    }
+}
+const OWNER_BINDING: &str = r#"
+[[focus_indicator]]
+scene = "synthetic"
+focused_key = "input"
+owner_key = "field"
+"#;
+
+fn owner_focus_report(config: &Config, owner_path: &str, ring: bool, unrelated: bool) -> Report {
+    let elements = |focused| {
+        serde_json::json!([
+        {"path":owner_path,"key":"field","role":"group","rect":[4,4,16,16],"focusable":false,"focused":false,"focusVisible":false},
+        {"path":"r/field/input","key":"input","role":"textbox","rect":[10,10,4,4],"focusable":true,"focused":focused,"focusVisible":focused}
+    ]).to_string()
+    };
+    let before = focus_image(false, false);
+    let mut after = before.clone();
+    for y in 0..24 {
+        for x in 0..24 {
+            let in_outer_band = (2..22).contains(&x)
+                && (2..22).contains(&y)
+                && !((4..20).contains(&x) && (4..20).contains(&y));
+            if (ring && in_outer_band) || (unrelated && x < 2 && y < 2) {
+                let i = (y * 24 + x) * 4;
+                after.rgba[i..i + 3].fill(255);
+            }
+        }
+    }
+    let mut normal = capture("synthetic", focus_tree(&elements(false)));
+    normal.image = Some(before);
+    let mut tab = capture("synthetic", focus_tree(&elements(true)));
+    tab.context.pass = Pass::Tab;
+    tab.image = Some(after);
+    judge(&[normal, tab], config, &config.validate().unwrap(), meta())
+}
+fn focus_findings(report: &Report) -> Vec<&Finding> {
+    report
+        .observing
+        .iter()
+        .filter(|f| f.rule == "focus-visible")
+        .collect()
+}
+
+#[test]
+fn explicit_outer_indicator_measures_declared_owner_not_inner_input() {
+    let default = owner_focus_report(&Config::default(), "r/field", true, false);
+    assert_eq!(focus_findings(&default)[0].verdict, Verdict::Fail);
+    let config: Config = toml::from_str(OWNER_BINDING).unwrap();
+    let valid = owner_focus_report(&config, "r/field", true, false);
+    assert!(focus_findings(&valid).is_empty());
+    for unrelated in [false, true] {
+        let no_ring = owner_focus_report(&config, "r/field", false, unrelated);
+        assert_eq!(focus_findings(&no_ring)[0].verdict, Verdict::Fail);
+    }
+    let invalid = owner_focus_report(&config, "r/unrelated", true, false);
+    assert_eq!(focus_findings(&invalid)[0].verdict, Verdict::Indeterminate);
+}
+
+#[test]
+fn focus_indicator_mapping_is_exact_and_unique() {
+    for invalid in [
+        OWNER_BINDING.repeat(2),
+        OWNER_BINDING.replace("synthetic", "*"),
+        OWNER_BINDING.replace("field\"", "input\""),
+    ] {
+        let config: Config = toml::from_str(&invalid).unwrap();
+        assert!(config.validate().is_err());
+    }
+}
+#[test]
+fn explicit_slider_thumb_owner_uses_real_band_and_keeps_negative() {
+    let config: Config = toml::from_str(
+        &OWNER_BINDING
+            .replace("input", "slider")
+            .replace("field", "knob"),
+    )
+    .unwrap();
+    let elements = |focused| {
+        serde_json::json!([
+        {"path":"r/slider","key":"slider","role":"slider","rect":[0,0,24,24],"focusable":true,"focused":focused,"focusVisible":focused},
+        {"path":"r/slider/knob","key":"knob","role":"group","rect":[8,8,8,8],"focusable":false,"focused":false,"focusVisible":false}
+    ]).to_string()
+    };
+    for ring in [false, true] {
+        let mut normal = capture("synthetic", focus_tree(&elements(false)));
+        normal.image = Some(focus_image(false, false));
+        let mut tab = capture("synthetic", focus_tree(&elements(true)));
+        tab.context.pass = Pass::Tab;
+        tab.image = Some(focus_image(ring, false));
+        let report = judge(&[normal, tab], &config, &config.validate().unwrap(), meta());
+        let findings = focus_findings(&report);
+        if ring {
+            assert!(findings.is_empty());
+        } else {
+            assert_eq!(findings[0].verdict, Verdict::Fail);
+        }
+    }
 }

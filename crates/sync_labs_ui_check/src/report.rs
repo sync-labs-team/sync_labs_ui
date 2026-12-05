@@ -239,7 +239,11 @@ pub fn judge(captures: &[Capture], config: &Config, limits: &Limits, meta: Meta)
             tab: captures.iter().find(|c| same(c, Pass::Tab)),
         };
         for rule in RULES {
-            let out = (rule.check)(&group, limits);
+            let out = if rule.id == "focus-visible" {
+                crate::rules::focus_visible_with_bindings(&group, limits, &config.focus_indicators)
+            } else {
+                (rule.check)(&group, limits)
+            };
             let cell = coverage
                 .entry((normal.context.scene.clone(), rule.id))
                 .or_default();

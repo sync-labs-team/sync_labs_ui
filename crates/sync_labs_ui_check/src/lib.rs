@@ -13,7 +13,9 @@ pub mod rules;
 pub mod tree;
 
 pub use color::{blend, contrast, parse_hex};
-pub use config::{Config, ConfigError, Exception, Limits, MatrixConfig, Thresholds, glob_match};
+pub use config::{
+    Config, ConfigError, Exception, FocusIndicator, Limits, MatrixConfig, Thresholds, glob_match,
+};
 pub use image::{
     BG_MIN_SHARE, Background, CHANNEL_TOL, Image, ImageError, background, crop_bounds, decode_png,
 };

@@ -20,3 +20,35 @@ rule = "text-contrast"
 scene = "hoje-aviso"
 path = "kit-root/hoje/#0/hoje-lado/pv-lista/pv-row-0/#1"
 reason = "Done row of the 'Para voce' list paints its title faded: 2.93:1 light, 4.11:1 dark (pixel-checked). Library queue, P1."
+# The TextField draws its keyboard ring on the keyed outer group (focus_within_ring),
+# while native input owns semantic focus. MaskedField and SuggestionSearch reuse it.
+[[focus_indicator]]
+scene = "v2-11-field-form"
+focused_key = "name-input-input"
+owner_key = "name-input"
+
+[[focus_indicator]]
+scene = "v2-12-masked-field"
+focused_key = "cpf-input"
+owner_key = "cpf"
+
+[[focus_indicator]]
+scene = "v2-17-suggestion-search"
+focused_key = "search-input"
+owner_key = "search"
+
+# The pinned Rune kit slider draws the ring around its keyed knob, not the track.
+[[focus_indicator]]
+scene = "v2-20-slider"
+focused_key = "slider"
+owner_key = "knob"
+
+[[focus_indicator]]
+scene = "v2-76-dockable-workspace"
+focused_key = "preset-name-input"
+owner_key = "preset-name"
+
+[[focus_indicator]]
+scene = "v2-76-dockable-workspace-labels"
+focused_key = "preset-name-input"
+owner_key = "preset-name"

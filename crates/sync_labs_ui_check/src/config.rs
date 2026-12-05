@@ -13,6 +13,8 @@ pub struct Config {
     pub thresholds: Thresholds,
     #[serde(default, rename = "exception")]
     pub exceptions: Vec<Exception>,
+    #[serde(default, rename = "focus_indicator")]
+    pub focus_indicators: Vec<FocusIndicator>,
 }
 
 #[derive(Deserialize, Default, Clone, Debug)]
@@ -38,6 +40,16 @@ pub struct Exception {
     pub reason: String,
 }
 
+/// Explicit visual owner for one focused control in a scene. This does not exempt
+/// the control from measurement; the checker validates the relation on both trees.
+#[derive(Deserialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct FocusIndicator {
+    pub scene: String,
+    pub focused_key: String,
+    pub owner_key: String,
+}
+
 /// Validated numeric limits handed to every rule.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Limits {
@@ -60,6 +72,7 @@ pub enum ConfigError {
     UnknownRule(String),
     TargetSizeBelowFloor(f32),
     BadWidth(String),
+    BadFocusIndicator(String),
 }
 
 impl std::fmt::Display for ConfigError {
@@ -82,6 +95,10 @@ impl std::fmt::Display for ConfigError {
                 )
             }
             Self::BadWidth(w) => write!(f, "matrix width `{w}` is not <W>x<H>"),
+            Self::BadFocusIndicator(scene) => write!(
+                f,
+                "invalid or duplicate exact focus_indicator binding in `{scene}`"
+            ),
         }
     }
 }
@@ -110,6 +127,18 @@ impl Config {
             }
             if e.key.is_some() == e.path.is_some() {
                 return Err(ConfigError::KeyAndPath { rule, scene });
+            }
+        }
+        let mut seen = std::collections::HashSet::new();
+        for binding in &self.focus_indicators {
+            let exact = |s: &str| !s.trim().is_empty() && !s.contains('*');
+            if !exact(&binding.scene)
+                || !exact(&binding.focused_key)
+                || !exact(&binding.owner_key)
+                || binding.focused_key == binding.owner_key
+                || !seen.insert((&binding.scene, &binding.focused_key))
+            {
+                return Err(ConfigError::BadFocusIndicator(binding.scene.clone()));
             }
         }
         let target_size = self.thresholds.target_size.unwrap_or(TARGET_SIZE_FLOOR);

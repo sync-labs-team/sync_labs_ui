@@ -25,4 +25,16 @@ Use [o coletor local](../tools/qualification/README.md) para gerar a matriz e os
 
 `Auto` mostra o caminho realmente observado; a transição CPU→GPU não constitui `Hybrid`. Veja [renderização](rendering.md) para o contrato do adaptador. Mobile, Web e demais plataformas exigem suas próprias provas; não inferimos suporte de uma compilação ou medição Windows.
 
+### Indicador de foco com proprietário visual explícito
+
+Quando o controle semântico e seu indicador visual forem elementos distintos, a configuração `ui_check.toml` pode declarar uma relação exata (sem glob):
+
+```toml
+[[focus_indicator]]
+scene = "form-scene"
+focused_key = "name-input"
+owner_key = "name-field"
+```
+
+O proprietário precisa ser um grupo não focável, pai direto do textbox/combobox ou filho direto do slider, com identidade e retângulo estáveis nas duas árvores, e geometria contida na relação declarada. A captura normal deve ter o controle ainda sem foco. A regra mede a mesma banda de 4pt e o mesmo mínimo de 1% de pixels alterados no retângulo do proprietário; não elimina o controle, não altera a regra nem dispensa a captura. Relação declarada que não puder ser validada ou baseline insuficiente permanece indeterminada, nunca aprovada por declaração. Sem relação declarada, a regra mantém o retângulo do controle focado; duas capturas pixel a pixel idênticas do mesmo controle já focado não permitem provar ausência ou presença do indicador. A cena `kit` continua distinta das peças da biblioteca.
 Nenhum coletor promove automaticamente estados do catálogo. A revisão independente identifica quais regras e interações foram realmente verificadas e quais campos permanecem não provados.

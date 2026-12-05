@@ -7,6 +7,8 @@ mod geometry;
 mod passes;
 mod process;
 
+pub(crate) use passes::focus_visible_with_bindings;
+
 use crate::config::Limits;
 use crate::report::{Capture, Finding, Verdict};
 
