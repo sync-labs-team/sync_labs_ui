@@ -28,7 +28,7 @@ jobs:
       - name: Install Linux dependencies and stable Rust
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential pkg-config libxkbcommon-dev libwayland-dev mesa-vulkan-drivers vulkan-tools xvfb xauth libx11-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev mesa-vulkan-drivers vulkan-tools xvfb xauth libx11-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
       - name: Record software adapter and revision
         run: |
