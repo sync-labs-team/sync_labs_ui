@@ -323,6 +323,28 @@ fn pagination_border_radius_9() {
 }
 
 #[test]
+fn pagination_selected_label_uses_readable_ink_on_light_pill() {
+    for t in Theme::ALL {
+        let h = Harness::new(
+            t,
+            |t, _| Pagination::new("pages", "Pages", 2, 12).build(t),
+            (800., 600.),
+            t.dark(),
+        );
+        let q = t.tone();
+        let active = h.inspect("pages-page-2").unwrap();
+        assert_eq!(active.fill, colour(q.fill2));
+        assert_eq!(h.a11y("pages-page-2").unwrap()["current"], "page");
+        let label = h.inspect_text("2").unwrap();
+        let expected = if t.dark() { q.accent_text } else { q.text };
+        assert_eq!(label.text_color, Some(colour(expected)), "{t:?}");
+        assert_eq!(
+            h.inspect_text("3").unwrap().text_color,
+            Some(colour(q.text))
+        );
+    }
+}
+#[test]
 fn data_table_background_10() {
     for dark in [false, true] {
         for size in [(800., 600.), (400., 500.)] {

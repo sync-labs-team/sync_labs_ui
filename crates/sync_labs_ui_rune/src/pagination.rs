@@ -72,8 +72,9 @@ impl Pagination {
                 if active {
                     el = el.current(r::Current::Page).fill(colour(q.fill2));
                 }
+                // The light selected pill uses neutral ink: accent text is below 4.5:1 on fill2.
                 navigation::wire(
-                    el.child(navigation::label(glyph, t, active, disabled)),
+                    el.child(navigation::label(glyph, t, active && t.dark(), disabled)),
                     t,
                     disabled,
                     self.pick.as_ref(),
