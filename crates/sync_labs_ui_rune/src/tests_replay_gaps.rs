@@ -260,3 +260,283 @@ fn h_50_skeleton_host_phase_changes_geometry_reduced_removes_highlight() {
     assert!(highlight_x(&h).is_none());
     assert_eq!(h.a11y("skeleton").unwrap()["role"], "status");
 }
+#[test]
+fn i_11_form_valid_submit_calls_host_once_and_pending_blocks() {
+    let mut h = Harness::new(
+        (0u32, false),
+        |s, cx| {
+            Form::new("form")
+                .field(text("Valid sample"))
+                .pending(s.1)
+                .on_submit(|s: &mut (u32, bool), _| s.0 += 1)
+                .build(&theme(cx))
+        },
+        (360., 260.),
+        false,
+    );
+    assert_eq!(h.a11y("form-submit").unwrap()["name"], "Submit");
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("form-submit").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().0, 1);
+    h.press("form-submit");
+    assert_eq!(h.state().0, 2);
+    h.update(|s, _| s.1 = true);
+    h.frame(0.);
+    h.press("form-submit");
+    assert_eq!(h.state().0, 2);
+    assert_eq!(h.a11y("form-submit").unwrap()["name"], "Submitting");
+}
+
+#[test]
+fn i_21_tags_unique_add_by_enter_and_button_rejects_duplicate() {
+    #[derive(Default)]
+    struct State {
+        tags: Vec<Tag>,
+        edit: TextEdit,
+        calls: Vec<String>,
+    }
+    let mut h = Harness::new(
+        State::default(),
+        |s, cx| {
+            Tags::new("tags", "Labels", &s.tags)
+                .edit(&s.edit)
+                .on_add(
+                    |s: &mut State| &mut s.edit,
+                    |s: &mut State, label, _| {
+                        s.calls.push(label.clone());
+                        s.tags.push(Tag {
+                            id: label.to_lowercase(),
+                            label,
+                        });
+                        s.edit.clear()
+                    },
+                )
+                .build(&theme(cx))
+        },
+        (360., 250.),
+        false,
+    );
+    h.press("tags-add-input");
+    h.paste("Alpha");
+    h.frame(0.);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().calls, ["Alpha"]);
+    assert_eq!(h.state().tags[0].id, "alpha");
+    assert_eq!(h.state().edit.text(), "");
+    assert_eq!(h.a11y("tags-tag-alpha").unwrap()["name"], "Alpha");
+    h.press("tags-add-input");
+    h.paste("Beta");
+    h.frame(0.);
+    h.press("tags-add-button");
+    h.frame(0.);
+    assert_eq!(h.state().calls, ["Alpha", "Beta"]);
+    assert_eq!(h.state().tags.len(), 2);
+    assert_eq!(h.state().edit.text(), "");
+    h.press("tags-add-input");
+    h.paste("alpha");
+    h.frame(0.);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().calls, ["Alpha", "Beta"]);
+    assert_eq!(h.state().edit.text(), "alpha");
+    assert!(h.find("tags-duplicate").is_some());
+}
+
+#[test]
+fn i_61_spinner_host_phase_changes_actual_arc_and_reduced_freezes_it() {
+    let mut h = Harness::new(
+        0f32,
+        |s, cx| {
+            Spinner::new("spinner", "Loading")
+                .size(32.)
+                .phase(*s)
+                .reduced_motion(cx.reduced_motion)
+                .build(&theme(cx))
+        },
+        (300., 100.),
+        false,
+    );
+    let first = h.round_stroke_segments();
+    assert_eq!(first.len(), 20, "actual round-cap accent arc");
+    let rect = h.find("spinner-arc").unwrap().rect;
+    let center = [rect.x + rect.w / 2., rect.y + rect.h / 2.];
+    h.update(|s, _| *s = 0.25);
+    h.frame(1.);
+    let turn = h.round_stroke_segments();
+    assert_eq!(turn.len(), 20);
+    assert_ne!(first, turn);
+    for (a, b) in first.iter().zip(&turn) {
+        for point in [0, 2] {
+            let x = a[point] - center[0];
+            let y = a[point + 1] - center[1];
+            assert!((b[point] - (center[0] - y)).abs() < 0.01);
+            assert!((b[point + 1] - (center[1] + x)).abs() < 0.01);
+        }
+    }
+    h.reduced_motion(true);
+    h.frame(1.);
+    let frozen = h.round_stroke_segments();
+    assert_eq!(first, frozen);
+    h.update(|s, _| *s = 0.75);
+    h.frame(1.);
+    assert_eq!(h.round_stroke_segments(), frozen);
+    let status = h.a11y("spinner").unwrap();
+    assert_eq!(status["role"], "status");
+    assert!(status["range"].is_null());
+    assert!(h.a11y("spinner-arc").is_none());
+}
+
+#[test]
+fn i_78_79_depth_and_tape_forward_own_presentation_pick_follow_and_pause() {
+    #[derive(Default)]
+    struct State {
+        depth: TablePresentation,
+        tape: TablePresentation,
+        depth_edits: Vec<PresentationEdit>,
+        tape_edits: Vec<PresentationEdit>,
+        depth_pick: Option<String>,
+        tape_pick: Option<String>,
+        follow: bool,
+        paused: bool,
+        follow_calls: Vec<bool>,
+        pause_calls: Vec<bool>,
+    }
+    let mut h = Harness::new(
+        State::default(),
+        |s, cx| {
+            let t = theme(cx);
+            row()
+                .gap(12.)
+                .child(
+                    col().w(560.).child(
+                        DepthLadder::new(
+                            "depth",
+                            "Depth",
+                            &[DepthLevel::new(
+                                "d",
+                                DepthSide::Left,
+                                "10",
+                                Some("0".into()),
+                            )],
+                        )
+                        .bars(false)
+                        .selected(s.depth_pick.as_deref())
+                        .presentation(&s.depth)
+                        .on_select(|s: &mut State, id, _| s.depth_pick = Some(id))
+                        .on_presentation(|s: &mut State, e, _| {
+                            if let PresentationEdit::Density(d) = e {
+                                s.depth.density = d;
+                            }
+                            s.depth_edits.push(e);
+                        })
+                        .build(&t),
+                    ),
+                )
+                .child(
+                    col().w(560.).child(
+                        EventTape::new(
+                            "tape",
+                            "Tape",
+                            &[
+                                EventItem::new("a", "T1", "A", vec![]),
+                                EventItem::new("b", "T2", "B", vec![]),
+                            ],
+                        )
+                        .selected(s.tape_pick.as_deref())
+                        .presentation(&s.tape)
+                        .follow_latest(s.follow)
+                        .paused(s.paused)
+                        .on_pick(|s: &mut State, id, _| s.tape_pick = Some(id))
+                        .on_follow(|s: &mut State, on, _| {
+                            s.follow = on;
+                            s.follow_calls.push(on);
+                        })
+                        .on_pause(|s: &mut State, on, _| {
+                            s.paused = on;
+                            s.pause_calls.push(on);
+                        })
+                        .on_presentation(|s: &mut State, e, _| {
+                            if let PresentationEdit::Density(d) = e {
+                                s.tape.density = d;
+                            }
+                            s.tape_edits.push(e);
+                        })
+                        .build(&t),
+                    ),
+                )
+        },
+        (1200., 1100.),
+        false,
+    );
+    assert_eq!(h.state().depth.density, h.state().tape.density);
+    h.press("depth-table-row-d");
+    h.frame(0.);
+    assert_eq!(h.state().depth_pick.as_deref(), Some("d"));
+    assert!(h.state().tape_pick.is_none());
+    h.press("depth-table-pref-density-Compact");
+    h.frame(1.);
+    assert_eq!(
+        h.state().depth_edits,
+        [PresentationEdit::Density(Density::Compact)]
+    );
+    assert_eq!(h.state().depth.density, Density::Compact);
+    assert!(h.state().tape_edits.is_empty());
+    assert_ne!(h.state().tape.density, Density::Compact);
+    h.press("depth-table-pref-apply");
+    h.frame(0.);
+    assert_eq!(
+        h.state().depth_edits,
+        [
+            PresentationEdit::Density(Density::Compact),
+            PresentationEdit::Apply
+        ]
+    );
+    h.press("tape-table-row-b");
+    h.frame(0.);
+    assert_eq!(h.state().tape_pick.as_deref(), Some("b"));
+    assert_eq!(h.state().depth_pick.as_deref(), Some("d"));
+    h.press("tape-follow");
+    h.frame(0.);
+    assert_eq!(h.state().follow_calls, [true]);
+    assert!(h.state().follow);
+    h.press("tape-pause");
+    h.frame(0.);
+    assert_eq!(h.state().pause_calls, [true]);
+    assert!(h.state().paused);
+    assert!(
+        h.a11y("tape").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Pausado")
+    );
+    assert!(
+        h.a11y("tape").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Seguindo")
+    );
+    h.press("tape-table-pref-density-Dense");
+    h.frame(1.);
+    assert_eq!(
+        h.state().tape_edits,
+        [PresentationEdit::Density(Density::Dense)]
+    );
+    assert_eq!(h.state().tape.density, Density::Dense);
+    assert_eq!(h.state().depth.density, Density::Compact);
+    h.press("tape-table-pref-apply");
+    h.frame(0.);
+    assert_eq!(
+        h.state().tape_edits,
+        [
+            PresentationEdit::Density(Density::Dense),
+            PresentationEdit::Apply
+        ]
+    );
+    assert_eq!(h.state().depth_edits.len(), 2);
+    assert_eq!(h.state().tape_pick.as_deref(), Some("b"));
+    assert_eq!(h.state().depth_pick.as_deref(), Some("d"));
+}

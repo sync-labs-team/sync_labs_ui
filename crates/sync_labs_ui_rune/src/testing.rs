@@ -223,6 +223,16 @@ impl<S: 'static> Harness<S> {
                 }
             })
     }
+    /// Round-cap stroke endpoints from the actual Rune paint stream at unit scale.
+    #[cfg(test)]
+    pub(crate) fn round_stroke_segments(&self) -> Vec<[f32; 4]> {
+        self.runtime
+            .instances
+            .iter()
+            .filter(|i| i.params[1] == r::render::KIND_SEGMENT && i.params[2] == 1.)
+            .map(|i| i.radii)
+            .collect()
+    }
     /// Crate tests only: the accessibility node with this author key (hasPopup, controls, states).
     #[cfg(test)]
     pub(crate) fn a11y(&self, key: &str) -> Option<serde_json::Value> {
