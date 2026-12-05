@@ -28,7 +28,7 @@ A IA deve potencializar tanto quem desenvolve quanto quem utiliza os sistemas. A
 ## Arquitetura da biblioteca
 
 ```text
-Aplicações (Desktop · Web · Mobile)
+Aplicações
                   │
              sync_labs_ui
   Design System · Primitivas · Componentes opcionais
@@ -47,7 +47,10 @@ Aplicações (Desktop · Web · Mobile)
   Futuro: Sync Labs     Futuro: Sync Labs
        └──────────┬──────────┘
                   │
-         Superfície da plataforma
+         Adaptadores de plataforma
+         ├─ Desktop — Windows, Linux, macOS
+         ├─ Web — navegadores
+         └─ Mobile — Android, iOS
 ```
 
 | Política de renderização | Processamento | Memória predominante |
@@ -58,6 +61,8 @@ Aplicações (Desktop · Web · Mobile)
 | Automática | Escolha da biblioteca | Conforme o backend ativo |
 
 A aplicação escolhe a política ou delega a decisão à biblioteca, conforme as capacidades da plataforma. Componentes prontos são opcionais: as aplicações podem criar composições próprias sobre a mesma tecnologia e base de design.
+
+Os adaptadores tratam janela e superfície nativas, entrada e toque, densidade, IME, ciclo de vida e acessibilidade.
 
 Rune é a infraestrutura atual; a arquitetura-alvo evolui para um único motor próprio, com dois backends e quatro políticas. Rune e CPUI permanecem referências técnicas contínuas; **CPUI não será incorporado como dependência ou backend**. A implementação das políticas e o suporte Desktop, Web e Mobile serão validados progressivamente, sem pressupor paridade entre plataformas.
 
