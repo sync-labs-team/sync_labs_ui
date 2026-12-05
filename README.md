@@ -394,6 +394,9 @@ Os resultados são delimitados por plataforma, cena e política; não constituem
 A [prova Web no Android](docs/qualification/android-ad83f8f.md) demonstra as quatro políticas em uma
 cena representativa no Edge, sem qualificar APK nativo.
 
+A [prova Linux hospedada](docs/qualification/linux-2a95aeb.md) passou pelos gates puro, Rune e checker, com janela
+representativa sob Vulkan por software; não comprova GPU física nem aprovação global.
+
 O checker mede cenas headless capturadas; ele não comprova os backends nativos CPU/GPU, todas as
 interações, desempenho, acessibilidade da plataforma ou aprovação estética. Rune precisa de adaptador
 gráfico ou Vulkan por software no Linux.
