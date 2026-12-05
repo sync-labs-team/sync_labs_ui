@@ -331,6 +331,10 @@ impl<S: 'static> Harness<S> {
         ev.mods.shift = matches!(k, Key::ShiftEnter | Key::ShiftF10);
         self.call(|rt| rt.key(ev));
     }
+    #[cfg(test)]
+    pub(crate) fn key_raw(&mut self, key: r::Key) {
+        self.call(|rt| rt.key(r::KeyEvent::from(key)));
+    }
     pub fn paste(&mut self, s: &str) {
         self.call(|rt| rt.paste(s));
     }

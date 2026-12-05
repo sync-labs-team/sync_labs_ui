@@ -36,10 +36,12 @@ mod switch;
 mod tests_controls;
 #[cfg(test)]
 mod tests_l1_v2;
+mod toggle_group;
 pub use button::Button;
 pub use check::{CheckBox, CheckCircle};
 pub use segmented::Segmented;
 pub use switch::Switch;
+pub use toggle_group::{ToggleGroup, ToggleItem};
 
 mod avatar;
 mod live;
@@ -127,6 +129,7 @@ mod tests_p2_new;
 
 mod date_picker;
 mod field;
+mod input_otp;
 mod masked_field;
 mod number_field;
 mod select;
@@ -134,6 +137,7 @@ mod suggestion_search;
 mod time_picker;
 pub use date_picker::{CivilDate, DatePicker};
 pub use field::{Field, Form};
+pub use input_otp::{InputOtp, OtpEdit};
 pub use masked_field::{Mask, MaskedField};
 pub use number_field::NumberField;
 pub use select::Select;

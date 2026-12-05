@@ -1056,3 +1056,149 @@ fn v2_05_check_box_visual_20_target_24_disabled_and_keyboard() {
     assert!(v2_has(&off, "states", "checked") && v2_has(&off, "states", "disabled"));
     assert!(!v2_has(&off, "actions", "click") && !v2_has(&off, "actions", "focus"));
 }
+
+#[test]
+fn toggle_group_independent_host_state_and_keyboard() {
+    let mut h = Harness::new(
+        ([true, false], Vec::<(String, bool)>::new()),
+        |s, cx| {
+            ToggleGroup::new(
+                "filters",
+                "Filters",
+                &[
+                    ToggleItem::new("a", "A").selected(s.0[0]),
+                    ToggleItem::new("b", "B").selected(s.0[1]),
+                    ToggleItem::new("c", "C").disabled(true),
+                ],
+            )
+            .on_toggle(|host: &mut ([bool; 2], Vec<(String, bool)>), id, next, _| {
+                host.1.push((id.to_owned(), next));
+                host.0[usize::from(id == "b")] = next;
+            })
+            .build(&theme(cx))
+        },
+        (320., 100.),
+        false,
+    );
+    let checked = |h: &Harness<([bool; 2], Vec<(String, bool)>)>, key| {
+        h.a11y(key).unwrap()["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s == "checked")
+    };
+    assert_eq!(h.find("filters").unwrap().role, "group");
+    assert_eq!(h.find("filters").unwrap().label, "Filters");
+    assert!(checked(&h, "filters-a"));
+    assert!(!checked(&h, "filters-b"));
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("filters-a").unwrap().focused);
+    h.key(Key::Space);
+    h.frame(0.);
+    assert_eq!(h.state().0, [false, false]);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().0, [true, false]);
+    h.press("filters-b");
+    assert_eq!(h.state().0, [true, true]);
+    assert!(checked(&h, "filters-b"));
+    h.press("filters-c");
+    assert_eq!(
+        h.state().1,
+        [
+            ("a".to_owned(), false),
+            ("a".to_owned(), true),
+            ("b".to_owned(), true)
+        ]
+    );
+}
+
+#[test]
+fn input_otp_paste_and_focus_are_host_owned() {
+    let mut h = Harness::new(
+        (OtpEdit::new(4, ""), 0usize),
+        |s, cx| {
+            InputOtp::new("code", "Sample code", &s.0)
+                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (400., 100.),
+        false,
+    );
+    assert_eq!(h.find("code").unwrap().role, "group");
+    assert_eq!(h.find("code").unwrap().label, "Sample code");
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("code-slot-0").unwrap().focused);
+    h.paste("1a2-34");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1234"));
+    assert_eq!(h.state().1, 1);
+    assert!(h.find("code-slot-3").unwrap().focused);
+    h.key(Key::Left);
+    h.frame(0.);
+    assert!(h.find("code-slot-2").unwrap().focused);
+    h.key(Key::Char('9'));
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1294"));
+    assert_eq!(h.state().1, 2);
+    assert!(h.find("code-slot-3").unwrap().focused);
+    assert_eq!(h.find("code-slot-3").unwrap().label, "Sample code — 4/4");
+    h.key_raw(r::Key::Backspace);
+    h.frame(0.);
+    assert_eq!(h.state().0.code(), None);
+    assert_eq!(h.state().0.digit(3), None);
+    assert_eq!(h.state().1, 3);
+    h.key_raw(r::Key::Backspace);
+    h.frame(0.);
+    assert!(h.find("code-slot-2").unwrap().focused);
+    assert_eq!(h.state().0.digit(2), None);
+    assert_eq!(h.state().1, 4);
+    h.paste("no digits");
+    h.frame(0.);
+    assert_eq!(h.state().1, 4);
+    h.paste("8-7");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1287"));
+    assert_eq!(h.state().1, 5);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert_eq!(h.state().1, 5);
+}
+
+#[test]
+fn input_otp_bounds_and_disabled_error_are_explicit() {
+    let mut code = OtpEdit::new(300, "123456789012345");
+    assert_eq!(code.length(), 12);
+    assert_eq!(code.code().as_deref(), Some("123456789012"));
+    code.set_code("１a2");
+    assert_eq!(code.digit(0), Some('2'));
+    assert_eq!(code.code(), None);
+    assert_eq!(OtpEdit::new(0, "5").length(), 1);
+    let mut h = Harness::new(
+        (OtpEdit::new(4, "1234"), 0usize),
+        |s, cx| {
+            InputOtp::new("code", "Sample code", &s.0)
+                .disabled(true)
+                .error("Sample validation message")
+                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (400., 120.),
+        true,
+    );
+    assert_eq!(h.find("code-error").unwrap().role, "alert");
+    assert!(
+        h.a11y("code-slot-0").unwrap()["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s == "disabled")
+    );
+    h.press("code-slot-0");
+    h.paste("9876");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1234"));
+    assert_eq!(h.state().1, 0);
+}
