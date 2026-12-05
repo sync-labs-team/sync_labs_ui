@@ -2,7 +2,7 @@ use crate::button::{Act, act, ring};
 use crate::theme::{colour, text_style};
 use crate::{Node, Theme, Tx};
 use rune as r;
-use std::{collections::HashSet, rc::Rc};
+use std::{borrow::Cow, collections::HashSet, rc::Rc};
 pub use sync_labs_ui_core::table::{
     CellAlign, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError, ColumnSpec, ColumnView, Density,
     PresentationEdit, PresentationError, TableFont, TablePresentation,
@@ -84,6 +84,176 @@ type SortPick = Rc<dyn Fn(String, SortDirection) -> Act>;
 type Edit = Rc<dyn Fn(PresentationEdit) -> Act>;
 type LayoutEdit = Rc<dyn Fn(ColumnLayoutEdit) -> Act>;
 
+#[derive(Clone, Copy)]
+struct VirtualRows {
+    body_height: f32,
+    mount: fn(r::El, Rc<RowPaint>) -> r::El,
+}
+
+fn table_font(size: f32, font: TableFont, header: bool, numeric: bool) -> r::TextStyle {
+    let base = tok::Text {
+        size: if header { size * 0.85 } else { size },
+        line: size * 1.4,
+        tnum: numeric,
+        weight: if header { 600 } else { 400 },
+        ..tok::TYPE.body
+    };
+    let style = text_style(base);
+    if font == TableFont::Mono {
+        style.mono()
+    } else {
+        style
+    }
+}
+
+/// An immutable host snapshot plus the validated presentation for this build.
+/// Both the eager and lazy paths use the same row paint and semantic keys.
+struct RowPaint {
+    key: String,
+    rows: Rc<[Row]>,
+    indices: Vec<usize>,
+    visible: Vec<(usize, ColumnView)>,
+    selected: Vec<String>,
+    width: f32,
+    height: f32,
+    size: f32,
+    font: TableFont,
+    pinned: Option<String>,
+    sticky: bool,
+    banded: bool,
+    theme: Theme,
+    pick: Option<Pick>,
+    decor: Option<fn(r::El, &Theme) -> r::El>,
+}
+
+impl RowPaint {
+    fn row_key(&self, index: usize) -> String {
+        format!("{}-row-{}", self.key, self.rows[self.indices[index]].id)
+    }
+
+    fn paint(&self, index: usize, virtualized: bool) -> r::El {
+        let t = &self.theme;
+        let q = t.tone();
+        let row = &self.rows[self.indices[index]];
+        let selected = self.selected.contains(&row.id);
+        let row_name = row
+            .cells
+            .first()
+            .filter(|v| !v.is_empty())
+            .cloned()
+            .unwrap_or_else(|| row.id.clone());
+        let row_fill = if selected {
+            q.fill2
+        } else if self.banded && (index + 1).is_multiple_of(2) {
+            q.side
+        } else {
+            q.card
+        };
+        let mut el = r::row()
+            .key(self.row_key(index))
+            .role("row")
+            .label(row_name)
+            .row_index(index + 2)
+            .focus_selected(selected)
+            .a11y_value(if selected {
+                "Selecionada"
+            } else {
+                "Não selecionada"
+            })
+            .w(self.width)
+            .min_h(self.height)
+            .center_y()
+            .fill(colour(row_fill))
+            .border_sides([1., 0., 0., 0.], colour(q.sep));
+        if let Some(decor) = self.decor {
+            el = decor(el, t);
+        }
+        for (at, (ci, v)) in self.visible.iter().enumerate() {
+            let value = row.cells.get(*ci).map(String::as_str).unwrap_or("Ausente");
+            let mut cell = r::text(value)
+                .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
+                .role("cell")
+                .column_index(at + 1)
+                .font(table_font(
+                    self.size,
+                    self.font,
+                    false,
+                    v.align == CellAlign::End,
+                ))
+                .color(colour(q.text))
+                .w(v.width)
+                .px(tok::SPACE.s)
+                .wrap()
+                .align(if v.align == CellAlign::End {
+                    r::Align::End
+                } else {
+                    r::Align::Start
+                });
+            if self.sticky && self.pinned.as_deref() == Some(v.id.as_str()) {
+                // Opaque backdrop prevents scrolled text bleeding through; the child keeps its AX identity.
+                cell = r::row()
+                    .key(format!("{}-pinned-bg-{}-{}", self.key, row.id, v.id))
+                    .role("presentation")
+                    .w(v.width)
+                    .self_stretch()
+                    .sticky_left(0.)
+                    .fill(colour(q.card))
+                    .child(
+                        cell.self_stretch()
+                            .align_y(r::Align::Center)
+                            .fill(colour(row_fill)),
+                    );
+            }
+            el = el.child(cell);
+        }
+        if let Some(f) = &self.pick {
+            el = f(row.id.clone()).apply(ring(el, t, -2.));
+            if virtualized {
+                // Rune's default focus group sees only mounted rows. Reveal the logical
+                // destination by its stable key, leaving selection to explicit activation.
+                let previous = index.checked_sub(1).map(|i| self.row_key(i));
+                let next = (index + 1 < self.indices.len()).then(|| self.row_key(index + 1));
+                let first = self.row_key(0);
+                let last = self.row_key(self.indices.len() - 1);
+                let scope = format!("{}-body", self.key);
+                el = el.on_key_any(move |ev, tx| {
+                    if ev.mods.ctrl || ev.mods.cmd || ev.mods.alt || ev.mods.shift {
+                        return false;
+                    }
+                    let dest = match ev.key {
+                        r::Key::Up | r::Key::Left => previous.as_ref(),
+                        r::Key::Down | r::Key::Right => next.as_ref(),
+                        r::Key::Home => Some(&first),
+                        r::Key::End => Some(&last),
+                        _ => return false,
+                    };
+                    if let Some(key) = dest {
+                        tx.scroll_into_view_in(scope.clone(), key.clone());
+                        tx.focus_when_shown(key.clone(), true);
+                        true
+                    } else {
+                        false
+                    }
+                });
+            }
+        }
+        el
+    }
+}
+
+fn mount_rows<S: 'static>(stack: r::El, paint: Rc<RowPaint>) -> r::El {
+    let keys = paint.clone();
+    stack
+        .growth(r::GrowthSpec::default())
+        .virtual_rows::<S>(
+            paint.indices.len(),
+            paint.height,
+            move |_, i| Cow::Owned(keys.row_key(i)),
+            move |_, i| paint.paint(i, true),
+        )
+        .virtual_overscan(0.75, 0.5)
+}
+
 /// Application owns rows, order, sorting, selection, draft and applied presentation.
 /// Column edits affect this instance only; the renderer never sorts or persists rows.
 /// ```
@@ -94,7 +264,7 @@ pub struct DataTable {
     key: String,
     label: String,
     columns: Vec<Column>,
-    rows: Vec<Row>,
+    rows: Rc<[Row]>,
     selected: Vec<String>,
     sort: Option<Sort>,
     state: TableState,
@@ -108,14 +278,20 @@ pub struct DataTable {
     controls: bool,
     banded: bool,
     row_decor: Option<fn(r::El, &Theme) -> r::El>,
+    virtual_rows: Option<VirtualRows>,
 }
 impl DataTable {
     pub fn new(key: impl Into<String>, columns: &[Column], rows: &[Row]) -> Self {
+        Self::from_shared_rows(key, columns, Rc::from(rows))
+    }
+    /// Reuse an immutable, host-owned row snapshot without cloning every row on each view.
+    /// Replace the snapshot when the app filters, sorts or edits data.
+    pub fn from_shared_rows(key: impl Into<String>, columns: &[Column], rows: Rc<[Row]>) -> Self {
         Self {
             key: key.into(),
             label: "Tabela".into(),
             columns: columns.to_vec(),
-            rows: rows.to_vec(),
+            rows,
             selected: Vec::new(),
             sort: None,
             state: TableState::Ready,
@@ -129,7 +305,33 @@ impl DataTable {
             controls: false,
             banded: false,
             row_decor: None,
+            virtual_rows: None,
         }
+    }
+    /// Opt into a vertically bounded, lazy row window. The header stays outside the body
+    /// scroll; horizontal column layout and pinning remain shared with the header. Pass
+    /// the exact application state type `S`, as with the component's callbacks. The body
+    /// height is clamped to 44..1200 logical points (non-finite values use 320). Rows beyond
+    /// the viewport and overscan are not built or in the accessibility tree; row count and indices describe the
+    /// whole prepared dataset. Arrow/Home/End on a row reveal logical neighbours without
+    /// selecting; Enter/Space/pointer activate the host callback. Use `from_shared_rows`
+    /// with reusable host snapshots for large datasets. Keys are checked on each commit.
+    /// ```
+    /// use sync_labs_ui_rune::{DataTable, Column, Row, Theme, Accent};
+    /// let rows: std::rc::Rc<[Row]> = vec![Row::new("a", vec!["A".into()])].into();
+    /// let _ = DataTable::from_shared_rows("records", &[Column::new("name", "Name")], rows)
+    ///     .virtual_rows::<()>(320.).build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn virtual_rows<S: 'static>(mut self, body_height: f32) -> Self {
+        self.virtual_rows = Some(VirtualRows {
+            body_height: if body_height.is_finite() {
+                body_height.clamp(44., 1200.)
+            } else {
+                320.
+            },
+            mount: mount_rows::<S>,
+        });
+        self
     }
     /// Opt into data-table option 3 (`data-table-3.html`): even `.demo-table` rows
     /// use side fill, and `.table-scroll` has a separator ring.
@@ -300,25 +502,30 @@ impl DataTable {
         }
         let width = visible.iter().map(|(_, c)| c.width).sum::<f32>();
         let size = p.font_size();
-        let font = |header: bool, numeric: bool| {
-            let base = tok::Text {
-                size: if header { size * 0.85 } else { size },
-                line: size * 1.4,
-                tnum: numeric,
-                weight: if header { 600 } else { 400 },
-                ..tok::TYPE.body
-            };
-            let style = text_style(base);
-            if p.font == TableFont::Mono {
-                style.mono()
-            } else {
-                style
-            }
-        };
         let height = match p.density {
             Density::Comfortable => 44.,
             Density::Compact => 36.,
             Density::Dense => 32.,
+        };
+        let mut seen = HashSet::new();
+        let indices = if self.state == TableState::Ready {
+            self.rows
+                .iter()
+                .enumerate()
+                .filter_map(|(i, row)| {
+                    (!row.id.is_empty() && seen.insert(row.id.as_str())).then_some(i)
+                })
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        };
+        let row_count = indices.len();
+        let virtual_last = if self.virtual_rows.is_some() && self.pick.is_some() {
+            indices
+                .last()
+                .map(|&i| format!("{}-row-{}", self.key, self.rows[i].id))
+        } else {
+            None
         };
         let mut table = r::col()
             .role("table")
@@ -359,7 +566,7 @@ impl DataTable {
                 .center_y()
                 .child(
                     r::text(label)
-                        .font(font(true, false))
+                        .font(table_font(size, p.font, true, false))
                         .color(colour(q.text))
                         .w_full()
                         .wrap()
@@ -375,6 +582,21 @@ impl DataTable {
                     },
                 )
                 .apply(ring(cell, t, -2.));
+                if let Some(last) = &virtual_last {
+                    let last = last.clone();
+                    let scope = format!("{}-body", self.key);
+                    cell = cell.on_key_any(move |ev, tx| {
+                        if ev.key == r::Key::End
+                            && !(ev.mods.ctrl || ev.mods.cmd || ev.mods.alt || ev.mods.shift)
+                        {
+                            tx.scroll_into_view_in(scope.clone(), last.clone());
+                            tx.focus_when_shown(last.clone(), true);
+                            true
+                        } else {
+                            false
+                        }
+                    });
+                }
             }
             if sticky && pinned == Some(v.id.as_str()) {
                 cell = cell.self_stretch().sticky_left(0.).fill(colour(q.tile));
@@ -382,89 +604,51 @@ impl DataTable {
             header = header.child(cell);
         }
         table = table.child(header);
-        let mut seen = HashSet::new();
-        if self.state == TableState::Ready {
-            for row in self.rows {
-                if row.id.is_empty() || !seen.insert(row.id.clone()) {
-                    continue;
-                }
-                let selected = self.selected.contains(&row.id);
-                let row_name = row
-                    .cells
-                    .first()
-                    .filter(|v| !v.is_empty())
-                    .cloned()
-                    .unwrap_or_else(|| row.id.clone());
-                let row_fill = if selected {
-                    q.fill2
-                } else if self.banded && seen.len().is_multiple_of(2) {
-                    q.side
-                } else {
-                    q.card
-                };
-                let mut el = r::row()
-                    .key(format!("{}-row-{}", self.key, row.id))
-                    .role("row")
-                    .label(row_name)
-                    .row_index(seen.len() + 1)
-                    .focus_selected(selected)
-                    .a11y_value(if selected {
-                        "Selecionada"
-                    } else {
-                        "Não selecionada"
-                    })
+        let paint = Rc::new(RowPaint {
+            key: self.key.clone(),
+            rows: self.rows,
+            indices,
+            visible: visible
+                .iter()
+                .map(|(i, view)| (*i, (*view).clone()))
+                .collect(),
+            selected: self.selected,
+            width: width.max(48.),
+            height,
+            size,
+            font: p.font,
+            pinned: pinned.map(str::to_owned),
+            sticky,
+            banded: self.banded,
+            theme: *t,
+            pick: self.pick,
+            decor: self.row_decor,
+        });
+        if row_count > 0 {
+            if let Some(virtual_rows) = self.virtual_rows {
+                let list = (virtual_rows.mount)(
+                    r::col().key(format!("{}-rows", self.key)).w(width.max(48.)),
+                    paint.clone(),
+                );
+                let body = r::col()
+                    .key(format!("{}-body", self.key))
                     .w(width.max(48.))
-                    .min_h(height)
-                    .center_y()
-                    .fill(colour(row_fill))
-                    .border_sides([1., 0., 0., 0.], colour(q.sep));
-                if let Some(decor) = self.row_decor {
-                    el = decor(el, t);
+                    .h(virtual_rows.body_height)
+                    .scroll(r::ScrollSpec {
+                        stick_bottom: false,
+                    })
+                    .child(list);
+                table = table.child(body);
+            } else {
+                for i in 0..row_count {
+                    table = table.child(paint.paint(i, false));
                 }
-                for (at, &(ci, v)) in visible.iter().enumerate() {
-                    let value = row.cells.get(ci).map(String::as_str).unwrap_or("Ausente");
-                    let mut cell = r::text(value)
-                        .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
-                        .role("cell")
-                        .column_index(at + 1)
-                        .font(font(false, v.align == CellAlign::End))
-                        .color(colour(q.text))
-                        .w(v.width)
-                        .px(tok::SPACE.s)
-                        .wrap()
-                        .align(if v.align == CellAlign::End {
-                            r::Align::End
-                        } else {
-                            r::Align::Start
-                        });
-                    if sticky && pinned == Some(v.id.as_str()) {
-                        // The opaque token card under the row tint prevents scrolled text bleeding through.
-                        // Presentation-only wrapper is omitted from AX; the child keeps its ID, role and text.
-                        cell = r::row()
-                            .key(format!("{}-pinned-bg-{}-{}", self.key, row.id, v.id))
-                            .role("presentation")
-                            .w(v.width)
-                            .self_stretch()
-                            .sticky_left(0.)
-                            .fill(colour(q.card))
-                            .child(
-                                cell.self_stretch()
-                                    .align_y(r::Align::Center)
-                                    .fill(colour(row_fill)),
-                            );
-                    }
-                    el = el.child(cell);
-                }
-                if let Some(f) = &self.pick {
-                    el = f(row.id).apply(ring(el, t, -2.));
-                }
-                table = table.child(el);
             }
         }
         let status = match self.state {
             TableState::Loading => Some(("Carregando".to_owned(), false)),
             TableState::Error(msg) => Some((msg, true)),
-            TableState::Ready if seen.is_empty() => Some(("Sem dados".into(), false)),
+            TableState::Ready if row_count == 0 => Some(("Sem dados".into(), false)),
             _ => None,
         };
         if let Some((msg, error)) = status {
@@ -477,9 +661,9 @@ impl DataTable {
                     .wrap(),
             );
         }
-        table = table.row_count(seen.len() + 1).column_count(visible.len());
+        table = table.row_count(row_count + 1).column_count(visible.len());
         let mut viewport = r::row().w_full().scroll_x();
-        if self.banded || layout.is_some() {
+        if self.banded || layout.is_some() || self.virtual_rows.is_some() {
             viewport = viewport.key(format!("{}-viewport", self.key));
         }
         if self.banded {

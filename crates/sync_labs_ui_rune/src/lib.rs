@@ -262,3 +262,6 @@ pub use render_policy::{
 
 #[cfg(test)]
 mod tests_replay_gaps;
+
+#[cfg(test)]
+mod tests_datatable_virtual;

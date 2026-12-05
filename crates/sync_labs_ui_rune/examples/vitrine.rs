@@ -3991,6 +3991,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(39);
             }),
+            ("v2-39-data-table-virtual", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::virtual_table();
+            }),
             ("v2-40-board", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(40);

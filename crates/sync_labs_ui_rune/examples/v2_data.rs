@@ -9,6 +9,9 @@ fn main() {
     r::run(r::AppSpec::<State> {
         scenes: &[
             ("v2-39-data-table", |s| s.data = data::State::new(39)),
+            ("v2-39-data-table-virtual", |s| {
+                s.data = data::State::virtual_table()
+            }),
             ("v2-40-board", |s| s.data = data::State::new(40)),
             ("v2-41-grouped-card-list", |s| s.data = data::State::new(41)),
             ("v2-42-stat-kpi", |s| s.data = data::State::new(42)),

@@ -947,7 +947,8 @@
       "scene": "v2-39-data-table",
       "scene_declared": true,
       "scenes": [
-        "v2-39-data-table"
+        "v2-39-data-table",
+        "v2-39-data-table-virtual"
       ],
       "symbols": [
         "DataTable",

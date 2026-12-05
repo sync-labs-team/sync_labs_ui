@@ -1,4 +1,5 @@
 use rune as r;
+use std::rc::Rc;
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 
@@ -9,6 +10,7 @@ pub(crate) struct State {
     sort: Option<ui::Sort>,
     selected: Vec<String>,
     table_state: ui::TableState,
+    large_rows: Option<Rc<[ui::Row]>>,
     board: Vec<Vec<String>>,
     interaction: ui::BoardInteraction,
     group: String,
@@ -30,6 +32,7 @@ impl State {
             sort: None,
             selected: Vec::new(),
             table_state: ui::TableState::Ready,
+            large_rows: None,
             board: vec![vec!["a".into(), "b".into()], vec!["c".into()], vec![]],
             interaction: ui::BoardInteraction::default(),
             group: String::new(),
@@ -42,6 +45,26 @@ impl State {
             members: false,
             message: String::new(),
         }
+    }
+    pub(crate) fn virtual_table() -> Self {
+        let mut s = Self::new(39);
+        s.large_rows = Some(
+            (0..10_000)
+                .map(|i| {
+                    ui::Row::new(
+                        format!("r{i:05}"),
+                        vec![
+                            format!("Item {i:05}"),
+                            i.to_string(),
+                            format!("Grupo {}", i % 10),
+                            ["Atual", "Atrasado", "Ausente"][i % 3].into(),
+                        ],
+                    )
+                })
+                .collect::<Vec<_>>()
+                .into(),
+        );
+        s
     }
     fn settings(&mut self, edit: ui::PresentationEdit) {
         let schema: Vec<_> = columns().iter().map(ui::Column::spec).collect();
@@ -158,6 +181,50 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
     let mut body = ui::col().gap(tok::SPACE.l).w_full();
     let mut layer = Vec::new();
     match s.scene {
+        39 if s.large_rows.is_some() => {
+            let cols = columns();
+            body = body
+                .child(caption(
+                    &t,
+                    "10.000 registros fictícios · janela de linhas delimitada",
+                ))
+                .child(
+                    ui::DataTable::from_shared_rows(
+                        "h-virtual-table",
+                        &cols,
+                        s.large_rows.as_ref().unwrap().clone(),
+                    )
+                    .virtual_rows::<super::State>(320.)
+                    .banded()
+                    .label("Registros fictícios")
+                    .selected(&s.selected)
+                    .sort(s.sort.clone())
+                    .on_select(|root: &mut super::State, id, _| {
+                        root.data.selected = vec![id.clone()];
+                        root.data.message = format!("Selecionado {id}");
+                    })
+                    .on_sort(|root: &mut super::State, id, direction, _| {
+                        let s = &mut root.data;
+                        if let Some(index) = columns().iter().position(|c| c.id == id) {
+                            let mut ordered = s.large_rows.as_ref().unwrap().to_vec();
+                            ordered.sort_by(|a, b| {
+                                let ordering = a.cells[index].cmp(&b.cells[index]);
+                                if direction == ui::SortDirection::Descending {
+                                    ordering.reverse()
+                                } else {
+                                    ordering
+                                }
+                            });
+                            s.large_rows = Some(ordered.into());
+                            s.sort = Some(ui::Sort {
+                                column: id,
+                                direction,
+                            });
+                        }
+                    })
+                    .build(&t),
+                );
+        }
         39 => {
             let cols = columns();
             let mut items = if s.variant == 1 { Vec::new() } else { rows() };
