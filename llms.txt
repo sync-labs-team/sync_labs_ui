@@ -87,7 +87,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-37-fit-grid --theme light`
 - 38 · Markdown — candidate (runtime pending, approval pending); `Markdown` · `v2-38-markdown`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-38-markdown --theme light`
-- 39 · DataTable — candidate (runtime pending, approval pending); `DataTable, Column, Row, TablePresentation, ColumnView, Density, TableFont, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError` · `v2-39-data-table`
+- 39 · DataTable — candidate (runtime pending, approval pending); `DataTable, Column, Row, TablePresentation, ColumnView, Density, TableFont, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError, TableFilter, TableCellEdit, CellAddress, CellEditAction` · `v2-39-data-table`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-39-data-table --theme light`
 - 40 · Board — candidate (runtime pending, approval pending); `Board, BoardColumn, BoardCard` · `v2-40-board`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-40-board --theme light`

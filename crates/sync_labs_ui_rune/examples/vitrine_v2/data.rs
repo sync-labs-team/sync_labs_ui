@@ -3,6 +3,18 @@ use std::rc::Rc;
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 
+struct FilterDemo {
+    master: Rc<[ui::Row]>,
+    query: ui::TextEdit,
+    applied: String,
+    group_zero: bool,
+    filter_error: String,
+    revision: u64,
+    session: Option<(ui::CellAddress, u64)>,
+    cell_draft: ui::TextEdit,
+    cell_error: String,
+}
+
 pub(crate) struct State {
     scene: u8,
     applied: ui::TablePresentation,
@@ -11,6 +23,7 @@ pub(crate) struct State {
     selected: Vec<String>,
     table_state: ui::TableState,
     large_rows: Option<Rc<[ui::Row]>>,
+    filter_demo: Option<FilterDemo>,
     board: Vec<Vec<String>>,
     interaction: ui::BoardInteraction,
     group: String,
@@ -33,6 +46,7 @@ impl State {
             selected: Vec::new(),
             table_state: ui::TableState::Ready,
             large_rows: None,
+            filter_demo: None,
             board: vec![vec!["a".into(), "b".into()], vec!["c".into()], vec![]],
             interaction: ui::BoardInteraction::default(),
             group: String::new(),
@@ -65,6 +79,137 @@ impl State {
                 .into(),
         );
         s
+    }
+    pub(crate) fn filter_edit_table(active: bool) -> Self {
+        let mut s = Self::virtual_table();
+        s.filter_demo = Some(FilterDemo {
+            master: s.large_rows.as_ref().unwrap().clone(),
+            query: ui::TextEdit::new(""),
+            applied: String::new(),
+            group_zero: false,
+            filter_error: String::new(),
+            revision: 0,
+            session: active.then(|| (ui::CellAddress::new("r00000", "name"), 0)),
+            cell_draft: ui::TextEdit::new("Item 00000"),
+            cell_error: String::new(),
+        });
+        s
+    }
+    fn refresh_filtered(&mut self) {
+        let d = self.filter_demo.as_ref().unwrap();
+        let mut rows = d
+            .master
+            .iter()
+            .filter(|r| {
+                ui::fold_matches(&r.cells[0], &d.applied)
+                    && (!d.group_zero || r.cells[2] == "Grupo 0")
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        if let Some(sort) = &self.sort
+            && let Some(i) = columns().iter().position(|c| c.id == sort.column)
+        {
+            rows.sort_by(|a, b| {
+                let o = a.cells[i].cmp(&b.cells[i]);
+                if sort.direction == ui::SortDirection::Descending {
+                    o.reverse()
+                } else {
+                    o
+                }
+            });
+        }
+        self.large_rows = Some(rows.into());
+    }
+    fn apply_filter(&mut self, clear: bool) {
+        let d = self.filter_demo.as_mut().unwrap();
+        if clear {
+            d.query.clear();
+            d.group_zero = false;
+        }
+        if d.query.text().chars().count() > 64 {
+            d.filter_error = "Use até 64 caracteres".into();
+            return;
+        }
+        d.filter_error.clear();
+        d.applied = d.query.text().to_owned();
+        self.refresh_filtered();
+    }
+    fn open_cell(&mut self, address: ui::CellAddress) -> bool {
+        let d = self.filter_demo.as_mut().unwrap();
+        if d.session.is_some() || address.column_id != "name" {
+            return false;
+        }
+        if let Some(row) = self
+            .large_rows
+            .as_ref()
+            .unwrap()
+            .iter()
+            .find(|r| r.id == address.row_id)
+        {
+            d.cell_draft.set_text(&row.cells[0]);
+            d.cell_error.clear();
+            d.revision += 1;
+            d.session = Some((address, d.revision));
+            true
+        } else {
+            false
+        }
+    }
+    fn cell_action(
+        &mut self,
+        address: ui::CellAddress,
+        revision: u64,
+        action: ui::CellEditAction,
+        tx: &mut ui::Tx<'_>,
+    ) {
+        let d = self.filter_demo.as_mut().unwrap();
+        if d.session.as_ref() != Some(&(address.clone(), revision)) {
+            return;
+        }
+        match action {
+            ui::CellEditAction::Cancel => {
+                d.session = None;
+                d.cell_error.clear();
+                self.message = "Edição cancelada".into();
+            }
+            ui::CellEditAction::Commit if revision == d.revision && address.column_id == "name" => {
+                let value = d.cell_draft.text().trim();
+                if value.is_empty() || value.chars().count() > 64 {
+                    d.cell_error = "Nome: 1 a 64 caracteres".into();
+                    return;
+                }
+                if !self
+                    .large_rows
+                    .as_ref()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r.id == address.row_id)
+                {
+                    return;
+                }
+                let mut rows = d.master.to_vec();
+                let Some(row) = rows.iter_mut().find(|r| r.id == address.row_id) else {
+                    return;
+                };
+                row.cells[0] = value.to_owned();
+                d.master = rows.into();
+                d.revision += 1;
+                d.session = None;
+                d.cell_error.clear();
+                self.message = "Alteração local aplicada".into();
+                self.refresh_filtered();
+            }
+            _ => return,
+        }
+        if self
+            .large_rows
+            .as_ref()
+            .unwrap()
+            .iter()
+            .any(|r| r.id == address.row_id)
+        {
+            tx.focus_when_shown(&address.edit_control_key("h-filter-edit"));
+        }
     }
     fn settings(&mut self, edit: ui::PresentationEdit) {
         let schema: Vec<_> = columns().iter().map(ui::Column::spec).collect();
@@ -181,6 +326,70 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
     let mut body = ui::col().gap(tok::SPACE.l).w_full();
     let mut layer = Vec::new();
     match s.scene {
+        39 if s.filter_demo.is_some() => {
+            let d = s.filter_demo.as_ref().unwrap();
+            let cols = columns();
+            let mut table = ui::DataTable::from_shared_rows(
+                "h-filter-edit",
+                &cols,
+                s.large_rows.as_ref().unwrap().clone(),
+            )
+            .virtual_rows::<super::State>(264.)
+            .banded()
+            .label("Registros fictícios editáveis")
+            .selected(&s.selected)
+            .sort(s.sort.clone())
+            .filter(
+                ui::TableFilter::new("h-filter-edit-query", "Filtrar nomes", &d.query)
+                    .counts(s.large_rows.as_ref().unwrap().len(), d.master.len())
+                    .error(&d.filter_error)
+                    .on_edit(|root: &mut super::State| {
+                        &mut root.data.filter_demo.as_mut().unwrap().query
+                    })
+                    .on_apply(|root: &mut super::State, _| root.data.apply_filter(false))
+                    .on_clear(|root: &mut super::State, _| root.data.apply_filter(true)),
+            )
+            .filter_controls(
+                ui::row()
+                    .gap(tok::SPACE.s)
+                    .align(ui::Align::Center)
+                    .child(
+                        ui::CheckBox::new("h-filter-edit-group", d.group_zero, "Somente Grupo 0")
+                            .on_toggle(|root: &mut super::State, _| {
+                                let d = root.data.filter_demo.as_mut().unwrap();
+                                d.group_zero = !d.group_zero;
+                                root.data.refresh_filtered();
+                            })
+                            .build(&t),
+                    )
+                    .child(caption(&t, "Somente Grupo 0")),
+            )
+            .on_select(|root: &mut super::State, id, _| root.data.selected = vec![id])
+            .on_sort(|root: &mut super::State, column, direction, _| {
+                root.data.sort = Some(ui::Sort { column, direction });
+                root.data.refresh_filtered();
+            })
+            .editable_columns(&["name"])
+            .on_edit_cell(|root: &mut super::State, address, _| root.data.open_cell(address));
+            if let Some((address, revision)) = &d.session {
+                table = table.cell_editor(
+                    ui::TableCellEdit::new(address.clone(), *revision, d.revision, &d.cell_draft)
+                        .error(&d.cell_error)
+                        .on_draft(|root: &mut super::State| {
+                            &mut root.data.filter_demo.as_mut().unwrap().cell_draft
+                        })
+                        .on_action(|root: &mut super::State, address, revision, action, tx| {
+                            root.data.cell_action(address, revision, action, tx)
+                        }),
+                );
+            }
+            body = body
+                .child(caption(
+                    &t,
+                    "10.000 registros fictícios · filtro e edição local explícitos",
+                ))
+                .child(table.build(&t).max_w(560.));
+        }
         39 if s.large_rows.is_some() => {
             let cols = columns();
             body = body

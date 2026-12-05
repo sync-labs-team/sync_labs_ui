@@ -3995,6 +3995,14 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::virtual_table();
             }),
+            ("v2-39-data-table-filter-edit", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::filter_edit_table(false);
+            }),
+            ("v2-39-data-table-filter-edit-active", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::filter_edit_table(true);
+            }),
             ("v2-40-board", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(40);

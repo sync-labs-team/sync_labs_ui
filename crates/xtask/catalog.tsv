@@ -38,7 +38,7 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs
 36	data	Surface	Surface		r:surface.rs,e:vitrine_v2/c.rs	v2-36-surface	candidate	pending
 37	data	FitGrid	FitGrid		r:fit_grid.rs,c:fit.rs,e:vitrine_v2/c.rs	v2-37-fit-grid	candidate	pending
 38	data	Markdown	Markdown		r:markdown.rs,e:vitrine_v2/p2_new.rs	v2-38-markdown	candidate	pending
-39	data	DataTable	DataTable,Column,Row,TablePresentation,ColumnView,Density,TableFont,ColumnLayout,ColumnLayoutEdit,ColumnLayoutError		r:data_table.rs,e:vitrine_v2/data.rs	v2-39-data-table	candidate	pending
+39	data	DataTable	DataTable,Column,Row,TablePresentation,ColumnView,Density,TableFont,ColumnLayout,ColumnLayoutEdit,ColumnLayoutError,TableFilter,TableCellEdit,CellAddress,CellEditAction		r:data_table.rs,r:table_controls.rs,e:vitrine_v2/data.rs	v2-39-data-table	candidate	pending
 40	data	Board	Board,BoardColumn,BoardCard		r:board.rs,c:drag.rs,e:vitrine_v2/data.rs	v2-40-board	candidate	pending
 41	data	GroupedCardList	GroupedCardList		r:card_list.rs,e:vitrine_v2/data.rs	v2-41-grouped-card-list	candidate	pending
 42	data	Stat and KPI	Stat,Kpi	Kpi	r:stat.rs,e:vitrine_v2/data.rs	v2-42-stat-kpi	candidate	pending

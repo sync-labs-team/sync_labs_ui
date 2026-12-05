@@ -1,6 +1,6 @@
 use crate::button::{Act, act, ring};
 use crate::theme::{colour, text_style};
-use crate::{Node, Theme, Tx};
+use crate::{CellAddress, Node, TableCellEdit, TableFilter, Theme, Tx};
 use rune as r;
 use std::{borrow::Cow, collections::HashSet, rc::Rc};
 pub use sync_labs_ui_core::table::{
@@ -83,6 +83,7 @@ type Pick = Rc<dyn Fn(String) -> Act>;
 type SortPick = Rc<dyn Fn(String, SortDirection) -> Act>;
 type Edit = Rc<dyn Fn(PresentationEdit) -> Act>;
 type LayoutEdit = Rc<dyn Fn(ColumnLayoutEdit) -> Act>;
+type CellOpen = Rc<dyn Fn(CellAddress) -> Act>;
 
 #[derive(Clone, Copy)]
 struct VirtualRows {
@@ -113,6 +114,7 @@ struct RowPaint {
     rows: Rc<[Row]>,
     indices: Vec<usize>,
     visible: Vec<(usize, ColumnView)>,
+    labels: Vec<String>,
     selected: Vec<String>,
     width: f32,
     height: f32,
@@ -124,6 +126,10 @@ struct RowPaint {
     theme: Theme,
     pick: Option<Pick>,
     decor: Option<fn(r::El, &Theme) -> r::El>,
+    editable: Vec<String>,
+    cell_open: Option<CellOpen>,
+    editor: Option<Rc<TableCellEdit>>,
+    editing: bool,
 }
 
 impl RowPaint {
@@ -149,10 +155,21 @@ impl RowPaint {
         } else {
             q.card
         };
+        // The inline field has a 24pt input plus vertical TextField padding. Keep it
+        // inside the row even at Dense; Rune updates the virtual row's measured height.
+        let height = if self
+            .editor
+            .as_ref()
+            .is_some_and(|e| e.address.row_id == row.id)
+        {
+            self.height.max(24. + 2. * tok::SPACE.s + 1.)
+        } else {
+            self.height
+        };
         let mut el = r::row()
             .key(self.row_key(index))
             .role("row")
-            .label(row_name)
+            .label(row_name.clone())
             .row_index(index + 2)
             .focus_selected(selected)
             .a11y_value(if selected {
@@ -161,7 +178,7 @@ impl RowPaint {
                 "Não selecionada"
             })
             .w(self.width)
-            .min_h(self.height)
+            .min_h(height)
             .center_y()
             .fill(colour(row_fill))
             .border_sides([1., 0., 0., 0.], colour(q.sep));
@@ -189,6 +206,76 @@ impl RowPaint {
                 } else {
                     r::Align::Start
                 });
+            if self.editable.contains(&v.id) {
+                let address = CellAddress::new(row.id.clone(), v.id.clone());
+                let name = format!("{} · {}", row_name, self.labels[*ci]);
+                let wrapper = || {
+                    r::row()
+                        .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
+                        .role("cell")
+                        .column_index(at + 1)
+                        .w(v.width)
+                        .center_y()
+                };
+                if let Some(editor) = &self.editor
+                    && editor.address == address
+                {
+                    cell = wrapper().child(
+                        editor
+                            .inline(&self.key, format!("Editar {name}"), t)
+                            .w_full(),
+                    );
+                } else if !self.editing
+                    && let Some(open) = &self.cell_open
+                {
+                    let edit_key = address.edit_control_key(&self.key);
+                    let narrow = v.width < 96.;
+                    let control = if narrow {
+                        r::col().items_start()
+                    } else {
+                        r::row().center_y()
+                    };
+                    let content = r::text(value)
+                        .key(format!("{edit_key}-value"))
+                        .font(table_font(
+                            self.size,
+                            self.font,
+                            false,
+                            v.align == CellAlign::End,
+                        ))
+                        .color(colour(q.text))
+                        .wrap()
+                        .a11y_hidden()
+                        .align(if v.align == CellAlign::End {
+                            r::Align::End
+                        } else {
+                            r::Align::Start
+                        });
+                    let content = if narrow {
+                        content.w_full()
+                    } else {
+                        content.grow(1.).shrink()
+                    };
+                    let control = control
+                        .key(edit_key.clone())
+                        .role("button")
+                        .label(format!("Editar {name}: {value}"))
+                        .min_h(24.)
+                        .w_full()
+                        .px(tok::SPACE.xs)
+                        .gap(tok::SPACE.xxs)
+                        .child(content)
+                        .child(
+                            r::text("Editar")
+                                .key(format!("{edit_key}-hint"))
+                                .font(text_style(tok::TYPE.callout))
+                                .color(colour(q.accent_text))
+                                .wrap()
+                                .a11y_hidden(),
+                        );
+                    cell = wrapper().child(open(address).apply(ring(control, t, -2.)));
+                }
+            }
             if self.sticky && self.pinned.as_deref() == Some(v.id.as_str()) {
                 // Opaque backdrop prevents scrolled text bleeding through; the child keeps its AX identity.
                 cell = r::row()
@@ -216,8 +303,14 @@ impl RowPaint {
                 let first = self.row_key(0);
                 let last = self.row_key(self.indices.len() - 1);
                 let scope = format!("{}-body", self.key);
+                let row_key = self.row_key(index);
                 el = el.on_key_any(move |ev, tx| {
-                    if ev.mods.ctrl || ev.mods.cmd || ev.mods.alt || ev.mods.shift {
+                    if tx.focused() != Some(row_key.as_str())
+                        || ev.mods.ctrl
+                        || ev.mods.cmd
+                        || ev.mods.alt
+                        || ev.mods.shift
+                    {
                         return false;
                     }
                     let dest = match ev.key {
@@ -279,6 +372,11 @@ pub struct DataTable {
     banded: bool,
     row_decor: Option<fn(r::El, &Theme) -> r::El>,
     virtual_rows: Option<VirtualRows>,
+    filter: Option<TableFilter>,
+    filter_controls: Option<Node>,
+    editable: Vec<String>,
+    cell_open: Option<CellOpen>,
+    cell_editor: Option<Rc<TableCellEdit>>,
 }
 impl DataTable {
     pub fn new(key: impl Into<String>, columns: &[Column], rows: &[Row]) -> Self {
@@ -306,6 +404,11 @@ impl DataTable {
             banded: false,
             row_decor: None,
             virtual_rows: None,
+            filter: None,
+            filter_controls: None,
+            editable: Vec::new(),
+            cell_open: None,
+            cell_editor: None,
         }
     }
     /// Opt into a vertically bounded, lazy row window. The header stays outside the body
@@ -426,11 +529,65 @@ impl DataTable {
         }));
         self
     }
+    /// Optional query toolbar; the app retains and applies its query to prepare rows.
+    pub fn filter(mut self, filter: TableFilter) -> Self {
+        self.filter = Some(filter);
+        self
+    }
+    /// Additional host-composed filters (e.g. per-column selectors), outside the row window.
+    pub fn filter_controls(mut self, controls: Node) -> Self {
+        self.filter_controls = Some(controls);
+        self
+    }
+    /// Declare editable column IDs. Default has no editing actions.
+    pub fn editable_columns<T: AsRef<str>>(mut self, ids: &[T]) -> Self {
+        self.editable = ids.iter().map(|id| id.as_ref().to_owned()).collect();
+        self
+    }
+    /// Explicit open request; return true only after creating the session. The table then
+    /// requests focus of the inline editor.
+    pub fn on_edit_cell<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, CellAddress, &mut Tx<'_>) -> bool + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        let input = format!("{}-editor-input", self.key);
+        self.cell_open = Some(Rc::new(move |address| {
+            let f = f.clone();
+            let input = input.clone();
+            act(move |s, tx| {
+                if f(s, address.clone(), tx) {
+                    tx.focus_when_shown(&input);
+                }
+            })
+        }));
+        self
+    }
+    /// Active host session. If target/revision is unavailable, only cancel is offered.
+    pub fn cell_editor(mut self, editor: TableCellEdit) -> Self {
+        self.cell_editor = Some(Rc::new(editor));
+        self
+    }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let schema: Vec<_> = self.columns.iter().map(Column::spec).collect();
         let mut root = r::col().key(self.key.clone()).w_full().gap(tok::SPACE.s);
+        if let Some(filter) = self.filter {
+            root = root.child(filter.build(t));
+        }
+        if let Some(controls) = self.filter_controls {
+            root = root.child(controls.el);
+        }
         let Ok(p) = self.presentation.validated(&schema) else {
+            if let Some(editor) = &self.cell_editor {
+                root = root.child(editor.panel(
+                    &self.key,
+                    &editor.address.column_id,
+                    false,
+                    self.virtual_rows.is_some(),
+                    t,
+                ));
+            }
             return Node::from_el(
                 root.child(
                     r::text("Configuração de tabela inválida")
@@ -449,6 +606,15 @@ impl DataTable {
         {
             Ok(l) => l,
             Err(_) => {
+                if let Some(editor) = &self.cell_editor {
+                    root = root.child(editor.panel(
+                        &self.key,
+                        &editor.address.column_id,
+                        false,
+                        self.virtual_rows.is_some(),
+                        t,
+                    ));
+                }
                 return Node::from_el(
                     root.child(
                         r::text("Ordem ou fixação de colunas inválida")
@@ -490,6 +656,15 @@ impl DataTable {
             );
         }
         if visible.is_empty() {
+            if let Some(editor) = &self.cell_editor {
+                root = root.child(editor.panel(
+                    &self.key,
+                    &editor.address.column_id,
+                    false,
+                    self.virtual_rows.is_some(),
+                    t,
+                ));
+            }
             return Node::from_el(
                 root.child(
                     r::text("Sem colunas")
@@ -519,6 +694,34 @@ impl DataTable {
         } else {
             Vec::new()
         };
+        let editing = self.cell_editor.is_some();
+        let mut active_editor = None;
+        if let Some(editor) = &self.cell_editor {
+            let target_row = indices
+                .iter()
+                .find(|&&i| self.rows[i].id == editor.address.row_id)
+                .map(|&i| &self.rows[i]);
+            let target_col = visible
+                .iter()
+                .find(|(_, v)| v.id == editor.address.column_id)
+                .map(|(i, _)| &self.columns[*i]);
+            let valid = editor.enabled()
+                && target_row.is_some()
+                && target_col.is_some()
+                && self.editable.contains(&editor.address.column_id);
+            let label = format!(
+                "{} · {}",
+                editor.address.row_id,
+                target_col
+                    .map(|c| c.label.as_str())
+                    .unwrap_or(&editor.address.column_id)
+            );
+            root =
+                root.child(editor.panel(&self.key, &label, valid, self.virtual_rows.is_some(), t));
+            if valid {
+                active_editor = Some(editor.clone());
+            }
+        }
         let row_count = indices.len();
         let virtual_last = if self.virtual_rows.is_some() && self.pick.is_some() {
             indices
@@ -612,6 +815,7 @@ impl DataTable {
                 .iter()
                 .map(|(i, view)| (*i, (*view).clone()))
                 .collect(),
+            labels: self.columns.iter().map(|c| c.label.clone()).collect(),
             selected: self.selected,
             width: width.max(48.),
             height,
@@ -623,6 +827,10 @@ impl DataTable {
             theme: *t,
             pick: self.pick,
             decor: self.row_decor,
+            editable: self.editable,
+            cell_open: self.cell_open,
+            editor: active_editor,
+            editing,
         });
         if row_count > 0 {
             if let Some(virtual_rows) = self.virtual_rows {

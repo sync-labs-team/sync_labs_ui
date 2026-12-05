@@ -52,3 +52,15 @@ owner_key = "preset-name"
 scene = "v2-76-dockable-workspace-labels"
 focused_key = "preset-name-input"
 owner_key = "preset-name"
+
+# DataTable query TextField draws focus on its outer group; actual normal/Tab
+# trees match the direct owner and the measured 4pt band changes >24%.
+[[focus_indicator]]
+scene = "v2-39-data-table-filter-edit"
+focused_key = "h-filter-edit-query-field-input"
+owner_key = "h-filter-edit-query-field"
+
+[[focus_indicator]]
+scene = "v2-39-data-table-filter-edit-active"
+focused_key = "h-filter-edit-query-field-input"
+owner_key = "h-filter-edit-query-field"

@@ -178,6 +178,8 @@ mod avatar_group;
 pub use avatar_group::{AvatarGroup, AvatarMember};
 mod divider;
 pub use divider::{Divider, DividerOrientation};
+mod table_controls;
+pub use table_controls::{CellAddress, CellEditAction, TableCellEdit, TableFilter};
 mod data_table;
 pub use data_table::{
     CellAlign, Column, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError, ColumnSpec, ColumnView,
@@ -265,3 +267,6 @@ mod tests_replay_gaps;
 
 #[cfg(test)]
 mod tests_datatable_virtual;
+
+#[cfg(test)]
+mod tests_datatable_filter_edit;

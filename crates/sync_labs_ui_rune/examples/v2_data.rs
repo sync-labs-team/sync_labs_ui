@@ -12,6 +12,12 @@ fn main() {
             ("v2-39-data-table-virtual", |s| {
                 s.data = data::State::virtual_table()
             }),
+            ("v2-39-data-table-filter-edit", |s| {
+                s.data = data::State::filter_edit_table(false)
+            }),
+            ("v2-39-data-table-filter-edit-active", |s| {
+                s.data = data::State::filter_edit_table(true)
+            }),
             ("v2-40-board", |s| s.data = data::State::new(40)),
             ("v2-41-grouped-card-list", |s| s.data = data::State::new(41)),
             ("v2-42-stat-kpi", |s| s.data = data::State::new(42)),

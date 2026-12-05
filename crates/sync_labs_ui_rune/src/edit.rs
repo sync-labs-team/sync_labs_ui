@@ -21,6 +21,11 @@ impl TextEdit {
     pub fn is_focused(&self) -> bool {
         self.edit.focused
     }
+    pub(crate) fn snapshot(&self) -> Self {
+        Self {
+            edit: self.edit.clone(),
+        }
+    }
     pub(crate) fn inner(&self) -> &r::TextEdit {
         &self.edit
     }

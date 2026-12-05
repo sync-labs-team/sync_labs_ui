@@ -941,6 +941,7 @@
       "name": "DataTable",
       "paths": [
         "crates/sync_labs_ui_rune/src/data_table.rs",
+        "crates/sync_labs_ui_rune/src/table_controls.rs",
         "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
       ],
       "runtime_proof": "pending",
@@ -948,6 +949,8 @@
       "scene_declared": true,
       "scenes": [
         "v2-39-data-table",
+        "v2-39-data-table-filter-edit",
+        "v2-39-data-table-filter-edit-active",
         "v2-39-data-table-virtual"
       ],
       "symbols": [
@@ -960,7 +963,11 @@
         "TableFont",
         "ColumnLayout",
         "ColumnLayoutEdit",
-        "ColumnLayoutError"
+        "ColumnLayoutError",
+        "TableFilter",
+        "TableCellEdit",
+        "CellAddress",
+        "CellEditAction"
       ]
     },
     {
