@@ -1,4 +1,19 @@
+<div align="center">
+
 # sync_labs_ui
+
+**Tecnologia de interface para aplicações Rust, feita para pessoas e agentes de IA.**
+
+Construa interfaces próprias com uma base comum de design, comportamento e qualidade verificável.
+
+<img src="https://img.shields.io/badge/Rust-1.89%2B-000000?style=flat&logo=rust&logoColor=white" alt="Rust declarado: 1.89 ou superior" />
+<a href="#licença"><img src="https://img.shields.io/badge/licença-MIT%20OR%20Apache--2.0-blue?style=flat" alt="Licença MIT ou Apache-2.0" /></a>
+<img src="https://img.shields.io/badge/motor%20atual-Rune-4493F8?style=flat" alt="Motor atual: Rune" />
+<img src="https://img.shields.io/badge/estado-em%20desenvolvimento-E84524?style=flat" alt="Em desenvolvimento" />
+
+**[Início rápido](#início-rápido) · [Catálogo](components.json) · [Guia para IA](llms.txt) · [Arquitetura](#arquitetura-da-biblioteca) · [Documentação](#documentação)**
+
+</div>
 
 ## Filosofia e princípios
 
@@ -66,21 +81,28 @@ Os adaptadores tratam janela e superfície nativas, entrada e toque, densidade, 
 
 Rune é a infraestrutura atual; a arquitetura-alvo evolui para um único motor próprio, com dois backends e quatro políticas. Rune e CPUI permanecem referências técnicas contínuas; **CPUI não será incorporado como dependência ou backend**. A implementação das políticas e o suporte Desktop, Web e Mobile serão validados progressivamente, sem pressupor paridade entre plataformas.
 
-The component library behind sync_labs apps, written in Rust. Content first, edit in place, save on its
-own, a spring on every state change, and respect for the system's reduce-motion setting.
+## Por que sync_labs_ui?
 
-The library is in early development. Version `0.0.0` is a placeholder until the first release.
+A biblioteca que dá origem às interfaces dos aplicativos Sync Labs, escrita em Rust. Conteúdo em primeiro lugar,
+edição no próprio lugar, salvamento automático quando cabe ao aplicativo, transições com molas e respeito
+à preferência de movimento reduzido do sistema.
 
-| Crate | What it holds |
-|---|---|
-| `sync_labs_ui` | The crate apps import. |
-| `sync_labs_ui_tokens` | Colour, type, spacing, radius, shadow and springs as data, with generators for Rust and CSS/TypeScript. |
-| `sync_labs_ui_core` | Component behaviour in plain Rust, with no UI dependency, tested without a window. |
-| `sync_labs_ui_rune` | The shell that draws the components with [Rune](https://github.com/anomalyco/rune). The only part tied to Rune. |
+- **Base de design única:** cores, tipografia, espaçamento, formas e movimento como dados.
+- **Liberdade de composição:** primitivas e componentes opcionais para interfaces com identidade própria.
+- **Comportamento testável:** estado, regras e interações em Rust, com dados e callbacks pertencentes à aplicação.
+- **Semântica acessível:** papéis, nomes, valores, estados e ações que pessoas e agentes podem compreender.
+- **Qualidade verificável:** testes funcionais e um checker que mede a árvore semântica e os pixels de cenas reais.
 
-## Quick start
+**Estado atual:** desenvolvimento inicial. A versão `0.0.0` é provisória e a fachada declara `publish = false`.
+O catálogo contém 81 entradas (tema e 80 componentes), todas marcadas como candidatas, com comprovação de
+runtime pendente no catálogo. A existência do código ou de uma cena não equivale à aprovação visual ou à
+validação de todas as plataformas.
 
-With a stable Rust toolchain and a graphics adapter, clone the repository and render the showcase:
+
+## Início rápido
+
+Requisitos: toolchain Rust estável e adaptador gráfico. Para conhecer a biblioteca, clone o repositório e
+renderize a vitrine:
 
 ```sh
 git clone https://github.com/sync-labs-team/sync_labs_ui
@@ -88,90 +110,182 @@ cd sync_labs_ui
 cargo run -p sync_labs_ui_rune --example vitrine -- --scene tema --size 900x700 --theme light --snap tema.png
 ```
 
-## Using it in an app
+Use `--theme dark` para o modo escuro. A imagem `tema.png` permite conferir o tema; consulte o catálogo para
+escolher outras cenas.
 
-History starts at the first public commit; revisions from before it are not available in this repository.
+## Como funciona hoje
 
-**Dependencies.** Depend on the `sync_labs_ui` facade only, by git, pinned to a full 40-hex commit:
+| Crate | Responsabilidade |
+|---|---|
+| `sync_labs_ui` | Fachada importada pelas telas dos aplicativos. |
+| `sync_labs_ui_tokens` | Cores, tipografia, espaçamento, raios, sombras e molas como dados; gera Rust, CSS e TypeScript. |
+| `sync_labs_ui_core` | Comportamento dos componentes em Rust puro, sem dependência de UI e testável sem janela. |
+| `sync_labs_ui_rune` | Casca que desenha os componentes sobre Rune. |
+| `sync_labs_ui_check` | Regras determinísticas de verificação da interface. |
+| `sync_labs_ui_check_cli` | CLI e servidor MCP para verificar cenas de um aplicativo. |
+| `xtask` | Geração, vitrine local e ferramentas de manutenção. |
+
+A arquitetura acima é a direção aprovada. Hoje a fachada encapsula Rune e a regra técnica vigente em
+[AGENTS.md](AGENTS.md) limita o uso direto de Rune à casca do aplicativo. O consumo direto e a composição
+especializada sobre o motor são objetivos da evolução das fronteiras; não há promessa de uma ponte inversa,
+de quatro políticas próprias implementadas ou de um motor independente já disponível.
+
+## Usar em um aplicativo
+
+### Dependências
+
+O histórico do repositório começa no primeiro commit público; revisões anteriores não estão disponíveis.
+Fixe a fachada por Git em um commit completo de 40 dígitos hexadecimais. A casca do aplicativo usa Rune na
+mesma revisão e URL que a biblioteca. O exemplo abaixo corresponde à revisão Rune atual; ao atualizar a
+biblioteca, confira o manifesto da revisão escolhida e copie toda a tabela de patches novamente.
 
 ```toml
 [dependencies]
 sync_labs_ui = { git = "https://github.com/sync-labs-team/sync_labs_ui", rev = "<40-hex commit>" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "<Rune rev>" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
 ```
 
-Use the same `rune` URL and rev as `[workspace.dependencies]` in this repository's `Cargo.toml` at that
-commit, and copy its whole `[patch.crates-io]` table into your app's `Cargo.toml`. The table changes with
-each Rune bump, so it is not repeated here. Write the rev in full: a short and a full rev of the same
-commit make Cargo build two copies of Rune.
+Uma revisão abreviada e outra completa podem fazer o Cargo compilar Rune duas vezes. Confira no
+`Cargo.lock` do aplicativo: um único pacote `rune`, um único `rune-kit` e todos os pacotes
+`sync_labs_ui*` consumidos da biblioteca com
+`source = "git+https://github.com/sync-labs-team/sync_labs_ui?rev=<rev>#<rev>"`.
 
-**Screens and shell.** Screens use only `sync_labs_ui`. The app shell, the files that build the
-`AppSpec`, is the one place that uses `rune` and `sync_labs_ui::bridge`:
+### Telas, estado e casca da aplicação
+
+As telas importam somente a fachada. O estado e os callbacks pertencem à aplicação. A casca, onde é montado
+o `AppSpec`, usa Rune e `sync_labs_ui::bridge`:
 
 ```rust
-rune::run(rune::AppSpec::<Screen> {
-    fonts: &sync_labs_ui::FONTS,
-    families: ("Inter", "Inter"),
-    ..rune::AppSpec::new("my-app", (1280., 800.), Screen::new, |s, cx| {
-        sync_labs_ui::bridge::el(view(s, &sync_labs_ui::bridge::ctx(cx)))
-    })
-});
+use sync_labs_ui::{Accent, Button, Ctx, Node, Theme, col, icons};
+
+#[derive(Default)]
+struct Screen {
+    count: u32,
+}
+
+fn view(_: &Screen, cx: &Ctx) -> Node {
+    let theme = Theme::new(cx.system_dark, Accent::Blue);
+    col().child(
+        Button::accent_round("create", &icons::MAIS, "Criar tarefa")
+            .on_press(|s: &mut Screen, _| s.count += 1)
+            .build(&theme),
+    )
+}
+
+fn main() {
+    rune::run(rune::AppSpec::<Screen> {
+        fonts: &sync_labs_ui::FONTS,
+        families: ("Inter", "Inter"),
+        scenes: &[("demo", |_| {})],
+        ..rune::AppSpec::new("my-app", (1280., 800.), Screen::default, |s, cx| {
+            sync_labs_ui::bridge::el(view(s, &sync_labs_ui::bridge::ctx(cx)))
+        })
+    });
+}
 ```
 
-**Theme.** `Theme::new(dark, accent)` is the standard theme. `with_color_theme(ColorTheme::SyncLabs)` and
-`with_accent(..)` change the colour theme and the accent on their own, so the Sync Labs accent works in
-both themes and both modes. Use `with_dark(..)` to change mode while retaining both choices. `Theme::ALL`
-enumerates the 20 combinations, and `ColorTheme::key()` / `Accent::key()` are stable application-state keys.
-Colour resolution (`Theme::tone()`) is pure; Rune's rendering kit is created only when a component needs it.
+### Tema
 
-**Candidate catalogue.** [components.json](components.json) and [llms.txt](llms.txt) are generated from
-`crates/xtask/catalog.tsv` by `cargo xtask catalog`. The inventory includes Theme and 80 component entries;
-`planned`, `candidate`, runtime-proof and approval statuses are separate. A listed scene or existing source
-does not mean that a component has passed runtime or visual approval. Use `cargo xtask catalog --check`
-to verify the generated files and the candidate scene declarations.
+`Theme::new(dark, accent)` cria o tema padrão. `with_color_theme(ColorTheme::SyncLabs)` e
+`with_accent(..)` mudam o tema de cor e o destaque de forma independente; o destaque Sync Labs funciona
+nos dois temas e nos modos claro e escuro. `with_dark(..)` troca o modo sem perder as duas escolhas.
+`Theme::ALL` enumera as 20 combinações. `ColorTheme::key()` e `Accent::key()` fornecem chaves estáveis para
+o estado do aplicativo. A resolução de cores (`Theme::tone()`) é pura; o kit Rune só é criado quando um
+componente precisa dele.
 
-**Tests without a window.** `sync_labs_ui::testing::Harness` runs a screen, finds elements by key, presses
-them and reads the state.
+### Testes sem janela
 
-**Lock file.** In your app's `Cargo.lock`, check for one `name = "rune"`, one `name = "rune-kit"`, and every
-`sync_labs_ui*` package with `source = "git+https://github.com/sync-labs-team/sync_labs_ui?rev=<rev>#<rev>"`.
+O `Harness` executa a tela, localiza elementos pela chave, aciona interações e permite ler o estado.
+Por exemplo, usando a tela acima:
 
-**Trying a local copy before you push.** Point Cargo at your working copy of the facade for one run:
-
-```sh
-UI="<absolute path to your copy>/crates/sync_labs_ui"
-cargo --config "patch.\"https://github.com/sync-labs-team/sync_labs_ui\".sync_labs_ui.path=\"$UI\"" run
-git checkout Cargo.lock
+```rust
+#[test]
+fn criar_tarefa_altera_estado() {
+    let mut h = sync_labs_ui::testing::Harness::new(
+        Screen::default(), view, (400., 300.), false,
+    );
+    assert!(h.find("create").is_some());
+    h.press("create");
+    assert_eq!(h.state().count, 1);
+}
 ```
 
-In Git Bash on Windows, write the path as `C:/...` (`cygpath -m <folder>`); `/c/...` fails. The run
-rewrites `Cargo.lock`, so restore the committed one afterwards. `--locked` refuses the rewritten lock.
+## Para agentes de IA
 
-### Check the screens
+A biblioteca oferece um caminho de trabalho explícito: encontrar, implementar, testar, medir e corrigir.
 
-Declare optional scenes in the app shell's `AppSpec`, for example `scenes: &[("demo", |_| {})]` when
-the initial state already contains the demonstration records. A scene's setter can also put the
-screen in a specific state. Without scenes, the checker measures only the initial state and warns
-about coverage. Keep scene data fictional: screenshots, accessibility trees and reports may be read
-by a coding agent, so never seed scenes with real customer data, credentials or personal information.
+1. **Descubra a API:** leia [AGENTS.md](AGENTS.md), [llms.txt](llms.txt) e [components.json](components.json).
+   O catálogo fornece IDs estáveis, símbolos, aliases, caminhos de código, cenas e estados separados de
+   implementação, prova e aprovação. Leia os exemplos Rust da API pública antes de usá-la.
+2. **Implemente com dados fictícios:** mantenha o estado na aplicação e chaves estáveis; componha as
+   primitivas disponíveis. Preserve papel, nome, valor, estado e ações semânticas, conforme o contrato.
+3. **Teste o comportamento:** use `Harness` para verificar interações, estado e árvore semântica.
+4. **Meça a interface:** declare cenas e execute o checker na revisão exata consumida pelo aplicativo.
+5. **Itere com evidência:** examine erros, alertas, casos indeterminados, capturas e árvore; corrija e
+   rode novamente. O checker auxilia a revisão, não substitui acessibilidade real e aprovação visual humana.
 
-The checker must match the full revision pinned by the app. If that revision predates the checker,
-upgrade the app's library revision, Rune revision and `[patch.crates-io]` together as above.
+O catálogo é gerado de `crates/xtask/catalog.tsv` por `cargo xtask catalog`. Use
+`cargo xtask catalog --check` para conferir os arquivos gerados e as cenas declaradas; não edite os
+arquivos gerados à mão.
 
-In the app's root, install the checker from that exact revision and add the following run to its CI:
+## Tela que se prova sozinha
+
+O `sync_labs_ui_check` avalia cenas capturadas com regras determinísticas, não com um julgamento livre de
+um modelo de IA. Declare cenas opcionais no `AppSpec` da casca. O exemplo
+`scenes: &[("demo", |_| {})]` usa o estado inicial fictício; o setter de uma cena
+pode colocá-la em um estado específico. Sem cenas declaradas, o checker mede apenas o estado inicial e
+avisa sobre cobertura. Use sempre dados fictícios: capturas, árvores de acessibilidade e relatórios podem
+ser lidos por agentes.
+
+### Instalar e executar o checker
+
+Instale o checker na revisão completa fixada pelo app e acrescente a execução ao CI do aplicativo:
 
 ```sh
 cargo install --git https://github.com/sync-labs-team/sync_labs_ui --rev <40-hex> --locked --root target/ui-check sync_labs_ui_check_cli
 target/ui-check/bin/sync_labs_ui_check run --bin <app> --locked
 ```
 
-Exit `0` means there are no blocking findings; exit `1` means a blocking finding; exit `2` means a
-configuration, revision, build or runtime setup error. The report and captures are under
-`target/ui-check/`. A successful run is not proof that every rule has enough coverage; read the
-warnings and indeterminate findings too.
+Se a revisão do aplicativo antecede o checker, atualize juntos a biblioteca, Rune e toda a tabela de
+patches. Relatórios e capturas ficam em `target/ui-check/`.
 
-An optional `ui_check.toml` declares the matrix, raises limits and records narrowly scoped exceptions
-with a reason. For example, for a fictional demo with an intentionally non-token brand mark:
+| Código de saída | Significado |
+|---|---|
+| `0` | Sem achados bloqueantes; ainda é preciso ler avisos e achados indeterminados. |
+| `1` | Achado bloqueante. |
+| `2` | Erro de configuração, revisão, build ou preparação de runtime. |
+
+### MCP para agentes
+
+Configure seu cliente MCP para iniciar, na raiz do aplicativo, o checker instalado naquela revisão:
+
+```sh
+target/ui-check/bin/sync_labs_ui_check mcp --bin <app> --locked
+```
+
+O servidor usa stdio e oferece três ferramentas:
+
+- `scenes`: lista cenas, matriz efetiva, revisão e avisos de configuração.
+- `check`: verifica a matriz ou um subconjunto permitido; repita a chamada se retornar `in_progress`.
+- `view`: apresenta o contorno de acessibilidade e o PNG de uma cena.
+
+O agente pode usar esses resultados para investigar, corrigir e repetir a avaliação. Não exponha dados
+reais de clientes, credenciais ou informações pessoais nas cenas, capturas ou relatórios.
+
+### Matriz e regras
+
+O arquivo opcional `ui_check.toml` configura a matriz, eleva limites e registra exceções de escopo restrito
+e justificadas. Exemplo fictício com uma marca intencionalmente fora dos tokens:
 
 ```toml
 [matrix]
@@ -188,59 +302,96 @@ key = "legacy-logo"
 reason = "Intentional brand mark in this fictional demo; contrast reviewed separately."
 ```
 
-Limits cannot be lowered below their floors. Each exception must refer to an actual finding; remove
-dead exceptions. As the app upgrades its pinned revision, a rule that becomes blocking is named in
-the commit that enables it. Fix the affected screen or document a justified exception rather than
-silently disabling the rule.
+Os limites não podem ser reduzidos abaixo dos pisos. Cada exceção deve referir-se a um achado real;
+remova exceções obsoletas. Ao atualizar a revisão, registre no commit as regras que passaram a bloquear.
+Corrija a tela ou documente uma exceção justificada, em vez de desativar regras silenciosamente.
 
-In the library's workspace, `cargo xtask ci --parte check` runs the real showcase and deliberately bad
-example; it is separate from the default `cargo xtask ci`. For Linux without a GPU, the Docker/lavapipe
-recipe is `ci/linux/run.sh cargo xtask ci --parte check` (see `ci/linux/`). Prior integration evidence (December 2026) includes Linux CI (791 tests) and a manual macOS checker proof (2 tests). These are historical results, not proof of every platform or the current revision. The Windows local gates and current-revision consumer installation must be checked separately.
+## Comandos
 
-## Commands
+Em todos os quatro subcomandos do checker, `<target>` representa `--bin <app>` ou `--example <ex>`.
+Use `-p <pkg>` ou `--package <pkg>` para pacotes de workspace. Todos aceitam `--app <dir>`,
+`--config <toml>` e `--locked`.
 
-In the checker commands below, `<target>` means either `--bin <app>` or `--example <ex>`;
-use `-p <pkg>` (or `--package <pkg>`) for a workspace package as needed. All four checker
-subcommands accept `--app <dir>`, `--config <toml>` and `--locked`.
-
-| Command | Purpose |
+| Comando | Finalidade |
 |---|---|
-| `sync_labs_ui_check run <target> [--scenes a,b] [--themes light,dark] [--widths 1280x800]` | Build the app, capture the matrix and assess the screens. |
-| `sync_labs_ui_check scenes <target>` | List declared scenes. |
-| `sync_labs_ui_check view <target> --scene <s> [--theme light or dark] [--width <w>] [--scale 1 or 2]` | Capture one scene, print its outline and PNG path. |
-| `sync_labs_ui_check mcp <target>` | Serve checker tools via MCP over stdio. |
-| `cargo xtask ci [--parte puro\|rune\|check]` | Local CI; without a part, run puro then rune. |
-| `cargo xtask tokens` | Validate and regenerate Rust, CSS and TypeScript tokens. |
-| `cargo xtask catalog [--check]` | Generate or check the component catalogue. |
-| `cargo run -p sync_labs_ui_rune --example vitrine -- --scene tema --size 900x700 --theme light --snap tema.png` | Render the Rune showcase; use `dark` for the other mode. |
-| `cargo xtask vitrine --check <folder>` / `cargo xtask vitrine --rodada <folder>` | Validate or serve a local approval round (maintainers). |
-| `cargo xtask aprovado --item <id> --etapa ideia --rodada <id> --material <sha256>` | Check exact approved material (maintainers; see AGENTS for conference options). |
-| `cargo xtask verificar-exposicao [--refs <inventory>] [--padroes <file>]` | Scan local material and report counts (maintainers). |
+| `sync_labs_ui_check run <target> [--scenes a,b] [--themes light,dark] [--widths 1280x800]` | Compilar, capturar a matriz e avaliar as telas. |
+| `sync_labs_ui_check scenes <target>` | Listar cenas declaradas. |
+| `sync_labs_ui_check view <target> --scene <s> [--theme light or dark] [--width <w>] [--scale 1 or 2]` | Capturar uma cena e mostrar seu contorno e caminho do PNG. |
+| `sync_labs_ui_check mcp <target>` | Servir ferramentas MCP por stdio. |
+| `cargo xtask ci [--parte puro\|rune\|check]` | CI local; sem parte, executa puro e depois rune. |
+| `cargo xtask tokens` | Validar e regenerar tokens Rust, CSS e TypeScript. |
+| `cargo xtask catalog [--check]` | Gerar ou conferir o catálogo. |
+| `cargo run -p sync_labs_ui_rune --example vitrine -- --scene tema --size 900x700 --theme light --snap tema.png` | Renderizar a vitrine Rune; use dark para outro modo. |
 
-### Configuration
+<details>
+<summary>Manutenção e configuração avançadas</summary>
 
-| Setting | Purpose |
+| Comando | Finalidade |
 |---|---|
-| `ui_check.toml` | Matrix, threshold floors and justified exceptions (example above). |
-| `RUNE_REDUCE_TRANSPARENCY` | Set to 1 to use the opaque fallback for glass surfaces. |
-| `CARGO_BUILD_JOBS` | Limit parallel Cargo build jobs on memory-constrained machines. |
-| `SYNCLABS_VITRINE_PIN` | Local process environment for approval tools (maintainers only; never commit or log its value). |
+| `cargo xtask vitrine --check <folder>` / `cargo xtask vitrine --rodada <folder>` | Validar ou servir rodadas locais de aprovação (somente mantenedores). |
+| `cargo xtask aprovado --item <id> --etapa ideia --rodada <id> --material <sha256>` | Conferir o material exato aprovado; veja AGENTS para conferência. |
+| `cargo xtask verificar-exposicao [--refs <inventory>] [--padroes <file>]` | Examinar material local e relatar contagens sanitizadas. |
 
-## Limits
+| Configuração | Finalidade |
+|---|---|
+| `ui_check.toml` | Matriz, pisos de limites e exceções justificadas. |
+| `RUNE_REDUCE_TRANSPARENCY` | Defina 1 para usar fallback opaco em superfícies de vidro. |
+| `CARGO_BUILD_JOBS` | Limitar paralelismo de compilação em máquinas com memória limitada. |
+| `SYNCLABS_VITRINE_PIN` | Ambiente de processo da ferramenta de aprovação local (somente mantenedores); nunca passar em argumento, arquivo ou log. |
 
-The library is still under development. The checker assesses only captured scenes and does not
-replace human visual review, accessibility testing or functional tests. Rune needs a graphics adapter
-(or Linux software Vulkan). Keep your app, checker and Rune revisions aligned.
+Antes de servir uma rodada, mantenedores devem validá-la com `--check`.
 
-## Security and contributing
+**Experimentar uma cópia local:** aponte Cargo para a cópia de trabalho da fachada em uma execução:
 
-Use fictional scene data and review captures before sharing them. Report vulnerabilities privately
-as described in [SECURITY.md](SECURITY.md). For bugs, features and questions, see
-[CONTRIBUTING.md](CONTRIBUTING.md). The publication policy blocks updates to `main` outside an
-maintenance window expressly authorized by the repository owner. Maintainers publish only independently
-reviewed revisions during that approved window and restore update protection before closing it.
+```sh
+UI="<absolute path to your copy>/crates/sync_labs_ui"
+cargo --config "patch.\"https://github.com/sync-labs-team/sync_labs_ui\".sync_labs_ui.path=\"$UI\"" run
+git checkout Cargo.lock
+```
 
-## License
+No Git Bash do Windows, use o caminho `C:/...` (`cygpath -m <folder>`), não `/c/...`. A execução
+reescreve o `Cargo.lock`: restaure o lockfile já commitado depois da experiência; `--locked` recusa
+o lock reescrito. Use somente em uma cópia com lockfile sem alterações próprias.
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at
-your option.
+</details>
+
+## Limites e validação
+
+O checker mede cenas headless capturadas; ele não comprova os backends nativos CPU/GPU, todas as
+interações, desempenho, acessibilidade da plataforma ou aprovação estética. Rune precisa de adaptador
+gráfico ou Vulkan por software no Linux.
+
+No workspace, `cargo xtask ci --parte check` executa a vitrine real e o exemplo intencionalmente
+defeituoso, separadamente do CI padrão. Para Linux sem GPU, a receita Docker/lavapipe é
+`ci/linux/run.sh cargo xtask ci --parte check` (veja [ci/linux/](ci/linux/)).
+
+A evidência histórica de integração de dezembro de 2026 inclui CI Linux com 791 testes e prova manual
+do checker em macOS com dois testes. São resultados históricos, não prova da revisão atual ou de toda
+plataforma. Gates locais do Windows e instalação pelo consumidor na revisão atual exigem verificação
+separada. Mobile e as políticas próprias de renderização continuam no roadmap.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [components.json](components.json) | Catálogo estruturado, símbolos, cenas e estados. |
+| [llms.txt](llms.txt) | Guia para descoberta da biblioteca por agentes de IA. |
+| [AGENTS.md](AGENTS.md) | Contrato técnico, Ready for AI, testes e revisão. |
+| [Rune](docs/rune.md) | Revisão fixada, compatibilidade e lacunas do motor atual. |
+| [CPUI](docs/cpui.md) | Referência técnica externa e evidência comparativa. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir. |
+| [SECURITY.md](SECURITY.md) | Como reportar vulnerabilidades de forma privada. |
+
+## Segurança e contribuições
+
+Use dados fictícios e revise capturas antes de compartilhá-las. Reporte vulnerabilidades de forma
+privada conforme [SECURITY.md](SECURITY.md); para bugs, recursos e dúvidas, consulte
+[CONTRIBUTING.md](CONTRIBUTING.md). A manutenção da main permite pushes fast-forward autorizados pelo
+proprietário do repositório, com revisão independente e varredura de conteúdo, metadados e segredos. A proteção contra
+exclusão e atualizações não fast-forward permanece. Não publique tags ou releases sem autorização;
+a primeira release segue adiada até uma base madura. O CONTRIBUTING.md ainda descreve a trava anterior; a política efetiva é a descrita aqui.
+
+## Licença
+
+A biblioteca é licenciada, à sua escolha, sob [Apache License 2.0](LICENSE-APACHE) ou
+[MIT](LICENSE-MIT). Consulte [THIRD_PARTY.md](THIRD_PARTY.md) para licenças e atribuições de terceiros.
