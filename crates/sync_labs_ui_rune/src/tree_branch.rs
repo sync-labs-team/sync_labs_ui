@@ -121,7 +121,11 @@ impl TreeBranch {
             row.child(
                 r::text(self.label)
                     .font(text_style(tok::TYPE.body))
-                    .color(colour(if self.selected { q.accent_text } else { q.text }))
+                    .color(colour(if self.selected && t.dark() {
+                        q.accent_text
+                    } else {
+                        q.text
+                    }))
                     .truncate()
                     .a11y_hidden(),
             ),

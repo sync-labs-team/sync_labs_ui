@@ -229,14 +229,22 @@ impl AgendaCalendar {
                     .child(
                         r::text(day.to_string())
                             .font(text_style(tok::TYPE.body))
-                            .color(colour(if selected { q.accent_text } else { q.text }))
+                            .color(colour(if selected && t.dark() {
+                                q.accent_text
+                            } else {
+                                q.text
+                            }))
                             .a11y_hidden(),
                     );
                 if n > 0 {
                     cell = cell.child(
                         r::text(n.to_string())
                             .font(text_style(tok::TYPE.caption))
-                            .color(colour(q.accent_text))
+                            .color(colour(if selected && !t.dark() {
+                                q.text
+                            } else {
+                                q.accent_text
+                            }))
                             .a11y_hidden(),
                     );
                 }

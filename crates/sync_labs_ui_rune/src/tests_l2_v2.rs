@@ -880,3 +880,139 @@ fn default_data_table_viewport_has_no_radius() {
         }
     }
 }
+#[test]
+fn quality_stepper_selected_label_ink() {
+    for t in Theme::ALL {
+        let h = Harness::new(
+            t,
+            |t, _| {
+                Stepper::new(
+                    "steps",
+                    "Stages",
+                    &[
+                        StepItem::new("a", "First stage", StepStatus::Completed),
+                        StepItem::new("b", "Current stage", StepStatus::Current),
+                    ],
+                    1,
+                )
+                .build(t)
+            },
+            (800., 600.),
+            t.dark(),
+        );
+        let q = t.tone();
+        assert_eq!(h.inspect("steps-b").unwrap().fill, colour(q.fill2));
+        assert_eq!(h.a11y("steps-b").unwrap()["current"], "step");
+        assert_eq!(
+            h.inspect_text("Current stage").unwrap().text_color,
+            Some(colour(if t.dark() { q.accent_text } else { q.text })),
+            "{t:?}"
+        );
+        assert_eq!(
+            h.inspect_text("First stage").unwrap().text_color,
+            Some(colour(q.text))
+        );
+    }
+}
+
+#[test]
+fn quality_tree_branch_selected_label_ink() {
+    for t in Theme::ALL {
+        let h = Harness::new(
+            t,
+            |t, _| {
+                col()
+                    .child(
+                        TreeBranch::new("active", "Selected branch")
+                            .selected(true)
+                            .build(t),
+                    )
+                    .child(TreeBranch::new("other", "Other branch").build(t))
+            },
+            (800., 600.),
+            t.dark(),
+        );
+        let q = t.tone();
+        assert_eq!(h.inspect("active").unwrap().fill, colour(q.fill2));
+        assert_eq!(
+            h.inspect_text("Selected branch").unwrap().text_color,
+            Some(colour(if t.dark() { q.accent_text } else { q.text })),
+            "{t:?}"
+        );
+        assert_eq!(
+            h.inspect_text("Other branch").unwrap().text_color,
+            Some(colour(q.text))
+        );
+    }
+}
+
+#[test]
+fn quality_tree_selected_label_ink() {
+    for t in Theme::ALL {
+        let h = Harness::new(
+            t,
+            |t, _| {
+                Tree::new(
+                    "tree",
+                    "Folders",
+                    &[
+                        TreeNode::new("a", "Selected node"),
+                        TreeNode::new("b", "Other node"),
+                    ],
+                )
+                .selected(Some("a"))
+                .build(t)
+            },
+            (800., 600.),
+            t.dark(),
+        );
+        let q = t.tone();
+        assert_eq!(h.inspect("tree-row-1-a").unwrap().fill, colour(q.fill2));
+        assert_eq!(
+            h.inspect_text("Selected node").unwrap().text_color,
+            Some(colour(if t.dark() { q.accent_text } else { q.text })),
+            "{t:?}"
+        );
+        assert_eq!(
+            h.inspect_text("Other node").unwrap().text_color,
+            Some(colour(q.text))
+        );
+    }
+}
+
+#[test]
+fn quality_agenda_selected_day_and_count_ink() {
+    for t in Theme::ALL {
+        let h = Harness::new(
+            t,
+            |t, _| {
+                let date = CivilDate::new(2024, 2, 29).unwrap();
+                let events: Vec<_> = (0..30)
+                    .map(|i| AgendaEvent::new(date, format!("e{i}"), format!("Event {i}")))
+                    .collect();
+                AgendaCalendar::new("agenda", date, &events)
+                    .selected(Some(date))
+                    .build(t)
+            },
+            (800., 600.),
+            t.dark(),
+        );
+        let q = t.tone();
+        assert_eq!(h.inspect("agenda-day-29").unwrap().fill, colour(q.fill2));
+        let expected = Some(colour(if t.dark() { q.accent_text } else { q.text }));
+        assert_eq!(
+            h.inspect_text("29").unwrap().text_color,
+            expected,
+            "day {t:?}"
+        );
+        assert_eq!(
+            h.inspect_text("30").unwrap().text_color,
+            expected,
+            "count {t:?}"
+        );
+        assert_eq!(
+            h.inspect_text("28").unwrap().text_color,
+            Some(colour(q.text))
+        );
+    }
+}

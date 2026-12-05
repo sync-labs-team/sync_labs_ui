@@ -132,7 +132,9 @@ impl Stepper {
                     r::col()
                         .grow(1.)
                         .shrink()
-                        .child(navigation::label(step.label, t, active, disabled).wrap())
+                        .child(
+                            navigation::label(step.label, t, active && t.dark(), disabled).wrap(),
+                        )
                         .child(
                             r::text(status.text())
                                 .color(colour(if status == StepStatus::Error {
