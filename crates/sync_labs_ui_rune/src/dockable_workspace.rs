@@ -125,7 +125,7 @@ pub struct DockableWorkspace<'a> {
     fit_toolbar: bool,
     target_splits: bool,
     labels: WorkspaceLabels,
-    content: HashMap<(String, String), Node>,
+    content: HashMap<(String, String), (Node, bool)>,
     preview: Option<&'a WorkspaceLayout>,
     presets: &'a [WorkspacePreset],
     preset_name: String,
@@ -225,8 +225,34 @@ impl<'a> DockableWorkspace<'a> {
         self.target_splits = on;
         self
     }
+    /// Content uses the legacy outer scroll, suited to naturally sized children.
     pub fn content(mut self, panel: impl Into<String>, tab: impl Into<String>, node: Node) -> Self {
-        self.content.insert((panel.into(), tab.into()), node);
+        self.content
+            .insert((panel.into(), tab.into()), (node, false));
+        self
+    }
+
+    /// Opt in to a bounded content viewport for a panel/tab. The child receives the remaining
+    /// panel height after workspace chrome, and owns its own scrolling. Other tabs keep the
+    /// legacy outer scroll; calling either method again for the same IDs replaces the prior mode.
+    /// Use a flex child with `h_full()` and an inner `grow(1.).scroll_y()` for a fixed header
+    /// followed by a scrolling body.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{DockableWorkspace, WorkspaceLayout, Theme, Accent, col, text};
+    /// let layout = WorkspaceLayout::default();
+    /// let content = col().h_full().child(text("Header")).child(col().grow(1.).scroll_y());
+    /// let _ = DockableWorkspace::new("workspace", "Panels", &layout)
+    ///     .bounded_content("panel", "tab", content).build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn bounded_content(
+        mut self,
+        panel: impl Into<String>,
+        tab: impl Into<String>,
+        node: Node,
+    ) -> Self {
+        self.content
+            .insert((panel.into(), tab.into()), (node, true));
         self
     }
     pub fn preview(mut self, layout: Option<&'a WorkspaceLayout>) -> Self {
@@ -848,21 +874,30 @@ impl<'a> DockableWorkspace<'a> {
                 .active_tab
                 .as_ref()
                 .and_then(|id| p.tabs.iter().position(|t| &t.id == id));
+            let bounded = active
+                .and_then(|i| p.tabs.get(i))
+                .and_then(|tab| self.content.get(&(p.id.clone(), tab.id.clone())))
+                .is_some_and(|(_, bounded)| *bounded);
             let mut tabs = Tabs::new(
                 format!("{prefix}-tabs"),
                 format!("Abas {}", p.label),
                 &items,
             )
-            .selected(active);
+            .selected(active)
+            .bounded_panel(bounded);
             for (i, tab) in p.tabs.iter().enumerate() {
-                let content = self
+                let (content, bounded_content) = self
                     .content
                     .remove(&(p.id.clone(), tab.id.clone()))
-                    .unwrap_or_else(|| crate::text("Sem conteudo"));
-                tabs = tabs.panel(
-                    i,
-                    Surface::legacy_tile(format!("{prefix}-content-{i}"), content).build(t),
-                );
+                    .unwrap_or_else(|| (crate::text("Sem conteudo"), false));
+                let surface =
+                    Surface::legacy_tile(format!("{prefix}-content-{i}"), content).build(t);
+                let surface = if bounded_content {
+                    surface.w_full().grow(1.).shrink().min_h(0.)
+                } else {
+                    surface
+                };
+                tabs = tabs.panel(i, surface);
             }
             if let Some(f) = &self.tab {
                 tabs = f(
@@ -880,17 +915,15 @@ impl<'a> DockableWorkspace<'a> {
                 );
             }
 
-            inner = inner.child(
-                r::col()
-                    .w_full()
-                    .grow(1.)
-                    .shrink()
-                    .min_h(0.)
-                    .scroll(r::ScrollSpec {
-                        stick_bottom: false,
-                    })
-                    .child(tabs.build(t).el),
-            );
+            let viewport = r::col().w_full().grow(1.).shrink().min_h(0.);
+            let viewport = if bounded {
+                viewport
+            } else {
+                viewport.scroll(r::ScrollSpec {
+                    stick_bottom: false,
+                })
+            };
+            inner = inner.child(viewport.child(tabs.build(t).el));
             let mut panel = r::col()
                 .key(prefix.clone())
                 .role("group")

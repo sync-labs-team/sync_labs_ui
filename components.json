@@ -1824,6 +1824,7 @@
       "scene_declared": true,
       "scenes": [
         "v2-76-dockable-workspace",
+        "v2-76-dockable-workspace-bounded-scroll",
         "v2-76-dockable-workspace-labels"
       ],
       "symbols": [

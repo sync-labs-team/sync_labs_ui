@@ -4109,6 +4109,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::MarketV2;
                 s.market = vitrine_v2::market::State::new(82);
             }),
+            ("v2-76-dockable-workspace-bounded-scroll", |s| {
+                s.scene = Scene::MarketV2;
+                s.market = vitrine_v2::market::State::new(83);
+            }),
             ("v2-77-interactive-series-chart", |s| {
                 s.scene = Scene::MarketV2;
                 s.market = vitrine_v2::market::State::new(77);

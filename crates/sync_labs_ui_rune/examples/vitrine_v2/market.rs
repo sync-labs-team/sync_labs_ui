@@ -139,6 +139,17 @@ const ALTERNATE_OBSERVED: [&str; 5] = ["T11", "T12", "T13", "T14", "T15"];
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
         let mut layout = initial_layout(scene == 81);
+        if scene == 83 {
+            layout.panels = vec![PanelFrame::new(
+                "a",
+                "Records",
+                rect(0., 0., 420., 300.),
+                vec![
+                    TabMeta::new("a-main", "Records"),
+                    TabMeta::new("a-note", "Notes"),
+                ],
+            )];
+        }
         if scene == 82 {
             for (panel, label) in layout.panels.iter_mut().zip([
                 "Principal",
@@ -557,6 +568,28 @@ fn quotes(s: &State, t: &Theme) -> Node {
             .build(t),
         )
 }
+fn bounded_workspace(s: &State, t: &Theme) -> Node {
+    DockableWorkspace::new("ws", "Workspace", &s.layout)
+        .bounds(s.bounds)
+        .bounded_content(
+            "a",
+            "a-main",
+            col()
+                .h_full()
+                .w_full()
+                .child(caption(t, "Records - 24 synthetic rows").h(24.))
+                .child(
+                    col()
+                        .key("records-viewport")
+                        .grow(1.)
+                        .scroll_y()
+                        .children((0..24).map(|i| caption(t, format!("Record {i:02}")).h(24.))),
+                ),
+        )
+        .content("a", "a-note", caption(t, "Natural-height notes"))
+        .on_layout_change(|root: &mut super::State, new, _| root.market.layout = new)
+        .build(t)
+}
 fn workspace_view(s: &State, t: &Theme, integrated: bool) -> Node {
     let mut workspace = DockableWorkspace::new("ws", "Workspace", &s.layout)
         .bounds(s.bounds)
@@ -763,10 +796,12 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         79 => "Event tape",
         80 => "Quote strip",
         82 => "Workspace command labels",
+        83 => "Workspace bounded content",
         _ => "Synthetic station",
     };
     let content = match s.scene {
         76 | 82 => workspace_view(s, &t, false),
+        83 => bounded_workspace(s, &t),
         77 => chart_view(s, 0, &t),
         78 => depth_view(s, &t),
         79 => tape_view(s, &t),
@@ -792,7 +827,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         ))
         .child(content)
         .child(caption(&t, s.message.clone()));
-    if matches!(s.scene, 76 | 81 | 82) {
+    if matches!(s.scene, 76 | 81 | 82 | 83) {
         body = body.on_layout(|root: &mut super::State, rect| {
             let s = &mut root.market;
             if rect.w > 0. {

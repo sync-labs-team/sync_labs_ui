@@ -17,6 +17,7 @@ pub struct Tabs {
     items: Vec<NavItem>,
     selected: Option<usize>,
     panels: Vec<(usize, Node)>,
+    bounded_panel: bool,
     pick: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
 }
 impl Tabs {
@@ -27,6 +28,7 @@ impl Tabs {
             items: items.to_vec(),
             selected: None,
             panels: Vec::new(),
+            bounded_panel: false,
             pick: None,
         }
     }
@@ -42,6 +44,11 @@ impl Tabs {
         self.pick = Some(navigation::pick(f));
         self
     }
+    pub(crate) fn bounded_panel(mut self, on: bool) -> Self {
+        self.bounded_panel = on;
+        self
+    }
+
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let key = self.key;
@@ -93,18 +100,24 @@ impl Tabs {
             ));
         }
         let mut root = r::col().key(key).w_full().gap(tok::SPACE.s).child(tabs);
+        if self.bounded_panel {
+            root = root.grow(1.).shrink().min_h(0.);
+        }
         if let Some((idx, tab_key, panel_key)) = active
             && let Some((_, panel)) = self.panels.into_iter().find(|(i, _)| *i == idx)
         {
-            root = root.child(
-                r::col()
-                    .key(panel_key)
-                    .role("tabpanel")
-                    .labelled_by(tab_key)
-                    .focusable(true)
-                    .w_full()
-                    .child(panel.el),
-            );
+            let container = r::col()
+                .key(panel_key)
+                .role("tabpanel")
+                .labelled_by(tab_key)
+                .focusable(true)
+                .w_full();
+            let container = if self.bounded_panel {
+                container.grow(1.).shrink().min_h(0.)
+            } else {
+                container
+            };
+            root = root.child(container.child(panel.el));
         }
         Node::from_el(root)
     }
