@@ -391,6 +391,8 @@ O [registro de qualificação por componente e estado](docs/qualification/window
 nativas Windows, o checker e a regressão de capturas na revisão testada, com
 [evidência legível por máquina](docs/qualification/windows-ad83f8f.json).
 Os resultados são delimitados por plataforma, cena e política; não constituem aprovação global do catálogo.
+A [prova Web no Android](docs/qualification/android-ad83f8f.md) demonstra as quatro políticas em uma
+cena representativa no Edge, sem qualificar APK nativo.
 
 O checker mede cenas headless capturadas; ele não comprova os backends nativos CPU/GPU, todas as
 interações, desempenho, acessibilidade da plataforma ou aprovação estética. Rune precisa de adaptador

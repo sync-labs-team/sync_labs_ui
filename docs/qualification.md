@@ -4,6 +4,7 @@
 
 - [Windows — revisão ad83f8f: resultados e limites](qualification/windows-ad83f8f.md).
 - [Registro legível por máquina: 81 IDs, 105 estados, 420 coordenadas nativas](qualification/windows-ad83f8f.json).
+- [Web no Android — revisão ad83f8f: quatro políticas em dispositivo físico, com limites](qualification/android-ad83f8f.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
