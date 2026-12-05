@@ -325,3 +325,107 @@ fn missing_colour_is_indeterminate_but_transparent_ink_is_skipped() {
         .is_empty()
     );
 }
+fn button_label_out(elements: Vec<Value>, a11y: Vec<Value>) -> sync_labs_ui_check::RuleOutput {
+    let tree = json!({"scale":1,"viewport":[40,20],"elements":elements,
+        "accessibility":{"role":"window","children":a11y}});
+    let mut cap = capture("disabled-label", parse_tree(&tree.to_string()).unwrap());
+    cap.image = Some(flat(40, 20, [20, 23, 28]));
+    (rule("text-contrast").unwrap().check)(
+        &sync_labs_ui_check::Group {
+            normal: &cap,
+            reduced_transparency: None,
+            tab: None,
+        },
+        &Limits::default(),
+    )
+}
+
+fn anonymous_label(path: &str) -> Value {
+    let mut label = text("#1a1e24ff", 1., 1., [4., 4., 10., 8.]);
+    label["path"] = json!(path);
+    label["focusable"] = json!(false);
+    label.as_object_mut().unwrap().remove("key");
+    label
+}
+
+#[test]
+fn disabled_button_anonymous_label_is_exempt_but_enabled_twin_fails() {
+    let owner = json!({"path":"r/button","key":"button","role":"button","focusable":false});
+    let label = anonymous_label("r/button/#0");
+    let disabled = json!({"role":"button","key":"button","name":"Apply","states":["disabled"]});
+    let enabled = json!({"role":"button","key":"button","name":"Apply","actions":["click"]});
+    let out = button_label_out(vec![owner.clone(), label.clone()], vec![disabled]);
+    assert_eq!(out.measured, 0);
+    assert!(out.findings.is_empty());
+    let out = button_label_out(vec![owner, label], vec![enabled]);
+    assert_eq!(out.measured, 1);
+    assert_eq!(out.findings.len(), 1);
+    assert_eq!(out.findings[0].verdict, Verdict::Fail);
+}
+
+#[test]
+fn disabled_button_label_ownership_must_not_be_guessed() {
+    let owner = json!({"path":"r/button","key":"button","role":"button","focusable":false});
+    let disabled = json!({"role":"button","key":"button","states":["disabled"]});
+    let enabled = json!({"role":"button","key":"button","actions":["click"]});
+    let mut keyed = anonymous_label("r/button/#0");
+    keyed["key"] = json!("own-label");
+    for (elements, ax) in [
+        // Prefix is not ancestry; a sibling remains eligible.
+        (
+            vec![owner.clone(), anonymous_label("r/button2/#0")],
+            vec![disabled.clone()],
+        ),
+        // Missing AX state, or contradictory actionable state, is not proof of disability.
+        (vec![owner.clone(), anonymous_label("r/button/#0")], vec![]),
+        (
+            vec![owner.clone(), anonymous_label("r/button/#0")],
+            vec![json!({"role":"button","key":"button","states":["disabled"],"actions":["click"]})],
+        ),
+        // Ambiguous duplicate semantic or visual identity cannot suppress text.
+        (
+            vec![owner.clone(), anonymous_label("r/button/#0")],
+            vec![disabled.clone(), enabled.clone()],
+        ),
+        (
+            vec![
+                owner.clone(),
+                json!({"path":"r/other","key":"button","role":"button"}),
+                anonymous_label("r/button/#0"),
+            ],
+            vec![disabled.clone()],
+        ),
+        // Explicit leaf semantics and nested active controls are not the anonymous disabled label.
+        (
+            vec![owner.clone(), keyed],
+            vec![
+                disabled.clone(),
+                json!({"role":"text","key":"own-label","name":"Visible label"}),
+            ],
+        ),
+        (
+            vec![
+                owner.clone(),
+                json!({"path":"r/button/active","key":"active","role":"button"}),
+                anonymous_label("r/button/active/#0"),
+            ],
+            vec![
+                disabled.clone(),
+                json!({"role":"button","key":"active","actions":["click"]}),
+            ],
+        ),
+        // A nonbutton semantic owner with a coincidental disabled key is insufficient.
+        (
+            vec![
+                json!({"path":"r/button","key":"button","role":"group"}),
+                anonymous_label("r/button/#0"),
+            ],
+            vec![disabled],
+        ),
+    ] {
+        let out = button_label_out(elements, ax);
+        assert_eq!(out.measured, 1);
+        assert_eq!(out.findings.len(), 1);
+        assert_eq!(out.findings[0].verdict, Verdict::Fail);
+    }
+}

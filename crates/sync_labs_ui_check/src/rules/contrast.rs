@@ -20,15 +20,62 @@ fn round2(v: f32) -> f64 {
 /// `opacity` and `layerOpacity` of an element are already effective (S1): never recomposed.
 pub(super) fn text_contrast(group: &Group<'_>, _limits: &Limits) -> RuleOutput {
     ink_contrast(group, "text-contrast", "4.5:1", 4.5, |e, t| {
-        e.text.as_deref().is_some_and(|s| !s.trim().is_empty())
-            && !e.key.as_ref().is_some_and(|k| {
-                t.a11y
-                    .iter()
-                    .any(|n| n.key.as_ref() == Some(k) && n.states.iter().any(|s| s == "disabled"))
-            })
+        e.text.as_deref().is_some_and(|s| !s.trim().is_empty()) && !disabled_text(e, t)
     })
 }
 
+// The named disabled control owns its non-focusable anonymous *direct* text
+// child. Do not infer ownership from names, path prefixes or uncertain AX keys.
+fn disabled_text(e: &Element, t: &Tree) -> bool {
+    if let Some(key) = &e.key {
+        // Preserve the existing explicit-key rule.
+        return t
+            .a11y
+            .iter()
+            .any(|n| n.key.as_ref() == Some(key) && n.states.iter().any(|s| s == "disabled"));
+    }
+    if e.role.as_deref() != Some("text") || e.focusable != Some(false) {
+        return false;
+    }
+    let Some((parent_path, leaf)) = e.path.rsplit_once('/') else {
+        return false;
+    };
+    if !leaf
+        .strip_prefix('#')
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return false;
+    }
+    let mut parents = t.elements.iter().filter(|p| p.path == parent_path);
+    let Some(parent) = parents.next() else {
+        return false;
+    };
+    if parents.next().is_some()
+        || parent.role.as_deref() != Some("button")
+        || parent.focusable != Some(false)
+    {
+        return false;
+    }
+    let Some(key) = parent.key.as_ref() else {
+        return false;
+    };
+    if t.elements
+        .iter()
+        .filter(|p| p.key.as_ref() == Some(key))
+        .count()
+        != 1
+    {
+        return false;
+    }
+    let mut matches = t.a11y.iter().filter(|n| n.key.as_ref() == Some(key));
+    let Some(owner) = matches.next() else {
+        return false;
+    };
+    matches.next().is_none()
+        && owner.role.as_deref() == Some("button")
+        && owner.states.iter().any(|s| s == "disabled")
+        && owner.actions.is_empty()
+}
 /// D-22: decorative icons are out of scope; named icons and glyphs presented by a clickable
 /// control must have 3:1 contrast (WCAG 1.4.11).
 pub(super) fn icon_contrast(group: &Group<'_>, _limits: &Limits) -> RuleOutput {
