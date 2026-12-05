@@ -896,7 +896,7 @@ fn controlled_path(path: &Path) -> Result<PathBuf, String> {
     Ok(parent.join(path.file_name().ok_or("caminho inválido")?))
 }
 
-pub(crate) fn command(args: &[&str], root: &Path) -> u8 {
+pub(crate) fn command(args: &[&str], root: Option<&Path>) -> u8 {
     let pin = match pin_env() {
         Ok(pin) => pin,
         Err(error) => {
@@ -917,7 +917,7 @@ pub(crate) fn command(args: &[&str], root: &Path) -> u8 {
     }
 }
 
-fn start(args: &[&str], root: &Path, pin: &Pin) -> Result<&'static str, (u8, String)> {
+fn start(args: &[&str], root: Option<&Path>, pin: &Pin) -> Result<&'static str, (u8, String)> {
     let bad_args = |error| (2u8, error);
     let operation_failed = |error| (1u8, error);
     let git_dir =
@@ -962,7 +962,17 @@ fn start(args: &[&str], root: &Path, pin: &Pin) -> Result<&'static str, (u8, Str
         env::temp_dir().join(format!("vitrine-{suffix}"))
     };
     let destination = controlled_path(&destination).map_err(bad_args)?;
-    let record_path = controlled_path(&record_path(&args, root)).map_err(bad_args)?;
+    // A standalone check or explicit registry path has no implicit workspace
+    // dependency. A default registry must never resolve to a cached source root.
+    let record = if let Some(path) = args.get("--registro") {
+        PathBuf::from(path)
+    } else {
+        let root = root.ok_or_else(|| {
+            bad_args("workspace do sync_labs_ui indisponível; use --registro explícito".into())
+        })?;
+        record_path(&args, root)
+    };
+    let record_path = controlled_path(&record).map_err(bad_args)?;
     let pending = record_path.with_extension("jsonl.pendente");
     let signal = args
         .get("--sinal-parada")

@@ -6,7 +6,8 @@ mod verificar_exposicao;
 mod vitrine;
 
 use std::env;
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const USAGE: &str = "\
@@ -130,17 +131,86 @@ fn ci_steps(part: Parte) -> Vec<Step> {
     }
 }
 
-fn workspace_root() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(2)
-        .expect("xtask lives in <workspace>/crates/xtask")
+/// Cargo may reuse the xtask executable across checkouts with a shared target.
+/// Never route a command by the compile-time manifest directory.
+fn workspace_root() -> Result<PathBuf, String> {
+    let cwd = env::current_dir().map_err(|error| format!("workspace cwd: {error}"))?;
+    workspace_root_from(&cwd)
 }
 
-fn run(steps: Vec<Step>) -> Result<(), String> {
+fn workspace_root_from(cwd: &Path) -> Result<PathBuf, String> {
+    let cwd = cwd
+        .canonicalize()
+        .map_err(|error| format!("workspace cwd: {error}"))?;
+    for root in cwd.ancestors() {
+        let manifest = root.join("Cargo.toml");
+        let contents = match fs::read_to_string(manifest) {
+            Ok(contents) => contents,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(format!("workspace manifest: {error}")),
+        };
+        if !contents
+            .lines()
+            .any(|line| line.split('#').next().unwrap_or("").trim() == "[workspace]")
+        {
+            continue;
+        }
+        let package = |path: &str, expected: &str| {
+            fs::read_to_string(root.join(path))
+                .ok()
+                .is_some_and(|content| package_name(&content) == Some(expected))
+        };
+        if package("crates/xtask/Cargo.toml", "xtask")
+            && package("crates/sync_labs_ui/Cargo.toml", "sync_labs_ui")
+            && root.join("Cargo.lock").is_file()
+            && root.join("crates/xtask/catalog.tsv").is_file()
+            && root
+                .join("crates/sync_labs_ui_tokens/tokens.json")
+                .is_file()
+        {
+            return Ok(root.to_path_buf());
+        }
+        // A nested foreign workspace is a boundary, not permission to operate
+        // on the enclosing library workspace.
+        return Err("nearest workspace is not sync_labs_ui".into());
+    }
+    Err("run from the sync_labs_ui workspace or one of its subdirectories".into())
+}
+
+fn package_name(manifest: &str) -> Option<&str> {
+    manifest
+        .lines()
+        .map(str::trim)
+        .skip_while(|line| *line != "[package]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter_map(|line| line.split_once('='))
+        .find(|(key, _)| key.trim() == "name")
+        .map(|(_, value)| {
+            value
+                .split('#')
+                .next()
+                .unwrap()
+                .trim()
+                .trim_matches(['"', '\''])
+        })
+}
+
+fn with_workspace_root(action: impl FnOnce(&Path) -> ExitCode) -> ExitCode {
+    match workspace_root() {
+        Ok(root) => action(&root),
+        Err(message) => {
+            eprintln!("xtask: {message}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run(steps: Vec<Step>, root: &Path) -> Result<(), String> {
+    println!("workspace: {}", root.display());
     for (name, mut command) in steps {
         println!("\n==> {name}");
-        match command.current_dir(workspace_root()).status() {
+        match command.current_dir(root).status() {
             Ok(status) if status.success() => {}
             Ok(status) => return Err(format!("failed ({status}): {name}")),
             Err(error) => return Err(format!("could not start {name}: {error}")),
@@ -154,7 +224,7 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["catalog"] | ["catalog", "--check"] => {
-            return match catalog::command(workspace_root(), args.len() == 2) {
+            return with_workspace_root(|root| match catalog::command(root, args.len() == 2) {
                 Ok(()) => {
                     println!("catalog: components.json and llms.txt are current");
                     ExitCode::SUCCESS
@@ -163,10 +233,10 @@ fn main() -> ExitCode {
                     eprintln!("catalog: {message}");
                     ExitCode::FAILURE
                 }
-            };
+            });
         }
         ["tokens"] => {
-            return match tokens::command(workspace_root()) {
+            return with_workspace_root(|root| match tokens::command(root) {
                 Ok(()) => {
                     println!("tokens: generated Rust, CSS and TypeScript");
                     ExitCode::SUCCESS
@@ -175,11 +245,14 @@ fn main() -> ExitCode {
                     eprintln!("tokens: {message}");
                     ExitCode::FAILURE
                 }
-            };
+            });
         }
-        ["vitrine", rest @ ..] => return ExitCode::from(vitrine::command(rest, workspace_root())),
+        ["vitrine", rest @ ..] => {
+            let root = workspace_root().ok();
+            return ExitCode::from(vitrine::command(rest, root.as_deref()));
+        }
         ["aprovado", rest @ ..] => {
-            return ExitCode::from(vitrine::approved(rest, workspace_root()));
+            return with_workspace_root(|root| ExitCode::from(vitrine::approved(rest, root)));
         }
         ["verificar-exposicao", rest @ ..] => {
             return ExitCode::from(verificar_exposicao::command(rest));
@@ -193,7 +266,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    match run(steps) {
+    with_workspace_root(|root| match run(steps, root) {
         Ok(()) => {
             println!("\nci: passed");
             ExitCode::SUCCESS
@@ -202,13 +275,32 @@ fn main() -> ExitCode {
             eprintln!("\nci: {message}");
             ExitCode::FAILURE
         }
-    }
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
+
+    #[test]
+    fn ci_child_uses_the_selected_runtime_directory() {
+        let directory = env::temp_dir().canonicalize().unwrap();
+        let mut command = Command::new(env::current_exe().unwrap());
+        command
+            .args(["--exact", "tests::ci_child_directory_probe"])
+            .env("SYNC_UI_XTASK_TEST_CWD", &directory);
+        run(vec![("cwd probe".into(), command)], &directory).unwrap();
+    }
+
+    #[test]
+    fn ci_child_directory_probe() {
+        if let Some(expected) = env::var_os("SYNC_UI_XTASK_TEST_CWD") {
+            assert_eq!(
+                env::current_dir().unwrap().canonicalize().unwrap(),
+                PathBuf::from(expected)
+            );
+        }
+    }
 
     #[test]
     fn parse_reads_parts_and_refuses_the_rest() {
@@ -276,7 +368,7 @@ mod tests {
 
     #[test]
     fn rune_crates_stay_out_of_puro() {
-        let root = workspace_root();
+        let root = workspace_root().unwrap();
         let lock = fs::read_to_string(root.join("Cargo.lock")).unwrap();
         for dir in fs::read_dir(root.join("crates")).unwrap() {
             let manifest = dir.unwrap().path().join("Cargo.toml");
@@ -328,7 +420,7 @@ mod tests {
 
     #[test]
     fn check_engine_stays_pure() {
-        let root = workspace_root();
+        let root = workspace_root().unwrap();
         let lock = fs::read_to_string(root.join("Cargo.lock")).unwrap();
         for dependency in locked_dependencies(&lock, "sync_labs_ui_check") {
             assert!(
@@ -350,7 +442,7 @@ mod tests {
 
     #[test]
     fn pure_crates_stay_portable() {
-        let root = workspace_root();
+        let root = workspace_root().unwrap();
         let lock = fs::read_to_string(root.join("Cargo.lock")).unwrap();
         for name in ["sync_labs_ui_tokens", "sync_labs_ui_core"] {
             let path = root.join("crates").join(name);
@@ -436,7 +528,9 @@ mod tests {
 
     #[test]
     fn fonts_are_inter_4_001_with_bold() {
-        let root = workspace_root().join("crates/sync_labs_ui_rune/assets/fonts");
+        let root = workspace_root()
+            .unwrap()
+            .join("crates/sync_labs_ui_rune/assets/fonts");
         for face in ["Regular", "Medium", "SemiBold", "Bold"] {
             let data = fs::read(root.join(format!("Inter-{face}.ttf"))).unwrap();
             let names = font_names(&data).expect("valid name table");
@@ -457,7 +551,7 @@ mod tests {
 
     #[test]
     fn one_rune_rev() {
-        let manifest = fs::read_to_string(workspace_root().join("Cargo.toml")).unwrap();
+        let manifest = fs::read_to_string(workspace_root().unwrap().join("Cargo.toml")).unwrap();
         let lines = manifest
             .lines()
             .filter(|line| line.contains("anomalyco/rune"))
@@ -505,8 +599,12 @@ mod tests {
 
     #[test]
     fn facade_only_reexports() {
-        let source =
-            fs::read_to_string(workspace_root().join("crates/sync_labs_ui/src/lib.rs")).unwrap();
+        let source = fs::read_to_string(
+            workspace_root()
+                .unwrap()
+                .join("crates/sync_labs_ui/src/lib.rs"),
+        )
+        .unwrap();
         assert!(source.lines().map(str::trim).all(|line| line.is_empty()
             || line.starts_with("//")
             || line.starts_with("#!")
@@ -521,25 +619,6 @@ mod tests {
                 "missing {export}"
             );
         }
-    }
-
-    fn package_name(manifest: &str) -> Option<&str> {
-        manifest
-            .lines()
-            .map(str::trim)
-            .skip_while(|line| *line != "[package]")
-            .skip(1)
-            .take_while(|line| !line.starts_with('['))
-            .filter_map(|line| line.split_once('='))
-            .find(|(key, _)| key.trim() == "name")
-            .map(|(_, value)| {
-                value
-                    .split('#')
-                    .next()
-                    .unwrap()
-                    .trim()
-                    .trim_matches(['"', '\''])
-            })
     }
 
     // Cargo writes real package names here, including aliased and inherited dependencies.

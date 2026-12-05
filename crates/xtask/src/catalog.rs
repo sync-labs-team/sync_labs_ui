@@ -3,7 +3,7 @@
 use serde::Serialize;
 use std::{collections::BTreeSet, fmt::Write as _, fs, path::Path};
 
-const SOURCE: &str = include_str!("../catalog.tsv");
+const CATALOG: &str = "crates/xtask/catalog.tsv";
 const VITRINE: &str = "crates/sync_labs_ui_rune/examples/vitrine.rs";
 
 #[derive(Serialize, Debug)]
@@ -182,7 +182,8 @@ fn entries<'a>(
 
 fn generated(root: &Path) -> Result<[(String, String); 2], String> {
     let source = fs::read_to_string(root.join(VITRINE)).map_err(|e| e.to_string())?;
-    let components = entries(SOURCE, &scenes(&source)?, root)?;
+    let catalog = fs::read_to_string(root.join(CATALOG)).map_err(|e| e.to_string())?;
+    let components = entries(&catalog, &scenes(&source)?, root)?;
     let json =
         serde_json::to_string_pretty(&serde_json::json!({"version":2,"components":components}))
             .map_err(|e| e.to_string())?;

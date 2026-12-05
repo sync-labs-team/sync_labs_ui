@@ -25,6 +25,9 @@ directly, and `CLAUDE.md` imports it.
 ## Commands
 
 - `cargo xtask ci [--parte puro|rune|check]` runs CI locally. With no part, it runs `puro` then `rune`.
+  Run from the sync_labs_ui workspace (or a subdirectory): xtask selects and validates the current workspace at runtime,
+  not the checkout that originally compiled a cached binary. It refuses unrelated workspaces for commands that use
+  the library's files. The exposure scanner and explicit standalone review paths keep their caller-supplied scope.
 - `cargo xtask ci --parte puro` checks formatting, lints and tests the workspace crates without Rune,
   and checks tokens and core on `wasm32-unknown-unknown`. It compiles `rmcp` and `tokio` and tests the
   checker CLI with real `cargo build` calls for a synthetic app; this part is not a light command.

@@ -931,7 +931,9 @@ mod tests {
 
     fn input() -> String {
         std::fs::read_to_string(
-            crate::workspace_root().join("crates/sync_labs_ui_tokens/tokens.json"),
+            crate::workspace_root()
+                .unwrap()
+                .join("crates/sync_labs_ui_tokens/tokens.json"),
         )
         .unwrap()
     }
@@ -939,7 +941,9 @@ mod tests {
     #[test]
     fn generated_tokens_are_current() {
         let source = input();
-        let root = crate::workspace_root().join("crates/sync_labs_ui_tokens");
+        let root = crate::workspace_root()
+            .unwrap()
+            .join("crates/sync_labs_ui_tokens");
         for (target, file) in [
             (Target::Rust, "src/generated.rs"),
             (Target::Css, "web/tokens.css"),
