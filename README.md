@@ -421,6 +421,7 @@ separada. Mobile e as políticas próprias de renderização continuam no roadma
 | [CPUI](docs/cpui.md) | Referência técnica externa e evidência comparativa. |
 | [Renderização](docs/rendering.md) | Políticas do adaptador atual, superfície CPU e fallback. |
 | [Qualificação](docs/qualification.md) | Provas por componente, estado, backend e plataforma. |
+| [Roadmap de componentes](docs/roadmap-components.md) | Comparação funcional e critérios de evolução. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir. |
 | [SECURITY.md](SECURITY.md) | Como reportar vulnerabilidades de forma privada. |
 

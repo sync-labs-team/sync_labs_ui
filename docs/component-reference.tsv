@@ -1,0 +1,151 @@
+reference	component	status	current_ids	api	next_acceptance	gap_id
+MUI Core	Autocomplete	P	10,17	Select/SuggestionSearch	Multi-value, group headers, keyboard + host async evidence; no new duplicate	D03
+MUI Core	Button	E	01	Button	Preserve action/disabled/accessibility	existing-baseline
+MUI Core	Button group	P	01	Node row + Button	Reusable grouping; compact borders and independent disabled	C03
+MUI Core	Checkbox	E	05	CheckBox	Checked/disabled/action	existing-baseline
+MUI Core	FAB	C	01	Button::accent_round	App chooses position	C03
+MUI Core	Number field	E	13	NumberField	Host value and min/max	existing-baseline
+MUI Core	Radio group	E	19	RadioGroup	Exclusive selection	existing-baseline
+MUI Core	Rating	E	22	Rating	Host selected rating	existing-baseline
+MUI Core	Select	E	10	Select	Host select	existing-baseline
+MUI Core	Slider	E	20	Slider	Host range	existing-baseline
+MUI Core	Switch	E	03	Switch	Host bool	existing-baseline
+MUI Core	Text field	E	06,11	TextField/Field	Label,error,edit/submit	existing-baseline
+MUI Core	Transfer list	F	-	None	Two lists, transfer host, keyboard/AX and disabled	C05
+MUI Core	Toggle button	P	44,02	Chip selected / Segmented exclusive	Independent multi-selected button groups, callback each, no default changes	C01
+MUI Core	Avatar	E	35,47	Avatar/AvatarGroup	Host presentation	existing-baseline
+MUI Core	Badge	E	43	Badge/StatusPill	Host label/status	existing-baseline
+MUI Core	Chip	E	44	Chip	Toggle/remove	existing-baseline
+MUI Core	Divider	E	52	Divider	Separators	existing-baseline
+MUI Core	Icons / Material Icons	E	theme	Icon	Neutral token icons	existing-baseline
+MUI Core	List	C	41	GroupedCardList/Node::row	General virtualized list when demand	D01
+MUI Core	Table	E	39	DataTable	Selection/sort/columns; advanced below	existing-baseline
+MUI Core	Tooltip	E	62	Tooltip	Keyboard and pointer	existing-baseline
+MUI Core	Typography	C	theme	text+tokens::TYPE	No duplicate	P03
+MUI Core	Alert	E	60,58	InlineAlert/Banner	Host feedback	existing-baseline
+MUI Core	Backdrop	C	65,64	Overlay internal	No standalone unless real composition gap	P02
+MUI Core	Dialog	E	65,69	Dialog/ConfirmDestructive	Modal focus/escape	existing-baseline
+MUI Core	Progress	E	59,56	ProgressBar/Ring	Host value	existing-baseline
+MUI Core	Skeleton	E	50	Skeleton	Reduced motion	existing-baseline
+MUI Core	Snackbar	E	57	Toast	Host queue	existing-baseline
+MUI Core	Accordion	E	48	Accordion	Expanded host	existing-baseline
+MUI Core	App bar	E	24	TopBar	Host actions	existing-baseline
+MUI Core	Card	E/C	36	Surface + Node	Composition	P03
+MUI Core	Paper	C	36	Surface	Composition	P03
+MUI Core	Bottom navigation	E	29	BottomNav	State host	existing-baseline
+MUI Core	Breadcrumbs	E	32	Breadcrumbs	Navigation host	existing-baseline
+MUI Core	Drawer	E	64,67,23	Sheet/BottomSheet/Sidebar	Responsive composition	existing-baseline
+MUI Core	Link	E	33	Link	Explicit app handler	existing-baseline
+MUI Core	Menu	P	08,25,63	ChipMenu/ContextMenu/Popover	Nested hierarchy/sections only if needed	N01
+MUI Core	Menubar	F	-	None	Arrow/Escape/submenus/return focus and host actions	N01
+MUI Core	Pagination	E	31	Pagination	Host page	existing-baseline
+MUI Core	Speed dial	P	01,63	Button+Popover composition	Standalone only if focus/expand gap	N02
+MUI Core	Stepper	E	30	Stepper	Host state	existing-baseline
+MUI Core	Tabs	E	28	Tabs	Selection/focus	existing-baseline
+MUI Core	Box	C	-	Node	No wrapper clone	P03
+MUI Core	Container	C	-	Node row/col/grow	Bounded layout	P03
+MUI Core	Grid	E/C	37	FitGrid/Node equal columns	Responsive grid	P03
+MUI Core	Stack	C	-	Node row/col/gap	No wrapper clone	P03
+MUI Core	Image list	F	-	Node image composition	Image grid, keyboard, labels, bounds	L03
+MUI Core	Click-away listener	N/C	63,65	Internal overlay handling	Platform utility not component	P02
+MUI Core	CSS baseline	N	theme	Theme/tokens	Web CSS implementation only	P02
+MUI Core	Color scheme / InitColorSchemeScript	C/N	theme	Theme/ColorTheme; script Web-specific	Theme tokens; no DOM initialization script clone	P02
+MUI Core	Modal	E	65	Dialog isolation	Internal abstraction not duplicate	existing-baseline
+MUI Core	No SSR	N	-	Platform-specific	No desktop parity	P02
+MUI Core	Popover	P/C	63	ChipMenu/internal overlay	Generic anchored arbitrary-content popover and Escape/focus return if composition fails	N01
+MUI Core	Popper	N/C	63,62	Overlay positioning	DOM primitive not mirror	P02
+MUI Core	Portal	N/C	65	Runtime overlay	DOM specific	P02
+MUI Core	Textarea autosize	E/P	06	TextField multiline/rows	Existing min/max grows/scrolls; verify exact resize behavior if required	P03
+MUI Core	Transitions	C	theme	Token spring/runtime	No duplicate	P03
+MUI Core	Use media query	N/C	37	FitGrid + app layout	DOM query not universal	P02
+MUI Lab	Masonry	F	-	None	Variable height packing, responsive/keyboard; only demand	L05
+MUI Lab	Timeline	E	45	Timeline	Host history	existing-baseline
+MUI X	Data Grid	P	39	DataTable	Virtualize rows; column windowing separate demand, filter/edit host, preserve column layout/sort/select; grouping/server/pivot/AI/export not implied	D02,D05,D06
+MUI X	Date Picker	E	14	DatePicker	Host date	existing-baseline
+MUI X	Time Picker	E	15	TimePicker	Host time	existing-baseline
+MUI X	Date Time Picker	P	14,15	Separate controls	Combined date/time host value + validation/timezone boundary	T01
+MUI X	Date Range Picker	F	-	None	Two endpoints, range ordering/min/max, keyboard/AX	T02
+MUI X	Time/DateTime Range Picker	F	-	None	Host endpoints; no automatic timezone/locale until supported	T02
+MUI X	Tree View	P	27,34	TreeBranch/Tree	Virtualization/label edit/reorder/lazy host; preserve expansion/selection	D04
+MUI X	Bar chart	E	70	BarChart	Host series	existing-baseline
+MUI X	Line chart	E	71	LineChart.area(true)	Host series	existing-baseline
+MUI X	Pie chart	P	74	DonutChart	Circular family, verify solid pie mode	G01
+MUI X	Scatter chart	F	-	None	Points with axes/legend/keyboard data summary	G03
+MUI X	Sparkline	E	73	Sparkline	Host series	existing-baseline
+MUI X	Gauge	P	56	Ring	Progress only; axis/range semantics new if demand	G02
+MUI X	Radar	F	-	None	Radial categorical axes, accessible data summary	G04
+MUI X	Heatmap	E	75	Heatmap	Signed/unsigned, missing/zero distinct	existing-baseline
+MUI X	Funnel	E	72	FunnelChart	Host values	existing-baseline
+MUI X	Sankey	F	46	GraphView not equivalent	Flow layout/value labels; demand only	G05
+MUI X	Candlestick	E	77	InteractiveSeriesChart/ChartData/OhlcBar	Host values	existing-baseline
+MUI X	Radial bar/line	F	-	None	Polar lines/bars; demand only	G06
+MUI X	Map preview	X	-	None	Geospatial specialized, not automatic scope	G07
+MUI X	Scheduler preview	P	51	AgendaCalendar monthly	Day/week/timeline, host events/drag/recurrence, no backend	T03
+MUI X	Chat preview	P	06,35,38,16,66	Composition	Message models, scroll/composer, attachments host	M02,M03,M04
+shadcn	Accordion	E	48	Accordion	Host expansion	existing-baseline
+shadcn	Alert	E	60,58	InlineAlert/Banner	Host feedback	existing-baseline
+shadcn	Alert Dialog	E	69,65	ConfirmDestructive/Dialog	Modal actions	existing-baseline
+shadcn	Aspect Ratio	F/C	-	Node composition	Generic bounded ratio preserve size	L02
+shadcn	Attachment	P	16,66	Upload/DropZone	Host preview/remove/progress; no automatic external upload	M01
+shadcn	Avatar	E	35	Avatar	Host content	existing-baseline
+shadcn	Badge	E	43	Badge	Host content	existing-baseline
+shadcn	Breadcrumb	E	32	Breadcrumbs	Host routes	existing-baseline
+shadcn	Bubble	F	-	None	Message layout with neutral role/name; no backend	M02
+shadcn	Button	E	01	Button	Host actions	existing-baseline
+shadcn	Button Group	P	01	Node row+Button	Grouped geometry without duplicate action API	C03
+shadcn	Calendar	E/P	51,14	AgendaCalendar/DatePicker	Monthly; range pending	T02,T03
+shadcn	Card	C	36	Surface	Compose	P03
+shadcn	Carousel	F	-	None	Bounded items, previous/next, keyboard/focus, no autoplay requirement	L04
+shadcn	Chart	E/P	70–75,77	Chart families	Specialty types separately	G01,G02,G03,G04,G05,G06
+shadcn	Checkbox	E	05	CheckBox	Host bool	existing-baseline
+shadcn	Code Block	P	38	Markdown readonly	Standalone read-only code, syntax/copy/line numbers per demand; no execution	M05
+shadcn	Collapsible	E	48	Accordion/Collapsible	Host expanded	existing-baseline
+shadcn	Combobox	E/P	10,17	Select/SuggestionSearch	Host selection; grouped/multi evidence D03	D03
+shadcn	Command	E	26	CommandPalette	Host actions	existing-baseline
+shadcn	Context Menu	E/P	25	ContextMenu	Hierarchical submenus delta	N01
+shadcn	Data Table	P	39	DataTable	Virtualized/filter/edit host	D02
+shadcn	Date Picker	E	14	DatePicker	Range delta separately	existing-baseline
+shadcn	Dialog	E	65	Dialog	Modal semantics	existing-baseline
+shadcn	Direction	F/P	theme	Theme tokens but RTL not proven	RTL layout/text/input and keyboard proof	L06
+shadcn	Drawer	E	64,67	Sheet/BottomSheet	Host open	existing-baseline
+shadcn	Dropdown Menu	P	08,63	ChipMenu/Popover	Hierarchy/focus as actual demand	N01
+shadcn	Empty	E	49	EmptyState	Host message	existing-baseline
+shadcn	Field	E	11	Field/Form	Labels/errors	existing-baseline
+shadcn	Hover Card	E	68	HoverCard	Pointer/focus	existing-baseline
+shadcn	Input	E	06	TextField	Edit state	existing-baseline
+shadcn	Input Group	P/C	06,11	TextField icon + Field + Node	Explicit prefix/suffix/action semantics if composition cannot meet need	C04
+shadcn	Input OTP	F	12	MaskedField not multi-slot	Single host code model, slots, paste/backspace/nav/focus, synthetic only	C02
+shadcn	Item	C	41	Node/GroupedCardList	Generic row composition	P03
+shadcn	Kbd	C	theme	text + tokens	Key hint semantic text	P03
+shadcn	Label	C	11,theme	Field/text	Accessible naming	P03
+shadcn	Marker	C/P	theme,38	Text/tokens	Neutral highlighted text composition; exact web feature demand only	P03
+shadcn	Menubar	F	-	None	Keyboard hierarchy and focus return	N01
+shadcn	Message	F/P	06,35,38	Composition	Message row/model, host-only actions	M02
+shadcn	Message Scroller	P	-	Node scroll_y	Anchored scroll/virtualized messages, host append and unread states	M03
+shadcn	Native Select	N	10	Select	DOM-only native select not portable	P02
+shadcn	Navigation Menu	P	23,25	Sidebar/ContextMenu	Nested accessible nav	N01
+shadcn	Pagination	E	31	Pagination	Host page	existing-baseline
+shadcn	Popover	P/C	63	ChipMenu/internal overlay	Generic anchored arbitrary-content popover and Escape/focus return if composition fails	N01
+shadcn	Progress	E	59	ProgressBar	Host value	existing-baseline
+shadcn	Questionnaire	F/P	11,30	Form/Stepper	Host choices/steps; no AI backend	M06
+shadcn	Radio Group	E	19	RadioGroup	Exclusive	existing-baseline
+shadcn	Resizable	P	76	DockableWorkspace	Standalone split-pane with limits/keyboard	L01
+shadcn	Scroll Area	C	-	Node::scroll_x/scroll_y	Existing composition	P03
+shadcn	Select	E	10	Select	Host value	existing-baseline
+shadcn	Separator	E	52	Divider	Existing	existing-baseline
+shadcn	Sheet	E	64	Sheet	Host open	existing-baseline
+shadcn	Sidebar	E	23	Sidebar	Existing	existing-baseline
+shadcn	Skeleton	E	50	Skeleton	Reduced motion	existing-baseline
+shadcn	Slider	E	20	Slider	Host value	existing-baseline
+shadcn	Spinner	E	61	Spinner	Host phase	existing-baseline
+shadcn	Switch	E	03	Switch	Host value	existing-baseline
+shadcn	Table	E	39	DataTable	Basic display	existing-baseline
+shadcn	Tabs	E	28	Tabs	Host selected	existing-baseline
+shadcn	Textarea	E	06	TextField multiline/rows	Existing	existing-baseline
+shadcn	Toast	E	57	Toast	Host queue	existing-baseline
+shadcn	Toggle	P	44	Chip toggle	Independent toggle group visual/semantics	C01
+shadcn	Toggle Group	F/P	02,44	Segmented exclusive/Chip	Independent multi-select host callbacks, states+keyboard	C01
+shadcn	Tooltip	E	62	Tooltip	Existing	existing-baseline
+shadcn	Trace	F/P	45,46	Timeline/GraphView	Neutral expandable events/status/links host, not tracing agent implementation	M07
+shadcn	Typography	C	theme	text+TYPE	No duplicate	P03
+shadcn AI Elements	Separate AI catalog (chat/prompt/context/tool/message/citation/checkpoint/plan/queue/terminal/test-results)	X	06,11,30,35,38,41,45,46,57	Composition bases	Neutral reusable primitives for Sync Desk only; no autonomous agent/network/backend	M08
