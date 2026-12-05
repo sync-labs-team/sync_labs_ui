@@ -130,6 +130,12 @@ A arquitetura acima é a direção aprovada. Hoje a fachada encapsula Rune. O co
 explicitamente acopladas à revisão atual de Rune. A interoperabilidade não significa que as quatro
 políticas próprias ou o motor independente já estejam implementados.
 
+O adaptador atual já expõe `RenderPolicy::{Cpu, Gpu, Hybrid, Auto}` e separa a preferência solicitada
+da observação do caminho efetivo. `Hybrid` requer uma superfície CPU explícita da aplicação composta
+pelo caminho wgpu; não é a seleção automática de GPU nem a rasterização CPU de todos os componentes.
+Consulte [renderização](docs/rendering.md) para contratos, fallback e limites por plataforma e
+[qualificação](docs/qualification.md) para as provas que distinguem execução nativa e checker headless.
+
 ## Usar em um aplicativo
 
 ### Dependências
@@ -403,6 +409,8 @@ separada. Mobile e as políticas próprias de renderização continuam no roadma
 | [AGENTS.md](AGENTS.md) | Contrato técnico, Ready for AI, testes e revisão. |
 | [Rune](docs/rune.md) | Revisão fixada, compatibilidade e lacunas do motor atual. |
 | [CPUI](docs/cpui.md) | Referência técnica externa e evidência comparativa. |
+| [Renderização](docs/rendering.md) | Políticas do adaptador atual, superfície CPU e fallback. |
+| [Qualificação](docs/qualification.md) | Provas por componente, estado, backend e plataforma. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir. |
 | [SECURITY.md](SECURITY.md) | Como reportar vulnerabilidades de forma privada. |
 
@@ -413,7 +421,7 @@ privada conforme [SECURITY.md](SECURITY.md); para bugs, recursos e dúvidas, con
 [CONTRIBUTING.md](CONTRIBUTING.md). A manutenção da main permite pushes fast-forward autorizados pelo
 proprietário do repositório, com revisão independente e varredura de conteúdo, metadados e segredos. A proteção contra
 exclusão e atualizações não fast-forward permanece. Não publique tags ou releases sem autorização;
-a primeira release segue adiada até uma base madura. O CONTRIBUTING.md ainda descreve a trava anterior; a política efetiva é a descrita aqui.
+a primeira release segue adiada até uma base madura.
 
 ## Licença
 

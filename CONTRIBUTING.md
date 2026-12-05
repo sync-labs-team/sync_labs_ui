@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to sync_labs_ui are welcome as issues. Pull request creation is restricted to repository collaborators. The publication policy blocks updates to `main` outside an expressly authorized maintenance window. Only maintainers may publish independently reviewed revisions during that approved window, with the repository owner's explicit authorization; they restore update protection before closing the window. Do not push directly to main or publish from old clones.
+Contributions to sync_labs_ui are welcome as issues. Pull request creation is restricted to repository collaborators. Only maintainers may publish independently reviewed revisions to `main`, with the repository owner's explicit authorization and content, metadata and secret checks. Ordinary fast-forward pushes are permitted; deletion and non-fast-forward updates remain protected. Do not publish from old clones, force-push or create tags/releases without authorization.
 
 Choose a [bug, feature or question form](https://github.com/sync-labs-team/sync_labs_ui/issues/new/choose). Search existing issues first and add new evidence to an existing report when applicable.
 

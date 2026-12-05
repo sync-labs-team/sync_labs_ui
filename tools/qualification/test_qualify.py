@@ -1,0 +1,108 @@
+import unittest
+from pathlib import Path
+import qualify
+
+class QualificationTests(unittest.TestCase):
+    def test_catalog(self):
+        rows = qualify.catalog(Path(__file__).resolve().parents[2] / 'crates/xtask/catalog.tsv')
+        self.assertEqual(len(rows), 81)
+        self.assertEqual(len({r['id'] for r in rows}), 81)
+        self.assertEqual(len({r['scene'] for r in rows}), 81)
+    def test_catalog_states(self):
+        root = Path(__file__).resolve().parents[2]
+        rows = qualify.catalog(root / 'crates/xtask/catalog.tsv')
+        states = qualify.state_scenes(rows, root / 'crates/sync_labs_ui_rune/examples/vitrine.rs')
+        self.assertEqual(len(states), 81)
+        self.assertTrue(all(rows[i]['scene'] in states[rows[i]['id']] for i in range(81)))
+        self.assertGreater(sum(map(len, states.values())), 81)
+    def test_select_scene_union(self):
+        rows = qualify.catalog(qualify.ROOT/'crates/xtask/catalog.tsv')
+        states = qualify.state_scenes(rows,qualify.ROOT/'crates/sync_labs_ui_rune/examples/vitrine.rs')
+        chosen = qualify.select_scenes(rows,states,None,True,None,True)
+        self.assertEqual(len(chosen),sum(map(len,states.values())))
+        self.assertEqual(len({s for _,s in chosen}),len(chosen))
+        self.assertEqual(len(qualify.select_scenes(rows,states,None,True,None,False)),81)
+        with self.assertRaises(ValueError): qualify.select_scenes(rows,states,['01','01'],False,None,False)
+    def test_ledger_unproven(self):
+        rows = qualify.ledger()
+        self.assertEqual(len(rows),81)
+        self.assertTrue(all(r['native_cpu']=='unproven' and r['checker']=='unproven' and r['human_approval']=='unproven' for r in rows))
+    def test_hybrid_ax_schema(self):
+        import tempfile,json
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'tree.json'
+            p.write_text(json.dumps({'accessibility':{'children':[{'key':'qualification-cpu-surface','role':'image','name':'CPU two-color tile'}]}, 'elements':[{'key':'qualification-cpu-surface','role':'img'}]}))
+            self.assertTrue(qualify.surface_semantics(p))
+    def test_hybrid_surface_requires_exact_bytes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'surface.rgba'
+            expected=qualify.expected_surface()
+            self.assertEqual(len(expected),64*24*4)
+            self.assertEqual(expected[:4],bytes([21,25,31,255]))
+            self.assertEqual(expected[(4*64+8)*4:(4*64+8)*4+4],bytes([68,181,170,255]))
+            p.write_bytes(expected)
+            self.assertTrue(qualify.surface_matches(p))
+            self.assertFalse(qualify.surface_matches(p,updated=True))
+            self.assertNotEqual(qualify.expected_surface(updated=True),expected)
+            p.write_bytes(qualify.expected_surface(updated=True))
+            self.assertTrue(qualify.surface_matches(p,updated=True))
+            p.write_bytes(expected[:-1]+b'0')
+            self.assertFalse(qualify.surface_matches(p))
+            self.assertFalse(qualify.surface_matches(Path(tmp)/'missing.rgba'))
+    def test_owned_png_recomputes_sample_colors(self):
+        import tempfile,struct,zlib
+        def chunk(tag,data):return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data)&0xffffffff)
+        def png(raw):
+            rows=b''.join(b'\0'+raw[y*64*3:(y+1)*64*3] for y in range(24))
+            return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',64,24,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b'')
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'tile.png';rgba=qualify.expected_surface(True);rgb=bytes(c for i,c in enumerate(rgba) if i%4!=3);p.write_bytes(png(rgb))
+            self.assertEqual(qualify.inspect_owned_png(p,{'width':64,'height':24,'dpi':96}),('owned-printwindow-nonuniform',True))
+            p.write_bytes(png(bytes([255])*64*24*3))
+            self.assertEqual(qualify.inspect_owned_png(p,{'width':64,'height':24,'dpi':96}),('owned-printwindow-uniform-unreliable',False))
+    def test_pressure_skips_launch(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(qualify,'available_memory_mib',return_value=900), patch.object(qualify.subprocess,'Popen') as spawn:
+                code=qualify.run(Path('not-an-exe'),[],{},Path(tmp)/'log',3)
+                self.assertEqual(code,'memory-pressure-before-launch')
+                spawn.assert_not_called()
+    def test_owned_capture_guard(self):
+        import tempfile, json
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); (root/'owned-window.json').write_text(json.dumps({'pid':17,'hwnd':3,'uia':'owned-tree-observed','nodes':[{'role':'ControlType.Button','name':'Fixture'}],'pixels':'owned-printwindow-nonuniform'}))
+            self.assertEqual(qualify.owned_capture_status(root,18)['uia'],'unproven')
+            self.assertEqual(qualify.owned_capture_status(root,17)['uia'],'owned-tree-observed')
+            self.assertEqual(qualify.owned_capture_status(root,17)['pixels'],'unproven')
+    def test_capture_failure(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            png, tree = Path(tmp)/'a.png', Path(tmp)/'a.json'
+            png.write_bytes(b'not png')
+            tree.write_text('{}')
+            self.assertEqual(qualify.capture_status(png,tree,0),(False,False))
+            self.assertEqual(qualify.capture_status(png,tree,1),(False,False))
+    def test_failed_or_incomplete(self):
+        self.assertEqual(qualify.verdict('gpu','qualification.end malformed',0,True),'unproven')
+        self.assertEqual(qualify.verdict('gpu','qualification.end malformed','timeout',True),'failed')
+    def test_backend(self):
+        def log(views, marks):
+            import json
+            return '\n'.join(['qualification.view '+v for v in views] + ['qualification.end '+json.dumps({'marks': marks})])
+        cm = ['frame.first.cpu','frame.first.presented']
+        gm = ['gpu.device','frame.first.gpu_done','frame.first.presented']
+        cpu = log(['Cpu'], cm)
+        gpu = log(['Gpu'], gm)
+        self.assertEqual(qualify.verdict('cpu', cpu, 0, True), 'cpu-observed')
+        self.assertEqual(qualify.verdict('gpu', gpu, 0, True), 'gpu-observed')
+        self.assertEqual(qualify.verdict('auto', log(['Cpu','Gpu'], cm+['gpu.device','frame.first.gpu','gpu.window.handed']), 0, True), 'transition-observed')
+        self.assertEqual(qualify.verdict('auto', log(['Cpu'], cm+['gpu.device']), 0, True), 'cpu-observed-no-handover')
+        self.assertEqual(qualify.verdict('gpu', cpu, 0, True), 'unexpected-path')
+        self.assertEqual(qualify.verdict('gpu', gpu, 1, True), 'failed')
+        self.assertEqual(qualify.verdict('gpu', gpu, 0, False), 'unproven')
+        self.assertEqual(qualify.verdict('gpu', 'gpu.device', 0, True), 'unproven')
+        self.assertEqual(qualify.verdict('auto', log(['Gpu','Cpu'], cm+gm+['gpu.window.handed']), 0, True), 'unproven')
+
+if __name__ == '__main__': unittest.main()

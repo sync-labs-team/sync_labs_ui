@@ -56,6 +56,8 @@ struct State {
     scene: Scene,
     moved: bool,
     reduced_motion: bool,
+    qualification_surface: Option<sync_labs_ui_rune::CpuPixelSurface>,
+    qualification_surface_updated: bool,
     /// `--glass-pure`: with RUNE_REDUCE_TRANSPARENCY=1 the menu keeps the translucent glass (Rune alone, no opaque fix), for the C6 vote.
     glass_pure: bool,
     view: usize,
@@ -4191,6 +4193,7 @@ fn app_spec() -> r::AppSpec<State> {
             "sync_labs_ui",
             (900., 700.),
             || State {
+                qualification_surface: qualification_surface(),
                 reduced_motion: r::tooling::extra_args()
                     .iter()
                     .any(|arg| arg == "--reduced-motion"),
@@ -4209,8 +4212,187 @@ fn app_spec() -> r::AppSpec<State> {
     }
 }
 
+fn qualification_policy() -> Option<sync_labs_ui_rune::RenderPolicy> {
+    use sync_labs_ui_rune::RenderPolicy;
+    match std::env::var("SYNC_UI_QUALIFICATION_MODE").as_deref() {
+        Ok("cpu") => Some(RenderPolicy::Cpu),
+        Ok("gpu") => Some(RenderPolicy::Gpu),
+        Ok("auto") => Some(RenderPolicy::Auto),
+        Ok("hybrid") => Some(RenderPolicy::Hybrid),
+        Ok(_) => panic!("invalid qualification mode"),
+        Err(_) if std::env::var("SYNC_UI_QUALIFICATION_HYBRID_HEADLESS").as_deref() == Ok("1") => {
+            Some(RenderPolicy::Hybrid)
+        }
+        Err(_) => None,
+    }
+}
+
+fn qualification_plan() -> sync_labs_ui_rune::RenderPlan {
+    use sync_labs_ui_rune::RenderTarget;
+    let target = if r::tooling::is_headless() {
+        RenderTarget::Headless
+    } else if cfg!(target_os = "windows") {
+        RenderTarget::WindowsOpaque
+    } else if cfg!(target_os = "linux") {
+        RenderTarget::LinuxOpaque
+    } else {
+        RenderTarget::Other
+    };
+    qualification_policy()
+        .expect("qualification policy")
+        .plan(target)
+}
+
+fn qualification_surface() -> Option<sync_labs_ui_rune::CpuPixelSurface> {
+    use sync_labs_ui_rune::{CpuPixelSurface, OpaqueRect, RenderPolicy};
+    if qualification_policy() != Some(RenderPolicy::Hybrid) {
+        return None;
+    }
+    let mut surface = CpuPixelSurface::new(64, 24).expect("bounded CPU surface");
+    surface
+        .draw(
+            [21, 25, 31],
+            &[OpaqueRect::new(8, 4, 32, 16, [68, 181, 170])],
+        )
+        .expect("neutral CPU fixture");
+    record_qualification_surface(&surface, "SYNC_UI_QUALIFICATION_SURFACE_OUT", false);
+    Some(surface)
+}
+
+fn record_qualification_surface(
+    surface: &sync_labs_ui_rune::CpuPixelSurface,
+    output_env: &str,
+    updated: bool,
+) {
+    surface
+        .with_rgba(|w, h, rgba| {
+            use std::io::Write;
+            assert_eq!((w, h, rgba.len()), (64, 24, 64 * 24 * 4));
+            if let Some(path) = std::env::var_os(output_env) {
+                let mut file = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(path)
+                    .expect("new task-owned CPU surface artifact");
+                file.write_all(rgba).expect("CPU surface artifact");
+            }
+            eprintln!(
+                "qualification.surface {w}x{h} bytes={} updated={updated}",
+                rgba.len()
+            );
+        })
+        .expect("published CPU bytes");
+}
+
+fn update_qualification_surface(s: &mut State, tx: &mut r::Tx) {
+    use sync_labs_ui_rune::OpaqueRect;
+    if let Some(surface) = &mut s.qualification_surface {
+        surface
+            .draw(
+                [21, 25, 31],
+                &[OpaqueRect::new(24, 4, 32, 16, [68, 181, 170])],
+            )
+            .expect("updated neutral CPU fixture");
+        record_qualification_surface(surface, "SYNC_UI_QUALIFICATION_SURFACE_UPDATED_OUT", true);
+        s.qualification_surface_updated = true;
+        tx.request_urgent_frame();
+    }
+}
+
+fn qualification_view(s: &State, cx: &mut r::Cx<State>) -> r::El {
+    use std::sync::atomic::{AtomicU8, Ordering};
+    use sync_labs_ui_rune::RendererObservation;
+    static LAST: AtomicU8 = AtomicU8::new(0);
+    let plan = qualification_plan();
+    let observation = bridge::renderer_observation(cx, plan);
+    let (value, name) = match observation {
+        RendererObservation::CpuPainter => (1, "Cpu"),
+        RendererObservation::Wgpu => (2, "Gpu"),
+        RendererObservation::Unknown => (3, "Unknown"),
+    };
+    if LAST.swap(value, Ordering::Relaxed) != value {
+        eprintln!("qualification.view {name}");
+        eprintln!("qualification.preference {:?}", plan.status(observation));
+    }
+    let base = view(s, cx);
+    if let Some(surface) = &s.qualification_surface {
+        // Deliberately different composition context: a real CPU-produced image plus the ordinary scene.
+        // Reserve a separate band rather than overlaying or claiming the component itself rasterizes on CPU.
+        r::col()
+            .key("qualification-hybrid-root")
+            .w_full()
+            .h_full()
+            .child(bridge::el(surface.node(
+                "qualification-cpu-surface",
+                if s.qualification_surface_updated {
+                    "CPU two-color tile, updated"
+                } else {
+                    "CPU two-color tile"
+                },
+            )))
+            .child(base.h_frac(0.94))
+    } else {
+        base
+    }
+}
+
 fn main() {
-    r::run(app_spec());
+    if qualification_policy().is_some() {
+        let plan = qualification_plan();
+        let mut spec = app_spec();
+        spec.view = qualification_view;
+        if r::tooling::is_headless() {
+            assert!(
+                std::env::var("SYNC_UI_QUALIFICATION_MODE").is_err(),
+                "native mode requires a real window"
+            );
+            r::run(spec);
+            return;
+        }
+        let dwell = std::env::var("SYNC_UI_QUALIFICATION_SECONDS")
+            .ok()
+            .map(|v| v.parse::<u64>().expect("qualification dwell seconds"))
+            .unwrap_or(5);
+        assert!(
+            (1..=15).contains(&dwell),
+            "qualification dwell outside 1..15 seconds"
+        );
+        eprintln!("qualification.pid {}", std::process::id());
+        eprintln!("qualification.plan {plan:?}");
+        let hybrid = plan.policy() == sync_labs_ui_rune::RenderPolicy::Hybrid;
+        let app = bridge::render_policy(r::App::new(spec), plan);
+        let handle = app.handle();
+        let mut started = false;
+        app.on_ready(move |_| {
+            if started {
+                return;
+            }
+            started = true;
+            eprintln!("qualification.ready");
+            let handle = handle.clone();
+            std::thread::spawn(move || {
+                let duration = std::time::Duration::from_secs(dwell);
+                if hybrid {
+                    let offset = std::time::Duration::from_millis(500);
+                    std::thread::sleep(offset);
+                    handle.update(update_qualification_surface);
+                    std::thread::sleep(duration.saturating_sub(offset));
+                } else {
+                    std::thread::sleep(duration);
+                }
+                let marks: Vec<_> = r::marks::marks()
+                    .into_iter()
+                    .map(|(name, _)| name)
+                    .collect();
+                let record = serde_json::json!({"marks": marks, "notes": r::marks::notes()});
+                eprintln!("qualification.end {record}");
+                handle.quit();
+            });
+        })
+        .run();
+    } else {
+        r::run(app_spec());
+    }
 }
 
 #[cfg(test)]
