@@ -187,7 +187,7 @@ fn generated(root: &Path) -> Result<[(String, String); 2], String> {
         serde_json::to_string_pretty(&serde_json::json!({"version":2,"components":components}))
             .map_err(|e| e.to_string())?;
     let mut llms = String::from(
-        "# sync_labs_ui\n\n> Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.\n\n- [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.\n- [README.md](README.md): facade usage. App screens import `sync_labs_ui` only; state and callbacks belong to the app.\n- [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.\n\n## Entries\n\n",
+        "# sync_labs_ui\n\n> Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.\n\n- [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.\n- [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.\n- [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.\n\n## Entries\n\n",
     );
     for e in &components {
         writeln!(

@@ -3,6 +3,39 @@ use rune as r;
 pub fn el(n: Node) -> r::El {
     n.el
 }
+/// Wrap an application-owned Rune element for composition in a facade container.
+///
+/// This is an explicit engine-coupled escape hatch, not a portable facade primitive.
+/// The element retains its Rune state bindings, semantic properties and actions.
+/// Configure any native-only text spans (including strike-through) before wrapping:
+/// the facade does not infer its own text-length metadata from a raw Rune element.
+///
+/// ```
+/// use sync_labs_ui_rune::{bridge, col};
+/// let raw = rune::text("App-owned content").key("custom");
+/// let _mixed = col().child(bridge::node(raw));
+/// ```
+pub fn node(el: r::El) -> Node {
+    Node::from_el(el)
+}
+
+/// Convert a neutral sRGB design-token color for raw Rune composition.
+///
+/// Uses the same conversion as the facade, including alpha.
+pub fn color(value: sync_labs_ui_tokens::Rgba) -> r::Color {
+    crate::theme::colour(value)
+}
+
+/// Convert a neutral typography token for raw Rune composition.
+pub fn text_style(value: sync_labs_ui_tokens::Text) -> r::TextStyle {
+    crate::theme::text_style(value)
+}
+
+/// Convert a neutral motion token for raw Rune composition.
+pub const fn spring(value: sync_labs_ui_tokens::SpringSpec) -> r::Spring {
+    crate::theme::spring(value)
+}
+
 pub fn ctx<S>(cx: &r::Cx<S>) -> Ctx {
     Ctx {
         system_dark: cx.system_dark(),

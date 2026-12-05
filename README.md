@@ -125,10 +125,10 @@ escolher outras cenas.
 | `sync_labs_ui_check_cli` | CLI e servidor MCP para verificar cenas de um aplicativo. |
 | `xtask` | Geração, vitrine local e ferramentas de manutenção. |
 
-A arquitetura acima é a direção aprovada. Hoje a fachada encapsula Rune e a regra técnica vigente em
-[AGENTS.md](AGENTS.md) limita o uso direto de Rune à casca do aplicativo. O consumo direto e a composição
-especializada sobre o motor são objetivos da evolução das fronteiras; não há promessa de uma ponte inversa,
-de quatro políticas próprias implementadas ou de um motor independente já disponível.
+A arquitetura acima é a direção aprovada. Hoje a fachada encapsula Rune. O contrato em
+[AGENTS.md](AGENTS.md) permite dois modos combináveis: telas portáveis pela fachada e composições próprias
+explicitamente acopladas à revisão atual de Rune. A interoperabilidade não significa que as quatro
+políticas próprias ou o motor independente já estejam implementados.
 
 ## Usar em um aplicativo
 
@@ -162,8 +162,8 @@ Uma revisão abreviada e outra completa podem fazer o Cargo compilar Rune duas v
 
 ### Telas, estado e casca da aplicação
 
-As telas importam somente a fachada. O estado e os callbacks pertencem à aplicação. A casca, onde é montado
-o `AppSpec`, usa Rune e `sync_labs_ui::bridge`:
+No modo portável, as telas importam somente a fachada. O estado e os callbacks pertencem à aplicação.
+A casca, onde é montado o `AppSpec`, usa Rune e `sync_labs_ui::bridge`:
 
 ```rust
 use sync_labs_ui::{Accent, Button, Ctx, Node, Theme, col, icons};
@@ -193,6 +193,30 @@ fn main() {
     });
 }
 ```
+
+### Composição própria sobre Rune
+
+Quando uma tela precisa de uma composição especializada, ela pode importar Rune explicitamente na mesma
+revisão e combinar elementos próprios com componentes da fachada. `bridge::node(el)` envolve um `rune::El`
+em `Node`; `bridge::el(node)` faz o caminho inverso. Os conversores `bridge::color`, `bridge::text_style` e
+`bridge::spring` usam os mesmos tokens da fachada.
+
+```rust
+use sync_labs_ui::{bridge, col, text, Theme, Accent};
+
+let theme = Theme::new(false, Accent::Blue);
+let custom = rune::row().key("custom").fill(bridge::color(theme.tone().page));
+let mixed = col().child(bridge::node(custom)).child(text("Conteúdo"));
+let raw = rune::col().child(bridge::el(mixed));
+let _ = raw;
+```
+
+As ações e a semântica permanecem no elemento original. Configure spans de texto nativos antes de
+envolvê-los (por exemplo, strike-through); a fachada não infere o tamanho do texto de um elemento bruto.
+Mantenha estado e ações acessíveis e verifique a cena combinada com o Harness e o checker. Este modo
+assume acoplamento explícito ao motor Rune; não promete portabilidade automática.
+
+Exemplo executável: `cargo run -p sync_labs_ui_rune --example mixed_composition`.
 
 ### Tema
 

@@ -4,9 +4,13 @@ Claude Code and Codex both build sync_labs_ui. This file is the single source fo
 directly, and `CLAUDE.md` imports it.
 
 - Layers: `sync_labs_ui_tokens` (data) and `sync_labs_ui_core` (behaviour) never depend on a UI framework.
-  `sync_labs_ui_rune` is the only crate tied to Rune. Apps import `sync_labs_ui` only, never `rune_kit` or an
-  internal crate.
-- Screens use only `sync_labs_ui`; Rune is allowed only in the app shell, through `sync_labs_ui::bridge`.
+  `sync_labs_ui_rune` is the only library crate tied to Rune. Apps consume library APIs via `sync_labs_ui`,
+  never `rune_kit` or an internal crate.
+- Two composition modes: portable screens use the neutral facade and keep Rune in the app shell.
+  Explicitly engine-coupled compositions may also import Rune at the same pinned revision and combine raw
+  elements with facade Nodes through `sync_labs_ui::bridge::{node, el}`. Use the bridge token converters,
+  preserve semantic keys, names, roles, values and actions, and verify the mixed scenes. Only the bridge
+  exposes Rune UI types; this mode does not promise portability to another engine.
 - Rune is pinned to one git revision. Apps that use this library must pin the same revision.
 - Apps pin `sync_labs_ui` by a 40-hex rev and copy the library's Rune rev and `[patch.crates-io]`; see README > Using it in an app (the local recipe lives there).
 - Glass without blur (C6, accepted at R6c): when Windows transparency effects are off (or `RUNE_REDUCE_TRANSPARENCY=1`), Rune drops the blur and a glass surface must paint its OPAQUE colour, because the pure translucent one fails contrast in dark (3.19/3.17 against 5.25/5.12 opaque). Applies to every new glass piece; context-menu is the reference.

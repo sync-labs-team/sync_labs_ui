@@ -3,6 +3,12 @@
 O Rune usa a licença MIT e fica na casca `sync_labs_ui_rune`. A fachada `sync_labs_ui` expõe os componentes
 aos aplicativos. Os crates de tokens e de comportamento compilam e testam sem Rune.
 
+O modo portável usa somente a fachada nas telas e Rune na casca. Para composições próprias, o aplicativo
+pode também usar Rune na revisão fixada: a ponte `bridge::node` envolve `rune::El`; `bridge::el` extrai o
+elemento. Os conversores de cor, texto e mola da ponte reutilizam os tokens comuns. Preserve chaves,
+semântica, ações e testes de cenas; o modo direto declara acoplamento ao motor, sem garantia de
+portabilidade. A fachada continua sem tipos Rune fora de `bridge`.
+
 ## Como dependemos dele
 
 - Ao ligar `rune` e `rune-kit`, use a URL exata `https://github.com/anomalyco/rune` com uma única revisão de

@@ -3,7 +3,7 @@
 > Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.
 
 - [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.
-- [README.md](README.md): facade usage. App screens import `sync_labs_ui` only; state and callbacks belong to the app.
+- [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.
 - [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.
 
 ## Entries
