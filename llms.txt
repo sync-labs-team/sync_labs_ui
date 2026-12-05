@@ -5,6 +5,7 @@
 - [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.
 - [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.
 - [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.
+- [docs/qualification.md](docs/qualification.md): revision-bound per-component/state evidence and machine-readable registry; scoped runtime observations do not promote catalog maturity.
 
 ## Entries
 

@@ -1,5 +1,12 @@
 # Qualificação da biblioteca
 
+## Registro de evidências publicado
+
+- [Windows — revisão ad83f8f: resultados e limites](qualification/windows-ad83f8f.md).
+- [Registro legível por máquina: 81 IDs, 105 estados, 420 coordenadas nativas](qualification/windows-ad83f8f.json).
+
+O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
+
 O catálogo é um inventário de candidatos, não uma prova de runtime nem uma aprovação visual. A qualificação é feita por revisão exata, ID, cena/estado, tema, tamanho, plataforma e política de renderização. As cenas adicionais não duplicam a cena primária na contagem.
 
 ## Provas independentes

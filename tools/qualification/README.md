@@ -52,3 +52,12 @@ python -B tools/qualification/summarize.py --revision FULL_40_HEX --exe-sha256 F
 `--run` can repeat for independently retained partial runs with identical revision, executable and source fingerprints. A missing coordinate remains `unproven`. On Windows the runner refuses a new child below 1200 MiB available physical RAM and stops only its own child below 1024 MiB. Do not start a full matrix alongside competing heavy jobs; preserve partial evidence if memory prevents continuation.
 
 Supply `--test-log` to `matrix.py` for retained matching unit/Harness logs. Candidate component test references are based on implementation module or exact symbols in test source. An exact unique passed test-name match in the provided log is historical evidence of that test, not proof of every interaction in the scene. Static Divider has no component pointer replay; geometry/semantics remain required. Other missing actions or replays are explicit, not automatically marked N/A.
+
+For an explicit modal isolation review, pass the previously revalidated strict native index and its retained run roots (in the same order). This does not alter original verdicts:
+
+```sh
+python -B tools/qualification/modal_evidence.py --index /path/to/native-index.json --run /path/to/run --out /path/to/new/modal-index.json
+python -B tools/qualification/test_modal_evidence.py
+```
+
+The derivation requires exact result and semantic artifact hashes, CPU byte checks already revalidated by the native index, an inert underlying image omitted from AX, and an actually active non-inert modal. It never infers native tile pixels or global qualification.

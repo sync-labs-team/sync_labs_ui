@@ -387,6 +387,11 @@ o lock reescrito. Use somente em uma cópia com lockfile sem alterações própr
 
 ## Limites e validação
 
+O [registro de qualificação por componente e estado](docs/qualification/windows-ad83f8f.md) reúne 420 execuções
+nativas Windows, o checker e a regressão de capturas na revisão testada, com
+[evidência legível por máquina](docs/qualification/windows-ad83f8f.json).
+Os resultados são delimitados por plataforma, cena e política; não constituem aprovação global do catálogo.
+
 O checker mede cenas headless capturadas; ele não comprova os backends nativos CPU/GPU, todas as
 interações, desempenho, acessibilidade da plataforma ou aprovação estética. Rune precisa de adaptador
 gráfico ou Vulkan por software no Linux.
