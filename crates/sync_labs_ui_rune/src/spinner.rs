@@ -41,15 +41,18 @@ impl Spinner {
         self.reduced = on;
         self
     }
+    fn resolved_angle(&self) -> f32 {
+        if self.reduced {
+            0.
+        } else {
+            self.phase * std::f32::consts::TAU
+        }
+    }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let s = self.size;
         let radius = s / 2. - 2.;
-        let phase = if self.reduced {
-            0.
-        } else {
-            self.phase * std::f32::consts::TAU
-        };
+        let phase = self.resolved_angle();
         let points = |start: f32, sweep: f32, n: u16| {
             (0..=n)
                 .map(|i| {
@@ -96,5 +99,27 @@ impl Spinner {
                         .a11y_hidden(),
                 ),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn h_61_spinner_phase_normalizes_and_reduced_freezes_angle() {
+        let angle = |phase, reduced| {
+            Spinner::new("busy", "Loading")
+                .phase(phase)
+                .reduced_motion(reduced)
+                .resolved_angle()
+        };
+        let tau = std::f32::consts::TAU;
+        for (phase, fraction) in [(0.25, 0.25), (-0.25, 0.75), (1.25, 0.25)] {
+            assert!((angle(phase, false) - tau * fraction).abs() < 1e-6);
+            assert_eq!(angle(phase, true), 0.);
+        }
+        assert_eq!(angle(f32::NAN, false), 0.);
+        assert_eq!(angle(f32::INFINITY, false), 0.);
     }
 }

@@ -259,3 +259,6 @@ pub use render_policy::{
     RenderFallback, RenderPlan, RenderPolicy, RenderStartup, RenderTarget, RendererObservation,
     SurfaceError, WebGpuFailureStage,
 };
+
+#[cfg(test)]
+mod tests_replay_gaps;
