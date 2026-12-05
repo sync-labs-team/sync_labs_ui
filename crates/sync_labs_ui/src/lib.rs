@@ -10,6 +10,21 @@
 //! let _ = page;
 //! assert_eq!(chosen.with_dark(true).accent(), Accent::Forest);
 //! ```
+//!
+//! Workspace command names can be supplied by the app without changing the layout or shortcuts.
+//! ```
+//! use sync_labs_ui::{Accent, DockableWorkspace, Theme, WorkspaceLabels, WorkspaceLayout};
+//! let layout = WorkspaceLayout::default();
+//! let _ = DockableWorkspace::new("layout", "Painéis", &layout)
+//!     .labels(WorkspaceLabels {
+//!         lock: "Bloquear".into(),
+//!         unlock: "Desbloquear".into(),
+//!         ..Default::default()
+//!     })
+//!     .fit_toolbar(true)
+//!     .target_splits(true) // optional explicit target splits and non-overlapping ungroup
+//!     .build(&Theme::new(false, Accent::Blue));
+//! ```
 
 pub use sync_labs_ui_core as behavior;
 pub use sync_labs_ui_rune::*;

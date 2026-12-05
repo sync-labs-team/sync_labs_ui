@@ -138,7 +138,17 @@ const ALTERNATE_SOURCES: [&str; 5] = [
 const ALTERNATE_OBSERVED: [&str; 5] = ["T11", "T12", "T13", "T14", "T15"];
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
-        let layout = initial_layout(scene == 81);
+        let mut layout = initial_layout(scene == 81);
+        if scene == 82 {
+            for (panel, label) in layout.panels.iter_mut().zip([
+                "Principal",
+                "Arquivo compartilhado muito comprido",
+                "Detalhes de contexto",
+                "Histórico de alterações",
+            ]) {
+                panel.label = label.into();
+            }
+        }
         let depth_extra = vec![Column::new("note", "Note")];
         let tape_extra = vec![Column::new("note", "Note")];
         let depth_schema = depth_columns(&depth_extra);
@@ -151,7 +161,12 @@ impl State {
             preview: None,
             presets: vec![WorkspacePreset {
                 id: "preset-demo".into(),
-                name: "Demo layout".into(),
+                name: if scene == 82 {
+                    "Arranjo de demonstração compartilhado"
+                } else {
+                    "Demo layout"
+                }
+                .into(),
                 layout,
             }],
             preset_name: TextEdit::new("My sample"),
@@ -598,6 +613,29 @@ fn workspace_view(s: &State, t: &Theme, integrated: bool) -> Node {
                 action => s.pending = Some(action),
             }
         });
+    if s.scene == 82 {
+        workspace = workspace
+            .labels(WorkspaceLabels {
+                lock: "Bloquear".into(),
+                unlock: "Desbloquear".into(),
+                free: "Livre".into(),
+                dock_left: "À esquerda".into(),
+                dock_right: "À direita".into(),
+                dock_top: "No topo".into(),
+                dock_bottom: "Na base".into(),
+                maximize: "Ampliar".into(),
+                restore: "Restaurar painel".into(),
+                ungroup: "Desagrupar".into(),
+                group: "Agrupar".into(),
+                hide: "Ocultar".into(),
+                close: "Fechar".into(),
+                save_preset: "Salvar arranjo".into(),
+                preview_preset: "Prévia".into(),
+                restore_preset: "Recuperar".into(),
+                delete_preset: "Excluir".into(),
+            })
+            .fit_toolbar(true);
+    }
     workspace = workspace
         .content(
             "a",
@@ -724,10 +762,11 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         78 => "Depth ladder",
         79 => "Event tape",
         80 => "Quote strip",
+        82 => "Workspace command labels",
         _ => "Synthetic station",
     };
     let content = match s.scene {
-        76 => workspace_view(s, &t, false),
+        76 | 82 => workspace_view(s, &t, false),
         77 => chart_view(s, 0, &t),
         78 => depth_view(s, &t),
         79 => tape_view(s, &t),
@@ -753,7 +792,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         ))
         .child(content)
         .child(caption(&t, s.message.clone()));
-    if s.scene == 76 || s.scene == 81 {
+    if matches!(s.scene, 76 | 81 | 82) {
         body = body.on_layout(|root: &mut super::State, rect| {
             let s = &mut root.market;
             if rect.w > 0. {

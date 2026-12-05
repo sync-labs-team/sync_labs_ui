@@ -485,6 +485,142 @@ fn restore_inactive_maximized(layout: &mut WorkspaceLayout, bounds: WorkspaceRec
         }
     }
 }
+/// Divide the target's current region 50/50 without changing unrelated panels.
+/// The source and target can each be a group; each group moves as one. These are
+/// free rectangles, not global docks. Later free moves/resizes remain independent.
+/// Rejects hidden or maximized endpoints, locked layouts and insufficient space.
+/// ```
+/// use sync_labs_ui_core::workspace_layout::*;
+/// let bounds = WorkspaceRect { x: 0., y: 0., w: 640., h: 400. };
+/// let layout = WorkspaceLayout { panels: vec![
+///     PanelFrame::new("a", "Temperature", bounds, vec![]),
+///     PanelFrame::new("b", "Humidity", bounds, vec![]),
+/// ], ..Default::default() };
+/// let next = split_adjacent(&layout, "a", "b", DockTarget::Left, bounds).unwrap();
+/// assert_eq!(next.panels[1].rect.x, 320.);
+/// ```
+pub fn split_adjacent(
+    layout: &WorkspaceLayout,
+    source: &str,
+    target: &str,
+    side: DockTarget,
+    bounds: WorkspaceRect,
+) -> Result<WorkspaceLayout, LayoutError> {
+    validate_layout(layout, bounds)?;
+    if layout.locked {
+        return Err(LayoutError::Locked);
+    }
+    let find = |id: &str| {
+        layout
+            .panels
+            .iter()
+            .find(|p| p.id == id && !p.hidden)
+            .ok_or(LayoutError::Id)
+    };
+    let (source, target) = (find(source)?, find(target)?);
+    if same_unit(source, target) {
+        return Err(LayoutError::Id);
+    }
+    if source.maximized || target.maximized {
+        return Err(LayoutError::Geometry);
+    }
+    split_units(layout, source, target, side, bounds)
+}
+
+fn same_unit(a: &PanelFrame, b: &PanelFrame) -> bool {
+    a.id == b.id || a.group.is_some() && a.group == b.group
+}
+
+fn split_units(
+    layout: &WorkspaceLayout,
+    source: &PanelFrame,
+    target: &PanelFrame,
+    side: DockTarget,
+    bounds: WorkspaceRect,
+) -> Result<WorkspaceLayout, LayoutError> {
+    let opposite = match side {
+        DockTarget::Left => DockTarget::Right,
+        DockTarget::Right => DockTarget::Left,
+        DockTarget::Top => DockTarget::Bottom,
+        DockTarget::Bottom => DockTarget::Top,
+        DockTarget::Free => return Err(LayoutError::Geometry),
+    };
+    let (a, b) = (
+        dock_rect(side, target.rect),
+        dock_rect(opposite, target.rect),
+    );
+    if !inside(a, bounds) || !inside(b, bounds) {
+        return Err(LayoutError::Geometry);
+    }
+    let mut result = layout.clone();
+    for p in &mut result.panels {
+        p.rect = if same_unit(p, source) {
+            a
+        } else if same_unit(p, target) {
+            b
+        } else {
+            continue;
+        };
+        p.dock = DockTarget::Free;
+        p.restore = None;
+    }
+    validate_layout(&result, bounds)?;
+    Ok(result)
+}
+
+/// Separate a visible member from its group within the group's existing region.
+/// Prefer the longer axis, falling back to the other if necessary. If neither
+/// axis fits both minimum rectangles, reject without changing the input.
+pub fn separate_group_member(
+    layout: &WorkspaceLayout,
+    panel: &str,
+    bounds: WorkspaceRect,
+) -> Result<WorkspaceLayout, LayoutError> {
+    validate_layout(layout, bounds)?;
+    if layout.locked {
+        return Err(LayoutError::Locked);
+    }
+    let i = layout
+        .panels
+        .iter()
+        .position(|p| p.id == panel && !p.hidden)
+        .ok_or(LayoutError::Id)?;
+    let p = &layout.panels[i];
+    if p.maximized {
+        return Err(LayoutError::Geometry);
+    }
+    let mut separated = layout.clone();
+    separated.panels[i].group = None;
+    sync_restore_group(&mut separated.panels[i]);
+    let Some(other) = layout
+        .panels
+        .iter()
+        .find(|q| q.id != panel && same_unit(p, q))
+    else {
+        return Ok(separated);
+    };
+    let axes = if p.rect.w >= p.rect.h {
+        [DockTarget::Left, DockTarget::Top]
+    } else {
+        [DockTarget::Top, DockTarget::Left]
+    };
+    for axis in axes {
+        if let Ok(mut result) = split_units(&separated, &separated.panels[i], other, axis, bounds) {
+            if result.panels.iter().filter(|q| same_unit(other, q)).count() == 1 {
+                let last = result
+                    .panels
+                    .iter_mut()
+                    .find(|q| q.id == other.id)
+                    .ok_or(LayoutError::Id)?;
+                last.group = None;
+                sync_restore_group(last);
+            }
+            validate_layout(&result, bounds)?;
+            return Ok(result);
+        }
+    }
+    Err(LayoutError::Geometry)
+}
 /// Propose a complete new layout; validate first and after. Callers decide whether to commit it.
 pub fn apply_layout_edit(
     layout: &WorkspaceLayout,
@@ -711,4 +847,186 @@ pub fn apply_layout_edit(
     restore_inactive_maximized(&mut result, bounds);
     validate_layout(&result, bounds)?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod flex_tests {
+    use super::*;
+    const B: WorkspaceRect = WorkspaceRect {
+        x: 0.,
+        y: 0.,
+        w: 900.,
+        h: 720.,
+    };
+    fn fixture() -> WorkspaceLayout {
+        WorkspaceLayout {
+            panels: vec![
+                PanelFrame::new(
+                    "a",
+                    "Temperature",
+                    WorkspaceRect {
+                        x: 0.,
+                        y: 0.,
+                        w: 300.,
+                        h: 220.,
+                    },
+                    vec![TabMeta::new("t", "Sensor")],
+                ),
+                PanelFrame::new(
+                    "b",
+                    "Humidity",
+                    WorkspaceRect {
+                        x: 300.,
+                        y: 0.,
+                        w: 400.,
+                        h: 240.,
+                    },
+                    vec![],
+                ),
+                PanelFrame::new(
+                    "c",
+                    "Pressure",
+                    WorkspaceRect {
+                        x: 0.,
+                        y: 250.,
+                        w: 350.,
+                        h: 250.,
+                    },
+                    vec![],
+                ),
+            ],
+            active_panel: Some("a".into()),
+            locked: false,
+        }
+    }
+    #[test]
+    fn flex_split_only_target_region() {
+        let input = fixture();
+        for (side, opposite) in [
+            (DockTarget::Left, DockTarget::Right),
+            (DockTarget::Right, DockTarget::Left),
+            (DockTarget::Top, DockTarget::Bottom),
+            (DockTarget::Bottom, DockTarget::Top),
+        ] {
+            let proposed = split_adjacent(&input, "a", "b", side, B).unwrap();
+            assert_eq!(
+                proposed.panels[0].rect,
+                dock_rect(side, input.panels[1].rect)
+            );
+            assert_eq!(
+                proposed.panels[1].rect,
+                dock_rect(opposite, input.panels[1].rect)
+            );
+            assert_eq!(proposed.panels[2], input.panels[2]);
+            assert_eq!(proposed.panels[0].tabs, input.panels[0].tabs);
+            assert_eq!(proposed.active_panel, input.active_panel);
+            validate_layout(&proposed, B).unwrap();
+        }
+        assert_eq!(input, fixture());
+    }
+    #[test]
+    fn flex_split_group_and_separate_member() {
+        let grouped = apply_layout_edit(
+            &fixture(),
+            WorkspaceEdit::Group {
+                panel: "a".into(),
+                target: Some("b".into()),
+            },
+            B,
+        )
+        .unwrap();
+        let split = split_adjacent(&grouped, "a", "c", DockTarget::Left, B).unwrap();
+        assert_eq!(split.panels[0].rect, split.panels[1].rect);
+        assert_eq!(split.panels[0].group, grouped.panels[0].group);
+        assert_eq!(
+            split_adjacent(&grouped, "a", "b", DockTarget::Left, B),
+            Err(LayoutError::Id)
+        );
+        let separate = separate_group_member(&grouped, "a", B).unwrap();
+        assert_eq!(separate.panels[0].group, None);
+        assert_eq!(separate.panels[1].group, None);
+        assert_eq!(
+            separate.panels[0].rect,
+            dock_rect(DockTarget::Left, grouped.panels[0].rect)
+        );
+        assert_eq!(
+            separate.panels[1].rect,
+            dock_rect(DockTarget::Right, grouped.panels[0].rect)
+        );
+        assert_eq!(separate.panels[2], grouped.panels[2]);
+        validate_layout(&separate, B).unwrap();
+        let default_edit = apply_layout_edit(
+            &grouped,
+            WorkspaceEdit::Group {
+                panel: "a".into(),
+                target: None,
+            },
+            B,
+        )
+        .unwrap();
+        assert_eq!(default_edit.panels[0].rect, default_edit.panels[1].rect);
+    }
+    #[test]
+    fn flex_separating_preserves_rest_of_larger_group_and_hidden_members() {
+        let mut grouped = apply_layout_edit(
+            &fixture(),
+            WorkspaceEdit::Group {
+                panel: "a".into(),
+                target: Some("b".into()),
+            },
+            B,
+        )
+        .unwrap();
+        grouped = apply_layout_edit(
+            &grouped,
+            WorkspaceEdit::Group {
+                panel: "c".into(),
+                target: Some("b".into()),
+            },
+            B,
+        )
+        .unwrap();
+        grouped =
+            apply_layout_edit(&grouped, WorkspaceEdit::Hide { panel: "c".into() }, B).unwrap();
+        let separated = separate_group_member(&grouped, "a", B).unwrap();
+        assert_eq!(separated.panels[0].group, None);
+        assert_eq!(separated.panels[1].group, grouped.panels[1].group);
+        assert_eq!(separated.panels[2].group, grouped.panels[2].group);
+        assert!(separated.panels[2].hidden);
+        assert_eq!(separated.panels[1].rect, separated.panels[2].rect);
+        assert_ne!(separated.panels[0].rect, separated.panels[1].rect);
+        assert_eq!(separated.active_panel, grouped.active_panel);
+        for p in &mut grouped.panels {
+            p.rect.w = 160.;
+            p.rect.h = 100.;
+        }
+        assert_eq!(
+            separate_group_member(&grouped, "a", B),
+            Err(LayoutError::Geometry)
+        );
+        validate_layout(&grouped, B).unwrap();
+    }
+    #[test]
+    fn flex_rejects_locked_hidden_maximized_and_insufficient_space() {
+        let mut input = fixture();
+        assert!(split_adjacent(&input, "a", "a", DockTarget::Left, B).is_err());
+        assert!(split_adjacent(&input, "a", "missing", DockTarget::Left, B).is_err());
+        assert!(split_adjacent(&input, "a", "b", DockTarget::Free, B).is_err());
+        input.panels[1].hidden = true;
+        assert!(split_adjacent(&input, "a", "b", DockTarget::Left, B).is_err());
+        input.panels[1].hidden = false;
+        input.panels[1].rect.w = 200.;
+        assert!(split_adjacent(&input, "a", "b", DockTarget::Left, B).is_err());
+        input.panels[1].rect.w = f32::NAN;
+        assert!(split_adjacent(&input, "a", "b", DockTarget::Left, B).is_err());
+        let mut input =
+            apply_layout_edit(&fixture(), WorkspaceEdit::Maximize { panel: "a".into() }, B)
+                .unwrap();
+        assert!(split_adjacent(&input, "a", "b", DockTarget::Left, B).is_err());
+        input.locked = true;
+        assert_eq!(
+            split_adjacent(&input, "b", "c", DockTarget::Left, B),
+            Err(LayoutError::Locked)
+        );
+    }
 }

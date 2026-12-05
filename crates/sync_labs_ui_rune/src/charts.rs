@@ -1005,10 +1005,13 @@ impl<'a> DonutChart<'a> {
         Node::from_el(root)
     }
 }
-/// Row-major nonnegative heatmap with a zero-inclusive domain. Negative, short and nonfinite inputs are missing.
+/// Row-major heatmap. The default scale is nonnegative and zero-inclusive; negatives are missing.
+/// Opt into a symmetric, signed scale with `signed(true)` for arbitrary finite observations.
+/// Short and nonfinite inputs are missing in either mode.
 /// ```
 /// use sync_labs_ui_rune::{Heatmap,Theme,Accent};
-/// let _=Heatmap::new("heat","Cells",&["R"],&["C"],&[Some(0.)]).build(&Theme::new(false,Accent::Blue));
+/// let _=Heatmap::new("heat","Sensor deviations",&["R"],&["A","B"],&[Some(-2.),Some(1.)])
+///     .signed(true).build(&Theme::new(false,Accent::Blue));
 /// ```
 pub struct Heatmap<'a> {
     key: String,
@@ -1016,6 +1019,7 @@ pub struct Heatmap<'a> {
     rows: Vec<String>,
     columns: Vec<String>,
     cells: &'a [Option<f64>],
+    signed: bool,
     actions: PointActions,
 }
 impl<'a> Heatmap<'a> {
@@ -1032,8 +1036,16 @@ impl<'a> Heatmap<'a> {
             rows: rows.iter().map(|x| x.as_ref().into()).collect(),
             columns: columns.iter().map(|x| x.as_ref().into()).collect(),
             cells,
+            signed: false,
             actions: PointActions::default(),
         }
+    }
+    /// Use a symmetric domain -max(abs(values))..+max(abs(values)), with fixed blue negative
+    /// and orange positive intensity. Zero is neutral (including -0); invalid values are missing.
+    /// The original finite value remains visible and accessible; the host owns all data and selection.
+    pub fn signed(mut self, signed: bool) -> Self {
+        self.signed = signed;
+        self
     }
     /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
     pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
@@ -1052,18 +1064,30 @@ impl<'a> Heatmap<'a> {
         let mut root = frame(&self.key, &self.label, t);
         let q = t.tone();
         let length = self.rows.len().saturating_mul(self.columns.len());
-        let domain = HeatDomain::new(self.cells.iter().take(length).copied());
+        let magnitude = |v: f64| if self.signed { v.abs() } else { v };
+        let domain = HeatDomain::new(self.cells.iter().take(length).map(|v| v.map(magnitude)));
         if let Some(domain) = domain {
-            root = root.child(
-                r::text(format!(
-                    "Escala: 0 a {} | Sem dado",
+            let legend = if self.signed {
+                let lower = if domain.max() == 0. {
+                    0.
+                } else {
+                    -domain.max()
+                };
+                format!(
+                    "Escala: {} a 0 a {} | Azul (-), laranja (+) | Sem dado",
+                    say(Some(lower)),
                     say(Some(domain.max()))
-                ))
-                .key(format!("{}-legend", self.key))
-                .color(colour(q.text2))
-                .wrap_anywhere()
-                .min_w(0.)
-                .shrink(),
+                )
+            } else {
+                format!("Escala: 0 a {} | Sem dado", say(Some(domain.max())))
+            };
+            root = root.child(
+                r::text(legend)
+                    .key(format!("{}-legend", self.key))
+                    .color(colour(q.text2))
+                    .wrap_anywhere()
+                    .min_w(0.)
+                    .shrink(),
             );
         } else {
             root = root.child(empty(&self.key, t));
@@ -1071,10 +1095,35 @@ impl<'a> Heatmap<'a> {
         for (r, row) in self.rows.into_iter().enumerate() {
             let mut line = r::row().w_full().flex_wrap().gap(tok::SPACE.xs);
             for (c, col) in self.columns.iter().enumerate() {
-                let v = cell(self.cells, self.columns.len(), r, c).filter(|v| *v >= 0.);
+                let v = cell(self.cells, self.columns.len(), r, c)
+                    .filter(|v| self.signed || *v >= 0.)
+                    .map(|v| if self.signed && v == 0. { 0. } else { v });
                 let name = format!("{row} / {col}");
                 let value = say(v);
-                let fraction = domain.and_then(|d| d.position(v)).unwrap_or(0.);
+                let fraction = domain
+                    .and_then(|d| d.position(v.map(magnitude)))
+                    .unwrap_or(0.);
+                let mut swatch = r::el()
+                    .w_full()
+                    .h(24.)
+                    .radius(tok::RADIUS.control)
+                    .border(1., colour(q.sep))
+                    .fill(match v {
+                        Some(v) if self.signed => {
+                            let color = if v < 0. {
+                                t.with_accent(Accent::Blue).tone().accent
+                            } else {
+                                q.orange
+                            };
+                            colour(color).alpha(fraction as f32)
+                        }
+                        Some(_) => colour(q.accent).alpha(fraction as f32),
+                        None => colour(q.card),
+                    })
+                    .a11y_hidden();
+                if self.signed {
+                    swatch = swatch.key(format!("{}-swatch-{r}-{c}", self.key));
+                }
                 let cell = r::col()
                     .key(format!("{}-cell-{r}-{c}", self.key))
                     .role("group")
@@ -1109,19 +1158,7 @@ impl<'a> Heatmap<'a> {
                             .shrink()
                             .a11y_hidden(),
                     )
-                    .child(
-                        r::el()
-                            .w_full()
-                            .h(24.)
-                            .radius(tok::RADIUS.control)
-                            .border(1., colour(q.sep))
-                            .fill(if v.is_some() {
-                                colour(q.accent).alpha(fraction as f32)
-                            } else {
-                                colour(q.card)
-                            })
-                            .a11y_hidden(),
-                    );
+                    .child(swatch);
                 line = line.child(self.actions.apply(cell, r, c, t))
             }
             root = root.child(line)

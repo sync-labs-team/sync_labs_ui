@@ -453,3 +453,146 @@ fn v2_71_category_geometry_aligns_line_endpoints_and_middle() {
         }
     }
 }
+#[test]
+fn signed_heatmap_preserves_sensor_deviations_and_pick() {
+    for dark in [false, true] {
+        let mut h = Harness::new(
+            None,
+            |s, cx| {
+                Heatmap::new(
+                    "sensor",
+                    "Sensor deviations",
+                    &["A", "B", "C"],
+                    &["A", "B", "C"],
+                    &[
+                        None,
+                        Some(-1.),
+                        Some(0.),
+                        Some(-1.),
+                        None,
+                        Some(2.),
+                        Some(-0.),
+                        Some(2.),
+                        None,
+                    ],
+                )
+                .signed(true)
+                .selected(*s)
+                .on_pick(|s: &mut Option<(usize, usize)>, r, c, _| *s = Some((r, c)))
+                .build(&theme(cx))
+            },
+            (600., 600.),
+            dark,
+        );
+        assert!(h.find("sensor-legend").unwrap().text.contains("-2 a 0 a 2"));
+        for (i, expected) in [
+            "Sem dado", "-1", "0", "-1", "Sem dado", "2", "0", "2", "Sem dado",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let key = format!("sensor-cell-{}-{}", i / 3, i % 3);
+            assert_eq!(h.a11y(&key).unwrap()["value"], *expected);
+        }
+        assert_eq!(h.inspect("sensor-swatch-0-1").unwrap().fill.a, 0.5);
+        assert_eq!(h.inspect("sensor-swatch-1-2").unwrap().fill.a, 1.);
+        h.key(Key::Tab);
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(*h.state(), Some((0, 0)));
+        h.press("sensor-cell-0-1");
+        assert_eq!(*h.state(), Some((0, 1)));
+        assert!(h.inspect("sensor-cell-0-1").unwrap().item_selected);
+    }
+}
+
+#[test]
+fn signed_heatmap_extreme_one_sided_and_missing_domains() {
+    for (data, legend, first, second) in [
+        ([Some(-2.), Some(-1.), None], Some("-2 a 0 a 2"), "-2", "-1"),
+        ([Some(1.), Some(2.), None], Some("-2 a 0 a 2"), "1", "2"),
+        ([Some(-0.), Some(0.), None], Some("0 a 0 a 0"), "0", "0"),
+        (
+            [Some(-f64::MAX), Some(f64::MAX), None],
+            Some("-1.7976931348623157e308 a 0 a 1.7976931348623157e308"),
+            "-1.7976931348623157e308",
+            "1.7976931348623157e308",
+        ),
+        (
+            [Some(f64::NAN), Some(f64::INFINITY), Some(f64::NEG_INFINITY)],
+            None,
+            "Sem dado",
+            "Sem dado",
+        ),
+    ] {
+        let h = Harness::new(
+            data,
+            |s, cx| {
+                Heatmap::new(
+                    "sensor",
+                    "Sensor deviations",
+                    &["R"],
+                    &["A", "B", "C", "D"],
+                    s,
+                )
+                .signed(true)
+                .build(&theme(cx))
+            },
+            (600., 400.),
+            false,
+        );
+        if let Some(legend) = legend {
+            assert!(h.find("sensor-legend").unwrap().text.contains(legend));
+        } else {
+            assert!(h.find("sensor-empty").is_some());
+        }
+        assert_eq!(h.a11y("sensor-cell-0-0").unwrap()["value"], first);
+        assert_eq!(h.a11y("sensor-cell-0-1").unwrap()["value"], second);
+        assert_eq!(h.a11y("sensor-cell-0-2").unwrap()["value"], "Sem dado");
+        assert_eq!(h.a11y("sensor-cell-0-3").unwrap()["value"], "Sem dado");
+    }
+}
+
+#[test]
+fn signed_heatmap_paints_diverging_sensor_scale_ignoring_extra_cells() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            (),
+            |_, cx| {
+                Heatmap::new(
+                    "sensor",
+                    "Sensor deviations",
+                    &["R"],
+                    &["A", "B", "C", "D"],
+                    &[
+                        Some(-f64::from_bits(1)),
+                        Some(f64::from_bits(1)),
+                        Some(0.),
+                        None,
+                        Some(f64::MAX),
+                    ],
+                )
+                .signed(true)
+                .build(&theme(cx))
+            },
+            (600., 400.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        let q = t.tone();
+        let swatch = |c| h.inspect(&format!("sensor-swatch-0-{c}")).unwrap().fill;
+        assert_eq!(swatch(0), crate::theme::colour(q.accent));
+        assert_eq!(swatch(1), crate::theme::colour(q.orange));
+        assert_eq!(swatch(2).a, 0.);
+        assert_eq!(swatch(3), crate::theme::colour(q.card));
+        assert_eq!(h.a11y("sensor-cell-0-0").unwrap()["name"], "R / A, -5e-324");
+        assert_eq!(h.a11y("sensor-cell-0-1").unwrap()["name"], "R / B, 5e-324");
+        assert!(
+            h.find("sensor-legend")
+                .unwrap()
+                .text
+                .contains("-5e-324 a 0 a 5e-324")
+        );
+        assert!(h.find("sensor-cell-0-4").is_none());
+    }
+}

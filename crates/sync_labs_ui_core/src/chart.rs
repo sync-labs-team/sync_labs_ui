@@ -44,12 +44,22 @@ impl ChartSeries {
         }
     }
 }
+/// Vertical placement of host-supplied values.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ValueScale {
+    /// Arithmetic spacing (default).
+    #[default]
+    Linear,
+    /// Equal ratios have equal spacing; only finite positive values qualify.
+    Logarithmic,
+}
 /// Finite axis normalization; stores scaled bounds to avoid subtraction overflow.
 #[derive(Clone, Copy, Debug)]
 pub struct Scale {
     min: f64,
     max: f64,
     magnitude: f64,
+    mode: ValueScale,
 }
 impl Scale {
     /// Returns None for no finite observations. Include zero for a signed baseline.
@@ -73,10 +83,41 @@ impl Scale {
             min: min / magnitude,
             max: max / magnitude,
             magnitude,
+            mode: ValueScale::Linear,
+        })
+    }
+    /// Returns None when there are no finite positive observations.
+    pub fn logarithmic(values: impl IntoIterator<Item = Option<f64>>) -> Option<Self> {
+        let mut min = f64::INFINITY;
+        let mut max = f64::NEG_INFINITY;
+        for v in values
+            .into_iter()
+            .flatten()
+            .filter(|v| v.is_finite() && *v > 0.)
+        {
+            min = min.min(v);
+            max = max.max(v);
+        }
+        min.is_finite().then_some(Self {
+            min,
+            max,
+            magnitude: 1.,
+            mode: ValueScale::Logarithmic,
         })
     }
     /// Minimum, midpoint and maximum ticks in original units; scaling avoids overflow.
     pub fn ticks(self) -> [f64; 3] {
+        if self.mode == ValueScale::Logarithmic {
+            let mid = if self.max - self.min <= self.min {
+                // Relative logs retain precision for close endpoints; adjacent floats may
+                // have no representable interior midpoint.
+                self.min + self.min * (((self.max - self.min) / self.min).ln_1p() / 2.).exp_m1()
+            } else {
+                ((self.min.ln() + self.max.ln()) / 2.).exp()
+            }
+            .clamp(self.min, self.max);
+            return [self.min, mid, self.max];
+        }
         [
             self.min * self.magnitude,
             ((self.min + self.max) / 2.) * self.magnitude,
@@ -87,6 +128,23 @@ impl Scale {
     pub fn position(self, value: f64) -> Option<f64> {
         if !value.is_finite() {
             return None;
+        }
+        if self.mode == ValueScale::Logarithmic {
+            if value <= 0. {
+                return None;
+            }
+            return Some(if self.min == self.max {
+                0.5
+            } else if value <= self.min {
+                0.
+            } else if value >= self.max {
+                1.
+            } else if self.max - self.min <= self.min {
+                ((value - self.min) / self.min).ln_1p() / ((self.max - self.min) / self.min).ln_1p()
+            } else {
+                let (lo, hi) = (self.min.ln(), self.max.ln());
+                ((value.ln() - lo) / (hi - lo)).clamp(0., 1.)
+            });
         }
         if self.max == self.min {
             return Some(0.5);

@@ -26,6 +26,9 @@ fn main() {
             ("v2-75-heatmap", |s| {
                 s.charts_media = charts_media::State::new(75)
             }),
+            ("v2-75-heatmap-signed", |s| {
+                s.charts_media = charts_media::State::new(175)
+            }),
             ("v2-16-upload", |s| {
                 s.charts_media = charts_media::State::new(16)
             }),

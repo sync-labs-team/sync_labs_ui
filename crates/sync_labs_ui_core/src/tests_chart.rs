@@ -92,3 +92,74 @@ fn line_positions_match_runs_for_one_two_and_three_categories() {
         }
     }
 }
+
+#[test]
+fn logarithmic_scale_preserves_units_and_equal_ratios() {
+    let values = [Some(1.), Some(10.), Some(100.)];
+    let s = Scale::logarithmic(values).unwrap();
+    assert_eq!(s.position(1.), Some(0.));
+    assert!((s.position(10.).unwrap() - 0.5).abs() < 1e-12);
+    assert_eq!(s.position(100.), Some(1.));
+    assert_eq!(s.ticks()[0], 1.);
+    assert!((s.ticks()[1] - 10.).abs() < 1e-12);
+    assert_eq!(s.ticks()[2], 100.);
+    assert!((Scale::new(values, false).unwrap().position(10.).unwrap() - 9. / 99.).abs() < 1e-12);
+}
+
+#[test]
+fn logarithmic_scale_preserves_invalid_gaps_and_extremes() {
+    let invalid = [
+        None,
+        Some(0.),
+        Some(-1.),
+        Some(f64::NAN),
+        Some(f64::INFINITY),
+    ];
+    assert!(Scale::logarithmic(invalid).is_none());
+    let values = [Some(1.), Some(0.), Some(100.)];
+    let s = Scale::logarithmic(values).unwrap();
+    assert_eq!(line_runs(&values, s), vec![vec![[0., 1.]], vec![[1., 0.]]]);
+    for v in invalid.into_iter().flatten() {
+        assert_eq!(s.position(v), None);
+    }
+    assert_eq!(s.position(0.1), Some(0.));
+    assert_eq!(s.position(1000.), Some(1.));
+    let tiny = f64::from_bits(1);
+    let s = Scale::logarithmic([Some(tiny), Some(f64::MAX)]).unwrap();
+    let [lo, mid, hi] = s.ticks();
+    assert_eq!(lo, tiny);
+    assert_eq!(hi, f64::MAX);
+    assert!(mid.is_finite() && lo < mid && mid < hi);
+    assert!((s.position(mid).unwrap() - 0.5).abs() < 1e-12);
+    assert_eq!(
+        Scale::logarithmic([Some(10.)]).unwrap().position(10.),
+        Some(0.5)
+    );
+}
+
+#[test]
+fn narrow_logarithmic_domains_keep_midpoint_and_order() {
+    for lo in [1e-300_f64, 1., 1e300] {
+        for factor in [1. + 1e-13, 2. - 1e-12, 2., 2. + 1e-12] {
+            let hi = lo * factor;
+            let geometric_mid = lo + (hi - lo) / ((hi / lo).sqrt() + 1.);
+            let s = Scale::logarithmic([Some(lo), Some(hi)]).unwrap();
+            assert_eq!(s.position(lo), Some(0.));
+            assert_eq!(s.position(hi), Some(1.));
+            assert!(
+                (s.position(geometric_mid).unwrap() - 0.5).abs() < 0.01,
+                "lo={lo} hi={hi}"
+            );
+            assert!((s.position(s.ticks()[1]).unwrap() - 0.5).abs() < 0.01);
+            assert!((s.ticks()[1] - geometric_mid).abs() / (hi - lo) < 0.01);
+            assert!(s.position(lo + (hi - lo) * 0.25) < s.position(geometric_mid));
+            assert!(s.position(lo + (hi - lo) * 0.75) > s.position(geometric_mid));
+        }
+    }
+    let lo = f64::from_bits(1);
+    let hi = f64::from_bits(2);
+    let s = Scale::logarithmic([Some(lo), Some(hi)]).unwrap();
+    assert_eq!(s.position(lo), Some(0.));
+    assert_eq!(s.position(hi), Some(1.));
+    assert!((lo..=hi).contains(&s.ticks()[1]));
+}

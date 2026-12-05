@@ -640,3 +640,267 @@ fn v2_43_unbroken_values_and_source_wrap_without_losing_text() {
         .to_owned();
     assert!(speech.contains(&digits) && speech.contains(&source));
 }
+
+#[test]
+fn sensor_table_column_layout_sticky() {
+    for dark in [false, true] {
+        let mut h = Harness::new(
+            (
+                ColumnLayout {
+                    order: vec![
+                        "status".into(),
+                        "sensor".into(),
+                        "source".into(),
+                        "value".into(),
+                    ],
+                    pinned_left: Some("status".into()),
+                },
+                String::new(),
+            ),
+            |s, cx| {
+                let cols = [
+                    Column::new("sensor", "Sensor").width(180.),
+                    Column::new("source", "Source").width(180.),
+                    Column::new("value", "Value").width(180.),
+                    Column::new("status", "Status").width(120.),
+                ];
+                let rows = [Row::new(
+                    "a",
+                    vec![
+                        "Sensor A".into(),
+                        "Origin with a long line of text that wraps on several lines of the table"
+                            .into(),
+                        "0".into(),
+                        "Ready".into(),
+                    ],
+                )];
+                DataTable::new("sensor", &cols, &rows)
+                    .banded()
+                    .selected(&["a".into()])
+                    .column_layout(&s.0, Some(320.))
+                    .on_sort(|s: &mut (ColumnLayout, String), id, _, _| s.1 = id)
+                    .build(&theme(cx))
+            },
+            (320., 300.),
+            dark,
+        );
+        let pin = h.find("sensor-head-status").unwrap().rect;
+        let other = h.find("sensor-head-sensor").unwrap().rect;
+        assert_eq!(h.find("sensor-cell-a-status").unwrap().text, "Ready");
+        assert_eq!(h.find("sensor-cell-a-value").unwrap().text, "0");
+        assert_eq!(h.a11y("sensor-row-a").unwrap()["name"], "Sensor A");
+        h.wheel_at(200., 40., -180., 0.);
+        h.frame(0.);
+        let after = h.find("sensor-head-status").unwrap().rect;
+        assert!(
+            (after.x - pin.x).abs() < 1.,
+            "sticky pin: {pin:?} vs {after:?}"
+        );
+        assert!(h.find("sensor-head-sensor").unwrap().rect.x < other.x - 20.);
+        assert!((h.find("sensor-cell-a-status").unwrap().rect.x - pin.x).abs() < 1.);
+        let cell = h.inspect("sensor-cell-a-status").unwrap();
+        let row = h.inspect("sensor-row-a").unwrap();
+        let backdrop = h.inspect("sensor-pinned-bg-a-status").unwrap();
+        assert!(backdrop.stuck > 100.);
+        assert!(
+            (cell.rect[3] - row.rect[3]).abs() < 2.,
+            "sticky cell height: {} vs {}",
+            cell.rect[3],
+            row.rect[3]
+        );
+        assert_eq!(backdrop.fill.a, 1.);
+        h.press_at(after.x + 20., after.y + 16.);
+        assert_eq!(h.state().1, "status");
+        h.key(crate::testing::Key::Tab);
+        h.frame(0.);
+        if h.find("sensor-head-status").unwrap().focused {
+            h.key(crate::testing::Key::Right);
+            h.frame(0.);
+        }
+        let focused = h.find("sensor-head-sensor").unwrap();
+        assert!(focused.focused, "{focused:?}");
+        assert!(
+            focused.rect.x >= after.x + after.w - 1.,
+            "focused header behind pin: {focused:?}"
+        );
+        h.key(crate::testing::Key::Right);
+        h.frame(0.);
+        let focused = h.find("sensor-head-source").unwrap();
+        assert!(focused.focused, "{focused:?}");
+        assert!(
+            focused.rect.x >= after.x + after.w - 1. && focused.rect.x + focused.rect.w <= 321.,
+            "focused header behind pin/out of viewport: {focused:?}"
+        );
+        h.key(crate::testing::Key::Right);
+        h.frame(0.);
+        let last = h.find("sensor-head-value").unwrap();
+        assert!(
+            last.focused
+                && last.rect.x >= after.x + after.w - 1.
+                && last.rect.x + last.rect.w <= 321.,
+            "{last:?}"
+        );
+        h.key(crate::testing::Key::Enter);
+        h.frame(0.);
+        assert_eq!(h.state().1, "value");
+        h.wheel_at(200., 20., 1000., 0.);
+        h.frame(0.);
+        assert_eq!(h.find("sensor-head-sensor").unwrap().rect.x, other.x);
+    }
+}
+
+#[test]
+fn sensor_table_layout_controls_and_suspended_pin_are_instance_scoped() {
+    #[derive(Default)]
+    struct State {
+        layout: ColumnLayout,
+        p: TablePresentation,
+        applied: (ColumnLayout, TablePresentation),
+        width: f32,
+        selected: String,
+    }
+    let mut h = Harness::new(
+        State {
+            width: 320.,
+            ..Default::default()
+        },
+        |s, cx| {
+            let cols = [
+                Column::new("sensor", "Sensor").mandatory(true).width(180.),
+                Column::new("source", "Source").width(180.),
+                Column::new("status", "Status").width(120.),
+            ];
+            let specs = cols.iter().map(Column::spec).collect::<Vec<_>>();
+            let rows = [Row::new(
+                "a",
+                vec!["Sensor A".into(), "Node A".into(), "Ready".into()],
+            )];
+            let t = theme(cx);
+            col()
+                .child(DataTable::new("independent", &cols, &rows).build(&t))
+                .child(
+                    col().w(s.width).child(
+                        DataTable::new("editable", &cols, &rows)
+                            .column_layout(&s.layout, Some(s.width))
+                            .presentation(&s.p)
+                            .presentation_controls(true)
+                            .on_select(|s: &mut State, id, _| s.selected = id)
+                            .on_column_layout_edit({
+                                let specs = specs.clone();
+                                move |s: &mut State, e, _| {
+                                    if let Ok(l) = s.layout.edited(e, &specs, &s.p) {
+                                        s.layout = l;
+                                    }
+                                }
+                            })
+                            .on_presentation(move |s: &mut State, e, _| match e {
+                                PresentationEdit::Apply => {
+                                    s.applied = (s.layout.clone(), s.p.clone())
+                                }
+                                PresentationEdit::Cancel => (s.layout, s.p) = s.applied.clone(),
+                                PresentationEdit::Reset => (s.layout, s.p) = Default::default(),
+                                e => {
+                                    if let Ok(p) = s.p.clone().edited(e, &specs)
+                                        && s.layout.validated(&specs, &p).is_ok()
+                                    {
+                                        s.p = p;
+                                    }
+                                }
+                            })
+                            .build(&t),
+                    ),
+                )
+        },
+        (900., 1100.),
+        false,
+    );
+    h.reduced_motion(true);
+    h.frame(0.);
+    h.press("editable-pref-pin-status");
+    assert_eq!(h.state().layout.pinned_left.as_deref(), Some("status"));
+    for (key, state) in [
+        ("editable-pref-pin-status", "checked"),
+        ("editable-pref-visible-status", "disabled"),
+        ("editable-pref-right-status", "disabled"),
+    ] {
+        assert!(
+            h.a11y(key).unwrap()["states"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v == state),
+            "{key}"
+        );
+    }
+    assert_eq!(h.find("independent-head-sensor").unwrap().rect.x, 0.);
+    h.update(|_, tx| tx.focus("editable-pref-right-sensor"));
+    h.frame(0.);
+    h.key(crate::testing::Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().layout.order, ["status", "source", "sensor"]);
+    let focused = h
+        .all()
+        .into_iter()
+        .find(|e| e.focused && e.key.starts_with("editable-pref-"))
+        .expect("focus lost after move");
+    assert!(
+        !h.a11y(&focused.key).unwrap()["states"]
+            .as_array()
+            .is_some_and(|v| v.iter().any(|state| state == "disabled")),
+        "focus stranded: {focused:?}"
+    );
+    h.press("editable-pref-apply");
+    h.press("editable-pref-pin-status");
+    assert!(h.state().layout.pinned_left.is_none());
+    h.press("editable-pref-cancel");
+    assert_eq!(h.state().layout.pinned_left.as_deref(), Some("status"));
+    let first = h.find("editable-head-status").unwrap().rect;
+    h.wheel_at(first.x + 130., first.y + 16., -150., 0.);
+    h.frame(0.);
+    assert_eq!(h.find("editable-head-status").unwrap().rect.x, first.x);
+    let cell = h.find("editable-cell-a-status").unwrap().rect;
+    h.press_at(cell.x + 20., cell.y + 20.);
+    assert_eq!(h.state().selected, "a");
+    h.update(|s, _| s.width = 150.);
+    h.frame(0.);
+    assert!(h.find("editable-pin-status").is_some());
+    let first = h.find("editable-head-status").unwrap().rect;
+    h.wheel_at(100., first.y + 16., -100., 0.);
+    h.frame(0.);
+    assert!(h.find("editable-head-status").unwrap().rect.x < first.x);
+    h.update(|s, _| s.width = 320.);
+    h.frame(0.);
+    assert!(h.find("editable-pin-status").is_none());
+    assert_eq!(h.state().layout.pinned_left.as_deref(), Some("status"));
+    assert_eq!(h.find("editable-head-status").unwrap().rect.x, 0.);
+    h.press("editable-pref-reset");
+    assert!(h.state().layout.pinned_left.is_none() && h.state().layout.order.is_empty());
+}
+
+#[test]
+fn sensor_table_single_wide_pin_suspends_to_preserve_its_own_content() {
+    let mut h = Harness::new(
+        (),
+        |_, cx| {
+            let columns = [Column::new("sensor", "Sensor").width(640.)];
+            let layout = ColumnLayout {
+                order: vec!["sensor".into()],
+                pinned_left: Some("sensor".into()),
+            };
+            DataTable::new(
+                "wide",
+                &columns,
+                &[Row::new("a", vec!["Long sensor field".into()])],
+            )
+            .column_layout(&layout, Some(320.))
+            .build(&theme(cx))
+        },
+        (320., 300.),
+        false,
+    );
+    assert!(h.find("wide-pin-status").is_some());
+    let rect = h.find("wide-head-sensor").unwrap().rect;
+    h.wheel_at(200., rect.y + 16., -260., 0.);
+    h.frame(0.);
+    assert!(h.find("wide-head-sensor").unwrap().rect.x < rect.x - 100.);
+}

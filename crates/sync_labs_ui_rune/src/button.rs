@@ -51,6 +51,7 @@ pub struct Button {
     expanded: Option<bool>,
     controls: Option<String>,
     chevron: bool,
+    fit_row: bool,
     act: Option<Act>,
 }
 impl Button {
@@ -64,6 +65,7 @@ impl Button {
             expanded: None,
             controls: None,
             chevron: false,
+            fit_row: false,
             act: None,
         }
     }
@@ -95,6 +97,10 @@ impl Button {
     /// Show a decorative trailing disclosure mark on a row action. It is not a second control.
     pub fn chevron(mut self, on: bool) -> Self {
         self.chevron = on;
+        self
+    }
+    pub(crate) fn fit_row(mut self, on: bool) -> Self {
+        self.fit_row = on;
         self
     }
     pub fn disabled(mut self, d: bool) -> Self {
@@ -150,13 +156,17 @@ impl Button {
             }
             Kind::Row | Kind::TaskRow => {
                 let mut el = r::row()
-                    .w_full()
                     .min_h(size)
                     .padding(tok::SPACE.s)
                     .gap(tok::SPACE.s)
                     .center_y()
                     .radius(tok::RADIUS.row)
                     .hover(colour(q.fill));
+                el = if self.fit_row {
+                    el.w_fit().min_w(size).shrink()
+                } else {
+                    el.w_full()
+                };
                 if matches!(self.kind, Kind::TaskRow) {
                     el = el
                         .radius(tok::RADIUS.check)
@@ -170,8 +180,12 @@ impl Button {
                 let label = r::text(self.label.clone())
                     .font(text_style(tok::TYPE.body))
                     .color(colour(q.text))
-                    .truncate()
                     .a11y_hidden();
+                let label = if self.fit_row {
+                    label.wrap_anywhere().shrink().min_w(0.)
+                } else {
+                    label.truncate()
+                };
                 if self.chevron {
                     el.child(label.grow(1.).shrink()).child(
                         r::text("›")

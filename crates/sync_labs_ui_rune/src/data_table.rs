@@ -4,8 +4,8 @@ use crate::{Node, Theme, Tx};
 use rune as r;
 use std::{collections::HashSet, rc::Rc};
 pub use sync_labs_ui_core::table::{
-    CellAlign, ColumnSpec, ColumnView, Density, PresentationEdit, PresentationError, TableFont,
-    TablePresentation,
+    CellAlign, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError, ColumnSpec, ColumnView, Density,
+    PresentationEdit, PresentationError, TableFont, TablePresentation,
 };
 use sync_labs_ui_tokens as tok;
 
@@ -82,6 +82,7 @@ pub enum TableState {
 type Pick = Rc<dyn Fn(String) -> Act>;
 type SortPick = Rc<dyn Fn(String, SortDirection) -> Act>;
 type Edit = Rc<dyn Fn(PresentationEdit) -> Act>;
+type LayoutEdit = Rc<dyn Fn(ColumnLayoutEdit) -> Act>;
 
 /// Application owns rows, order, sorting, selection, draft and applied presentation.
 /// Column edits affect this instance only; the renderer never sorts or persists rows.
@@ -101,6 +102,9 @@ pub struct DataTable {
     pick: Option<Pick>,
     sort_pick: Option<SortPick>,
     edit: Option<Edit>,
+    layout: Option<ColumnLayout>,
+    viewport_width: Option<f32>,
+    layout_edit: Option<LayoutEdit>,
     controls: bool,
     banded: bool,
     row_decor: Option<fn(r::El, &Theme) -> r::El>,
@@ -119,6 +123,9 @@ impl DataTable {
             pick: None,
             sort_pick: None,
             edit: None,
+            layout: None,
+            viewport_width: None,
+            layout_edit: None,
             controls: false,
             banded: false,
             row_decor: None,
@@ -148,6 +155,32 @@ impl DataTable {
     }
     pub fn presentation(mut self, p: &TablePresentation) -> Self {
         self.presentation = p.clone();
+        self
+    }
+    /// Opt into display order and one pinned leading column. Pass actual viewport width
+    /// in logical points; unknown or insufficient width suspends the pin without changing it.
+    /// ```
+    /// use sync_labs_ui_rune::{DataTable, Column, ColumnLayout, Theme, Accent};
+    /// let layout = ColumnLayout { order: vec!["sensor".into()], pinned_left: Some("sensor".into()) };
+    /// let _ = DataTable::new("measurements", &[Column::new("sensor", "Sensor")], &[])
+    ///     .column_layout(&layout, Some(480.)).build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn column_layout(mut self, layout: &ColumnLayout, viewport_width: Option<f32>) -> Self {
+        self.layout = Some(layout.clone());
+        self.viewport_width = viewport_width;
+        self
+    }
+    /// Emit layout intents from the opt-in presentation controls. The host validates
+    /// layout and presentation together and commits/resets/cancels both via PresentationEdit.
+    pub fn on_column_layout_edit<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, ColumnLayoutEdit, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        self.layout_edit = Some(Rc::new(move |edit| {
+            let f = f.clone();
+            act(move |s, tx| f(s, edit.clone(), tx))
+        }));
         self
     }
     pub fn presentation_controls(mut self, on: bool) -> Self {
@@ -206,12 +239,54 @@ impl DataTable {
                 ),
             );
         };
-        let visible: Vec<_> = p
-            .columns
+        let layout = match self
+            .layout
+            .as_ref()
+            .map(|l| l.validated(&schema, &p))
+            .transpose()
+        {
+            Ok(l) => l,
+            Err(_) => {
+                return Node::from_el(
+                    root.child(
+                        r::text("Ordem ou fixação de colunas inválida")
+                            .key(format!("{}-state", self.key))
+                            .role("alert")
+                            .color(colour(q.red_text))
+                            .wrap(),
+                    ),
+                );
+            }
+        };
+        let order: Vec<_> = match &layout {
+            Some(l) => l
+                .order
+                .iter()
+                .map(|id| schema.iter().position(|s| &s.id == id).unwrap())
+                .collect(),
+            None => (0..schema.len()).collect(),
+        };
+        let visible: Vec<_> = order
             .iter()
-            .enumerate()
-            .filter(|(_, v)| v.visible)
+            .copied()
+            .filter(|&i| p.columns[i].visible)
+            .map(|i| (i, &p.columns[i]))
             .collect();
+        let pinned = layout.as_ref().and_then(|l| l.pinned_left.as_deref());
+        let sticky = pinned.is_some()
+            && self.viewport_width.is_some_and(|w| {
+                let remaining = if visible.len() > 1 { 48. } else { 0. };
+                w.is_finite() && w >= visible[0].1.width + remaining
+            });
+        if pinned.is_some() && !sticky {
+            root = root.child(
+                r::text("Fixação suspensa por largura; redimensione ou desafixe")
+                    .key(format!("{}-pin-status", self.key))
+                    .role("status")
+                    .color(colour(q.text2))
+                    .wrap(),
+            );
+        }
         if visible.is_empty() {
             return Node::from_el(
                 root.child(
@@ -301,6 +376,9 @@ impl DataTable {
                 )
                 .apply(ring(cell, t, -2.));
             }
+            if sticky && pinned == Some(v.id.as_str()) {
+                cell = cell.self_stretch().sticky_left(0.).fill(colour(q.tile));
+            }
             header = header.child(cell);
         }
         table = table.child(header);
@@ -317,6 +395,13 @@ impl DataTable {
                     .filter(|v| !v.is_empty())
                     .cloned()
                     .unwrap_or_else(|| row.id.clone());
+                let row_fill = if selected {
+                    q.fill2
+                } else if self.banded && seen.len().is_multiple_of(2) {
+                    q.side
+                } else {
+                    q.card
+                };
                 let mut el = r::row()
                     .key(format!("{}-row-{}", self.key, row.id))
                     .role("row")
@@ -331,35 +416,44 @@ impl DataTable {
                     .w(width.max(48.))
                     .min_h(height)
                     .center_y()
-                    .fill(colour(if selected {
-                        q.fill2
-                    } else if self.banded && seen.len().is_multiple_of(2) {
-                        q.side
-                    } else {
-                        q.card
-                    }))
+                    .fill(colour(row_fill))
                     .border_sides([1., 0., 0., 0.], colour(q.sep));
                 if let Some(decor) = self.row_decor {
                     el = decor(el, t);
                 }
                 for (at, &(ci, v)) in visible.iter().enumerate() {
                     let value = row.cells.get(ci).map(String::as_str).unwrap_or("Ausente");
-                    el = el.child(
-                        r::text(value)
-                            .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
-                            .role("cell")
-                            .column_index(at + 1)
-                            .font(font(false, v.align == CellAlign::End))
-                            .color(colour(q.text))
+                    let mut cell = r::text(value)
+                        .key(format!("{}-cell-{}-{}", self.key, row.id, v.id))
+                        .role("cell")
+                        .column_index(at + 1)
+                        .font(font(false, v.align == CellAlign::End))
+                        .color(colour(q.text))
+                        .w(v.width)
+                        .px(tok::SPACE.s)
+                        .wrap()
+                        .align(if v.align == CellAlign::End {
+                            r::Align::End
+                        } else {
+                            r::Align::Start
+                        });
+                    if sticky && pinned == Some(v.id.as_str()) {
+                        // The opaque token card under the row tint prevents scrolled text bleeding through.
+                        // Presentation-only wrapper is omitted from AX; the child keeps its ID, role and text.
+                        cell = r::row()
+                            .key(format!("{}-pinned-bg-{}-{}", self.key, row.id, v.id))
+                            .role("presentation")
                             .w(v.width)
-                            .px(tok::SPACE.s)
-                            .wrap()
-                            .align(if v.align == CellAlign::End {
-                                r::Align::End
-                            } else {
-                                r::Align::Start
-                            }),
-                    );
+                            .self_stretch()
+                            .sticky_left(0.)
+                            .fill(colour(q.card))
+                            .child(
+                                cell.self_stretch()
+                                    .align_y(r::Align::Center)
+                                    .fill(colour(row_fill)),
+                            );
+                    }
+                    el = el.child(cell);
                 }
                 if let Some(f) = &self.pick {
                     el = f(row.id).apply(ring(el, t, -2.));
@@ -385,9 +479,11 @@ impl DataTable {
         }
         table = table.row_count(seen.len() + 1).column_count(visible.len());
         let mut viewport = r::row().w_full().scroll_x();
+        if self.banded || layout.is_some() {
+            viewport = viewport.key(format!("{}-viewport", self.key));
+        }
         if self.banded {
             viewport = viewport
-                .key(format!("{}-viewport", self.key))
                 // data-table-3.html: `.table-scroll{border-radius:10px}`.
                 .radius(tok::RADIUS.field)
                 .clip_rounded(tok::RADIUS.field)
@@ -491,44 +587,111 @@ impl DataTable {
                 ));
             }
             options = options.child(modes);
-            for ((c, spec), column) in p.columns.iter().zip(&schema).zip(&self.columns) {
-                options = options.child(
-                    r::row()
-                        .w_full()
-                        .flex_wrap()
-                        .gap(tok::SPACE.xs)
-                        .child(button(
-                            &format!("visible-{}", c.id),
-                            format!("{} {}", if c.visible { "✓" } else { "○" }, column.label),
-                            PresentationEdit::Visibility(c.id.clone(), !c.visible),
-                            spec.mandatory || (c.visible && visible.len() == 1),
-                        ))
-                        .child(button(
-                            &format!("narrow-{}", c.id),
-                            format!("Largura {}: {} −", column.label, c.width),
-                            PresentationEdit::Width(c.id.clone(), c.width - 24.),
-                            c.width <= 48.,
-                        ))
-                        .child(button(
-                            &format!("wide-{}", c.id),
-                            format!("Largura {}: {} +", column.label, c.width),
-                            PresentationEdit::Width(c.id.clone(), c.width + 24.),
-                            c.width >= 640.,
-                        ))
-                        .child(button(
-                            &format!("align-{}", c.id),
-                            format!("Alinhar {} {:?}", column.label, c.align),
-                            PresentationEdit::Align(
-                                c.id.clone(),
-                                if c.align == CellAlign::End {
-                                    CellAlign::Start
+            for (at, &i) in order.iter().enumerate() {
+                let (c, spec, column) = (&p.columns[i], &schema[i], &self.columns[i]);
+                let mut controls = r::row()
+                    .w_full()
+                    .flex_wrap()
+                    .gap(tok::SPACE.xs)
+                    .child(button(
+                        &format!("visible-{}", c.id),
+                        format!("{} {}", if c.visible { "✓" } else { "○" }, column.label),
+                        PresentationEdit::Visibility(c.id.clone(), !c.visible),
+                        spec.mandatory
+                            || (c.visible && visible.len() == 1)
+                            || pinned == Some(c.id.as_str()),
+                    ))
+                    .child(button(
+                        &format!("narrow-{}", c.id),
+                        format!("Largura {}: {} −", column.label, c.width),
+                        PresentationEdit::Width(c.id.clone(), c.width - 24.),
+                        c.width <= 48.,
+                    ))
+                    .child(button(
+                        &format!("wide-{}", c.id),
+                        format!("Largura {}: {} +", column.label, c.width),
+                        PresentationEdit::Width(c.id.clone(), c.width + 24.),
+                        c.width >= 640.,
+                    ))
+                    .child(button(
+                        &format!("align-{}", c.id),
+                        format!("Alinhar {} {:?}", column.label, c.align),
+                        PresentationEdit::Align(
+                            c.id.clone(),
+                            if c.align == CellAlign::End {
+                                CellAlign::Start
+                            } else {
+                                CellAlign::End
+                            },
+                        ),
+                        false,
+                    ));
+                if let (Some(layout), Some(edit)) = (&layout, &self.layout_edit) {
+                    let layout_button =
+                        |suffix: &str,
+                         name: String,
+                         request: Option<ColumnLayoutEdit>,
+                         checked: Option<bool>| {
+                            let mut el = r::row()
+                                .key(format!("{}-pref-{suffix}-{}", self.key, c.id))
+                                .role("button")
+                                .label(name.clone())
+                                .min_w(32.)
+                                .min_h(32.)
+                                .padding(tok::SPACE.s)
+                                .radius(tok::RADIUS.control)
+                                .fill(colour(if checked == Some(true) {
+                                    q.fill2
                                 } else {
-                                    CellAlign::End
-                                },
+                                    q.fill
+                                }))
+                                .child(r::text(name).color(colour(q.text)).wrap().a11y_hidden());
+                            if let Some(on) = checked {
+                                el = el.checked(on);
+                            }
+                            match request
+                                .filter(|req| layout.edited(req.clone(), &schema, &p).is_ok())
+                            {
+                                Some(req) => edit(req).apply(ring(el, t, -2.)),
+                                None => el.disabled(true),
+                            }
+                        };
+                    let adjacent = |other: Option<&usize>| {
+                        other.map(|&j| ColumnLayoutEdit::SwapAdjacent {
+                            id: c.id.clone(),
+                            other: schema[j].id.clone(),
+                        })
+                    };
+                    let is_pinned = pinned == Some(c.id.as_str());
+                    controls = controls
+                        .child(layout_button(
+                            "left",
+                            format!("Mover {} para esquerda", column.label),
+                            adjacent(at.checked_sub(1).and_then(|j| order.get(j))),
+                            None,
+                        ))
+                        .child(layout_button(
+                            "right",
+                            format!("Mover {} para direita", column.label),
+                            adjacent(order.get(at + 1)),
+                            None,
+                        ))
+                        .child(layout_button(
+                            "pin",
+                            format!(
+                                "{} {}",
+                                if is_pinned { "Desafixar" } else { "Fixar" },
+                                column.label
                             ),
-                            false,
-                        )),
-                );
+                            Some(if is_pinned {
+                                ColumnLayoutEdit::Unpin
+                            } else {
+                                ColumnLayoutEdit::Pin(c.id.clone())
+                            }),
+                            Some(is_pinned),
+                        ));
+                }
+                options = options.child(controls);
             }
             options = options.child(
                 r::row()

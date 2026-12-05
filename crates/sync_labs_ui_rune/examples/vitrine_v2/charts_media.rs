@@ -112,12 +112,14 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         73 => "Sparkline",
         74 => "Rosca",
         75 => "Heatmap",
+        175 => "Heatmap com sinais",
         16 => "Upload",
         18 => "AudioRecorder",
         _ => "Example",
     };
+    let id = if s.scene == 175 { 75 } else { s.scene };
     let mut body = col().w_full().gap(tok::SPACE.m).child(
-        text(format!("{} - {name}", s.scene))
+        text(format!("{id} - {name}"))
             .role(Role::Heading)
             .style(tok::TYPE.large_title)
             .color(q.text),
@@ -126,7 +128,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         &t,
         "Sync Labs UI - candidata provisoria - dados ficticios",
     ));
-    if (70..=75).contains(&s.scene) {
+    if (70..=75).contains(&s.scene) || s.scene == 175 {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -214,6 +216,42 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                     choose_point(&mut s.charts_media, a, b, tx)
                 })
                 .build(&t),
+            175 => {
+                let cells = match s.mode {
+                    0 => vec![
+                        None,
+                        Some(-1.),
+                        Some(0.),
+                        Some(-1.),
+                        None,
+                        Some(2.),
+                        Some(0.),
+                        Some(2.),
+                        None,
+                    ],
+                    1 => vec![
+                        Some(-f64::MAX),
+                        Some(f64::MAX),
+                        Some(0.),
+                        None,
+                        Some(f64::NAN),
+                    ],
+                    _ => vec![],
+                };
+                Heatmap::new(
+                    "chart",
+                    "Desvios dos sensores",
+                    &["A", "B", "C"],
+                    &["A", "B", "C"],
+                    &cells,
+                )
+                .signed(true)
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t)
+            }
             _ => {
                 let cells = match s.mode {
                     0 => vec![Some(0.), Some(2.), Some(4.), Some(8.), Some(12.), Some(3.)],

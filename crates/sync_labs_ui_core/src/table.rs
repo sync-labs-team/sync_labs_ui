@@ -243,6 +243,122 @@ impl TablePresentation {
         p.validated(schema)
     }
 }
+/// Optional presentation order and one leading pinned column, owned by the host.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ColumnLayout {
+    /// Complete permutation of schema IDs (empty means schema order).
+    pub order: Vec<String>,
+    /// Leading visible column ID, if pinned.
+    pub pinned_left: Option<String>,
+}
+/// Host-owned column layout intent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ColumnLayoutEdit {
+    /// Exchange adjacent IDs without displacing a pin.
+    SwapAdjacent {
+        /// Column to move.
+        id: String,
+        /// Immediate neighbour.
+        other: String,
+    },
+    /// Move a visible column to the front and pin it.
+    Pin(String),
+    /// Remove the pin without reordering.
+    Unpin,
+}
+/// Invalid column layout or incompatible presentation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ColumnLayoutError {
+    /// Presentation itself was invalid.
+    Presentation(PresentationError),
+    /// ID not in schema.
+    Unknown,
+    /// Repeated ID.
+    Duplicate,
+    /// Incomplete permutation.
+    Missing,
+    /// Pin would be hidden.
+    NotVisible,
+    /// Pin must remain first.
+    PinNotLeading,
+    /// Swap must be between adjacent IDs.
+    NotAdjacent,
+}
+impl ColumnLayout {
+    /// Validate the complete order against canonical schema and presentation.
+    /// Hosts must validate presentation edits jointly before replacing a draft.
+    pub fn validated(
+        &self,
+        schema: &[ColumnSpec],
+        p: &TablePresentation,
+    ) -> Result<Self, ColumnLayoutError> {
+        let p = p
+            .validated(schema)
+            .map_err(ColumnLayoutError::Presentation)?;
+        let mut l = self.clone();
+        if l.order.is_empty() {
+            l.order = schema.iter().map(|s| s.id.clone()).collect();
+        }
+        let mut seen = HashSet::new();
+        for id in &l.order {
+            if !schema.iter().any(|s| &s.id == id) {
+                return Err(ColumnLayoutError::Unknown);
+            }
+            if !seen.insert(id) {
+                return Err(ColumnLayoutError::Duplicate);
+            }
+        }
+        if l.order.len() != schema.len() {
+            return Err(ColumnLayoutError::Missing);
+        }
+        if let Some(id) = &l.pinned_left {
+            let c = p
+                .columns
+                .iter()
+                .find(|c| &c.id == id)
+                .ok_or(ColumnLayoutError::Unknown)?;
+            if !c.visible {
+                return Err(ColumnLayoutError::NotVisible);
+            }
+            if l.order.first() != Some(id) {
+                return Err(ColumnLayoutError::PinNotLeading);
+            }
+        }
+        Ok(l)
+    }
+    /// Apply an intent atomically; caller owns draft and commit.
+    pub fn edited(
+        &self,
+        edit: ColumnLayoutEdit,
+        schema: &[ColumnSpec],
+        p: &TablePresentation,
+    ) -> Result<Self, ColumnLayoutError> {
+        let mut l = self.validated(schema, p)?;
+        let index = |id: &str| {
+            l.order
+                .iter()
+                .position(|s| s == id)
+                .ok_or(ColumnLayoutError::Unknown)
+        };
+        match edit {
+            ColumnLayoutEdit::Pin(id) => {
+                let at = index(&id)?;
+                l.order.remove(at);
+                l.order.insert(0, id.clone());
+                l.pinned_left = Some(id);
+            }
+            ColumnLayoutEdit::Unpin => l.pinned_left = None,
+            ColumnLayoutEdit::SwapAdjacent { id, other } => {
+                let (a, b) = (index(&id)?, index(&other)?);
+                if a.abs_diff(b) != 1 {
+                    return Err(ColumnLayoutError::NotAdjacent);
+                }
+                l.order.swap(a, b);
+            }
+        }
+        l.validated(schema, p)
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -312,5 +428,154 @@ mod tests {
                 .is_err()
         );
         assert!(valid.columns[0].visible);
+    }
+    #[test]
+    fn column_layout_permutation_and_pin() {
+        let schema = [
+            ColumnSpec::new("sensor").mandatory(true),
+            ColumnSpec::new("source"),
+            ColumnSpec::new("status"),
+        ];
+        let p = TablePresentation::default();
+        let default = ColumnLayout::default();
+        assert_eq!(
+            default.validated(&schema, &p).unwrap().order,
+            ["sensor", "source", "status"]
+        );
+        let pinned = default
+            .edited(ColumnLayoutEdit::Pin("status".into()), &schema, &p)
+            .unwrap();
+        assert_eq!(pinned.order, ["status", "sensor", "source"]);
+        assert_eq!(pinned.pinned_left.as_deref(), Some("status"));
+        assert!(
+            pinned
+                .edited(
+                    ColumnLayoutEdit::SwapAdjacent {
+                        id: "status".into(),
+                        other: "sensor".into()
+                    },
+                    &schema,
+                    &p
+                )
+                .is_err()
+        );
+        let swapped = pinned
+            .edited(
+                ColumnLayoutEdit::SwapAdjacent {
+                    id: "sensor".into(),
+                    other: "source".into(),
+                },
+                &schema,
+                &p,
+            )
+            .unwrap();
+        assert_eq!(swapped.order, ["status", "source", "sensor"]);
+        assert_eq!(
+            swapped
+                .edited(ColumnLayoutEdit::Unpin, &schema, &p)
+                .unwrap()
+                .order,
+            swapped.order
+        );
+        let hidden = p
+            .clone()
+            .edited(
+                PresentationEdit::Visibility("status".into(), false),
+                &schema,
+            )
+            .unwrap();
+        assert!(pinned.validated(&schema, &hidden).is_err());
+        for order in [
+            vec!["sensor", "source"],
+            vec!["sensor", "sensor", "status"],
+            vec!["sensor", "source", "unknown"],
+        ] {
+            assert!(
+                ColumnLayout {
+                    order: order.into_iter().map(str::to_owned).collect(),
+                    pinned_left: None
+                }
+                .validated(&schema, &p)
+                .is_err()
+            );
+        }
+        assert!(
+            ColumnLayout {
+                order: vec![],
+                pinned_left: Some("status".into())
+            }
+            .validated(&schema, &p)
+            .is_err()
+        );
+        assert!(default.validated(&[], &p).is_ok());
+        assert_eq!(default, ColumnLayout::default());
+    }
+    #[test]
+    fn column_layout_hidden_identity_replacement_and_schema_errors() {
+        let schema = [
+            ColumnSpec::new("sensor").mandatory(true),
+            ColumnSpec::new("source"),
+            ColumnSpec::new("status"),
+        ];
+        let p = TablePresentation::default();
+        let layout = ColumnLayout::default()
+            .edited(ColumnLayoutEdit::Pin("status".into()), &schema, &p)
+            .unwrap();
+        let hidden = p
+            .clone()
+            .edited(
+                PresentationEdit::Visibility("source".into(), false),
+                &schema,
+            )
+            .unwrap();
+        let moved = layout
+            .edited(
+                ColumnLayoutEdit::SwapAdjacent {
+                    id: "source".into(),
+                    other: "sensor".into(),
+                },
+                &schema,
+                &hidden,
+            )
+            .unwrap();
+        assert_eq!(moved.order, ["status", "source", "sensor"]);
+        assert_eq!(moved.validated(&schema, &p).unwrap().order, moved.order);
+        assert_eq!(
+            moved.edited(ColumnLayoutEdit::Pin("source".into()), &schema, &hidden),
+            Err(ColumnLayoutError::NotVisible)
+        );
+        let replacement = moved
+            .edited(ColumnLayoutEdit::Pin("sensor".into()), &schema, &hidden)
+            .unwrap();
+        assert_eq!(replacement.order, ["sensor", "status", "source"]);
+        assert_eq!(replacement.pinned_left.as_deref(), Some("sensor"));
+        assert_eq!(
+            moved.edited(
+                ColumnLayoutEdit::SwapAdjacent {
+                    id: "status".into(),
+                    other: "sensor".into()
+                },
+                &schema,
+                &hidden
+            ),
+            Err(ColumnLayoutError::NotAdjacent)
+        );
+        assert_eq!(
+            layout.validated(&schema[..2], &p),
+            Err(ColumnLayoutError::Unknown)
+        );
+        assert_eq!(
+            ColumnLayout {
+                order: vec![],
+                pinned_left: Some("missing".into())
+            }
+            .validated(&[], &p),
+            Err(ColumnLayoutError::Unknown)
+        );
+        let invalid = TablePresentation { base_size: 8, ..p };
+        assert_eq!(
+            layout.validated(&schema, &invalid),
+            Err(ColumnLayoutError::Presentation(PresentationError::BaseSize))
+        );
     }
 }

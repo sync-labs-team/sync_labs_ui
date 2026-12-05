@@ -956,7 +956,10 @@
         "TablePresentation",
         "ColumnView",
         "Density",
-        "TableFont"
+        "TableFont",
+        "ColumnLayout",
+        "ColumnLayoutEdit",
+        "ColumnLayoutError"
       ]
     },
     {
@@ -1794,7 +1797,8 @@
       "scene": "v2-75-heatmap",
       "scene_declared": true,
       "scenes": [
-        "v2-75-heatmap"
+        "v2-75-heatmap",
+        "v2-75-heatmap-signed"
       ],
       "symbols": [
         "Heatmap"
@@ -1811,20 +1815,26 @@
       "paths": [
         "crates/sync_labs_ui_rune/src/dockable_workspace.rs",
         "crates/sync_labs_ui_core/src/workspace_layout.rs",
-        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs"
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs",
+        "crates/sync_labs_ui_rune/examples/workspace_flex.rs",
+        "crates/sync_labs_ui_rune/examples/compact_workbench.rs"
       ],
       "runtime_proof": "pending",
       "scene": "v2-76-dockable-workspace",
       "scene_declared": true,
       "scenes": [
-        "v2-76-dockable-workspace"
+        "v2-76-dockable-workspace",
+        "v2-76-dockable-workspace-labels"
       ],
       "symbols": [
         "DockableWorkspace",
+        "WorkspaceLabels",
         "WorkspaceLayout",
         "PanelFrame",
         "WorkspaceRect",
-        "DockTarget"
+        "DockTarget",
+        "split_adjacent",
+        "separate_group_member"
       ]
     },
     {
@@ -1841,7 +1851,8 @@
         "crates/sync_labs_ui_rune/src/interactive_series_chart.rs",
         "crates/sync_labs_ui_core/src/chart.rs",
         "crates/sync_labs_ui_rune/examples/vitrine_v2/market.rs",
-        "crates/sync_labs_ui_core/src/series_view.rs"
+        "crates/sync_labs_ui_core/src/series_view.rs",
+        "crates/sync_labs_ui_rune/examples/compact_workbench.rs"
       ],
       "runtime_proof": "pending",
       "scene": "v2-77-interactive-series-chart",
@@ -1855,7 +1866,8 @@
         "SeriesPoint",
         "OhlcBar",
         "ChartWindow",
-        "ChartLayer"
+        "ChartLayer",
+        "ValueScale"
       ]
     },
     {

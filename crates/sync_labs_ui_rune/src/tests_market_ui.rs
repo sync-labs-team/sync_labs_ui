@@ -42,6 +42,278 @@ fn layout() -> WorkspaceLayout {
     }
 }
 #[test]
+fn workspace_fitting_preserves_long_commands() {
+    let mut state = layout();
+    state.panels[1].label = "Arquivo compartilhado muito comprido".into();
+    let h = Harness::new(
+        state,
+        |s, cx| {
+            DockableWorkspace::new("ws", "Workspace", s)
+                .bounds(bounds())
+                .fit_toolbar(true)
+                .on_layout_change(|s: &mut WorkspaceLayout, v, _| *s = v)
+                .build(&theme(cx))
+        },
+        (760., 700.),
+        false,
+    );
+    let label = h
+        .inspect_text("Group Arquivo compartilhado muito comprido")
+        .unwrap();
+    assert!(
+        !label.text_cut,
+        "group command is truncated: {:?}",
+        label.rect
+    );
+    let short = h.find("ws-lock").unwrap();
+    let long = h.find("ws-group-b").unwrap();
+    assert!(short.rect.w >= 32. && short.rect.w < 120.);
+    assert!(long.rect.w > 120. && long.rect.h >= 32.);
+    assert!(
+        label.rect[0] >= long.rect.x
+            && label.rect[0] + label.rect[2] <= long.rect.x + long.rect.w + 0.5
+    );
+}
+
+#[test]
+fn workspace_fitting_wraps_long_commands_at_narrow_width() {
+    let phrase = "AgruparArquivoCompartilhadoMuitoCompridoSemEspacosParaConferirAQuebraDaPalavra";
+    let h = Harness::new(
+        layout(),
+        |s, cx| {
+            DockableWorkspace::new("ws", "Workspace", s)
+                .bounds(bounds())
+                .compact(true)
+                .labels(WorkspaceLabels {
+                    group: "AgruparArquivoCompartilhadoMuitoCompridoSemEspacosParaConferirAQuebraDaPalavra".into(),
+                    ..Default::default()
+                })
+                .fit_toolbar(true)
+                .on_layout_change(|s: &mut WorkspaceLayout, v, _| *s = v)
+                .build(&theme(cx))
+        },
+        (360., 1000.),
+        false,
+    );
+    let expected = format!("{phrase} Second");
+    let label = h.inspect_text(&expected).unwrap();
+    let button = h.find("ws-group-b").unwrap();
+    assert!(!label.text_cut, "long command was truncated");
+    assert_eq!(button.label, expected);
+    assert!(
+        button.rect.x >= -0.5 && button.rect.x + button.rect.w <= 360.5,
+        "{:?}",
+        button.rect
+    );
+    assert!(label.rect[2] <= button.rect.w + 0.5 && label.rect[3] <= button.rect.h + 0.5);
+}
+
+#[test]
+fn workspace_custom_command_labels_and_keyboard() {
+    let mut h = Harness::new(
+        layout(),
+        |s, cx| {
+            DockableWorkspace::new("ws", "Workspace", s)
+                .bounds(bounds())
+                .labels(WorkspaceLabels {
+                    lock: "Fixar".into(),
+                    unlock: "Liberar".into(),
+                    free: "Livre".into(),
+                    dock_left: "À esquerda".into(),
+                    dock_right: "À direita".into(),
+                    dock_top: "No topo".into(),
+                    dock_bottom: "Na base".into(),
+                    maximize: "Maximizar".into(),
+                    restore: "Restaurar painel".into(),
+                    group: "Agrupar".into(),
+                    ungroup: "Desagrupar".into(),
+                    hide: "  ".into(),
+                    close: "Fechar".into(),
+                    ..Default::default()
+                })
+                .fit_toolbar(true)
+                .on_layout_change(|s: &mut WorkspaceLayout, v, _| *s = v)
+                .build(&theme(cx))
+        },
+        (760., 800.),
+        false,
+    );
+    for (key, name) in [
+        ("lock", "Fixar"),
+        ("free", "Livre"),
+        ("left", "À esquerda"),
+        ("right", "À direita"),
+        ("top", "No topo"),
+        ("bottom", "Na base"),
+        ("maximize", "Maximizar"),
+        ("group-b", "Agrupar Second"),
+        ("hide", "Hide"),
+        ("close", "Fechar"),
+        ("choose-b", "Second"),
+    ] {
+        let key = format!("ws-{key}");
+        let node = h.a11y(&key).unwrap();
+        assert_eq!(node["name"], name);
+        assert_eq!(node["role"], "button");
+        assert!(
+            node["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v == "click")
+        );
+        assert_eq!(h.find(&key).unwrap().label, name);
+        assert!(h.inspect_text(name).is_some());
+    }
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("ws-lock").unwrap().focused);
+    h.key(Key::Space);
+    h.frame(0.);
+    assert!(h.state().locked);
+    assert_eq!(h.find("ws-lock").unwrap().label, "Liberar");
+    let disabled = h.a11y("ws-left").unwrap();
+    assert!(
+        disabled["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "disabled")
+    );
+    let before = h.state().clone();
+    h.press("ws-left");
+    assert_eq!(*h.state(), before);
+    h.update(|_, tx| tx.focus("ws-lock"));
+    h.frame(0.);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert!(!h.state().locked);
+    h.press("ws-maximize");
+    assert!(h.state().panels[0].maximized);
+    assert_eq!(h.find("ws-maximize").unwrap().label, "Restaurar painel");
+    h.press("ws-maximize");
+    assert!(!h.state().panels[0].maximized);
+    h.press("ws-group-b");
+    // Settle the preceding pressed button's animation before hitting the newly laid out action.
+    h.frame(0.5);
+    assert!(h.state().panels[0].group.is_some());
+    assert_eq!(h.find("ws-ungroup").unwrap().label, "Desagrupar");
+    h.press("ws-ungroup");
+    assert!(h.state().panels[0].group.is_none());
+    h.press("ws-hide");
+    assert!(h.state().panels[0].hidden);
+    h.press("ws-choose-a");
+    assert!(!h.state().panels[0].hidden);
+}
+
+#[test]
+fn workspace_presets_use_custom_labels_and_preserve_actions() {
+    let mut h = Harness::new(
+        (layout(), Vec::<PresetAction>::new(), Vec::<String>::new()),
+        |s, cx| {
+            let presets = [WorkspacePreset {
+                id: "demo".into(),
+                name: "Layout longo".into(),
+                layout: s.0.clone(),
+            }];
+            DockableWorkspace::new("ws", "Workspace", &s.0)
+                .bounds(bounds())
+                .presets(&presets)
+                .preset_name("New layout")
+                .fit_toolbar(true)
+                .labels(WorkspaceLabels {
+                    save_preset: "Salvar arranjo".into(),
+                    preview_preset: "Prévia".into(),
+                    restore_preset: "Recuperar arranjo".into(),
+                    delete_preset: "Excluir".into(),
+                    close: "Fechar".into(),
+                    ..Default::default()
+                })
+                .on_close(
+                    |s: &mut (WorkspaceLayout, Vec<PresetAction>, Vec<String>), id, _| s.2.push(id),
+                )
+                .on_preset(
+                    |s: &mut (WorkspaceLayout, Vec<PresetAction>, Vec<String>), a, _| s.1.push(a),
+                )
+                .build(&theme(cx))
+        },
+        (760., 900.),
+        false,
+    );
+    for (key, name) in [
+        ("preset-save", "Salvar arranjo"),
+        ("preset-demo-preview", "Prévia Layout longo"),
+        ("preset-demo-restore", "Recuperar arranjo Layout longo"),
+        ("preset-demo-delete", "Excluir Layout longo"),
+        ("close", "Fechar"),
+    ] {
+        let key = format!("ws-{key}");
+        assert_eq!(h.a11y(&key).unwrap()["name"], name);
+        h.press(&key);
+    }
+    assert_eq!(h.state().1.len(), 4);
+    assert!(matches!(&h.state().1[0], PresetAction::Save { name, .. } if name == "New layout"));
+    assert!(matches!(&h.state().1[1], PresetAction::Preview { id } if id == "demo"));
+    assert!(matches!(&h.state().1[2], PresetAction::Restore { id } if id == "demo"));
+    assert!(matches!(&h.state().1[3], PresetAction::Delete { id } if id == "demo"));
+    assert_eq!(h.state().2, ["a"]);
+}
+
+#[test]
+fn workspace_default_command_labels_and_geometry() {
+    let h = Harness::new(
+        layout(),
+        |s, cx| {
+            let preset = [WorkspacePreset {
+                id: "demo".into(),
+                name: "Arrange".into(),
+                layout: s.clone(),
+            }];
+            let a = DockableWorkspace::new("ws", "Workspace", s)
+                .bounds(bounds())
+                .presets(&preset)
+                .preset_name("Name")
+                .on_preset(|_: &mut WorkspaceLayout, _, _| {});
+            col().child(a.build(&theme(cx))).child(
+                DockableWorkspace::new("explicit", "Workspace", s)
+                    .bounds(bounds())
+                    .labels(WorkspaceLabels::default())
+                    .fit_toolbar(false)
+                    .presets(&preset)
+                    .preset_name("Name")
+                    .on_preset(|_: &mut WorkspaceLayout, _, _| {})
+                    .build(&theme(cx)),
+            )
+        },
+        (760., 1700.),
+        false,
+    );
+    for (key, name, width) in [
+        ("lock", "Lock", 120.),
+        ("free", "Free", 120.),
+        ("left", "Dock left", 120.),
+        ("right", "Dock right", 120.),
+        ("top", "Dock top", 120.),
+        ("bottom", "Dock bottom", 120.),
+        ("maximize", "Maximize", 120.),
+        ("group-b", "Group Second", 120.),
+        ("hide", "Hide", 120.),
+        ("close", "Close", 120.),
+        ("preset-save", "Save preset", 130.),
+        ("preset-demo-preview", "Preview Arrange", 168.),
+        ("preset-demo-restore", "Restore Arrange", 168.),
+        ("preset-demo-delete", "Delete Arrange", 168.),
+    ] {
+        let implicit = h.find(&format!("ws-{key}")).unwrap();
+        let explicit = h.find(&format!("explicit-{key}")).unwrap();
+        assert_eq!(implicit.label, name);
+        assert_eq!(explicit.label, name);
+        assert_eq!(implicit.rect.w, width);
+        assert_eq!(implicit.rect.w, explicit.rect.w);
+        assert_eq!(implicit.rect.h, explicit.rect.h);
+    }
+}
+#[test]
 fn workspace_keyboard_move_lock_and_focus() {
     let mut h = Harness::new(
         layout(),
@@ -391,4 +663,57 @@ fn invalid_schema_rejects_all_rows_instead_of_shifting_extra_cells() {
         event_columns(&[Column::new("", "Empty"), Column::new("note", "Note")]).len(),
         6
     );
+}
+
+#[test]
+fn series_logarithmic_domain_preserves_raw_values_and_identity() {
+    let mut h = Harness::new(
+        (
+            ValueScale::Logarithmic,
+            ChartWindow { start: 0, end: 6 },
+            None::<String>,
+        ),
+        |s, cx| {
+            let vals = [Some(1.), Some(10.), Some(100.), Some(0.), Some(-1.), None];
+            let data = ChartData {
+                bars: vec![],
+                series: vals
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, value)| SeriesPoint {
+                        id: i.to_string(),
+                        time_label: format!("T{i}"),
+                        value,
+                    })
+                    .collect(),
+            };
+            InteractiveSeriesChart::new("measurement", "Intensity", &data)
+                .mode(SupportedView::Area)
+                .value_scale(s.0)
+                .viewport(s.1)
+                .crosshair(s.2.as_deref())
+                .on_crosshair(|s: &mut (ValueScale, ChartWindow, Option<String>), id, _| {
+                    s.2 = Some(id)
+                })
+                .build(&theme(cx))
+        },
+        (600., 1000.),
+        false,
+    );
+    assert!(h.find("measurement-point-3").unwrap().label.contains("0"));
+    assert!(
+        h.find("measurement-point-3")
+            .unwrap()
+            .label
+            .contains("dominio logaritmico")
+    );
+    assert!(h.find("measurement-point-4").unwrap().label.contains("-1"));
+    assert!(
+        h.find("measurement-point-5")
+            .unwrap()
+            .label
+            .contains("Sem dado")
+    );
+    h.press("measurement-point-3");
+    assert_eq!(h.state().2.as_deref(), Some("3"));
 }

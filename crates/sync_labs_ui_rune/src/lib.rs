@@ -180,8 +180,9 @@ mod divider;
 pub use divider::{Divider, DividerOrientation};
 mod data_table;
 pub use data_table::{
-    CellAlign, Column, ColumnSpec, ColumnView, DataTable, Density, PresentationEdit,
-    PresentationError, Row, Sort, SortDirection, TableFont, TablePresentation, TableState,
+    CellAlign, Column, ColumnLayout, ColumnLayoutEdit, ColumnLayoutError, ColumnSpec, ColumnView,
+    DataTable, Density, PresentationEdit, PresentationError, Row, Sort, SortDirection, TableFont,
+    TablePresentation, TableState,
 };
 mod card_list;
 pub use card_list::{CardListItem, Group, GroupedCardList};
@@ -235,14 +236,15 @@ mod quote_strip;
 pub use depth_ladder::{CenterLabel, DepthLadder, DepthLevel, DepthSide, depth_columns};
 pub use dockable_workspace::{
     DockTarget, DockableWorkspace, LayoutError, PanelFrame, PresetAction, ResizeHandle,
-    RestoreFrame, TabMeta, WorkspaceEdit, WorkspaceLayout, WorkspacePreset, WorkspaceRect,
-    apply_layout_edit, validate_layout, validate_preset,
+    RestoreFrame, TabMeta, WorkspaceEdit, WorkspaceLabels, WorkspaceLayout, WorkspacePreset,
+    WorkspaceRect, apply_layout_edit, separate_group_member, split_adjacent, validate_layout,
+    validate_preset,
 };
 pub use event_tape::{EventItem, EventStatus, EventTape, event_columns};
 pub use interactive_series_chart::{
     ChartData, ChartLayer, ChartWindow, InteractiveSeriesChart, IntervalOption, LayerEdit,
-    LayerKind, OhlcBar, SeriesPoint, SupportedView, sample_at_plot_x, valid_anchors,
-    valid_layer_anchors, valid_volume, validate_ohlc,
+    LayerKind, OhlcBar, PlotGesture, PlotGestureState, SeriesPoint, SupportedView, ValueScale,
+    sample_at_plot_x, valid_anchors, valid_layer_anchors, valid_volume, validate_ohlc,
 };
 pub use quote_strip::{InstrumentCard, QuoteItem, QuoteStrip};
 #[cfg(test)]

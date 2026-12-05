@@ -11,6 +11,9 @@ fn main() {
             ("v2-76-dockable-workspace", |s| {
                 s.market = market::State::new(76)
             }),
+            ("v2-76-dockable-workspace-labels", |s| {
+                s.market = market::State::new(82)
+            }),
             ("v2-77-interactive-series-chart", |s| {
                 s.market = market::State::new(77)
             }),

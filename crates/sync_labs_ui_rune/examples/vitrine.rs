@@ -4089,6 +4089,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(75);
             }),
+            ("v2-75-heatmap-signed", |s| {
+                s.scene = Scene::ChartsMediaV2;
+                s.charts_media = vitrine_v2::charts_media::State::new(175);
+            }),
             ("v2-16-upload", |s| {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(16);
@@ -4100,6 +4104,10 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-76-dockable-workspace", |s| {
                 s.scene = Scene::MarketV2;
                 s.market = vitrine_v2::market::State::new(76);
+            }),
+            ("v2-76-dockable-workspace-labels", |s| {
+                s.scene = Scene::MarketV2;
+                s.market = vitrine_v2::market::State::new(82);
             }),
             ("v2-77-interactive-series-chart", |s| {
                 s.scene = Scene::MarketV2;
