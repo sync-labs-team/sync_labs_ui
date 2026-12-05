@@ -1,0 +1,79 @@
+name: UI check (Linux software Vulkan proof)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_BUILD_JOBS: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      UI_CHECK_REPORT_DIR: ${{ github.workspace }}/target/ui-check
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      RUNE_SYSTEM_FONTS: 'off'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Linux dependencies and stable Rust
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libxkbcommon-dev libwayland-dev mesa-vulkan-drivers vulkan-tools xvfb xauth libx11-dev libxcb1-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
+      - name: Record software adapter and revision
+        run: |
+          mkdir -p "$UI_CHECK_REPORT_DIR"
+          test -f "$VK_ICD_FILENAMES"
+          {
+            git rev-parse HEAD
+            rustc --version --verbose
+            cargo --version
+            uname -a
+            df -h .
+            xvfb-run -a vulkaninfo --summary
+          } 2>&1 | tee "$UI_CHECK_REPORT_DIR/environment.log"
+      - name: Pure workspace gate
+        run: cargo xtask ci --parte puro 2>&1 | tee "$UI_CHECK_REPORT_DIR/puro.log"
+      - name: Rune and facade gate (virtual display)
+        run: xvfb-run -a cargo xtask ci --parte rune 2>&1 | tee "$UI_CHECK_REPORT_DIR/rune.log"
+      - name: Full checker matrix and negative self-tests
+        run: xvfb-run -a cargo xtask ci --parte check 2>&1 | tee "$UI_CHECK_REPORT_DIR/check.log"
+      - name: Representative native window observations (not hardware qualification)
+        run: |
+          cargo build --locked -p sync_labs_ui_rune --example vitrine --features rune/tooling
+          xvfb-run -a -s '-screen 0 1280x1024x24' python3 -B tools/qualification/qualify.py --exe target/debug/examples/vitrine --out "$UI_CHECK_REPORT_DIR/native" --id 01 --mode cpu --mode gpu --mode auto --mode hybrid --theme dark --native 2>&1 | tee "$UI_CHECK_REPORT_DIR/native.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          files = list((pathlib.Path(os.environ['UI_CHECK_REPORT_DIR']) / 'native').glob('*/*/result.json'))
+          rows = [json.loads(p.read_text()) for p in files]
+          assert len(rows) == 4 and {r['mode'] for r in rows} == {'cpu', 'gpu', 'auto', 'hybrid'}, 'missing native observations'
+          for row in rows:
+              print(row['mode'], row['native_exit'], row['native_observation'])
+          expected = {'cpu': {'cpu-observed'}, 'gpu': {'gpu-observed'}, 'auto': {'cpu-observed-no-handover', 'transition-observed', 'gpu-observed'}, 'hybrid': {'gpu-observed'}}
+          for row in rows:
+              assert row['native_exit'] == 0, row
+              assert row['native_observation'] in expected[row['mode']], row
+              assert row['headless_exit'] == 0 and row['headless_capture'] and row['headless_tree'], row
+              if row['mode'] == 'hybrid':
+                  assert row['hybrid_context'] == 'coexistence-evidence-no-native-tile', row
+                  assert row['hybrid_headless_exit'] == 0 and row['hybrid_headless_capture'] and row['hybrid_headless_tree'], row
+                  assert row['hybrid_headless_semantic_image'] and row['hybrid_headless_cpu_bytes'] and row['hybrid_native_cpu_bytes'] and row['hybrid_native_cpu_updated_bytes'], row
+          PY
+      - name: Upload Linux proof evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-check-linux-software-vulkan
+          path: target/ui-check/
+          if-no-files-found: warn
+          retention-days: 14
