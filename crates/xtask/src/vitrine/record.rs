@@ -12,8 +12,21 @@ const DEFAULT_RECORD: &str = "docs/aprovacao/registro.jsonl";
 #[cfg(test)]
 type TestAppend = Box<dyn FnOnce(&mut File, &[u8]) -> io::Result<()> + Send>;
 
+// The lock belongs to the logical record owner, not the lifetime of the
+// underlying open-file description. A duplicate descriptor (e.g. a concurrent
+// fork on Unix) can outlive this owner. Unlock before closing our descriptor.
+struct RecordLock(File);
+
+impl Drop for RecordLock {
+    fn drop(&mut self) {
+        // Drop cannot return an error; closing the descriptor still provides
+        // the platform's normal cleanup if explicit unlock fails.
+        let _ = self.0.unlock();
+    }
+}
+
 pub(super) struct Registro {
-    file: File,
+    file: RecordLock,
     pending: PathBuf,
     pub(super) votes: Vec<Voto>,
     pub(super) fatal: bool,
@@ -33,19 +46,21 @@ impl Registro {
             .write(writer)
             .create(writer)
             .truncate(false);
-        let mut file = super::assets::open_regular(&path, builder)?;
+        let file = super::assets::open_regular(&path, builder)?;
         let busy = |_| "registro ocupado ou ilegível";
         if writer {
             file.try_lock().map_err(busy)?;
         } else {
             file.try_lock_shared().map_err(busy)?;
         }
+        let mut file = RecordLock(file);
         if !matches!(fs::symlink_metadata(&pending), Err(error) if error.kind() == io::ErrorKind::NotFound)
         {
             return Err("registro com append pendente; verifique a integridade".into());
         }
         let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes)
+        file.0
+            .read_to_end(&mut bytes)
             .map_err(|_| "registro ilegível")?;
         let votes = parse_votes(&bytes)?;
         Ok(Self {
@@ -56,6 +71,11 @@ impl Registro {
             #[cfg(test)]
             test_append: None,
         })
+    }
+
+    #[cfg(test)]
+    pub(super) fn duplicate_descriptor(&self) -> File {
+        self.file.0.try_clone().unwrap()
     }
 
     pub(super) fn append(&mut self, vote: Voto) -> Result<(), String> {
@@ -86,6 +106,7 @@ impl Registro {
         line.push(b'\n');
         let previous = self
             .file
+            .0
             .seek(SeekFrom::End(0))
             .map_err(|_| "registro ilegível")?;
         let marker = OpenOptions::new()
@@ -98,8 +119,9 @@ impl Registro {
             "falha ao sinalizar append no registro"
         })?;
         drop(marker);
-        if write(&mut self.file, &line).is_err() {
-            if restore(&mut self.file, previous).is_err() || fs::remove_file(&self.pending).is_err()
+        if write(&mut self.file.0, &line).is_err() {
+            if restore(&mut self.file.0, previous).is_err()
+                || fs::remove_file(&self.pending).is_err()
             {
                 self.fatal = true;
             }

@@ -1500,6 +1500,26 @@ fn connection_cap_answers_503() {
 }
 
 #[test]
+fn registry_lock_has_owner_lifetime_even_with_duplicate_descriptor() {
+    let fixture = Fixture::new();
+    let path = fixture.0.join("registro.jsonl");
+    let owner = Registro::open(&path, true).unwrap();
+    let retained = owner.duplicate_descriptor();
+    assert!(Registro::open(&path, false).is_err());
+    assert!(Registro::open(&path, true).is_err());
+    drop(owner);
+    // A duplicate descriptor (as with a concurrent fork on Unix) may outlive
+    // the logical owner. Its lifetime must not retain the registry lock.
+    let reader = Registro::open(&path, false).unwrap();
+    assert!(Registro::open(&path, true).is_err());
+    let retained_reader = reader.duplicate_descriptor();
+    drop(reader);
+    let writer = Registro::open(&path, true).unwrap();
+    drop(writer);
+    drop(retained_reader);
+    drop(retained);
+}
+#[test]
 fn approval_gate_binds_the_reviewed_material() {
     let root = Fixture::new();
     let source = Fixture::new();
