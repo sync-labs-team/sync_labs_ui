@@ -1950,6 +1950,54 @@
         "InstrumentCard",
         "QuoteItem"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-81-toggle-group --theme light",
+      "family": "input",
+      "id": "81",
+      "implementation": "candidate",
+      "name": "ToggleGroup",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/toggle_group.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-81-toggle-group",
+      "scene_declared": true,
+      "scenes": [
+        "v2-81-toggle-group",
+        "v2-81-toggle-group-disabled"
+      ],
+      "symbols": [
+        "ToggleGroup",
+        "ToggleItem"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-82-input-otp --theme light",
+      "family": "input",
+      "id": "82",
+      "implementation": "candidate",
+      "name": "InputOtp",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/input_otp.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-82-input-otp",
+      "scene_declared": true,
+      "scenes": [
+        "v2-82-input-otp",
+        "v2-82-input-otp-error"
+      ],
+      "symbols": [
+        "InputOtp",
+        "OtpEdit"
+      ]
     }
   ],
   "version": 2

@@ -12,6 +12,8 @@ pub enum Scene {
     Switch,
     CheckCircle,
     CheckBox,
+    ToggleGroup(bool),
+    InputOtp(bool),
 }
 
 pub struct State {
@@ -25,6 +27,9 @@ pub struct State {
     prepare_pending: bool,
     confirmations: u32,
     checked: bool,
+    toggles: [bool; 3],
+    otp: ui::OtpEdit,
+    otp_changes: u32,
 }
 
 impl State {
@@ -40,6 +45,16 @@ impl State {
             prepare_pending: matches!(scene, Scene::CheckCircle),
             confirmations: 0,
             checked: false,
+            toggles: [true, false, true],
+            otp: ui::OtpEdit::new(
+                6,
+                if matches!(scene, Scene::InputOtp(true)) {
+                    "12"
+                } else {
+                    ""
+                },
+            ),
+            otp_changes: 0,
         }
     }
 
@@ -305,6 +320,62 @@ fn check_box<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
         )
 }
 
+fn toggle_group<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, disabled: bool) -> ui::Node {
+    let items = ["Alpha", "Beta", "Gamma"];
+    let ids = ["a", "b", "c"];
+    let options: Vec<_> = items
+        .iter()
+        .enumerate()
+        .map(|(i, label)| {
+            ui::ToggleItem::new(ids[i], *label)
+                .selected(s.toggles[i])
+                .disabled(disabled || i == 2)
+        })
+        .collect();
+    ui::col()
+        .gap(tok::SPACE.m)
+        .child(title(t, "Filtros independentes"))
+        .child(
+            ui::ToggleGroup::new("b-toggle", "Filtros", &options)
+                .on_toggle(|host: &mut S, id, next, _| {
+                    let index = match id {
+                        "a" => 0,
+                        "b" => 1,
+                        "c" => 2,
+                        _ => return,
+                    };
+                    host.as_mut().toggles[index] = next;
+                })
+                .build(t),
+        )
+        .child(caption(
+            t,
+            format!("Selecionados: {}", s.toggles.iter().filter(|v| **v).count()),
+        ))
+}
+
+fn input_otp<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, error: bool) -> ui::Node {
+    let mut field = ui::InputOtp::new("b-otp", "Código fictício", &s.otp).on_edit(
+        |host: &mut S| &mut host.as_mut().otp,
+        |host, _| host.as_mut().otp_changes += 1,
+    );
+    if error {
+        field = field.error("Exemplo de mensagem de validação");
+    }
+    ui::col()
+        .gap(tok::SPACE.m)
+        .child(title(t, "Código de demonstração"))
+        .child(field.build(t))
+        .child(caption(
+            t,
+            if s.otp.code().is_some() {
+                "Completo — sem envio"
+            } else {
+                "Incompleto — apenas demonstração"
+            },
+        ))
+        .child(caption(t, format!("Alterações: {}", s.otp_changes)))
+}
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let (name, piece) = match s.scene {
@@ -313,6 +384,8 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
         Scene::Switch => ("03 · Switch", switch::<S>(s, &t)),
         Scene::CheckCircle => ("04 · CheckCircle", circle::<S>(s, &t)),
         Scene::CheckBox => ("05 · CheckBox", check_box::<S>(s, &t)),
+        Scene::ToggleGroup(disabled) => ("81 · ToggleGroup", toggle_group::<S>(s, &t, disabled)),
+        Scene::InputOtp(error) => ("82 · InputOtp", input_otp::<S>(s, &t, error)),
     };
     ui::col()
         .key("v2-controls-root")
@@ -382,4 +455,16 @@ pub const SCENES: &[SceneSetup] = &[
         *s = State::new(Scene::CheckCircle)
     }),
     ("v2-05-check-box", |s| *s = State::new(Scene::CheckBox)),
+    ("v2-81-toggle-group", |s| {
+        *s = State::new(Scene::ToggleGroup(false))
+    }),
+    ("v2-81-toggle-group-disabled", |s| {
+        *s = State::new(Scene::ToggleGroup(true))
+    }),
+    ("v2-82-input-otp", |s| {
+        *s = State::new(Scene::InputOtp(false))
+    }),
+    ("v2-82-input-otp-error", |s| {
+        *s = State::new(Scene::InputOtp(true))
+    }),
 ];

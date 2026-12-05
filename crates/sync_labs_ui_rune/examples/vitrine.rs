@@ -3839,6 +3839,18 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-05-check-box", |s| {
                 vitrine_v2::controls_scene(s, "v2-05-check-box")
             }),
+            ("v2-81-toggle-group", |s| {
+                vitrine_v2::controls_scene(s, "v2-81-toggle-group")
+            }),
+            ("v2-81-toggle-group-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-81-toggle-group-disabled")
+            }),
+            ("v2-82-input-otp", |s| {
+                vitrine_v2::controls_scene(s, "v2-82-input-otp")
+            }),
+            ("v2-82-input-otp-error", |s| {
+                vitrine_v2::controls_scene(s, "v2-82-input-otp-error")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),

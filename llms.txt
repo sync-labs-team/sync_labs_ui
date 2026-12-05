@@ -6,6 +6,7 @@
 - [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.
 - [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.
 - [docs/qualification.md](docs/qualification.md): revision-bound per-component/state evidence and machine-readable registry; scoped runtime observations do not promote catalog maturity.
+- [docs/roadmap-components.md](docs/roadmap-components.md): functional reference and acceptance criteria; planned gaps are not implemented components.
 
 ## Entries
 
@@ -171,3 +172,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-79-event-tape --theme light`
 - 80 · QuoteStrip and InstrumentCard — candidate (runtime pending, approval pending); `QuoteStrip, InstrumentCard, QuoteItem` · `v2-80-quote-strip`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-80-quote-strip --theme light`
+- 81 · ToggleGroup — candidate (runtime pending, approval pending); `ToggleGroup, ToggleItem` · `v2-81-toggle-group`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-81-toggle-group --theme light`
+- 82 · InputOtp — candidate (runtime pending, approval pending); `InputOtp, OtpEdit` · `v2-82-input-otp`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-82-input-otp --theme light`

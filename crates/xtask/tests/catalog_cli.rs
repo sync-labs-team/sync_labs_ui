@@ -1,7 +1,7 @@
 use std::{collections::BTreeSet, path::Path, process::Command};
 
 #[test]
-fn generated_catalog_covers_theme_and_all_80_ids() {
+fn generated_catalog_covers_all_declared_ids() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
         .args(["catalog", "--check"])
@@ -20,12 +20,21 @@ fn generated_catalog_covers_theme_and_all_80_ids() {
         .iter()
         .map(|e| e["id"].as_str().unwrap().to_owned())
         .collect();
+    let last: usize = std::fs::read_to_string(root.join("crates/xtask/catalog-last-id.txt"))
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
     let expected: BTreeSet<_> = std::iter::once("theme".to_string())
-        .chain((1..=80).map(|id| format!("{id:02}")))
+        .chain((1..=last).map(|id| format!("{id:02}")))
         .collect();
     assert_eq!(ids, expected);
-    assert_eq!(entries.len(), 81);
+    assert_eq!(entries.len(), last + 1);
     let item = |id| entries.iter().find(|e| e["id"] == id).unwrap();
+    assert_eq!(item("81")["scene"], "v2-81-toggle-group");
+    assert_eq!(item("82")["scene"], "v2-82-input-otp");
+    assert_eq!(item("81")["runtime_proof"], "pending");
+    assert_eq!(item("82")["runtime_proof"], "pending");
     assert_eq!(item("theme")["scene"], "v2-theme");
     assert_eq!(item("theme")["implementation"], "candidate");
     for id in [

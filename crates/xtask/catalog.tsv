@@ -80,3 +80,5 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs
 78	market	DepthLadder	DepthLadder,DepthLevel		r:depth_ladder.rs,e:vitrine_v2/market.rs	v2-78-depth-ladder	candidate	pending
 79	market	EventTape	EventTape,EventItem		r:event_tape.rs,e:vitrine_v2/market.rs	v2-79-event-tape	candidate	pending
 80	market	QuoteStrip and InstrumentCard	QuoteStrip,InstrumentCard,QuoteItem	InstrumentCard	r:quote_strip.rs,e:vitrine_v2/market.rs	v2-80-quote-strip	candidate	pending
+81	input	ToggleGroup	ToggleGroup,ToggleItem		r:toggle_group.rs,e:vitrine_v2/b.rs	v2-81-toggle-group	candidate	pending
+82	input	InputOtp	InputOtp,OtpEdit		r:input_otp.rs,e:vitrine_v2/b.rs	v2-82-input-otp	candidate	pending

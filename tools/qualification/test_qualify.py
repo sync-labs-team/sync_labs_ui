@@ -5,27 +5,43 @@ import qualify
 class QualificationTests(unittest.TestCase):
     def test_catalog(self):
         rows = qualify.catalog(Path(__file__).resolve().parents[2] / 'crates/xtask/catalog.tsv')
-        self.assertEqual(len(rows), 81)
-        self.assertEqual(len({r['id'] for r in rows}), 81)
-        self.assertEqual(len({r['scene'] for r in rows}), 81)
+        self.assertEqual(len(rows), qualify.declared_last_id(qualify.ROOT/'crates/xtask/catalog.tsv')+1)
+        self.assertEqual(len({r['id'] for r in rows}), len(rows))
+        self.assertEqual(len({r['scene'] for r in rows}), len(rows))
+    def test_catalog_rejects_missing_declared_tail_and_duplicates(self):
+        import tempfile
+        source = (qualify.ROOT / 'crates/xtask/catalog.tsv').read_text(encoding='utf-8')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'catalog.tsv'
+            last = len(source.splitlines())-2
+            (root / 'catalog-last-id.txt').write_text(f'{last+1}\n', encoding='utf8')
+            path.write_text(source, encoding='utf8')
+            with self.assertRaises(ValueError):
+                qualify.catalog(path)
+            (root / 'catalog-last-id.txt').write_text(f'{last}\n', encoding='utf8')
+            lines = source.splitlines()
+            path.write_text('\n'.join(lines[:-1] + [lines[-2]])+'\n', encoding='utf8')
+            with self.assertRaises(ValueError):
+                qualify.catalog(path)
     def test_catalog_states(self):
         root = Path(__file__).resolve().parents[2]
         rows = qualify.catalog(root / 'crates/xtask/catalog.tsv')
         states = qualify.state_scenes(rows, root / 'crates/sync_labs_ui_rune/examples/vitrine.rs')
-        self.assertEqual(len(states), 81)
-        self.assertTrue(all(rows[i]['scene'] in states[rows[i]['id']] for i in range(81)))
-        self.assertGreater(sum(map(len, states.values())), 81)
+        self.assertEqual(len(states), len(rows))
+        self.assertTrue(all(rows[i]['scene'] in states[rows[i]['id']] for i in range(len(rows))))
+        self.assertGreater(sum(map(len, states.values())), len(rows))
     def test_select_scene_union(self):
         rows = qualify.catalog(qualify.ROOT/'crates/xtask/catalog.tsv')
         states = qualify.state_scenes(rows,qualify.ROOT/'crates/sync_labs_ui_rune/examples/vitrine.rs')
         chosen = qualify.select_scenes(rows,states,None,True,None,True)
         self.assertEqual(len(chosen),sum(map(len,states.values())))
         self.assertEqual(len({s for _,s in chosen}),len(chosen))
-        self.assertEqual(len(qualify.select_scenes(rows,states,None,True,None,False)),81)
+        self.assertEqual(len(qualify.select_scenes(rows,states,None,True,None,False)),len(rows))
         with self.assertRaises(ValueError): qualify.select_scenes(rows,states,['01','01'],False,None,False)
     def test_ledger_unproven(self):
         rows = qualify.ledger()
-        self.assertEqual(len(rows),81)
+        self.assertEqual(len(rows),qualify.declared_last_id(qualify.ROOT/'crates/xtask/catalog.tsv')+1)
         self.assertTrue(all(r['native_cpu']=='unproven' and r['checker']=='unproven' and r['human_approval']=='unproven' for r in rows))
     def test_hybrid_ax_schema(self):
         import tempfile,json

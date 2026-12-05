@@ -17,11 +17,18 @@ ROOT = Path(__file__).resolve().parents[2]
 MODES = ('cpu', 'gpu', 'auto', 'hybrid')
 
 
+def declared_last_id(path):
+    value = path.with_name('catalog-last-id.txt').read_text(encoding='utf-8').strip()
+    if not re.fullmatch(r'[1-9][0-9]{0,3}', value):
+        raise ValueError('invalid declared last catalogue ID')
+    return int(value)
+
 def catalog(path):
     with path.open(encoding='utf-8-sig', newline='') as handle:
         rows = list(csv.DictReader(handle, delimiter='\t'))
-    expected = {'theme', *(f'{n:02d}' for n in range(1, 81))}
-    if len(rows) != 81 or {r['id'] for r in rows} != expected:
+    last = declared_last_id(path)
+    expected = {'theme', *(f'{n:02d}' for n in range(1, last+1))}
+    if len(rows) != last+1 or {r['id'] for r in rows} != expected:
         raise ValueError('unexpected catalog IDs; review ledger contract')
     if len({r['scene'] for r in rows}) != len(rows) or any(not r['scene'] for r in rows):
         raise ValueError('missing or duplicate catalog scene')
@@ -357,7 +364,7 @@ def main():
         raise RuntimeError('compiled scene list does not match registered states')
     with exe.open('rb') as binary:
         digest = hashlib.file_digest(binary, 'sha256').hexdigest()
-    sources = ['Cargo.lock', 'crates/xtask/catalog.tsv', 'crates/sync_labs_ui_rune/examples/vitrine.rs',
+    sources = ['Cargo.lock', 'crates/xtask/catalog.tsv', 'crates/xtask/catalog-last-id.txt', 'crates/sync_labs_ui_rune/examples/vitrine.rs',
                'tools/qualification/qualify.py']
     fingerprints = {name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources}
     provenance = dict(exe_sha256=digest, platform=platform.platform(), source_sha256=fingerprints, override_presence=override_presence,

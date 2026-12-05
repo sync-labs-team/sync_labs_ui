@@ -4,6 +4,7 @@ use serde::Serialize;
 use std::{collections::BTreeSet, fmt::Write as _, fs, path::Path};
 
 const CATALOG: &str = "crates/xtask/catalog.tsv";
+const CATALOG_LAST_ID: &str = "crates/xtask/catalog-last-id.txt";
 const VITRINE: &str = "crates/sync_labs_ui_rune/examples/vitrine.rs";
 
 #[derive(Serialize, Debug)]
@@ -171,15 +172,44 @@ fn entries<'a>(
             },
         });
     }
-    let expected: BTreeSet<_> = std::iter::once("theme".to_string())
-        .chain((1..=80).map(|n| format!("{n:02}")))
-        .collect();
-    if ids.iter().map(|s| s.to_string()).collect::<BTreeSet<_>>() != expected {
-        return Err("catalogue must contain Theme and exactly 01..80".into());
+    let last = fs::read_to_string(root.join(CATALOG_LAST_ID)).map_err(|e| e.to_string())?;
+    let last = last.trim();
+    if last.is_empty()
+        || last.len() > 4
+        || last.starts_with('0')
+        || !last.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err("invalid declared last catalogue ID".into());
     }
+    let last: usize = last
+        .parse()
+        .map_err(|_| "invalid declared last catalogue ID")?;
+    validate_ids(&ids, last)?;
     Ok(out)
 }
 
+fn validate_ids(ids: &BTreeSet<&str>, last: usize) -> Result<(), String> {
+    let expected: BTreeSet<_> = std::iter::once("theme".to_string())
+        .chain((1..=last).map(|n| format!("{n:02}")))
+        .collect();
+    if ids.iter().map(|s| s.to_string()).collect::<BTreeSet<_>>() != expected {
+        return Err(format!(
+            "catalogue must contain Theme and exactly 01..{last:02}"
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod completeness_tests {
+    use super::*;
+    #[test]
+    fn declared_tail_and_contiguous_ids_are_required() {
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 2).is_ok());
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 3).is_err());
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "03"]), 3).is_err());
+    }
+}
 fn generated(root: &Path) -> Result<[(String, String); 2], String> {
     let source = fs::read_to_string(root.join(VITRINE)).map_err(|e| e.to_string())?;
     let catalog = fs::read_to_string(root.join(CATALOG)).map_err(|e| e.to_string())?;
@@ -188,7 +218,7 @@ fn generated(root: &Path) -> Result<[(String, String); 2], String> {
         serde_json::to_string_pretty(&serde_json::json!({"version":2,"components":components}))
             .map_err(|e| e.to_string())?;
     let mut llms = String::from(
-        "# sync_labs_ui\n\n> Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.\n\n- [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.\n- [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.\n- [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.\n- [docs/qualification.md](docs/qualification.md): revision-bound per-component/state evidence and machine-readable registry; scoped runtime observations do not promote catalog maturity.\n\n## Entries\n\n",
+        "# sync_labs_ui\n\n> Candidate catalogue. Inventory is not evidence of implementation, runtime verification or approval.\n\n- [components.json](components.json): canonical generated inventory, stable IDs, public symbols, aliases, source paths, scene and separate implementation/proof/approval status.\n- [README.md](README.md): facade usage. Portable screens import only `sync_labs_ui`; explicit Rune compositions may combine raw elements through its bridge. State and callbacks belong to the app.\n- [AGENTS.md](AGENTS.md): Ready for AI, accessibility and verification contract.\n- [docs/qualification.md](docs/qualification.md): revision-bound per-component/state evidence and machine-readable registry; scoped runtime observations do not promote catalog maturity.\n- [docs/roadmap-components.md](docs/roadmap-components.md): functional reference and acceptance criteria; planned gaps are not implemented components.\n\n## Entries\n\n",
     );
     for e in &components {
         writeln!(
