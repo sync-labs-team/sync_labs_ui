@@ -3,13 +3,17 @@
 //! The Rune shell. Apps consume the neutral facade, not framework types.
 
 mod fonts;
+#[rustfmt::skip]
+mod icon_catalog;
 pub mod icons;
 mod theme;
 
 pub use fonts::FONTS;
-pub use icons::Icon;
+pub use icons::{Ic, Icon, IconCategory, IconRole, IconSize, IconState};
 pub use theme::{Accent, ColorTheme, Theme, Tone, avatar_color};
 
+#[cfg(test)]
+mod tests_icons;
 #[cfg(test)]
 mod tests_theme;
 

@@ -20,3 +20,8 @@ sync_labs_ui_core = { path = "../sync_labs_ui_core" }
 
 [dev-dependencies]
 serde_json.workspace = true
+sync_labs_ui_check = { path = "../sync_labs_ui_check" }
+
+[[example]]
+name = "icon_wasm_probe"
+crate-type = ["cdylib"]

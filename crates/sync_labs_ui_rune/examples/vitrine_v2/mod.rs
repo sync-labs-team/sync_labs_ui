@@ -62,6 +62,7 @@ pub(super) fn grouped_combobox_scene(s: &mut State, mode: forms::GroupedScene) {
 use super::{Scene, State};
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
+use ui::icons::{Ic, IconCategory, IconRole, IconSize, IconState, role_for};
 use ui::{Accent, Button, ColorTheme, Ctx, Node, Theme, col, icon, icons, row, text};
 
 #[derive(Clone, Copy)]
@@ -429,6 +430,86 @@ fn glyphs(t: &Theme) -> Node {
         )
 }
 
+fn category_name(c: IconCategory) -> &'static str {
+    match c {
+        IconCategory::Chart => "Gráficos",
+        IconCategory::General => "Geral",
+        IconCategory::Docking => "Painéis",
+        IconCategory::Drawing => "Desenho",
+        IconCategory::Trading => "Trading",
+        _ => c.key(),
+    }
+}
+
+/// The catalogue sheet: token sizes, the four states and every icon by category.
+fn catalogue(t: &Theme) -> Node {
+    let tone = t.tone();
+    let caption = |s: String| label(s, tok::TYPE.caption, t);
+    let sizes =
+        row()
+            .gap(tok::SPACE.l)
+            .align(ui::Align::Center)
+            .children(IconSize::ALL.into_iter().map(|size| {
+                row()
+                    .gap(tok::SPACE.xs)
+                    .align(ui::Align::Center)
+                    .child(
+                        Node::icon(Ic::Candles, size)
+                            .color(IconRole::Text.color(tone))
+                            .decorative(),
+                    )
+                    .child(caption(format!("{size:?} {}", size.px())))
+            }));
+    let states = row()
+        .gap(tok::SPACE.l)
+        .children(IconState::ALL.into_iter().map(|state| {
+            row()
+                .gap(tok::SPACE.xs)
+                .align(ui::Align::Center)
+                .children(
+                    [Ic::Pointer, Ic::TrendLine, Ic::FibRetracement, Ic::Magnet].map(|ic| {
+                        Node::icon(ic, IconSize::Lg)
+                            .color(role_for(state, IconRole::Text2).color(tone))
+                            .key(format!("ic-state-{state:?}-{}", ic.name()))
+                            .decorative()
+                    }),
+                )
+                .child(caption(format!("{state:?}")))
+        }));
+    let mut sheet = col()
+        .gap(tok::SPACE.s)
+        .child(section("Ícones · tamanhos e estados", t))
+        .child(row().gap(tok::SPACE.x4).child(sizes).child(states));
+    for category in IconCategory::ALL {
+        sheet = sheet.child(section(category_name(category), t)).child(
+            row().w_full().wrap_children().gap(tok::SPACE.xs).children(
+                Ic::ALL
+                    .into_iter()
+                    .filter(|ic| ic.category() == category)
+                    .map(|ic| {
+                        row()
+                            .w(112.)
+                            .gap(tok::SPACE.xs)
+                            .align(ui::Align::Center)
+                            .child(
+                                Node::icon(ic, IconSize::Md)
+                                    .color(IconRole::Text2.color(tone))
+                                    .decorative(),
+                            )
+                            .child(
+                                Node::icon(ic, IconSize::Xl)
+                                    .color(IconRole::Text.color(tone))
+                                    .key(format!("ic-{}", ic.name()))
+                                    .label(ic.label()),
+                            )
+                            .child(caption(ic.name().into()).truncate())
+                    }),
+            ),
+        );
+    }
+    sheet.child(glyphs(t))
+}
+
 pub(super) fn view(s: &State, ctx: &Ctx) -> Node {
     let chosen = s.v2_theme;
     let t = Theme::new(ctx.system_dark, chosen.accent).with_color_theme(chosen.base);
@@ -519,7 +600,7 @@ pub(super) fn view(s: &State, ctx: &Ctx) -> Node {
         Section::Typography => typography(&t),
         Section::Motion => motion(&chosen, ctx, &t),
         Section::Shape => shape(&t),
-        Section::Icons => glyphs(&t),
+        Section::Icons => catalogue(&t),
     };
     col().w_full().h_full().fill(t.tone().page).child(
         col()

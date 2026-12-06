@@ -1,0 +1,69 @@
+name	category	source	label
+candles	chart	lucide/chart-candlestick	Candles
+chart_line	chart	lucide/chart-line	Line chart
+chart_columns	chart	lucide/chart-column	Column chart
+chart_bars	chart	lucide/chart-bar	Bar chart
+chart_combined	chart	lucide/chart-no-axes-combined	Combined chart
+trend_up	chart	lucide/trending-up	Trending up
+trend_down	chart	lucide/trending-down	Trending down
+wallet	general	lucide/wallet	Wallet
+alert	general	lucide/bell	Alerts
+alert_ringing	general	lucide/bell-ring	Alert triggered
+news	general	lucide/newspaper	News
+workspace	general	lucide/layout-dashboard	Workspace
+layout_grid	general	lucide/layout-grid	Grid layout
+fullscreen	general	lucide/fullscreen	Full screen
+maximize	general	lucide/maximize	Maximize
+minimize	general	lucide/minimize	Minimize
+lock	general	lucide/lock	Lock
+unlock	general	lucide/lock-open	Unlock
+save	general	lucide/save	Save
+delete	general	lucide/trash	Delete
+restore	general	lucide/rotate-ccw	Restore
+close	general	lucide/x	Close
+split_columns	docking	lucide/columns-2	Split into columns
+split_rows	docking	lucide/rows-2	Split into rows
+dock	docking	lucide/dock	Dock
+detach	docking	lucide/picture-in-picture-2	Detach
+external_link	docking	lucide/external-link	Open in new window
+layout_panel_left	docking	lucide/layout-panel-left	Panel layout left
+layout_panel_top	docking	lucide/layout-panel-top	Panel layout top
+dock_left	docking	lucide/panel-left	Dock left
+dock_right	docking	lucide/panel-right	Dock right
+dock_top	docking	lucide/panel-top	Dock top
+dock_bottom	docking	lucide/panel-bottom	Dock bottom
+group	docking	lucide/group	Group
+ungroup	docking	lucide/ungroup	Ungroup
+pointer	drawing	lucide/mouse-pointer-2	Pointer
+crosshair	drawing	lucide/crosshair	Crosshair
+eraser	drawing	lucide/eraser	Eraser
+pan	drawing	lucide/hand	Pan
+magnet	drawing	lucide/magnet	Magnet
+show	drawing	lucide/eye	Show
+hide	drawing	lucide/eye-off	Hide
+text	drawing	lucide/type	Text
+ruler	drawing	lucide/ruler	Ruler
+square	drawing	lucide/square	Square
+rectangle	drawing	lucide/rectangle-horizontal	Rectangle
+circle	drawing	lucide/circle	Circle
+triangle	drawing	lucide/triangle	Triangle
+trend_line	drawing	trading/trend_line	Trend line
+horizontal_line	drawing	trading/horizontal_line	Horizontal line
+vertical_line	drawing	trading/vertical_line	Vertical line
+channel	drawing	trading/channel	Parallel channel
+fib_retracement	drawing	trading/fib_retracement	Fibonacci retracement
+fib_fan	drawing	trading/fib_fan	Fibonacci fan
+fib_extension	drawing	trading/fib_extension	Fibonacci extension
+pitchfork	drawing	trading/pitchfork	Pitchfork
+ruler_price	drawing	trading/ruler_price	Price range
+ruler_time	drawing	trading/ruler_time	Time range
+rectangle_draw	drawing	trading/rectangle_draw	Draw rectangle
+ellipse_draw	drawing	trading/ellipse_draw	Draw ellipse
+triangle_draw	drawing	trading/triangle_draw	Draw triangle
+order_book	trading	trading/order_book	Order book
+price_ladder	trading	trading/price_ladder	Price ladder
+time_and_sales	trading	trading/time_and_sales	Time and sales
+order_ticket	trading	trading/order_ticket	Order ticket
+position	trading	trading/position	Position
+arrow_buy	trading	trading/arrow_buy	Buy marker
+arrow_sell	trading	trading/arrow_sell	Sell marker

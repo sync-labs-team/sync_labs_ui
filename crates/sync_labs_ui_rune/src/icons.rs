@@ -1,19 +1,51 @@
-//! Icon set approved in R0 (Grosso e amigavel).
+//! Icons: the ten R0 glyphs (Grosso e amigavel) and the generated catalogue [`Ic`].
+//!
+//! Draw a catalogue icon at a token size and colour it by role and state; the SVG body only uses
+//! `currentColor`, so any theme, including an app preset that fills [`Tone`], owns the ink.
+//! ```
+//! use sync_labs_ui_rune::icons::{Ic, IconRole, IconSize, IconState, by_name, role_for};
+//! use sync_labs_ui_rune::{Accent, Node, Theme};
+//! let t = Theme::new(true, Accent::Blue);
+//! let tool = Node::icon(Ic::FibRetracement, IconSize::Md)
+//!     .color(role_for(IconState::Active, IconRole::Text2).color(t.tone()))
+//!     .decorative(); // the control around it carries the name
+//! let _ = tool;
+//! assert_eq!(by_name("candles"), Some(Ic::Candles));
+//! assert_eq!(Ic::Candles.label(), "Candles");
+//! assert_eq!(IconSize::Md.px(), 16.0);
+//! ```
+use crate::Tone;
 use rune as r;
+use sync_labs_ui_tokens as tok;
+
+pub use crate::icon_catalog::{Ic, IconCategory, by_name};
 
 /// A neutral SVG icon. The Rune representation is kept private.
 pub struct Icon {
     icon: r::Icon,
+    label: &'static str,
 }
 
 impl Icon {
+    /// An icon whose `body` is drawn in a `view` x `view` box; its label defaults to `name`.
     pub const fn new(name: &'static str, view: f32, body: &'static str) -> Self {
         Self {
             icon: r::Icon { name, view, body },
+            label: name,
         }
+    }
+    /// The same icon with a default accessible label (English; apps localize it).
+    pub const fn with_label(mut self, label: &'static str) -> Self {
+        self.label = label;
+        self
     }
     pub const fn name(&self) -> &'static str {
         self.icon.name
+    }
+    /// Default accessible label. A decorative icon stays hidden (`Node::decorative`); an icon
+    /// alone in a control gives the control this label (or a localized one) as its name.
+    pub const fn label(&self) -> &'static str {
+        self.label
     }
     pub const fn view(&self) -> f32 {
         self.icon.view
@@ -23,6 +55,121 @@ impl Icon {
     }
     pub(crate) const fn rune_icon(&self) -> &r::Icon {
         &self.icon
+    }
+}
+
+/// Icon size by design token (`tok::ICON`), in logical points.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum IconSize {
+    /// 12: dense badges.
+    Xs,
+    /// 14: inline status (progress bar).
+    Sm,
+    /// 16: rows, menus, fields, tool rails.
+    Md,
+    /// 20: navigation and round buttons.
+    Lg,
+    /// 24: the drawing grid, hero tools.
+    Xl,
+}
+
+impl IconSize {
+    /// Every size, smallest first.
+    pub const ALL: [IconSize; 5] = [Self::Xs, Self::Sm, Self::Md, Self::Lg, Self::Xl];
+    /// The token value in logical points.
+    pub const fn px(self) -> f32 {
+        match self {
+            Self::Xs => tok::ICON.xs,
+            Self::Sm => tok::ICON.sm,
+            Self::Md => tok::ICON.md,
+            Self::Lg => tok::ICON.lg,
+            Self::Xl => tok::ICON.xl,
+        }
+    }
+}
+
+/// Opacity applied to the disabled icon ink, the same as a disabled `Button` layer.
+pub const DISABLED_OPACITY: f32 = 0.55;
+
+/// The theme role an icon is inked with. Resolved from [`Tone`], never a fixed colour.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum IconRole {
+    /// `Tone::text`.
+    Text,
+    /// `Tone::text2`, the default for tools and row icons.
+    Text2,
+    /// `Tone::gray`.
+    Muted,
+    /// `Tone::accent_text`: selected or active.
+    Accent,
+    /// `Tone::green_text`: buy, gain.
+    Positive,
+    /// `Tone::red_text`: sell, loss.
+    Negative,
+    /// `Tone::orange`: attention.
+    Warning,
+    /// `Tone::text2` at [`DISABLED_OPACITY`]; exempt from contrast, as disabled controls are.
+    Disabled,
+}
+
+impl IconRole {
+    /// Every role.
+    pub const ALL: [IconRole; 8] = [
+        Self::Text,
+        Self::Text2,
+        Self::Muted,
+        Self::Accent,
+        Self::Positive,
+        Self::Negative,
+        Self::Warning,
+        Self::Disabled,
+    ];
+    /// The ink for this role in `tone`.
+    pub fn color(self, tone: &Tone) -> tok::Rgba {
+        match self {
+            Self::Text => tone.text,
+            Self::Text2 => tone.text2,
+            Self::Muted => tone.gray,
+            Self::Accent => tone.accent_text,
+            Self::Positive => tone.green_text,
+            Self::Negative => tone.red_text,
+            Self::Warning => tone.orange,
+            Self::Disabled => {
+                let tok::Rgba(r, g, b, a) = tone.text2;
+                tok::Rgba(r, g, b, (f32::from(a) * DISABLED_OPACITY).round() as u8)
+            }
+        }
+    }
+}
+
+/// The interaction state of the control that holds an icon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum IconState {
+    Rest,
+    Hover,
+    Active,
+    Disabled,
+}
+
+impl IconState {
+    /// Every state.
+    pub const ALL: [IconState; 4] = [Self::Rest, Self::Hover, Self::Active, Self::Disabled];
+}
+
+/// The role to ink an icon with in `state`, starting from its resting role `base`.
+/// Hover lifts secondary ink to `Text`, Active selects `Accent`, Disabled wins over everything.
+/// ```
+/// use sync_labs_ui_rune::icons::{IconRole, IconState, role_for};
+/// assert_eq!(role_for(IconState::Hover, IconRole::Text2), IconRole::Text);
+/// assert_eq!(role_for(IconState::Active, IconRole::Negative), IconRole::Accent);
+/// assert_eq!(role_for(IconState::Rest, IconRole::Disabled), IconRole::Disabled);
+/// ```
+pub const fn role_for(state: IconState, base: IconRole) -> IconRole {
+    match (state, base) {
+        (IconState::Disabled, _) | (_, IconRole::Disabled) => IconRole::Disabled,
+        (IconState::Active, _) => IconRole::Accent,
+        (IconState::Hover, IconRole::Text2 | IconRole::Muted) => IconRole::Text,
+        (_, base) => base,
     }
 }
 

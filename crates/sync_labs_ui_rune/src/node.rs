@@ -1,6 +1,6 @@
 use crate::layout::{Align, Drag, Enter, Rect, Role, Side};
 use crate::theme::{colour, shadow, text_style};
-use crate::{Icon, Theme, Tx};
+use crate::{Ic, Icon, IconSize, Theme, Tx};
 use rune as r;
 use sync_labs_ui_tokens as tok;
 
@@ -242,4 +242,11 @@ pub fn text(s: impl Into<String>) -> Node {
 }
 pub fn icon(i: &'static Icon, size: f32) -> Node {
     Node::from_el(r::icon(i.rune_icon(), size))
+}
+impl Node {
+    /// A catalogue icon at a token size. Ink it with `.color(role.color(tone))` and hide it with
+    /// `.decorative()` when the control around it carries the name.
+    pub fn icon(ic: Ic, size: IconSize) -> Node {
+        icon(ic.icon(), size.px())
+    }
 }
