@@ -1,6 +1,8 @@
-use crate::code_block::{MAX_LINES, line_spans, split_lines, syntax_ink, tint};
+use crate::code_block::{
+    MAX_LINE_CHARS, MAX_LINES, copy_icon, line_spans, split_lines, syntax_ink, tint,
+};
 use crate::testing::{Harness, Key};
-use crate::{Accent, CodeBlock, Ctx, LineMark, Node, Theme, col};
+use crate::{Accent, CodeBlock, Ctx, Ic, LineMark, Node, Theme, col};
 use rune_kit::syntax::{self, Syntax};
 use sync_labs_ui_tokens::Rgba;
 
@@ -258,4 +260,124 @@ fn lines_past_the_limit_draw_as_a_count_and_copy_keeps_everything() {
     assert!(h.inspect_text("5 linhas não exibidas").is_some());
     h.press("code-copy");
     assert_eq!(h.state().got[0], code);
+}
+
+fn plain(code: &str) -> Harness<State> {
+    Harness::new(state(code, None), view, (800., 600.), false)
+}
+
+fn text_width(h: &Harness<State>, text: &str) -> f32 {
+    h.inspect_text(text)
+        .and_then(|e| e.text_size)
+        .unwrap_or_else(|| panic!("no drawn text {text:?}"))[0]
+}
+
+#[test]
+fn a_huge_line_draws_a_cut_with_a_visible_count_and_copy_keeps_it_whole() {
+    let line = "x".repeat(1 << 20);
+    let mut h = plain(&line);
+    assert!(
+        h.inspect_text(&"x".repeat(MAX_LINE_CHARS)).is_some(),
+        "the line draws its first {MAX_LINE_CHARS} characters"
+    );
+    let omitted = (1 << 20) - MAX_LINE_CHARS;
+    assert!(
+        h.inspect_text(&format!("… {omitted} caracteres omitidos"))
+            .is_some()
+    );
+    h.press("code-copy");
+    assert_eq!(h.state().got[0], line, "Copy hands the original line");
+}
+
+#[test]
+fn hidden_counts_say_one_in_the_singular() {
+    let code: String = (0..MAX_LINES + 1).map(|i| format!("l{i}\n")).collect();
+    let h = Harness::new(state(&code, None), view, (360., 800.), false);
+    assert!(h.inspect_text("1 linha não exibida").is_some());
+    let h = plain(&format!("{}y", "x".repeat(MAX_LINE_CHARS)));
+    assert!(h.inspect_text("… 1 caractere omitido").is_some());
+}
+
+#[test]
+fn ctrl_c_across_lines_keeps_the_blank_lines_between_them() {
+    let code = "a\n\n\nb\nc";
+    let mut h = plain(code);
+    let board = h.memory_clipboard();
+    let a = h.inspect_text("a").unwrap().rect;
+    let c = h.inspect_text("c").unwrap().rect;
+    h.pointer_down(a[0] + 0.5, a[1] + a[3] / 2.);
+    h.pointer_move(c[0] + c[2] + 2., c[1] + c[3] / 2.);
+    h.pointer_up(c[0] + c[2] + 2., c[1] + c[3] / 2.);
+    h.frame(0.);
+    h.key(Key::Ctrl('c'));
+    h.frame(0.);
+    assert_eq!(board.text().as_deref().map(String::as_str), Some(code));
+}
+
+#[test]
+fn tabs_draw_to_four_column_stops_and_copy_keeps_them() {
+    let code = "\tx\na\tb\nabcd\te\nab  c";
+    let mut h = plain(code);
+    for shown in ["    x", "a   b", "abcd    e"] {
+        assert!(h.inspect_text(shown).is_some(), "{shown:?}");
+    }
+    // Same column count, same width: the tab stops line up with spaces.
+    let w = text_width(&h, "    x");
+    assert!((w - text_width(&h, "a   b")).abs() < 0.5);
+    assert!((w - text_width(&h, "ab  c")).abs() < 0.5);
+    h.press("code-copy");
+    assert_eq!(h.state().got[0], code);
+}
+
+#[test]
+fn code_draws_in_the_embedded_monospace_token() {
+    assert_eq!(sync_labs_ui_tokens::FONT.mono, "JetBrains Mono");
+    let h = plain("iiiiiiii\nWWWWWWWW");
+    let (narrow, wide) = (text_width(&h, "iiiiiiii"), text_width(&h, "WWWWWWWW"));
+    assert!(
+        (narrow - wide).abs() < 0.5 && narrow > 40.,
+        "monospace: {narrow} vs {wide}"
+    );
+}
+
+#[test]
+fn copy_is_an_icon_button_named_copiar_then_copiado() {
+    assert_eq!(copy_icon(false), Ic::Copy);
+    assert_eq!(copy_icon(true), Ic::Check);
+    let mut h = Harness::new(state(RUST, Some("rust")), view, (800., 600.), false);
+    assert!(h.inspect_text("Copiar").is_none(), "no text action");
+    assert!(h.find("code-copy-icon").is_some());
+    h.press("code-copy");
+    let copy = h.find("code-copy").unwrap();
+    assert_eq!(
+        (copy.role.as_str(), copy.label.as_str()),
+        ("button", "Copiado")
+    );
+    assert!(h.inspect_text("Copiado").is_none());
+}
+
+/// Measurement only (`--ignored --nocapture`): build time of a 1 MiB line.
+#[test]
+#[ignore]
+fn probe_one_mib_line_build_time() {
+    for wrap in [false, true] {
+        let t = std::time::Instant::now();
+        let mut s = state(&"x".repeat(1 << 20), None);
+        s.wrap = wrap;
+        let mut h = Harness::new(s, view, (800., 600.), false);
+        h.frame(0.);
+        eprintln!("1 MiB line, wrap {wrap}: {:?}", t.elapsed());
+    }
+    // The ceiling the limits still allow: every shown line cut.
+    let line = "x".repeat(2 * MAX_LINE_CHARS)
+        + "
+";
+    let t = std::time::Instant::now();
+    let mut h = plain(&line.repeat(MAX_LINES));
+    h.frame(0.);
+    eprintln!(
+        "{MAX_LINES} lines of {} chars: {:?}",
+        2 * MAX_LINE_CHARS,
+        t.elapsed()
+    );
 }

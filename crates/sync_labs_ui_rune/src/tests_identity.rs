@@ -31,7 +31,7 @@ fn elements<S: 'static>(
         view,
         (900., 700.),
         r::Env::new(dark, 1.),
-        r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+        r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
     );
     rt.frame(0.);
     rt.elements()

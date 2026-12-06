@@ -52,6 +52,7 @@ pub struct Button {
     controls: Option<String>,
     chevron: bool,
     fit_row: bool,
+    ink: Option<tok::Rgba>,
     act: Option<Act>,
 }
 impl Button {
@@ -66,6 +67,7 @@ impl Button {
             controls: None,
             chevron: false,
             fit_row: false,
+            ink: None,
             act: None,
         }
     }
@@ -103,6 +105,11 @@ impl Button {
         self.fit_row = on;
         self
     }
+    /// The round or icon button's glyph ink, from an `IconRole` in a state (`role_for`).
+    pub(crate) fn ink(mut self, c: tok::Rgba) -> Self {
+        self.ink = Some(c);
+        self
+    }
     pub fn disabled(mut self, d: bool) -> Self {
         self.disabled = d;
         self
@@ -133,7 +140,7 @@ impl Button {
         let mut el = match self.kind {
             Kind::Round | Kind::Icon => {
                 let round = matches!(self.kind, Kind::Round);
-                let ink = if round { q.on_accent } else { q.text };
+                let ink = self.ink.unwrap_or(if round { q.on_accent } else { q.text });
                 let mut el = r::row()
                     .size(size, size)
                     .center()

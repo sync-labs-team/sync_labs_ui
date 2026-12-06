@@ -113,7 +113,7 @@ impl<S: 'static> Harness<S> {
                 adapt_view::<S>,
                 size,
                 r::Env::new(dark, 1.),
-                r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+                r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
             )
         });
         let mut h = Self {
@@ -132,7 +132,7 @@ impl<S: 'static> Harness<S> {
         let runtime = activate(view, None, || {
             let spec = r::AppSpec {
                 fonts: &FONTS,
-                families: ("Inter", "Inter"),
+                families: ("Inter", "JetBrains Mono"),
                 ..r::AppSpec::new("harness", size, || unreachable!(), adapt_view::<S>)
             };
             r::App::new(spec)
@@ -191,6 +191,13 @@ impl<S: 'static> Harness<S> {
             .elements()
             .into_iter()
             .find(|e| !e.exiting && e.key.as_deref() == Some(key))
+    }
+    /// Crate tests only: copy (Ctrl+C) writes to the returned in-memory clipboard.
+    #[cfg(test)]
+    pub(crate) fn memory_clipboard(&mut self) -> r::clipboard::MemoryClipboard {
+        let board = r::clipboard::memory();
+        self.runtime.use_clipboard(&board);
+        board
     }
     /// Crate tests only: find an unkeyed text element by its visible content.
     #[cfg(test)]

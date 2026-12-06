@@ -1,8 +1,9 @@
 //! Read-only code with syntax colours from the theme's accents. It never runs, parses or sends
 //! the code, and it never touches the clipboard: Copy hands the text to the host.
 use crate::button::Button;
+use crate::icons::{IconRole, IconState, role_for};
 use crate::theme::{colour, text_style};
-use crate::{Accent, Node, Theme, Tx, icons};
+use crate::{Accent, Ic, Node, Theme, Tx};
 use rune as r;
 use rune_kit as rk;
 use std::ops::Range;
@@ -11,6 +12,12 @@ use sync_labs_ui_tokens as tok;
 /// shortcut: lines past this draw as a count instead of rows (no virtualization yet); move to the
 /// VirtualList (ID 84) when a host needs whole long files on screen. Copy still hands the full code.
 pub(crate) const MAX_LINES: usize = 1000;
+/// shortcut: a line draws at most this many columns, then a visible count of the characters cut
+/// (a 1 MiB line took 7 to 9 s to lay out whole); raise it or virtualize columns when a host
+/// needs whole minified lines on screen. Copy still hands the full code.
+pub(crate) const MAX_LINE_CHARS: usize = 1000;
+/// A tab draws up to the next multiple of this many columns (the library has no tab token).
+pub(crate) const TAB_WIDTH: usize = 4;
 
 /// A line state the host marks. Each one is also written, not only coloured (WCAG 1.4.1): a
 /// visible `+`/`−` sign or start bar, and the word in the line's accessible label.
@@ -39,8 +46,13 @@ type CopyHook = Box<dyn FnOnce(Button, String) -> Button>;
 ///
 /// In the tree: a `group` named by `label`, described as "language · N linhas"; one row per
 /// line keyed `{key}-line-{n}` and named "Linha n[, destacada|adicionada|removida]"; the Copy
-/// button `{key}-copy` (the only tab stop). Text selection across lines is Rune's own read-only
-/// selection, not app state. Code draws in the app's monospace family (`AppSpec::families`).
+/// icon button `{key}-copy` (the only tab stop), named "Copiar", then "Copiado" with a check.
+/// Text selection across lines is Rune's own read-only selection, not app state; Ctrl+C copies
+/// what is drawn (blank lines kept, tabs as spaces, a cut line cut), Copy the original code.
+/// Code draws in `FONT.mono` (JetBrains Mono, embedded in `FONTS`): pass
+/// `families: (FONT.family, FONT.mono)` to the app. Tabs draw to 4-column stops; a
+/// line past 1000 columns draws cut, ending in the text `{key}-line-{n}-cut`
+/// ("… N caracteres omitidos").
 ///
 /// ```
 /// use sync_labs_ui_rune::{Accent, CodeBlock, LineMark, Theme};
@@ -134,10 +146,8 @@ impl CodeBlock {
         };
         let description = if lines.is_empty() {
             format!("{lang} · vazio")
-        } else if lines.len() == 1 {
-            format!("{lang} · 1 linha")
         } else {
-            format!("{lang} · {} linhas", lines.len())
+            format!("{lang} · {}", count(lines.len(), "linha", "linhas"))
         };
 
         let mut root = r::col()
@@ -182,16 +192,18 @@ impl CodeBlock {
             }
             head = head.child(r::spacer());
             if let Some(hook) = self.copy {
-                // shortcut: text action until the shared `Ic::Copy`/`Ic::Check` icons land (icones-base).
-                let mut b = Button::row(
+                let state = if self.copied {
+                    IconState::Active
+                } else {
+                    IconState::Rest
+                };
+                let b = Button::icon(
                     format!("{}-copy", self.key),
+                    copy_icon(self.copied).icon(),
                     if self.copied { "Copiado" } else { "Copiar" },
                 )
-                .fit_row(true)
+                .ink(role_for(state, IconRole::Text).color(q))
                 .disabled(lines.is_empty());
-                if self.copied {
-                    b = b.leading_icon(&icons::VISTO);
-                }
                 head = head.child(
                     r::row()
                         .live_region(r::LiveRegion::Polite)
@@ -220,7 +232,16 @@ impl CodeBlock {
         } else {
             None
         };
-        let highlights = rk::syntax::highlight(lang, &self.code);
+        // What each shown line draws, highlighted as one text so multi-line tokens keep colour.
+        let mut display = String::new();
+        let mut drawn = Vec::with_capacity(shown);
+        for range in lines.iter().take(shown) {
+            let start = display.len();
+            let cut = push_display(&mut display, &self.code[range.clone()]);
+            drawn.push((start..display.len(), cut));
+            display.push('\n');
+        }
+        let highlights = rk::syntax::highlight(lang, &display);
         let digits = (first + shown - 1).to_string().len() as f32;
         let has_sign = self
             .marks
@@ -229,7 +250,7 @@ impl CodeBlock {
         let font = code_font();
         let mut next = 0;
         let mut rows = Vec::with_capacity(shown);
-        for (i, range) in lines.iter().take(shown).enumerate() {
+        for (i, (range, cut)) in drawn.iter().enumerate() {
             let n = first + i;
             let mark = self
                 .marks
@@ -283,15 +304,39 @@ impl CodeBlock {
                         .child(r::text(sign).font(font).color(colour(ink)).a11y_hidden()),
                 );
             }
-            let mut code = r::text(self.code[range.clone()].to_owned())
+            let mut code = r::text(display[range.clone()].to_owned())
                 .font(font)
                 .color(colour(q.text))
-                .spans(spans)
-                .selectable(true);
+                .spans(spans);
+            if !range.is_empty() {
+                // An empty text copies as nothing and eats a blank line's newline: blank lines
+                // after this one are copied as extra breaks instead.
+                let blank = drawn[i + 1..]
+                    .iter()
+                    .take_while(|(r, _)| r.is_empty())
+                    .count();
+                code = code
+                    .selectable(true)
+                    .copy_breaks(1, u8::try_from(blank + 1).unwrap_or(u8::MAX));
+            }
             if self.wrap {
                 code = code.wrap_anywhere().grow(1.).shrink().min_w(0.);
             }
-            rows.push(row.child(code));
+            row = row.child(code);
+            if *cut > 0 {
+                let mut more = r::text(format!(
+                    "… {}",
+                    count(*cut, "caractere omitido", "caracteres omitidos")
+                ))
+                .key(format!("{}-line-{n}-cut", self.key))
+                .font(font)
+                .color(colour(q.text2));
+                if self.wrap {
+                    more = more.wrap_anywhere().shrink().min_w(0.);
+                }
+                row = row.child(more);
+            }
+            rows.push(row);
         }
         let mut body = r::col()
             .w_full()
@@ -309,16 +354,54 @@ impl CodeBlock {
         root = root.child(body);
         if lines.len() > shown {
             root = root.child(
-                r::text(format!("{} linhas não exibidas", lines.len() - shown))
-                    .key(format!("{}-more", self.key))
-                    .font(text_style(tok::TYPE.callout))
-                    .color(colour(q.text2))
-                    .px(tok::SPACE.m)
-                    .pb(tok::SPACE.s),
+                r::text(count(
+                    lines.len() - shown,
+                    "linha não exibida",
+                    "linhas não exibidas",
+                ))
+                .key(format!("{}-more", self.key))
+                .font(text_style(tok::TYPE.callout))
+                .color(colour(q.text2))
+                .px(tok::SPACE.m)
+                .pb(tok::SPACE.s),
             );
         }
         Node::from_el(root)
     }
+}
+
+/// "1 linha" or "N linhas".
+fn count(n: usize, one: &str, many: &str) -> String {
+    if n == 1 {
+        format!("1 {one}")
+    } else {
+        format!("{n} {many}")
+    }
+}
+
+/// The Copy action's icon: copy, then a check once the host says it copied.
+pub(crate) fn copy_icon(copied: bool) -> Ic {
+    if copied { Ic::Check } else { Ic::Copy }
+}
+
+/// Appends what `line` draws: tabs to the next [`TAB_WIDTH`] stop, at most [`MAX_LINE_CHARS`]
+/// columns. Returns how many characters of `line` were left out.
+pub(crate) fn push_display(out: &mut String, line: &str) -> usize {
+    let mut col = 0;
+    for (i, c) in line.char_indices() {
+        if col >= MAX_LINE_CHARS {
+            return line[i..].chars().count();
+        }
+        if c == '\t' {
+            let n = TAB_WIDTH - col % TAB_WIDTH;
+            out.extend(std::iter::repeat_n(' ', n));
+            col += n;
+        } else {
+            out.push(c);
+            col += 1;
+        }
+    }
+    0
 }
 
 fn code_font() -> r::TextStyle {
