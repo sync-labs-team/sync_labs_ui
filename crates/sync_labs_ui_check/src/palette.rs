@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 use sync_labs_ui_tokens::{
-    ACCENTS, AVATAR, PALETTE, Pair, Palette, Rgba, SHADOW, SYNC_LABS_ACCENTS, SYNC_LABS_AVATAR,
-    SYNC_LABS_PALETTE, ShadowColor,
+    ACCENTS, AVATAR, PALETTE, PRESETS, Pair, Palette, Rgba, SHADOW, SYNC_LABS_ACCENTS,
+    SYNC_LABS_AVATAR, SYNC_LABS_PALETTE, ShadowColor,
 };
 
 fn palette_pairs(p: &Palette) -> [Pair; 30] {
@@ -42,7 +42,8 @@ fn palette_pairs(p: &Palette) -> [Pair; 30] {
     ]
 }
 
-/// RGB (alpha dropped) of every token colour: both palettes, accents, avatars and shadows.
+/// RGB (alpha dropped) of every token colour: both palettes, the appearance presets, accents,
+/// avatars and shadows.
 pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
     static SET: OnceLock<BTreeSet<[u8; 3]>> = OnceLock::new();
     SET.get_or_init(|| {
@@ -60,6 +61,14 @@ pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
                 accents.sync_labs,
             ] {
                 pairs.extend([a.fill, a.text]);
+            }
+        }
+        for preset in PRESETS {
+            pairs.extend(palette_pairs(&preset.palette));
+            pairs.extend([preset.accent.fill, preset.accent.text]);
+            for avatar in [preset.avatar.light, preset.avatar.dark] {
+                all.extend(avatar.colors);
+                all.push(avatar.me);
             }
         }
         for p in pairs {

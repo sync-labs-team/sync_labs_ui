@@ -78,6 +78,22 @@ fn token_colors_match_tokens_json() {
         }
     }
     assert!(expected.len() > 50);
+    // The appearance presets are token colours too (generated constants, Primer MIT).
+    let presets = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../sync_labs_ui_tokens/src/presets.rs");
+    let presets = std::fs::read_to_string(presets).unwrap();
+    let own = expected.len();
+    for piece in presets.split("Rgba(").skip(1) {
+        let v: Vec<u8> = piece
+            .split(')')
+            .next()
+            .unwrap()
+            .split(", ")
+            .map(|n| n.parse().unwrap())
+            .collect();
+        expected.insert([v[0], v[1], v[2]]);
+    }
+    assert!(expected.len() > own + 50);
     assert_eq!(token_colors(), &expected);
 }
 
