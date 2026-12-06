@@ -9,6 +9,17 @@ O recorte abaixo registra a comparação funcional com catálogos públicos em 0
 
 E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com primitivas existentes; N = específico de plataforma/não aplicável à API portátil; X = especialização ou produto, dependente de uso concreto. Combinações registram a nuance. A coluna gap_id liga a entrada à decisão deduplicada (ou baseline existente). A coluna de IDs aponta para [o catálogo da biblioteca](../components.json) na revisão de referência; uma lacuna planejada não está entregue até implementar e verificar sua prova.
 
+## Acompanhamento das decisões
+
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 33 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 1 `baseline-partial` (P01, evidência delimitada na [qualificação](qualification.md)) e 1 `partial-published` (D02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+
+### D02 — avanço publicado, ainda parcial
+
+- [b3db3a8](https://github.com/sync-labs-team/sync_labs_ui/commit/b3db3a8bc725501af712725764adb22687e13cd6): virtualização vertical opt-in de DataTable. O fixture [tests_datatable_virtual.rs](../crates/sync_labs_ui_rune/src/tests_datatable_virtual.rs) exercita 10.000 registros, janela de 320pt, 12 linhas montadas na posição inicial e 16 no salto distante, contagem/índices lógicos, teclado, seleção, fixação, ordenação e atualização com a mesma chave; cena `v2-39-data-table-virtual`. Não é medição de FPS nem de todo o custo de processamento.
+- [4afeac29](https://github.com/sync-labs-team/sync_labs_ui/commit/4afeac29f1403bd4e925d38fb99667a208622d73): filtro explícito aplicado pelo host, composição de filtro por coluna e editor de texto inline, sessão por endereço/revisão, validação/Salvar/Cancelar/Enter/Escape, retorno à célula fora da janela, sem autosave. [tests_datatable_filter_edit.rs](../crates/sync_labs_ui_rune/src/tests_datatable_filter_edit.rs) e cenas `v2-39-data-table-filter-edit` / `v2-39-data-table-filter-edit-active`. Os gates locais dessa revisão passaram 459 testes unitários Rune (1 ignorado), 42 de integração e 96 doctests (2 ignorados); checker de quatro estados, 20 capturas, zero bloqueantes após corrigir alvos de 24pt, nove avisos e observações de contraste/viewport ainda indeterminadas. Os arquivos de captura e logs não foram incluídos no repositório; os testes e cenas publicados permitem reexecutar a prova.
+
+A virtualização horizontal de colunas, filtros avançados e edição de múltiplos tipos/células ainda não têm prova publicada. Não declarar D02 integral, equivalência comercial MUI X nem qualificação de todos os backends, plataformas ou acessibilidade do SO.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

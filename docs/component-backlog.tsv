@@ -1,41 +1,41 @@
-gap_id	family	official_refs	current_ids	strategy	acceptance
-C01	ToggleGroup independent	MUI Toggle button; shadcn Toggle/Toggle Group	02,44	81 reserved	Host selected per stable item, disabled, pointer/Space/Enter/Tab and semantic pressed/checked, no Segmented change
-C02	InputOTP	shadcn Input OTP	12	82 reserved	Host-owned draft, ASCII digits bounded length, paste/replace/delete/navigation, visible slots, one named textbox and no authentication/storage/network
-C03	ButtonGroup	MUI Button group; shadcn Button Group	01	composition-first	Demonstrate grouped visual borders, focus/disabled, compare Node row + Button before adding component
-C04	InputGroup	shadcn Input Group	06,11	composition-first	Prefix/suffix token adornment beside host field, keyboard order, semantic label; add only actual gap
-C05	TransferList	MUI Transfer list	-	new	Two host lists, independent selection, explicit move callback and keyboard/disabled
-N01	Menubar/hierarchical menu/anchored popover	MUI Menu/Menubar; shadcn Context/Dropdown/Menubar/Navigation Menu; MUI/shadcn Popover	08,25,63,23	extend	Nested menu tree, arrow navigation, Escape focus return, disabled and stable IDs; arbitrary-content anchored popover if existing ChipMenu/internal overlay inaccessible
-N02	SpeedDial	MUI Speed dial	01,63	composition-first	App-owned expanded and named actions, pointer/keyboard, focus return; no standalone if composable
-D01	Virtualized List	MUI List; shadcn Message Scroller	41	new/shared	Bounded viewport, stable visible range/overscan, scroll aligned keys, keyboard focus/AX, no hidden state
-D02	DataTable virtualization/filter/edit	MUI X Data Grid; shadcn Data Table	39	extend F lane	1000+ synthetic rows, visible range + bounded node count, preserve column layout/sort/select, host filter/edit validation commit/cancel and keyboard; columns/windowing separate pending demand; row virtualization does not close filter/edit
-D03	Combobox groups/multi	MUI Autocomplete, shadcn Combobox	10,17,21	extend	Host choices/groups/multi query, stable selection, loading/empty; compare existing tags
-D04	Tree virtualization/edit/reorder/lazy	MUI X Tree View	27,34	extend	Host model, expansion/selection, keyboard, editing and drag only explicit, no I/O
-D05	DataGrid specialized grouping/aggregation	MUI X advanced grid	39	specialized-X	No clone of Pro/Premium; only actual generic demand, state host, benchmarks
-D06	Server data/pivot/formula/AI/export	MUI X advanced specialized	39	X	Application/backend functionality not mandatory component; no external operations/AI; demand-specific
-T01	Combined date/time	MUI X Date Time Picker	14,15	new/composition	Host date/time value, min/max invalid states and keyboard; locale/timezone explicitly supported or disclosed
-T02	Date/time range	MUI X Date Range/Time Range; shadcn Calendar	14,15,51	extend	Two endpoints, min/max/order, keyboard and accessible labels, no financial calculations
-T03	Scheduler day/week/timeline	MUI X Scheduler preview	51	extend	Host prepared events + explicit callbacks; recurring metadata/read-only or host changes, no backend
-M01	Attachment preview/remove/progress	shadcn Attachment	16,66	extend	Host metadata/previews/progress/remove, no actual file/network operations beyond host controls
-M02	Message/Bubble	MUI X Chat preview; shadcn Message/Bubble	06,35,38	new	Neutral content/author/time/state/actions, keyboard/AX
-M03	MessageScroller/anchored scroll	shadcn Message Scroller; MUI X Chat	41	extend/shared D01	Anchored append/prepend, preserve position/focus/unread state, virtualized list
-M04	Composer/InputGroup attachments	MUI X Chat preview/shadcn AI elements	06,11,16,66	composition-first	Host text/attachment draft and explicit submit/cancel, no agent/backend
-M05	CodeBlock	shadcn Code Block	38	new	Read-only escaped code, selection/copy via explicit host hook, line labels/syntax if documented, never execution
-M06	Questionnaire	shadcn Questionnaire	11,30	composition-first	Host step/options validation, keyboard/AX, no real collection/backend
-M07	Trace/agent events	shadcn Trace, AI Elements separated	45,46	extend	Host-only event stream/status/expansion, no actions against external targets or execution
-M08	Special AI elements	AI Elements separated	06,11,30,35,38,41,45,46,57	X	Specific agent UI demand only; no parity claim/AI backend. Reuse M01–M07
-L01	Split-pane standalone	shadcn Resizable	76	extend/new	Bounded resize/mins, keyboard alternative, state host, default workspace no change
-L02	AspectRatio	shadcn Aspect Ratio	-	composition-first	Check Node sizing constraints; responsive ratio finite/nonzero and no clipping before new API
-L03	ImageList	MUI Image list	-	new	Host image metadata and labels, bounded grid; no downloading assets
-L04	Carousel	shadcn Carousel	-	new	Host selected/prev/next, focus stable, no forced animation
-L05	Masonry	MUI Lab Masonry	-	new	Variable height packing with actual responsive use and deterministic keyboard order
-L06	RTL/direction	shadcn Direction	theme	architecture	Bidi text/layout/keyboard/ax and mixed direction; cannot assert universal support from tokens
-G01	Solid pie	MUI X pie; shadcn chart	74	audit	Verify Donut mode; add only actual missing solid pie and labels
-G02	Gauge	MUI X Gauge	56	extend	Host bounded axis/range, semantics distinct from progress Ring
-G03	Scatter	MUI X Scatter	-	new	Host points, axes/labels/data summary, no analytic inference
-G04	Radar	MUI X Radar	-	new	Categorical axes, labels, host series and accessible summary
-G05	Sankey	MUI X Sankey	46	new	Neutral flow graph/weights, visible nodes/edges and semantic summary, GraphView not equal
-G06	Radial line/bar	MUI X radial	-	new	Polar chart geometry, host values/labels
-G07	Map preview	MUI X map	-	X	Specialized geospatial technology; no new map dependency unless concrete demand
-P01	Platform gates	all	all IDs	architecture	Windows existing; Linux software/representative; Android web representative; native mobile/iOS/macOS and Web actual hardware/OS AX separate; no fake promotion
-P02	Web-specific utilities	MUI No SSR/CSS Baseline/Portal/Popper/useMediaQuery; shadcn NativeSelect	theme,63,65	N	DOM-specific; portable runtime has own composition/overlay, no one-to-one API clone
-P03	Foundation/current tokens/composition	MUI Box/Container/Grid/Stack/Typography; shadcn ScrollArea/Kbd/Item/Label/Marker	theme,37,41,11	C	Existing public primitives; demonstrate accessible composition rather than invent wrappers
+gap_id	family	official_refs	current_ids	strategy	acceptance	delivery_status	evidence	remaining_scope
+C01	ToggleGroup independent	MUI Toggle button; shadcn Toggle/Toggle Group	02,44	81 reserved	Host selected per stable item, disabled, pointer/Space/Enter/Tab and semantic pressed/checked, no Segmented change	pending	-	See acceptance
+C02	InputOTP	shadcn Input OTP	12	82 reserved	Host-owned draft, ASCII digits bounded length, paste/replace/delete/navigation, visible slots, one named textbox and no authentication/storage/network	pending	-	See acceptance
+C03	ButtonGroup	MUI Button group; shadcn Button Group	01	composition-first	Demonstrate grouped visual borders, focus/disabled, compare Node row + Button before adding component	pending	-	See acceptance
+C04	InputGroup	shadcn Input Group	06,11	composition-first	Prefix/suffix token adornment beside host field, keyboard order, semantic label; add only actual gap	pending	-	See acceptance
+C05	TransferList	MUI Transfer list	-	new	Two host lists, independent selection, explicit move callback and keyboard/disabled	pending	-	See acceptance
+N01	Menubar/hierarchical menu/anchored popover	MUI Menu/Menubar; shadcn Context/Dropdown/Menubar/Navigation Menu; MUI/shadcn Popover	08,25,63,23	extend	Nested menu tree, arrow navigation, Escape focus return, disabled and stable IDs; arbitrary-content anchored popover if existing ChipMenu/internal overlay inaccessible	pending	-	See acceptance
+N02	SpeedDial	MUI Speed dial	01,63	composition-first	App-owned expanded and named actions, pointer/keyboard, focus return; no standalone if composable	pending	-	See acceptance
+D01	Virtualized List	MUI List; shadcn Message Scroller	41	new/shared	Bounded viewport, stable visible range/overscan, scroll aligned keys, keyboard focus/AX, no hidden state	pending	-	See acceptance
+D02	DataTable virtualization/filter/edit	MUI X Data Grid; shadcn Data Table	39	extend F lane	1000+ synthetic rows, visible range + bounded node count, preserve column layout/sort/select, host filter/edit validation commit/cancel and keyboard; columns/windowing separate pending demand; row virtualization does not close filter/edit	partial-published	b3db3a8bc725501af712725764adb22687e13cd6;4afeac29f1403bd4e925d38fb99667a208622d73;crates/sync_labs_ui_rune/src/tests_datatable_virtual.rs;crates/sync_labs_ui_rune/src/tests_datatable_filter_edit.rs;v2-39-data-table-virtual;v2-39-data-table-filter-edit;v2-39-data-table-filter-edit-active	Horizontal column windowing; advanced filter models and multi-type or multi-cell editing are not evidenced; no commercial/backend parity
+D03	Combobox groups/multi	MUI Autocomplete, shadcn Combobox	10,17,21	extend	Host choices/groups/multi query, stable selection, loading/empty; compare existing tags	pending	-	See acceptance
+D04	Tree virtualization/edit/reorder/lazy	MUI X Tree View	27,34	extend	Host model, expansion/selection, keyboard, editing and drag only explicit, no I/O	pending	-	See acceptance
+D05	DataGrid specialized grouping/aggregation	MUI X advanced grid	39	specialized-X	No clone of Pro/Premium; only actual generic demand, state host, benchmarks	scope-decision	Existing strategy and acceptance in this row	Only concrete generic demand or applicable platform contract
+D06	Server data/pivot/formula/AI/export	MUI X advanced specialized	39	X	Application/backend functionality not mandatory component; no external operations/AI; demand-specific	scope-decision	Existing strategy and acceptance in this row	Only concrete generic demand or applicable platform contract
+T01	Combined date/time	MUI X Date Time Picker	14,15	new/composition	Host date/time value, min/max invalid states and keyboard; locale/timezone explicitly supported or disclosed	pending	-	See acceptance
+T02	Date/time range	MUI X Date Range/Time Range; shadcn Calendar	14,15,51	extend	Two endpoints, min/max/order, keyboard and accessible labels, no financial calculations	pending	-	See acceptance
+T03	Scheduler day/week/timeline	MUI X Scheduler preview	51	extend	Host prepared events + explicit callbacks; recurring metadata/read-only or host changes, no backend	pending	-	See acceptance
+M01	Attachment preview/remove/progress	shadcn Attachment	16,66	extend	Host metadata/previews/progress/remove, no actual file/network operations beyond host controls	pending	-	See acceptance
+M02	Message/Bubble	MUI X Chat preview; shadcn Message/Bubble	06,35,38	new	Neutral content/author/time/state/actions, keyboard/AX	pending	-	See acceptance
+M03	MessageScroller/anchored scroll	shadcn Message Scroller; MUI X Chat	41	extend/shared D01	Anchored append/prepend, preserve position/focus/unread state, virtualized list	pending	-	See acceptance
+M04	Composer/InputGroup attachments	MUI X Chat preview/shadcn AI elements	06,11,16,66	composition-first	Host text/attachment draft and explicit submit/cancel, no agent/backend	pending	-	See acceptance
+M05	CodeBlock	shadcn Code Block	38	new	Read-only escaped code, selection/copy via explicit host hook, line labels/syntax if documented, never execution	pending	-	See acceptance
+M06	Questionnaire	shadcn Questionnaire	11,30	composition-first	Host step/options validation, keyboard/AX, no real collection/backend	pending	-	See acceptance
+M07	Trace/agent events	shadcn Trace, AI Elements separated	45,46	extend	Host-only event stream/status/expansion, no actions against external targets or execution	pending	-	See acceptance
+M08	Special AI elements	AI Elements separated	06,11,30,35,38,41,45,46,57	X	Specific agent UI demand only; no parity claim/AI backend. Reuse M01–M07	scope-decision	Existing strategy and acceptance in this row	Only concrete generic demand or applicable platform contract
+L01	Split-pane standalone	shadcn Resizable	76	extend/new	Bounded resize/mins, keyboard alternative, state host, default workspace no change	pending	-	See acceptance
+L02	AspectRatio	shadcn Aspect Ratio	-	composition-first	Check Node sizing constraints; responsive ratio finite/nonzero and no clipping before new API	pending	-	See acceptance
+L03	ImageList	MUI Image list	-	new	Host image metadata and labels, bounded grid; no downloading assets	pending	-	See acceptance
+L04	Carousel	shadcn Carousel	-	new	Host selected/prev/next, focus stable, no forced animation	pending	-	See acceptance
+L05	Masonry	MUI Lab Masonry	-	new	Variable height packing with actual responsive use and deterministic keyboard order	pending	-	See acceptance
+L06	RTL/direction	shadcn Direction	theme	architecture	Bidi text/layout/keyboard/ax and mixed direction; cannot assert universal support from tokens	pending	-	See acceptance
+G01	Solid pie	MUI X pie; shadcn chart	74	audit	Verify Donut mode; add only actual missing solid pie and labels	pending	-	See acceptance
+G02	Gauge	MUI X Gauge	56	extend	Host bounded axis/range, semantics distinct from progress Ring	pending	-	See acceptance
+G03	Scatter	MUI X Scatter	-	new	Host points, axes/labels/data summary, no analytic inference	pending	-	See acceptance
+G04	Radar	MUI X Radar	-	new	Categorical axes, labels, host series and accessible summary	pending	-	See acceptance
+G05	Sankey	MUI X Sankey	46	new	Neutral flow graph/weights, visible nodes/edges and semantic summary, GraphView not equal	pending	-	See acceptance
+G06	Radial line/bar	MUI X radial	-	new	Polar chart geometry, host values/labels	pending	-	See acceptance
+G07	Map preview	MUI X map	-	X	Specialized geospatial technology; no new map dependency unless concrete demand	scope-decision	Existing strategy and acceptance in this row	Only concrete generic demand or applicable platform contract
+P01	Platform gates	all	all IDs	architecture	Windows existing; Linux software/representative; Android web representative; native mobile/iOS/macOS and Web actual hardware/OS AX separate; no fake promotion	baseline-partial	docs/qualification.md	New revisions/states and remaining platform/accessibility evidence
+P02	Web-specific utilities	MUI No SSR/CSS Baseline/Portal/Popper/useMediaQuery; shadcn NativeSelect	theme,63,65	N	DOM-specific; portable runtime has own composition/overlay, no one-to-one API clone	scope-decision	Existing strategy and acceptance in this row	Only concrete generic demand or applicable platform contract
+P03	Foundation/current tokens/composition	MUI Box/Container/Grid/Stack/Typography; shadcn ScrollArea/Kbd/Item/Label/Marker	theme,37,41,11	C	Existing public primitives; demonstrate accessible composition rather than invent wrappers	pending	-	See acceptance
