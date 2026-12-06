@@ -11,7 +11,7 @@ E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com
 
 ## Acompanhamento das decisões
 
-O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 30 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 5 `partial-published` (D02, D04, C01, C02, P01). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 29 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 6 `partial-published` (D02, D04, C01, C02, P01, M02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
 
 ### D02 — avanço publicado, ainda parcial
 
@@ -32,6 +32,10 @@ A virtualização horizontal de colunas, filtros avançados e edição de múlti
 ### P01 — arquitetura e plataformas com prova delimitada
 
 [Comandos CPU e composição offscreen Windows, d184295](qualification/windows-display-list-d184295.md) e [gates puros Linux local WSL2, 62000574](qualification/linux-wsl-62000574.md) ampliam o registro sem afirmar motor completo, execução de janela Linux local ou qualificação global de plataformas. Os critérios originais e provas independentes permanecem.
+
+### M02 — mensagem com conteúdo e ações do host
+
+[Revisão fc32a85](qualification/windows-message-fc32a85.md), ID83, adiciona agrupamento semântico de mensagem/autor/hora/status e conteúdo arbitrário com ações explícitas. Provas Windows delimitadas: 617 testes, 15 capturas, cinco replays headless e 12 coordenadas nativas. Scroll ancorado/virtualização de mensagens, anexos, composer e demais plataformas permanecem escopo próprio; sem backend ou promessa de paridade de produtos.
 
 ## Ondas de evolução
 
