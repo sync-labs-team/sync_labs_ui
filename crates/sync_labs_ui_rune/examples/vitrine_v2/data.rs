@@ -606,7 +606,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     let n: usize = row.id[1..].parse().unwrap_or(0);
                     ui::MessageBubble::new(
                         format!("h-msg-{}", row.id),
-                        if n % 2 == 0 { "Ana" } else { "Você" },
+                        if n.is_multiple_of(2) { "Ana" } else { "Você" },
                         ui::text(LINES[n % LINES.len()])
                             .style(tok::TYPE.body)
                             .color(theme.tone().text)
