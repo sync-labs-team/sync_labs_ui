@@ -35,9 +35,9 @@ mod switch;
 #[cfg(test)]
 mod tests_controls;
 #[cfg(test)]
-mod tests_message_bubble;
-#[cfg(test)]
 mod tests_l1_v2;
+#[cfg(test)]
+mod tests_message_bubble;
 mod toggle_group;
 pub use button::Button;
 pub use check::{CheckBox, CheckCircle};
@@ -99,6 +99,7 @@ pub use progress_bar::{BarSize, ProgressBar};
 mod banner;
 mod command_palette;
 mod markdown;
+mod message_bubble;
 mod overlay;
 mod sheet;
 #[cfg(test)]
@@ -106,6 +107,7 @@ mod tests_panel;
 pub use banner::{Banner, BannerKind};
 pub use command_palette::{CommandPalette, PaletteRow, fold_matches};
 pub use markdown::Markdown;
+pub use message_bubble::{MessageBubble, MessageDelivery};
 pub use sheet::Sheet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
