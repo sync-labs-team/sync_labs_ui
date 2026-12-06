@@ -10,6 +10,7 @@
 - [Windows — revisão c8ed069: ToggleGroup e InputOtp, quatro políticas](qualification/windows-controls-c8ed069.md).
 - [Windows — revisão d184295: comandos CPU e composição offscreen](qualification/windows-display-list-d184295.md).
 - [Linux local WSL2 — revisão 62000574: gates puros e alvo WASM](qualification/linux-wsl-62000574.md).
+- [Windows — revisão e0f54105: árvore virtual e carga controlada pelo app](qualification/windows-tree-e0f5410.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
