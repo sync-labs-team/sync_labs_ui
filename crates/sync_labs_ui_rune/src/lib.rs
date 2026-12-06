@@ -35,6 +35,8 @@ mod switch;
 #[cfg(test)]
 mod tests_controls;
 #[cfg(test)]
+mod tests_message_bubble;
+#[cfg(test)]
 mod tests_l1_v2;
 mod toggle_group;
 pub use button::Button;
