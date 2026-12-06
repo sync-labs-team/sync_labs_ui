@@ -61,16 +61,56 @@ fn message_bubble_host_metadata_content_and_read_only_group() {
                 .is_none_or(|v| v.as_array().is_some_and(Vec::is_empty))
         );
         assert!(!h.inspect("message-a").unwrap().focusable);
-        assert!(h.inspect_text("09:42").is_some());
+        for label in [
+            "Ana",
+            "Beto",
+            "09:42",
+            "09:43",
+            "Pendente",
+            "Falha: Amostra indisponível",
+        ] {
+            assert!(h.inspect_text(label).is_some(), "visible label: {label}");
+        }
+        assert!(
+            h.inspect("message-b")
+                .unwrap()
+                .description
+                .unwrap_or_default()
+                .contains("Pendente")
+        );
+        assert!(
+            h.inspect("message-b")
+                .unwrap()
+                .description
+                .unwrap_or_default()
+                .contains("09:43")
+        );
         let description = h
             .inspect("message-a")
             .unwrap()
             .description
             .unwrap_or_default();
         assert!(description.contains("Amostra indisponível"));
+        assert!(description.contains("09:42"));
+        assert!(description.contains("Falha"));
         assert!(h.inspect_text("Outra mensagem").is_some());
         let body = h.find("body-a").unwrap();
         assert!(body.path.starts_with(&a.path));
+        assert_eq!(body.role, "group");
+        let descendants: Vec<_> = h
+            .all()
+            .into_iter()
+            .filter(|n| n.path.starts_with(&(body.path.clone() + "/")) && !n.text.is_empty())
+            .collect();
+        let words: String = descendants.iter().map(|n| n.text.as_str()).collect();
+        assert!(
+            words.contains("Plano sintético") && words.contains("largura disponível"),
+            "{words}"
+        );
+        for inner in descendants {
+            assert!(inner.rect.x >= body.rect.x - 0.5);
+            assert!(inner.rect.x + inner.rect.w <= body.rect.x + body.rect.w + 0.5);
+        }
         assert!(body.rect.x >= a.rect.x && body.rect.x + body.rect.w <= a.rect.x + a.rect.w + 0.5);
         assert!(a.rect.x + a.rect.w <= width + 0.5);
         assert!(h.state().callbacks.is_empty());
@@ -85,6 +125,15 @@ fn message_bubble_host_metadata_content_and_read_only_group() {
                 .unwrap_or_default()
                 .contains("Amostra indisponível")
         );
+        assert!(h.inspect_text("Entregue").is_some());
+        assert!(
+            h.inspect("message-a")
+                .unwrap()
+                .description
+                .unwrap_or_default()
+                .contains("Entregue")
+        );
+        assert!(h.inspect_text("Pendente").is_some());
         assert!(h.state().callbacks.is_empty());
         assert_eq!(h.find("message-b").unwrap().path, b.path);
     }
@@ -121,4 +170,10 @@ fn message_bubble_explicit_host_action_keyboard_and_disabled() {
     h.press_at(r.x + r.w / 2., r.y + r.h / 2.);
     assert_eq!(h.state().callbacks, ["message-a", "message-a"]);
     assert!(!h.inspect("retry-a").unwrap().focusable);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(!h.find("retry-a").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().callbacks, ["message-a", "message-a"]);
 }
