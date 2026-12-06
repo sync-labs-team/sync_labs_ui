@@ -517,7 +517,7 @@ mod tests {
                 continue;
             }
             let id = u16_at(record, 6)?;
-            if !matches!(id, 2 | 5 | 17) {
+            if !matches!(id, 1 | 2 | 5 | 17) {
                 continue;
             }
             let length = usize::from(u16_at(record, 8)?);
@@ -561,6 +561,27 @@ mod tests {
                 "{face}: wrong subfamily"
             );
         }
+    }
+
+    #[test]
+    fn mono_font_is_jetbrains_mono_2_304_regular() {
+        let root = workspace_root()
+            .unwrap()
+            .join("crates/sync_labs_ui_rune/assets/fonts");
+        let data = fs::read(root.join("JetBrainsMono-Regular.ttf")).unwrap();
+        let names = font_names(&data).expect("valid name table");
+        for (id, want) in [(1, "JetBrains Mono"), (2, "Regular")] {
+            assert!(
+                names.iter().any(|(i, text)| *i == id && text == want),
+                "name {id} is not {want}: {names:?}"
+            );
+        }
+        assert!(
+            names
+                .iter()
+                .any(|(id, text)| *id == 5 && text.starts_with("Version 2.304")),
+            "wrong JetBrains Mono version: {names:?}"
+        );
     }
 
     #[test]

@@ -5,6 +5,7 @@ use super::{Accent, LoopKind, Pair, Rgba, ShadowColor, ShadowLayer, SpringSpec, 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Font {
     pub family: &'static str,
+    pub mono: &'static str,
     pub weights: [u16; 4],
 }
 
@@ -239,6 +240,7 @@ pub struct Sizes {
 /// FONT token values.
 pub const FONT: Font = Font {
     family: "Inter",
+    mono: "JetBrains Mono",
     weights: [400, 500, 600, 700],
 };
 

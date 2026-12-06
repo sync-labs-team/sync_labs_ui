@@ -185,6 +185,7 @@ export const tokens = {
   },
   "font": {
     "family": "Inter",
+    "mono": "JetBrains Mono",
     "weights": [
       400,
       500,

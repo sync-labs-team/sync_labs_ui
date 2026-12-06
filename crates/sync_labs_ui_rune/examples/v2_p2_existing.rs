@@ -7,7 +7,7 @@ fn main() {
     r::run(r::AppSpec::<scenes::State> {
         scenes: scenes::SCENES,
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         poll: Some(|s, now, tx| scenes::poll(s, now, &mut bridge::tx(tx))),
         ..r::AppSpec::new(
             "v2-p2-existing",

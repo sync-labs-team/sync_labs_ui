@@ -35,7 +35,7 @@ fn main() {
             }),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new(
             "v2-navigation",
             (1280., 800.),

@@ -191,7 +191,7 @@ fn view(_: &Screen, cx: &Ctx) -> Node {
 fn main() {
     rune::run(rune::AppSpec::<Screen> {
         fonts: &sync_labs_ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         scenes: &[("demo", |_| {})],
         ..rune::AppSpec::new("my-app", (1280., 800.), Screen::default, |s, cx| {
             sync_labs_ui::bridge::el(view(s, &sync_labs_ui::bridge::ctx(cx)))

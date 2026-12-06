@@ -226,7 +226,7 @@ fn main() {
             }),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("compact-workbench", (1280., 720.), initial, view)
     });
 }

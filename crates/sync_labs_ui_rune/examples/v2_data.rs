@@ -52,7 +52,7 @@ fn main() {
             ("v2-43-badge-status", |s| s.data = data::State::new(43)),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new(
             "v2-data",
             (1280., 800.),

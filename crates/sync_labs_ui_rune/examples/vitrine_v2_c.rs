@@ -9,7 +9,7 @@ fn main() {
     r::run(r::AppSpec::<composition::State> {
         scenes: composition::SCENES,
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         poll: Some(|s, now, tx| composition::poll(s, now, &mut bridge::tx(tx))),
         ..r::AppSpec::new(
             "sync_labs_ui composition candidate",

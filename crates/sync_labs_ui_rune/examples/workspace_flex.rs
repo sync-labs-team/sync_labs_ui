@@ -85,7 +85,7 @@ fn main() {
             ("workspace-flex", |s| s.flex = true),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("workspace-flex", (1280., 900.), initial, view)
     });
 }

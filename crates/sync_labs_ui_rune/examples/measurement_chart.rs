@@ -259,7 +259,7 @@ fn main() {
             }),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("measurement-chart", (900., 900.), initial, view)
     });
 }
@@ -271,7 +271,7 @@ fn coordinate_fallback_accepts_keyboard_activation() {
         view,
         (900., 900.),
         r::Env::new(false, 1.),
-        r::text::TextSystem::new(&ui::FONTS, ("Inter", "Inter")),
+        r::text::TextSystem::new(&ui::FONTS, ("Inter", "JetBrains Mono")),
     );
     rt.frame(0.);
     rt.update(|_: &mut State, tx| tx.focus("add-coordinates", true));
@@ -297,7 +297,7 @@ fn test_runtime(mut s: State) -> r::Runtime<State> {
         view,
         (900., 1600.),
         r::Env::new(false, 1.),
-        r::text::TextSystem::new(&ui::FONTS, ("Inter", "Inter")),
+        r::text::TextSystem::new(&ui::FONTS, ("Inter", "JetBrains Mono")),
     );
     rt.frame(0.);
     rt

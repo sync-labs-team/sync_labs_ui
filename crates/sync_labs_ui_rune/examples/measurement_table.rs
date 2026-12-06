@@ -164,7 +164,7 @@ fn main() {
             }),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("measurement-table", (720., 900.), initial, view)
     });
 }

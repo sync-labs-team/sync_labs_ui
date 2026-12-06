@@ -35,7 +35,7 @@ fn main() {
             ("v2-48-accordion", |s| s.feedback = feedback::State::new(48)),
         ],
         fonts: &ui::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         poll: Some(|s, now, tx| feedback::poll(&mut s.feedback, now, tx)),
         ..r::AppSpec::new(
             "v2-feedback-overlays",

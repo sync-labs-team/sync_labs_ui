@@ -64,7 +64,7 @@ fn main() {
     r::run(r::AppSpec::<()> {
         scenes: &[("ruim", |_| {})],
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("ui_check_bad", (1280., 800.), || (), view)
     });
 }

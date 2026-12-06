@@ -4401,7 +4401,7 @@ fn app_spec() -> r::AppSpec<State> {
             }),
         ],
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         poll: Some(poll),
         ..r::AppSpec::new(
             "sync_labs_ui",
@@ -4998,7 +4998,7 @@ mod tests {
                 view,
                 (900., 700.),
                 r::Env::new(false, 1.),
-                r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+                r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
             );
             rt.poll = Some(poll);
             rt.frame(0.);
@@ -5020,7 +5020,7 @@ mod tests {
                 view,
                 (1280., 800.),
                 r::Env::new(false, 1.),
-                r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+                r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
             );
             rt.poll = Some(poll);
             rt.frame(0.);
@@ -5178,7 +5178,7 @@ mod tests {
                 view,
                 (900., 700.),
                 r::Env::new(false, 1.),
-                r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+                r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
             );
             rt.poll = Some(poll);
             rt.frame(0.);
@@ -5312,7 +5312,7 @@ mod tests {
             view,
             (900., 700.),
             r::Env::new(false, 1.),
-            r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+            r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
         );
         rt.poll = Some(poll);
         rt.frame(0.);
@@ -5382,7 +5382,7 @@ mod tests {
             view,
             (1280., 800.),
             r::Env::new(false, 1.),
-            r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+            r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
         );
         rt.poll = Some(poll);
         rt.frame(0.);
@@ -5433,7 +5433,7 @@ mod tests {
             view,
             (1280., 800.),
             r::Env::new(false, 1.),
-            r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+            r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
         );
         rt.poll = Some(poll);
         for _ in 0..4 {
@@ -5468,7 +5468,7 @@ mod tests {
             view,
             (1280., 800.),
             r::Env::new(false, 1.),
-            r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+            r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
         );
         rt.poll = Some(poll);
         rt.frame(0.);
@@ -5514,7 +5514,7 @@ mod tests {
             view,
             (900., 700.),
             r::Env::new(false, 1.),
-            r::text::TextSystem::new(&FONTS, ("Inter", "Inter")),
+            r::text::TextSystem::new(&FONTS, ("Inter", "JetBrains Mono")),
         );
         rt.frame(0.);
         for key in ["ctl-icon", "ctl-row"] {

@@ -47,7 +47,7 @@ fn main() {
     r::run(r::AppSpec::<()> {
         scenes: &[("clip-probe", |_| {})],
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         ..r::AppSpec::new("clip-probe", (1280., 800.), || (), view)
     });
 }

@@ -47,7 +47,7 @@ pub fn mixed(s: &State, cx: &Ctx) -> Node {
 fn main() {
     rune::run(rune::AppSpec::<State> {
         fonts: &sync_labs_ui_rune::FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         scenes: &[("composition", |_| {})],
         ..rune::AppSpec::new(
             "Mixed composition",

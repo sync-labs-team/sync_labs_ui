@@ -8,7 +8,7 @@ fn main() {
     r::run(r::AppSpec::<controls::State> {
         scenes: controls::SCENES,
         fonts: &FONTS,
-        families: ("Inter", "Inter"),
+        families: ("Inter", "JetBrains Mono"),
         poll: Some(|s, now, tx| controls::poll(s, now, &mut bridge::tx(tx))),
         ..r::AppSpec::new(
             "v2-controls",
