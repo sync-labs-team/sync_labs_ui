@@ -200,16 +200,6 @@ fn validate_ids(ids: &BTreeSet<&str>, last: usize) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(test)]
-mod completeness_tests {
-    use super::*;
-    #[test]
-    fn declared_tail_and_contiguous_ids_are_required() {
-        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 2).is_ok());
-        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 3).is_err());
-        assert!(validate_ids(&BTreeSet::from(["theme", "01", "03"]), 3).is_err());
-    }
-}
 fn generated(root: &Path) -> Result<[(String, String); 2], String> {
     let source = fs::read_to_string(root.join(VITRINE)).map_err(|e| e.to_string())?;
     let catalog = fs::read_to_string(root.join(CATALOG)).map_err(|e| e.to_string())?;
@@ -256,4 +246,15 @@ pub fn command(root: &Path, check: bool) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod completeness_tests {
+    use super::*;
+    #[test]
+    fn declared_tail_and_contiguous_ids_are_required() {
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 2).is_ok());
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "02"]), 3).is_err());
+        assert!(validate_ids(&BTreeSet::from(["theme", "01", "03"]), 3).is_err());
+    }
 }
