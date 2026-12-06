@@ -118,3 +118,30 @@ fn stable_off_token_fill_fails() {
     let r = judge_one("controles", tree);
     assert_eq!(off_token(&r).len(), 1, "{:#?}", off_token(&r));
 }
+
+/// First element with a fill is painted `#0969da` (a preset blue, in no own palette).
+fn preset_blue_fill() -> sync_labs_ui_check::Tree {
+    edit("controles", |v| {
+        let mut done = false;
+        elements(v, &mut |e| {
+            if !done && e.get("fill").is_some() {
+                done = true;
+                e["fill"] = json!("#0969daff");
+                e["moving"] = json!(false);
+                e["target"] = json!(null);
+            }
+        });
+    })
+}
+
+#[test]
+fn preset_color_fails_outside_theme_scenes_and_passes_in_them() {
+    assert_eq!(
+        off_token(&judge_one("controles", preset_blue_fill())).len(),
+        1
+    );
+    for scene in ["v2-theme-preset-default", "v2-theme-icons"] {
+        let r = judge_one(scene, preset_blue_fill());
+        assert!(off_token(&r).is_empty(), "{scene}: {:#?}", off_token(&r));
+    }
+}

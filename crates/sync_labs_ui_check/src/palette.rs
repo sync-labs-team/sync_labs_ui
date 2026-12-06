@@ -44,8 +44,29 @@ fn palette_pairs(p: &Palette) -> [Pair; 30] {
     ]
 }
 
-/// RGB (alpha dropped) of every token colour: the own palettes and their high-contrast forms, the
-/// appearance presets, accents, avatars and shadows.
+/// RGB (alpha dropped) of every colour of the appearance presets (palette, accent, avatar). Only the
+/// `v2-theme*` scenes may show them; see `rules::color`.
+pub fn preset_colors() -> &'static BTreeSet<[u8; 3]> {
+    static SET: OnceLock<BTreeSet<[u8; 3]>> = OnceLock::new();
+    SET.get_or_init(|| {
+        let mut all: Vec<Rgba> = Vec::new();
+        for preset in PRESETS {
+            let mut pairs = palette_pairs(&preset.palette).to_vec();
+            pairs.extend([preset.accent.fill, preset.accent.text]);
+            for p in pairs {
+                all.extend([p.light, p.dark]);
+            }
+            for avatar in [preset.avatar.light, preset.avatar.dark] {
+                all.extend(avatar.colors);
+                all.push(avatar.me);
+            }
+        }
+        all.into_iter().map(|c| [c.0, c.1, c.2]).collect()
+    })
+}
+
+/// RGB (alpha dropped) of every colour of the own tokens: the own palettes and their high-contrast
+/// forms, accents, avatars and shadows. Any scene may show these.
 pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
     static SET: OnceLock<BTreeSet<[u8; 3]>> = OnceLock::new();
     SET.get_or_init(|| {
@@ -73,14 +94,6 @@ pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
                 accents.sync_labs,
             ] {
                 pairs.extend([a.fill, a.text]);
-            }
-        }
-        for preset in PRESETS {
-            pairs.extend(palette_pairs(&preset.palette));
-            pairs.extend([preset.accent.fill, preset.accent.text]);
-            for avatar in [preset.avatar.light, preset.avatar.dark] {
-                all.extend(avatar.colors);
-                all.push(avatar.me);
             }
         }
         for p in pairs {

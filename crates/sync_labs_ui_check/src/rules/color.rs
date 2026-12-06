@@ -1,7 +1,7 @@
 //! Colour rules over the element tree.
 
 use super::{Group, RuleOutput, finding};
-use crate::palette::token_colors;
+use crate::palette::{preset_colors, token_colors};
 use crate::report::Verdict;
 use serde_json::json;
 
@@ -14,6 +14,15 @@ pub(super) fn off_token_color(group: &Group<'_>, _limits: &crate::config::Limits
         return out;
     };
     let tokens = token_colors();
+    // Preset colours are token colours only where a preset is on show. shortcut: the capture does
+    // not say which theme it renders, so every `v2-theme*` scene accepts all presets; compare with
+    // the active theme's palette once the context carries it.
+    let presets = group
+        .normal
+        .context
+        .scene
+        .starts_with("v2-theme")
+        .then(preset_colors);
     for e in t.elements.iter().filter(|e| !e.is_unstable()) {
         let label = e.key.as_deref().unwrap_or(&e.path);
         for (field, c) in [
@@ -25,7 +34,8 @@ pub(super) fn off_token_color(group: &Group<'_>, _limits: &crate::config::Limits
                 continue;
             };
             out.measured += 1;
-            if tokens.contains(&[c.0, c.1, c.2]) {
+            let rgb = [c.0, c.1, c.2];
+            if tokens.contains(&rgb) || presets.is_some_and(|p| p.contains(&rgb)) {
                 continue;
             }
             let mut f = finding(

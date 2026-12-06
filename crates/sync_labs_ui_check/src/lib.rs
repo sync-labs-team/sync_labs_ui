@@ -21,7 +21,7 @@ pub use image::{
     BG_MIN_SHARE, Background, CHANNEL_TOL, Image, ImageError, background, crop_bounds, decode_png,
 };
 pub use outline::outline;
-pub use palette::token_colors;
+pub use palette::{preset_colors, token_colors};
 pub use report::{
     AppInfo, AppliedException, Capture, CheckerInfo, Context, Finding, HostInfo, MatrixInfo, Meta,
     Pass, ProcessOutcome, Report, Summary, Theme, Verdict, Warning, judge, summary_text,
