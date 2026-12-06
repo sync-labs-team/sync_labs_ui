@@ -42,6 +42,8 @@ mod tests_controls;
 mod tests_l1_v2;
 #[cfg(test)]
 mod tests_message_bubble;
+#[cfg(test)]
+mod tests_virtual_list;
 mod toggle_group;
 pub use button::Button;
 pub use check::{CheckBox, CheckCircle};
@@ -231,12 +233,14 @@ pub use preview_wiring::{PreviewEvent, PreviewState};
 mod audio_recorder;
 mod charts;
 mod upload;
+mod virtual_list;
 pub use audio_recorder::{AudioRecorder, RecorderState};
 pub use charts::{
     BarChart, BarOrientation, ChartPoint, ChartSeries, DonutChart, FunnelChart, Heatmap, LineChart,
     Sparkline,
 };
 pub use upload::{Upload, UploadFile, UploadStatus};
+pub use virtual_list::{VirtualList, VirtualListItem};
 #[cfg(test)]
 mod tests_charts_media;
 #[cfg(test)]

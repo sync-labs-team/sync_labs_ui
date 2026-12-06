@@ -1,0 +1,228 @@
+//! Bounded fixed-height host-owned list; Rune performs the virtual mount and scroll.
+use crate::button::{act, ring};
+use crate::theme::colour;
+use crate::{Node, Theme, Tx};
+use rune as r;
+use std::{borrow::Cow, collections::HashSet, rc::Rc};
+use sync_labs_ui_tokens as tok;
+
+/// Stable identity and accessible name supplied by the host.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VirtualListItem {
+    pub id: String,
+    pub label: String,
+}
+impl VirtualListItem {
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+        }
+    }
+}
+type Factory<S> = Rc<dyn Fn(&S, &VirtualListItem) -> Node>;
+type Pick<S> = Rc<dyn Fn(&mut S, String, &mut Tx<'_>)>;
+
+fn row_key(prefix: &str, id: &str) -> String {
+    format!("{prefix}-item-{}-{id}", id.len())
+}
+fn bounded(value: f32, minimum: f32, default: f32) -> f32 {
+    if value.is_finite() {
+        value.clamp(minimum, 1200.)
+    } else {
+        default
+    }
+}
+
+/// A fixed-height virtual list with a lazy, typed Node factory. Only mounted rows and overscan
+/// have UI nodes; the host's IDs are validated in O(n) per builder. The host owns selection/data.
+/// Choose adequate row height for content. No variable-height anchoring or retained focus promise
+/// for independent child controls after their row leaves the mounted range.
+///
+/// Without on_pick the list preserves each row's own controls. With on_pick the list is a
+/// listbox: the row's body is render-only and inert, its label is the accessible option name.
+/// The stable listbox owns keyboard focus; host selection is the logical cursor, and an active
+/// descendant is exposed only when actually mounted. Manual scroll does not select. Invalid or
+/// absent selection uses the first item as cursor without changing the host model.
+///
+/// ```
+/// use sync_labs_ui_rune::{Accent, Theme, VirtualList, VirtualListItem, text};
+/// let rows = [VirtualListItem::new("one", "Record one")];
+/// let list = VirtualList::new("records", "Records", &rows, 220., 44.,
+///     |_: &(), row| text(row.label.clone()))
+///     .build(&Theme::new(false, Accent::Blue));
+/// # let _ = list;
+/// ```
+pub struct VirtualList<S: 'static> {
+    key: String,
+    label: String,
+    rows: Vec<VirtualListItem>,
+    viewport_height: f32,
+    row_height: f32,
+    factory: Factory<S>,
+    selected: Option<String>,
+    pick: Option<Pick<S>>,
+}
+
+impl<S: 'static> VirtualList<S> {
+    /// Height is clamped to 44–1200pt for viewport and 24–1200pt for rows;
+    /// non-finite values use 320 and 44pt. Empty/duplicate IDs are discarded, first wins.
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        items: &[VirtualListItem],
+        viewport_height: f32,
+        row_height: f32,
+        factory: impl Fn(&S, &VirtualListItem) -> Node + 'static,
+    ) -> Self {
+        let mut seen = HashSet::new();
+        let rows = items
+            .iter()
+            .filter(|item| !item.id.is_empty() && seen.insert(item.id.as_str()))
+            .map(|item| {
+                VirtualListItem::new(
+                    &item.id,
+                    if item.label.trim().is_empty() {
+                        &item.id
+                    } else {
+                        &item.label
+                    },
+                )
+            })
+            .collect();
+        Self {
+            key: key.into(),
+            label: label.into(),
+            rows,
+            viewport_height: bounded(viewport_height, 44., 320.),
+            row_height: bounded(row_height, 24., 44.),
+            factory: Rc::new(factory),
+            selected: None,
+            pick: None,
+        }
+    }
+    /// Selection is only displayed in listbox mode and never changed by rendering.
+    pub fn selected(mut self, id: Option<&str>) -> Self {
+        self.selected = id.map(str::to_owned);
+        self
+    }
+    /// Opt in to one row action, receiving a stable ID. Use passive list mode for independent
+    /// actionable children. The callback owns any selection changes in the application.
+    pub fn on_pick(mut self, pick: impl Fn(&mut S, String, &mut Tx<'_>) + 'static) -> Self {
+        self.pick = Some(Rc::new(pick));
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let rows = Rc::new(self.rows);
+        let keys = rows.clone();
+        let select = self.selected;
+        let cursor = select
+            .as_ref()
+            .and_then(|id| rows.iter().position(|item| &item.id == id))
+            .or_else(|| (!rows.is_empty()).then_some(0));
+        let theme = *t;
+        let prefix = self.key.clone();
+        let key_prefix = prefix.clone();
+        let mount_rows = rows.clone();
+        let factory = self.factory;
+        let row_height = self.row_height;
+        let pick = self.pick;
+        let row_pick = pick.clone();
+        let row_select = select.clone();
+        let list = r::col()
+            .w_full()
+            .key(format!("{prefix}-items"))
+            // Layout identity is not another accessible ordered-set container.
+            .role("presentation")
+            .growth(r::GrowthSpec::default())
+            .virtual_rows::<S>(
+                rows.len(),
+                row_height,
+                move |_, i| Cow::Owned(row_key(&key_prefix, &keys[i].id)),
+                move |s, i| {
+                    let item = &mount_rows[i];
+                    let mut body = factory(s, item).el.w_full().min_w(0.).shrink();
+                    let selectable = row_pick.is_some();
+                    let selected = selectable && row_select.as_deref() == Some(item.id.as_str());
+                    if selectable {
+                        body = body.inert().a11y_hidden();
+                    }
+                    let mut row = r::row()
+                        .key(row_key(&prefix, &item.id))
+                        .role(if selectable { "option" } else { "listitem" })
+                        .label(item.label.clone())
+                        .position_in_set(i + 1, mount_rows.len())
+                        .w_full()
+                        .h(row_height)
+                        .center_y()
+                        .child(body);
+                    if let Some(pick) = &row_pick {
+                        let pick = pick.clone();
+                        let id = item.id.clone();
+                        let owner = prefix.clone();
+                        row =
+                            act(move |s: &mut S, tx| {
+                                pick(s, id.clone(), tx);
+                                tx.focus_ring(&owner, false);
+                            })
+                            .apply(row.focus_selected(selected).radius(tok::RADIUS.row).fill(
+                                colour(if selected {
+                                    theme.tone().fill2
+                                } else {
+                                    theme.tone().card
+                                }),
+                            ))
+                            .focusable(false);
+                    }
+                    row
+                },
+            )
+            .virtual_overscan(0.75, 0.5);
+        // The ordered set itself is the scroll owner. A separate semantic
+        // ScrollView between it and options would lose the logical set size.
+        let mut root = r::col()
+            .key(self.key.clone())
+            .w_full()
+            .h(self.viewport_height)
+            .scroll(r::ScrollSpec {
+                stick_bottom: false,
+            })
+            .role(if pick.is_some() { "listbox" } else { "list" })
+            .label(self.label)
+            .child(list);
+        if let Some(pick) = pick {
+            root = ring(root, t, 2.);
+            if let Some(index) = cursor {
+                root = root.active_descendant(row_key(&self.key, &rows[index].id));
+            }
+            let root_key = self.key;
+            root = root.on_key(move |s: &mut S, ev, tx| {
+                if ev.mods.ctrl || ev.mods.cmd || ev.mods.shift || ev.mods.alt {
+                    return false;
+                }
+                let Some(index) = cursor else {
+                    return false;
+                };
+                let activate = matches!(ev.key, r::Key::Enter)
+                    || matches!(&ev.key, r::Key::Text(text) if text == " ");
+                let destination = match ev.key {
+                    r::Key::Up => index.checked_sub(1),
+                    r::Key::Down => (index + 1 < rows.len()).then_some(index + 1),
+                    r::Key::Home => Some(0),
+                    r::Key::End => Some(rows.len() - 1),
+                    _ if activate => Some(index),
+                    _ => return false,
+                };
+                if let Some(index) = destination {
+                    let item = &rows[index];
+                    if activate || select.as_deref() != Some(item.id.as_str()) {
+                        pick(s, item.id.clone(), &mut Tx::new(tx));
+                    }
+                    tx.scroll_into_view_in(root_key.clone(), row_key(&root_key, &item.id));
+                }
+                true
+            });
+        }
+        Node::from_el(root)
+    }
+}
