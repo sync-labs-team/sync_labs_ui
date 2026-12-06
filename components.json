@@ -2002,6 +2002,31 @@
         "InputOtp",
         "OtpEdit"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-83-message-bubble --theme light",
+      "family": "conversation",
+      "id": "83",
+      "implementation": "candidate",
+      "name": "MessageBubble",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/message_bubble.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-83-message-bubble",
+      "scene_declared": true,
+      "scenes": [
+        "v2-83-message-bubble",
+        "v2-83-message-bubble-disabled",
+        "v2-83-message-bubble-failed"
+      ],
+      "symbols": [
+        "MessageBubble",
+        "MessageDelivery"
+      ]
     }
   ],
   "version": 2
