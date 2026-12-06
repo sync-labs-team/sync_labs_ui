@@ -9,6 +9,7 @@ pub mod autosave;
 pub mod avatar;
 pub mod choice;
 pub mod delayed;
+pub mod display_list;
 pub mod drag;
 pub mod fit;
 pub mod graph_geometry;

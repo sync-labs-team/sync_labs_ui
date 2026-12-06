@@ -274,35 +274,16 @@ pub fn raster_opaque(
     rects: &[OpaqueRect],
     out: &mut Vec<u8>,
 ) -> Result<(), SurfaceError> {
+    use crate::display_list::{Bounds, PixelRect, clear_frame, paint_rect};
     let len = surface_byte_len(width, height)?;
-    out.try_reserve_exact(len.saturating_sub(out.len()))
-        .map_err(|_| SurfaceError::Allocation)?;
-    out.resize(len, 0);
     let [r, g, b] = background;
-    for pixel in out.as_chunks_mut::<4>().0 {
-        *pixel = [r, g, b, 255];
-    }
+    clear_frame(out, len, [r, g, b, 255])?;
     let stride = width as usize * 4;
-    let w = i64::from(width);
-    let h = i64::from(height);
+    let surface = Bounds::surface(width, height);
     for rect in rects {
-        let x = i64::from(rect.x);
-        let y = i64::from(rect.y);
-        let left = x.clamp(0, w) as usize;
-        let right = (x + i64::from(rect.width)).clamp(0, w) as usize;
-        let top = y.clamp(0, h) as usize;
-        let bottom = (y + i64::from(rect.height)).clamp(0, h) as usize;
-        if left >= right || top >= bottom {
-            continue;
-        }
         let [r, g, b] = rect.rgb;
-        for row in top..bottom {
-            let start = row * stride + left * 4;
-            let end = row * stride + right * 4;
-            for pixel in out[start..end].as_chunks_mut::<4>().0 {
-                *pixel = [r, g, b, 255];
-            }
-        }
+        let bounds = surface.intersect(PixelRect::new(rect.x, rect.y, rect.width, rect.height));
+        paint_rect(out, stride, bounds, [r, g, b, 255]);
     }
     Ok(())
 }
