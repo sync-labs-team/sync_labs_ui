@@ -1852,8 +1852,8 @@ fn hoje(s: &State, theme: &Theme, reduced: bool, layer: &mut Vec<Node>) -> r::El
             .child(
                 r::text(format!("{id} {name}"))
                     .font(style(tok::TYPE.body))
-                    .color(color(t.text))
-                    .opacity(if done { 0.45 } else { 1. })
+                    // Completed stays readable: secondary ink, never a faded layer.
+                    .color(color(if done { t.text2 } else { t.text }))
                     .grow(1.)
                     .wrap(),
             )
@@ -5105,6 +5105,34 @@ mod tests {
         assert!(!saved(&rt), "Salvo gone after 1.5 s");
     }
 
+    #[test]
+    fn completed_today_fixture_title_keeps_readable_semantic_ink() {
+        for dark in [false, true] {
+            let rt = scene("hoje-aviso", dark);
+            let q = Theme::new(dark, Accent::Blue).tone();
+            assert!(rt.state.hoje.done[0]);
+            let elements = rt.elements();
+            let label = elements
+                .iter()
+                .find(|e| e.path.ends_with("pv-row-0/#1"))
+                .unwrap();
+            assert!(
+                label
+                    .text
+                    .as_deref()
+                    .is_some_and(|s| s.starts_with("ALF-15 "))
+            );
+            assert_eq!(label.opacity, 1.0, "completed label should not be faded");
+            assert_eq!(label.layer_opacity, 1.0);
+            assert_eq!(label.text_color, Some(colour(q.text2)));
+            let next = elements
+                .iter()
+                .find(|e| e.path.ends_with("pv-row-1/#1"))
+                .unwrap();
+            assert_eq!(next.text_color, Some(colour(q.text)));
+            assert_eq!(next.opacity, 1.0);
+        }
+    }
     /// The `hoje` scene: counts and rings land on open, the clock ticks, the check sends after
     /// 0.9 s and shows the notice, and Desfazer brings the task back as "Desfeito".
     #[test]
