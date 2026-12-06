@@ -113,8 +113,9 @@ const SIZE_NAMES: &[&str] = &[
 ];
 const VERSION_KEYS: &[&str] = &[
     "version", "font", "color", "accent", "avatar", "themes", "type", "space", "margin", "radius",
-    "shadow", "spring", "tween", "loop", "size",
+    "shadow", "spring", "tween", "loop", "size", "icon",
 ];
+const ICON_NAMES: &[&str] = &["xs", "sm", "md", "lg", "xl", "stroke"];
 
 fn fail(path: &str, reason: &str) -> String {
     format!("{path}: {reason}")
@@ -299,6 +300,7 @@ fn validate(v: &Value) -> Result<(), String> {
         ("margin", &["factor", "min", "max"][..]),
         ("radius", RADIUS_NAMES),
         ("tween", &["count", "ring"][..]),
+        ("icon", ICON_NAMES),
     ] {
         exact(&v[group], group, names)?;
         for name in names {
@@ -507,6 +509,7 @@ fn rust(v: &Value) -> String {
     });
     struct_type(&mut out, "Springs", SPRING_NAMES, |_| "SpringSpec");
     struct_type(&mut out, "Tweens", &["count", "ring"], |_| "f32");
+    struct_type(&mut out, "Icons", ICON_NAMES, |_| "f32");
     let loop_ty = |key: &str| match key {
         "kind" => "LoopKind",
         "from" | "to" | "dash" => "[f32; 2]",
@@ -597,6 +600,7 @@ fn rust(v: &Value) -> String {
         ("MARGIN", "Margin", "margin"),
         ("RADIUS", "Radius", "radius"),
         ("TWEEN", "Tweens", "tween"),
+        ("ICON", "Icons", "icon"),
     ] {
         group_const(&mut out, name, ty, &v[group], |_, x| f32_literal(x));
     }
@@ -696,7 +700,7 @@ fn common_css(v: &Value) -> Props {
     let mut p = Vec::new();
     prop(&mut p, "font-family", v["font"]["family"].to_string());
     prop(&mut p, "font-weights", css_value(&v["font"]["weights"], ""));
-    for group in ["space", "margin", "radius", "size", "tween"] {
+    for group in ["space", "margin", "radius", "size", "tween", "icon"] {
         for (k, x) in fields(&v[group]) {
             let unit = match (group, k) {
                 ("margin", "factor") => "",
@@ -1166,7 +1170,7 @@ mod tests {
         {
             return false;
         }
-        for group in ["space", "margin", "radius", "size", "tween"] {
+        for group in ["space", "margin", "radius", "size", "tween", "icon"] {
             for (key, value) in data[group].as_object().unwrap() {
                 let unit = match (group, key.as_str()) {
                     ("margin", "factor") => "",

@@ -52,6 +52,12 @@
   --sl-size-top-bar: 54px;
   --sl-tween-count: 1.2s;
   --sl-tween-ring: 1.44s;
+  --sl-icon-lg: 20px;
+  --sl-icon-md: 16px;
+  --sl-icon-sm: 14px;
+  --sl-icon-stroke: 1.8px;
+  --sl-icon-xl: 24px;
+  --sl-icon-xs: 12px;
   --sl-type-badge-line: 14px;
   --sl-type-badge-size: 11px;
   --sl-type-badge-tnum: false;

@@ -1,6 +1,7 @@
 //! Local CI and material approval for the workspace.
 
 mod catalog;
+mod icons;
 mod tokens;
 mod verificar_exposicao;
 mod vitrine;
@@ -14,6 +15,7 @@ const USAGE: &str = "\
 usage: cargo xtask ci [--parte puro|rune|check]
        cargo xtask tokens
        cargo xtask catalog [--check]
+       cargo xtask icons [--check]
        cargo xtask vitrine --check <pasta>
        cargo xtask vitrine --rodada <pasta> [--porta <n>] [--registro <arquivo>] [--ate <minutos>]
            [--origem-publica <https://host> --host-esperado <autoridade>] [--sinal-parada <arquivo>] [--snapshot <pasta>]
@@ -231,6 +233,18 @@ fn main() -> ExitCode {
                 }
                 Err(message) => {
                     eprintln!("catalog: {message}");
+                    ExitCode::FAILURE
+                }
+            });
+        }
+        ["icons"] | ["icons", "--check"] => {
+            return with_workspace_root(|root| match icons::command(root, args.len() == 2) {
+                Ok(()) => {
+                    println!("icons: icon_catalog.rs and SHA256SUMS are current");
+                    ExitCode::SUCCESS
+                }
+                Err(message) => {
+                    eprintln!("icons: {message}");
                     ExitCode::FAILURE
                 }
             });

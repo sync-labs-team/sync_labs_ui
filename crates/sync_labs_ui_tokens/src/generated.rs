@@ -163,6 +163,17 @@ pub struct Tweens {
     pub ring: f32,
 }
 
+/// Icons design-token group.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Icons {
+    pub xs: f32,
+    pub sm: f32,
+    pub md: f32,
+    pub lg: f32,
+    pub xl: f32,
+    pub stroke: f32,
+}
+
 /// Shimmer design-token group.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shimmer {
@@ -396,6 +407,16 @@ pub const RADIUS: Radius = Radius {
 pub const TWEEN: Tweens = Tweens {
     count: 1.2,
     ring: 1.44,
+};
+
+/// ICON token values.
+pub const ICON: Icons = Icons {
+    lg: 20.0,
+    md: 16.0,
+    sm: 14.0,
+    stroke: 1.8,
+    xl: 24.0,
+    xs: 12.0,
 };
 
 /// SHADOW token values.

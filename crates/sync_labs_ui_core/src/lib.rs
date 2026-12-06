@@ -13,6 +13,7 @@ pub mod display_list;
 pub mod drag;
 pub mod fit;
 pub mod graph_geometry;
+pub mod icon_svg;
 pub mod list_nav;
 pub mod mmss;
 pub mod notice;

@@ -11,3 +11,4 @@ getrandom = "=0.4.3"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json.workspace = true
 sha2 = "=0.10.9"
+sync_labs_ui_core = { path = "../sync_labs_ui_core" }

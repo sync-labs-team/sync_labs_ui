@@ -192,6 +192,14 @@ export const tokens = {
       700
     ]
   },
+  "icon": {
+    "lg": 20,
+    "md": 16,
+    "sm": 14,
+    "stroke": 1.8,
+    "xl": 24,
+    "xs": 12
+  },
   "loop": {
     "flow": {
       "dash": [
