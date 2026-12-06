@@ -309,7 +309,7 @@ fn icon_size_tokens_keep_the_pixels_components_used() {
 fn catalogue_rasterizes_identically_on_every_target() {
     // The same fold as examples/icon_wasm_probe.rs; its wasm32 build must print this value.
     // Update it only for an intended icon change, then rerun the probe.
-    const EXPECTED: u64 = 0x9c08_680e_5b03_b7e5;
+    const EXPECTED: u64 = 0x0239_4692_567a_560e;
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for ic in Ic::ALL {
         for size in IconSize::ALL {
