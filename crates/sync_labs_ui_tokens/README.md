@@ -10,6 +10,18 @@ The default theme uses `PALETTE`, `ACCENTS` and `AVATAR`. The Sync Labs theme us
 (`blue`, `indigo`, `ember`, `forest`, `sync_labs`). This crate supplies the data;
 the application controls theme, mode and accent selection.
 
+### High contrast of the own bases
+
+Each own base has its own high-contrast form, designed with the library's identity rather than
+copied from a preset: `STANDARD_HIGH_CONTRAST_*` and `SYNC_LABS_HIGH_CONTRAST_*`
+(`ColorTheme::StandardHighContrast` and `ColorTheme::SyncLabsHighContrast`). Both keep the five
+accents and their base's hues: cool slate neutrals and blue for Standard; warm neutrals, the brand
+red `#8E1B12` and the orange-red accent for Sync Labs. The surfaces go to white and near black,
+separators become solid enough to read as edges, and glass and bars are opaque. The tests ask for
+more than the library's criterion: text at 7:1 (AAA) on every surface, accent and status fills at
+4.5:1, labels on fills and avatar initials at 7:1, and separators at 3:1. In dark mode the fills are
+bright and carry a near-black label, as the Sync Labs dark base already does.
+
 ### Appearance presets
 
 `theme::Preset` adds eight more bases with a palette based on Primer (MIT): `Default`,
@@ -18,7 +30,7 @@ the application controls theme, mode and accent selection.
 `ColorTheme::Preset(..)`; the mode still comes from `Theme::dark`. A preset carries its own accent,
 so the five accents only recolour the own bases. `Dimmed` has no light form and resolves to
 `Default` in light mode. `Theme::with_increased_contrast` moves any base to its high-contrast form
-(the own bases move to `Preset::HighContrast`).
+(each own base moves to its own high-contrast form, above).
 
 `theme::Appearance` holds the theme preferences an app keeps in its state: `ThemeMode::Single` or
 `ThemeMode::System`, the single, light and dark themes (any theme fits any slot) and a contrast
@@ -89,7 +101,9 @@ active accent's alpha, so consumers resolve colours without substituting default
 
 Use `web/tokens.css` and the `tokens` object/`Tokens` type in `web/tokens.ts`.
 On the document root, the absence of a palette attribute selects the default theme;
-`data-palette="sync-labs"` selects the brand theme. `data-theme="light"` or
+`data-palette="sync-labs"` selects the brand theme, and `data-palette="standard-high-contrast"` or
+`data-palette="sync-labs-high-contrast"` their high-contrast forms (the page chooses; the CSS does
+not follow `prefers-contrast` by itself). `data-theme="light"` or
 `data-theme="dark"` selects a mode explicitly; without it the system's preference applies.
 `data-accent` accepts `blue`, `indigo`, `ember`, `forest`, or `sync-labs` (blue is
 the default). These three choices are independent.

@@ -54,3 +54,37 @@ fn every_preset_builds_a_kit_and_tone() {
         }
     }
 }
+
+#[test]
+fn system_contrast_takes_own_bases_to_their_own_high_contrast() {
+    let prefs = Appearance {
+        light: Theme::new(false, Accent::SyncLabs).with_color_theme(ColorTheme::SyncLabs),
+        ..Appearance::default()
+    };
+    let mut night = Harness::new(prefs, view, (320., 200.), true);
+    night.increased_contrast(true);
+    night.frame(0.);
+    assert_eq!(
+        night.find("resolved").unwrap().text,
+        "standard-high-contrast"
+    );
+    let mut day = Harness::new(prefs, view, (320., 200.), false);
+    day.increased_contrast(true);
+    day.frame(0.);
+    assert_eq!(
+        day.find("resolved").unwrap().text,
+        "sync-labs-high-contrast"
+    );
+    for base in [
+        ColorTheme::StandardHighContrast,
+        ColorTheme::SyncLabsHighContrast,
+    ] {
+        for dark in [false, true] {
+            for accent in Accent::ALL {
+                let t = Theme::new(dark, accent).with_color_theme(base);
+                assert!(Theme::ALL.contains(&t));
+                assert!(std::ptr::eq(theme::kit(&t), theme::kit(&t)));
+            }
+        }
+    }
+}

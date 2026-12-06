@@ -43,6 +43,12 @@ const COLORS: &[&str] = &[
     "scrim_dialog",
 ];
 const ACCENT_NAMES: &[&str] = &["blue", "indigo", "ember", "forest", "sync_labs"];
+/// Named palettes under `themes`, besides the default one at the root.
+const THEMES: &[&str] = &[
+    "sync_labs",
+    "standard_high_contrast",
+    "sync_labs_high_contrast",
+];
 const TEXT_NAMES: &[&str] = &[
     "large_title",
     "number",
@@ -264,10 +270,12 @@ fn validate(v: &Value) -> Result<(), String> {
         return Err(fail("version", "unsupported token version"));
     }
     palette(v, "")?;
-    exact(&v["themes"], "themes", &["sync_labs"])?;
-    let brand = &v["themes"]["sync_labs"];
-    exact(brand, "themes.sync_labs", &["color", "accent", "avatar"])?;
-    palette(brand, "themes.sync_labs")?;
+    exact(&v["themes"], "themes", THEMES)?;
+    for name in THEMES {
+        let path = field("themes", name);
+        exact(&v["themes"][name], &path, &["color", "accent", "avatar"])?;
+        palette(&v["themes"][name], &path)?;
+    }
     exact(&v["font"], "font", &["family", "weights"])?;
     if !v["font"]["family"]
         .as_str()
@@ -550,7 +558,10 @@ fn rust(v: &Value) -> String {
             rust_array(x, Value::to_string)
         }
     });
-    for (prefix, t) in [("", v), ("SYNC_LABS_", &v["themes"]["sync_labs"])] {
+    let named = THEMES
+        .iter()
+        .map(|name| (format!("{}_", name.to_uppercase()), &v["themes"][name]));
+    for (prefix, t) in [(String::new(), v)].into_iter().chain(named) {
         group_const(
             &mut out,
             &format!("{prefix}PALETTE"),
@@ -739,16 +750,13 @@ fn css_block(out: &mut String, selector: &str, p: &Props, indent: &str) {
 }
 
 fn css_mode(out: &mut String, v: &Value, selector: &str, mode: &str, indent: &str, common: bool) {
-    for (brand, t) in [(false, v), (true, &v["themes"]["sync_labs"])] {
-        let sel = format!(
-            "{selector}{}",
-            if brand {
-                "[data-palette=\"sync-labs\"]"
-            } else {
-                ""
-            }
-        );
-        let mut p = if common && !brand {
+    let named = THEMES.iter().map(|name| (Some(*name), &v["themes"][name]));
+    for (name, t) in [(None, v)].into_iter().chain(named) {
+        let sel = match name {
+            Some(name) => format!("{selector}[data-palette=\"{}\"]", name.replace('_', "-")),
+            None => selector.to_owned(),
+        };
+        let mut p = if common && name.is_none() {
             common_css(v)
         } else {
             Vec::new()
@@ -988,6 +996,18 @@ mod tests {
             ("themes.sync_labs", |v| {
                 v["themes"].as_object_mut().unwrap().remove("sync_labs");
             }),
+            ("themes.standard_high_contrast", |v| {
+                v["themes"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("standard_high_contrast");
+            }),
+            ("themes.sync_labs_high_contrast.color.text.dark", |v| {
+                v["themes"]["sync_labs_high_contrast"]["color"]["text"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("dark");
+            }),
             ("accent.sync_labs", |v| {
                 v["accent"].as_object_mut().unwrap().remove("sync_labs");
             }),
@@ -1102,25 +1122,14 @@ mod tests {
                 .and_then(|b| b.get(key).copied())
         };
         let mut combos = 0;
-        for brand in [false, true] {
-            let theme = if brand {
-                &data["themes"]["sync_labs"]
-            } else {
-                data
-            };
+        for palette in PALETTES {
+            let theme = palette.map_or(data, |p| &data["themes"][p]);
             for (media, mode, m) in [
                 (false, "", "light"),
                 (true, ":not([data-theme=\"light\"])", "dark"),
                 (false, "[data-theme=\"dark\"]", "dark"),
             ] {
-                let base = format!(
-                    ":root{mode}{}",
-                    if brand {
-                        "[data-palette=\"sync-labs\"]"
-                    } else {
-                        ""
-                    }
-                );
+                let base = format!(":root{mode}{}", palette_attr(palette));
                 for (key, pair) in theme["color"].as_object().unwrap() {
                     let prop = format!("--sl-color-{}", key.replace('_', "-"));
                     if get(media, &base, &prop) != pair[m].as_str() {
@@ -1215,7 +1224,21 @@ mod tests {
                 return false;
             }
         }
-        combos == 30 && cascade_covers(css, &blocks, data)
+        combos == 15 * PALETTES.len() && cascade_covers(css, &blocks, data)
+    }
+
+    // The default palette (no attribute) and each named one, transcribed independently.
+    const PALETTES: [Option<&str>; 4] = [
+        None,
+        Some("sync_labs"),
+        Some("standard_high_contrast"),
+        Some("sync_labs_high_contrast"),
+    ];
+
+    fn palette_attr(palette: Option<&str>) -> String {
+        palette.map_or(String::new(), |p| {
+            format!("[data-palette=\"{}\"]", p.replace('_', "-"))
+        })
     }
 
     // Independent transcription of the CSS contract, not a call to the renderer.
@@ -1270,12 +1293,8 @@ mod tests {
     // attribute predicates, specificity, then source order. This catches blocks
     // with correct individual values but an incorrect effective cascade.
     fn cascade_covers(css: &str, blocks: &Blocks<'_>, data: &Value) -> bool {
-        for brand in [false, true] {
-            let theme = if brand {
-                &data["themes"]["sync_labs"]
-            } else {
-                data
-            };
+        for palette in PALETTES {
+            let theme = palette.map_or(data, |p| &data["themes"][p]);
             for (explicit, system_dark, mode) in [
                 (None, false, "light"),
                 (None, true, "dark"),
@@ -1293,8 +1312,11 @@ mod tests {
                 ] {
                     let mut effective = BTreeMap::<&str, (usize, usize, &str)>::new();
                     for (&(media, selector), declarations) in blocks {
+                        // A palette block applies only to its own palette.
+                        let other_palette = selector.contains("[data-palette=")
+                            && (palette.is_none() || !selector.contains(&palette_attr(palette)));
                         if (media && !system_dark)
-                            || (selector.contains("[data-palette=\"sync-labs\"]") && !brand)
+                            || other_palette
                             || (selector.contains("[data-theme=\"dark\"]")
                                 && explicit != Some("dark"))
                             || (selector.contains(":not([data-theme=\"light\"])")
@@ -1365,6 +1387,10 @@ mod tests {
             (
                 ":root[data-palette=\"sync-labs\"] {",
                 ":root[data-palette=\"missing\"] {",
+            ),
+            (
+                ":root[data-theme=\"dark\"][data-palette=\"sync-labs-high-contrast\"] {",
+                ":root[data-theme=\"dark\"][data-palette=\"missing\"] {",
             ),
         ] {
             let broken = css.replacen(before, after, 1);

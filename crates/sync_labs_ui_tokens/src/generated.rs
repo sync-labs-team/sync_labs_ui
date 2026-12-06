@@ -340,6 +340,104 @@ pub const SYNC_LABS_AVATAR: Avatar = Avatar {
     me: Rgba(99, 67, 62, 255),
 };
 
+/// STANDARD_HIGH_CONTRAST_PALETTE token values.
+pub const STANDARD_HIGH_CONTRAST_PALETTE: Palette = Palette {
+    bar: Pair { light: Rgba(245, 247, 250, 255), dark: Rgba(12, 14, 18, 255) },
+    card: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(15, 18, 22, 255) },
+    fill: Pair { light: Rgba(11, 15, 26, 26), dark: Rgba(255, 255, 255, 31) },
+    fill2: Pair { light: Rgba(11, 15, 26, 46), dark: Rgba(255, 255, 255, 51) },
+    glass: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(15, 18, 22, 255) },
+    gray: Pair { light: Rgba(78, 87, 102, 255), dark: Rgba(174, 182, 194, 255) },
+    green_text: Pair { light: Rgba(9, 95, 53, 255), dark: Rgba(90, 213, 146, 255) },
+    live: Pair { light: Rgba(9, 100, 56, 255), dark: Rgba(69, 207, 127, 255) },
+    menu: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(24, 28, 35, 255) },
+    on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(8, 9, 12, 255) },
+    on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(8, 9, 12, 255) },
+    orange: Pair { light: Rgba(134, 70, 0, 255), dark: Rgba(245, 167, 66, 255) },
+    page: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(8, 9, 12, 255) },
+    purple: Pair { light: Rgba(113, 55, 179, 255), dark: Rgba(201, 162, 255, 255) },
+    red: Pair { light: Rgba(175, 15, 19, 255), dark: Rgba(255, 122, 110, 255) },
+    red_text: Pair { light: Rgba(167, 14, 18, 255), dark: Rgba(255, 128, 117, 255) },
+    scrim: Pair { light: Rgba(11, 15, 26, 115), dark: Rgba(0, 0, 0, 179) },
+    scrim_dialog: Pair { light: Rgba(11, 15, 26, 140), dark: Rgba(0, 0, 0, 204) },
+    selected: Pair { light: Rgba(31, 95, 214, 41), dark: Rgba(138, 180, 255, 61) },
+    sep: Pair { light: Rgba(11, 15, 26, 140), dark: Rgba(255, 255, 255, 140) },
+    sheet: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(21, 25, 32, 255) },
+    side: Pair { light: Rgba(245, 247, 250, 255), dark: Rgba(8, 9, 12, 255) },
+    switch_off: Pair { light: Rgba(100, 110, 126, 255), dark: Rgba(140, 150, 165, 255) },
+    text: Pair { light: Rgba(11, 14, 19, 255), dark: Rgba(255, 255, 255, 255) },
+    text2: Pair { light: Rgba(69, 79, 97, 255), dark: Rgba(195, 203, 214, 255) },
+    thumb: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
+    tile: Pair { light: Rgba(237, 240, 244, 255), dark: Rgba(21, 25, 32, 255) },
+    toast_bg: Pair { light: Rgba(11, 14, 19, 255), dark: Rgba(242, 244, 247, 255) },
+    toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(8, 9, 12, 255) },
+    toast_link: Pair { light: Rgba(147, 188, 255, 255), dark: Rgba(4, 73, 180, 255) },
+};
+
+/// STANDARD_HIGH_CONTRAST_ACCENTS token values.
+pub const STANDARD_HIGH_CONTRAST_ACCENTS: Accents = Accents {
+    blue: Accent { fill: Pair { light: Rgba(12, 78, 196, 255), dark: Rgba(138, 180, 255, 255) }, text: Pair { light: Rgba(6, 73, 191, 255), dark: Rgba(138, 180, 255, 255) } },
+    ember: Accent { fill: Pair { light: Rgba(151, 56, 8, 255), dark: Rgba(242, 163, 131, 255) }, text: Pair { light: Rgba(146, 52, 1, 255), dark: Rgba(242, 163, 131, 255) } },
+    forest: Accent { fill: Pair { light: Rgba(3, 100, 60, 255), dark: Rgba(116, 207, 160, 255) }, text: Pair { light: Rgba(8, 95, 57, 255), dark: Rgba(116, 207, 160, 255) } },
+    indigo: Accent { fill: Pair { light: Rgba(71, 65, 203, 255), dark: Rgba(176, 173, 255, 255) }, text: Pair { light: Rgba(68, 60, 198, 255), dark: Rgba(176, 173, 255, 255) } },
+    sync_labs: Accent { fill: Pair { light: Rgba(165, 40, 21, 255), dark: Rgba(255, 176, 152, 255) }, text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 176, 152, 255) } },
+};
+
+/// STANDARD_HIGH_CONTRAST_AVATAR token values.
+pub const STANDARD_HIGH_CONTRAST_AVATAR: Avatar = Avatar {
+    colors: [Rgba(12, 78, 196, 255), Rgba(71, 65, 203, 255), Rgba(151, 56, 8, 255), Rgba(3, 100, 60, 255), Rgba(125, 49, 172, 255)],
+    me: Rgba(78, 87, 102, 255),
+};
+
+/// SYNC_LABS_HIGH_CONTRAST_PALETTE token values.
+pub const SYNC_LABS_HIGH_CONTRAST_PALETTE: Palette = Palette {
+    bar: Pair { light: Rgba(255, 240, 236, 255), dark: Rgba(20, 15, 14, 255) },
+    card: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(25, 19, 18, 255) },
+    fill: Pair { light: Rgba(142, 27, 18, 26), dark: Rgba(242, 242, 242, 31) },
+    fill2: Pair { light: Rgba(142, 27, 18, 46), dark: Rgba(242, 242, 242, 51) },
+    glass: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(25, 19, 18, 255) },
+    gray: Pair { light: Rgba(83, 87, 95, 255), dark: Rgba(169, 173, 181, 255) },
+    green_text: Pair { light: Rgba(2, 94, 48, 255), dark: Rgba(94, 224, 149, 255) },
+    live: Pair { light: Rgba(1, 101, 49, 255), dark: Rgba(75, 224, 138, 255) },
+    menu: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(34, 26, 25, 255) },
+    on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(10, 10, 10, 255) },
+    on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(10, 10, 10, 255) },
+    orange: Pair { light: Rgba(132, 72, 5, 255), dark: Rgba(255, 181, 71, 255) },
+    page: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(10, 10, 10, 255) },
+    purple: Pair { light: Rgba(110, 47, 184, 255), dark: Rgba(207, 166, 255, 255) },
+    red: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 122, 112, 255) },
+    red_text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 140, 130, 255) },
+    scrim: Pair { light: Rgba(10, 10, 10, 115), dark: Rgba(10, 10, 10, 179) },
+    scrim_dialog: Pair { light: Rgba(10, 10, 10, 140), dark: Rgba(10, 10, 10, 204) },
+    selected: Pair { light: Rgba(194, 50, 31, 41), dark: Rgba(236, 81, 45, 61) },
+    sep: Pair { light: Rgba(61, 14, 8, 153), dark: Rgba(242, 242, 242, 140) },
+    sheet: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(34, 26, 25, 255) },
+    side: Pair { light: Rgba(247, 243, 242, 255), dark: Rgba(18, 16, 16, 255) },
+    switch_off: Pair { light: Rgba(110, 90, 87, 255), dark: Rgba(154, 140, 137, 255) },
+    text: Pair { light: Rgba(10, 10, 10, 255), dark: Rgba(255, 255, 255, 255) },
+    text2: Pair { light: Rgba(90, 58, 53, 255), dark: Rgba(230, 210, 205, 255) },
+    thumb: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(242, 242, 242, 255) },
+    tile: Pair { light: Rgba(246, 238, 236, 255), dark: Rgba(30, 23, 22, 255) },
+    toast_bg: Pair { light: Rgba(10, 10, 10, 255), dark: Rgba(242, 242, 242, 255) },
+    toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(10, 10, 10, 255) },
+    toast_link: Pair { light: Rgba(255, 162, 141, 255), dark: Rgba(142, 27, 18, 255) },
+};
+
+/// SYNC_LABS_HIGH_CONTRAST_ACCENTS token values.
+pub const SYNC_LABS_HIGH_CONTRAST_ACCENTS: Accents = Accents {
+    blue: Accent { fill: Pair { light: Rgba(7, 79, 192, 255), dark: Rgba(140, 184, 255, 255) }, text: Pair { light: Rgba(6, 74, 180, 255), dark: Rgba(140, 184, 255, 255) } },
+    ember: Accent { fill: Pair { light: Rgba(169, 33, 13, 255), dark: Rgba(252, 114, 85, 255) }, text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 150, 125, 255) } },
+    forest: Accent { fill: Pair { light: Rgba(14, 97, 54, 255), dark: Rgba(122, 221, 168, 255) }, text: Pair { light: Rgba(6, 93, 50, 255), dark: Rgba(122, 221, 168, 255) } },
+    indigo: Accent { fill: Pair { light: Rgba(63, 59, 196, 255), dark: Rgba(179, 176, 255, 255) }, text: Pair { light: Rgba(63, 59, 196, 255), dark: Rgba(179, 176, 255, 255) } },
+    sync_labs: Accent { fill: Pair { light: Rgba(165, 40, 21, 255), dark: Rgba(253, 113, 81, 255) }, text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 176, 152, 255) } },
+};
+
+/// SYNC_LABS_HIGH_CONTRAST_AVATAR token values.
+pub const SYNC_LABS_HIGH_CONTRAST_AVATAR: Avatar = Avatar {
+    colors: [Rgba(7, 79, 192, 255), Rgba(63, 59, 196, 255), Rgba(142, 27, 18, 255), Rgba(14, 97, 54, 255), Rgba(122, 45, 168, 255)],
+    me: Rgba(99, 67, 62, 255),
+};
+
 /// TYPE token values.
 pub const TYPE: Typography = Typography {
     badge: Text { size: 11.0, weight: 600, line: 14.0, tracking: 0.0, tnum: false },

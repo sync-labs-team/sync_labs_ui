@@ -34,21 +34,35 @@ fn check(f: Rgba, b: Rgba, min: f64) {
     assert!(ratio >= min, "{f:?} on {b:?}: {ratio:.4} < {min}");
 }
 
-/// Every base the library resolves: the two own bases with their five accents, then the presets,
+/// The own bases with their five accents: Standard, Sync Labs and their high-contrast forms.
+fn own() -> [(Palette, Accents, Avatar); 4] {
+    [
+        (PALETTE, ACCENTS, AVATAR),
+        (SYNC_LABS_PALETTE, SYNC_LABS_ACCENTS, SYNC_LABS_AVATAR),
+        (
+            STANDARD_HIGH_CONTRAST_PALETTE,
+            STANDARD_HIGH_CONTRAST_ACCENTS,
+            STANDARD_HIGH_CONTRAST_AVATAR,
+        ),
+        (
+            SYNC_LABS_HIGH_CONTRAST_PALETTE,
+            SYNC_LABS_HIGH_CONTRAST_ACCENTS,
+            SYNC_LABS_HIGH_CONTRAST_AVATAR,
+        ),
+    ]
+}
+
+/// Every base the library resolves: the own bases with their five accents, then the presets,
 /// each with its own accent and per-mode avatars.
 fn sets() -> Vec<(Palette, Vec<Accent>, Pair<Avatar>)> {
     let same = |av: Avatar| Pair {
         light: av,
         dark: av,
     };
-    let mut out = vec![
-        (PALETTE, highlights(ACCENTS).to_vec(), same(AVATAR)),
-        (
-            SYNC_LABS_PALETTE,
-            highlights(SYNC_LABS_ACCENTS).to_vec(),
-            same(SYNC_LABS_AVATAR),
-        ),
-    ];
+    let mut out: Vec<_> = own()
+        .into_iter()
+        .map(|(p, a, av)| (p, highlights(a).to_vec(), same(av)))
+        .collect();
     out.extend(
         PRESETS
             .iter()
@@ -92,7 +106,7 @@ fn text_pairs_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 136 + 16 * 18);
+    assert_eq!(count, 4 * 68 + 16 * 18);
 }
 
 #[test]
@@ -115,7 +129,7 @@ fn components_at_least_3() {
             test(p.switch_off, p.card);
         }
     }
-    assert_eq!(count, 124 + 16 * 19);
+    assert_eq!(count, 4 * 62 + 16 * 19);
 }
 
 #[test]
@@ -129,13 +143,13 @@ fn on_accent_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 20 + 16);
+    assert_eq!(count, 4 * 10 + 16);
 }
 
 #[test]
 fn v2_theme_enumerates_neutral_independent_combinations() {
     use crate::theme::{Accent as Choice, ColorTheme, Theme};
-    assert_eq!(Theme::ALL.len(), 20 + 16);
+    assert_eq!(Theme::ALL.len(), 40 + 16);
     let mut seen = vec![false; Theme::ALL.len()];
     for theme in Theme::ALL {
         let index = theme.variant_index();
@@ -157,6 +171,16 @@ fn v2_theme_enumerates_neutral_independent_combinations() {
                 SYNC_LABS_PALETTE,
                 highlights(SYNC_LABS_ACCENTS)[theme.accent() as usize],
                 SYNC_LABS_AVATAR,
+            ),
+            ColorTheme::StandardHighContrast => (
+                STANDARD_HIGH_CONTRAST_PALETTE,
+                highlights(STANDARD_HIGH_CONTRAST_ACCENTS)[theme.accent() as usize],
+                STANDARD_HIGH_CONTRAST_AVATAR,
+            ),
+            ColorTheme::SyncLabsHighContrast => (
+                SYNC_LABS_HIGH_CONTRAST_PALETTE,
+                highlights(SYNC_LABS_HIGH_CONTRAST_ACCENTS)[theme.accent() as usize],
+                SYNC_LABS_HIGH_CONTRAST_AVATAR,
             ),
             ColorTheme::Preset(p) => {
                 let d = PRESETS[p as usize];
@@ -246,7 +270,7 @@ fn avatar_initial_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 24 + 16 * 6);
+    assert_eq!(count, 4 * 12 + 16 * 6);
 }
 
 #[test]
@@ -387,7 +411,7 @@ fn status_label_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 20 + 16 * 5);
+    assert_eq!(count, 4 * 10 + 16 * 5);
     assert!(contrast(Rgba(255, 255, 255, 255), Rgba(61, 203, 108, 255)) < 4.5);
 }
 
@@ -406,7 +430,7 @@ fn glyph_on_colour_at_least_3() {
             }
         }
     }
-    assert_eq!(count, 28 + 16 * 3);
+    assert_eq!(count, 4 * 14 + 16 * 3);
     assert!(contrast(Rgba(255, 255, 255, 255), Rgba(61, 203, 108, 255)) < 3.);
 }
 
@@ -496,17 +520,91 @@ fn increased_contrast_picks_the_high_contrast_counterpart() {
             assert_eq!((hc.dark(), hc.accent()), (dark, Choice::Ember));
         }
     }
-    // The own bases have no high-contrast data: a contrast request uses the high-contrast preset.
-    for base in [ColorTheme::Standard, ColorTheme::SyncLabs] {
+    // Each own base moves to its own high-contrast form and keeps its accent.
+    for (base, hc_base) in [
+        (ColorTheme::Standard, ColorTheme::StandardHighContrast),
+        (ColorTheme::SyncLabs, ColorTheme::SyncLabsHighContrast),
+        (
+            ColorTheme::StandardHighContrast,
+            ColorTheme::StandardHighContrast,
+        ),
+        (
+            ColorTheme::SyncLabsHighContrast,
+            ColorTheme::SyncLabsHighContrast,
+        ),
+    ] {
         for dark in [false, true] {
-            let hc = Theme::new(dark, Choice::Forest)
-                .with_color_theme(base)
-                .with_increased_contrast();
-            assert_eq!(hc.color_theme(), ColorTheme::Preset(Preset::HighContrast));
+            let t = Theme::new(dark, Choice::Forest).with_color_theme(base);
+            let hc = t.with_increased_contrast();
+            assert_eq!(hc.color_theme(), hc_base);
             assert_eq!((hc.dark(), hc.accent()), (dark, Choice::Forest));
+            assert_eq!(hc.tone().accent, {
+                let a = |x: Accents| x.forest;
+                let pick = match hc_base {
+                    ColorTheme::StandardHighContrast => a(STANDARD_HIGH_CONTRAST_ACCENTS),
+                    _ => a(SYNC_LABS_HIGH_CONTRAST_ACCENTS),
+                };
+                at(pick.fill, dark)
+            });
         }
     }
     assert_eq!(Preset::parse("missing"), None);
+}
+
+/// The own high-contrast bases keep headroom over the criterion: text in AAA (7:1) on every
+/// surface, controls and status fills at 4.5:1, labels and avatar initials at 7:1, and
+/// separators at 3:1 so edges stay visible.
+#[test]
+fn own_high_contrast_bases_have_headroom() {
+    let mut count = 0;
+    for (p, accents, av) in own().into_iter().skip(2) {
+        for dark in [false, true] {
+            let mut test = |f, b, min| {
+                check(at(f, dark), at(b, dark), min);
+                count += 1;
+            };
+            let surfaces = [p.page, p.side, p.tile, p.card, p.menu];
+            for f in [p.text, p.text2] {
+                for b in surfaces {
+                    test(f, b, 7.);
+                }
+            }
+            for a in highlights(accents) {
+                for b in [p.page, p.card, p.side, p.menu] {
+                    test(a.text, b, 7.);
+                }
+                for b in [p.page, p.side, p.card] {
+                    test(a.fill, b, 4.5);
+                }
+                test(p.on_accent, a.fill, 7.);
+            }
+            for f in [p.green_text, p.red_text] {
+                for b in [p.page, p.side, p.card] {
+                    test(f, b, 7.);
+                }
+            }
+            for f in [p.toast_fg, p.toast_link] {
+                test(f, p.toast_bg, 7.);
+            }
+            for s in statuses(p) {
+                for b in [p.page, p.side, p.card] {
+                    test(s, b, 4.5);
+                }
+                test(p.on_status, s, 7.);
+            }
+            test(p.switch_off, p.card, 4.5);
+            for b in surfaces {
+                let sep = compose(at(p.sep, dark), at(b, dark));
+                check(sep, at(b, dark), 3.);
+                count += 1;
+            }
+        }
+        for c in av.colors.into_iter().chain([av.me]) {
+            check(Rgba(255, 255, 255, 255), c, 7.);
+            count += 1;
+        }
+    }
+    assert_eq!(count, 2 * (2 * 84 + 6));
 }
 
 #[test]
@@ -528,6 +626,20 @@ fn appearance_follows_system_mode_and_contrast() {
     assert_eq!(
         fallback.resolve(sys(true, false)),
         Theme::new(true, Choice::Blue)
+    );
+    // A system contrast request takes an own base to its own high-contrast form.
+    assert_eq!(
+        fallback.resolve(sys(true, true)),
+        Theme::new(true, Choice::Blue).with_color_theme(ColorTheme::StandardHighContrast)
+    );
+    let brand = Appearance {
+        light: Theme::new(false, Choice::SyncLabs).with_color_theme(ColorTheme::SyncLabs),
+        contrast_light: true,
+        ..Appearance::default()
+    };
+    assert_eq!(
+        brand.resolve(sys(false, false)),
+        Theme::new(false, Choice::SyncLabs).with_color_theme(ColorTheme::SyncLabsHighContrast)
     );
 
     let (light, dark) = (preset(Preset::Tritan, false), preset(Preset::Dimmed, true));

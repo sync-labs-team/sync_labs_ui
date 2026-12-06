@@ -3,8 +3,10 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 use sync_labs_ui_tokens::{
-    ACCENTS, AVATAR, PALETTE, PRESETS, Pair, Palette, Rgba, SHADOW, SYNC_LABS_ACCENTS,
-    SYNC_LABS_AVATAR, SYNC_LABS_PALETTE, ShadowColor,
+    ACCENTS, AVATAR, PALETTE, PRESETS, Pair, Palette, Rgba, SHADOW, STANDARD_HIGH_CONTRAST_ACCENTS,
+    STANDARD_HIGH_CONTRAST_AVATAR, STANDARD_HIGH_CONTRAST_PALETTE, SYNC_LABS_ACCENTS,
+    SYNC_LABS_AVATAR, SYNC_LABS_HIGH_CONTRAST_ACCENTS, SYNC_LABS_HIGH_CONTRAST_AVATAR,
+    SYNC_LABS_HIGH_CONTRAST_PALETTE, SYNC_LABS_PALETTE, ShadowColor,
 };
 
 fn palette_pairs(p: &Palette) -> [Pair; 30] {
@@ -42,17 +44,27 @@ fn palette_pairs(p: &Palette) -> [Pair; 30] {
     ]
 }
 
-/// RGB (alpha dropped) of every token colour: both palettes, the appearance presets, accents,
-/// avatars and shadows.
+/// RGB (alpha dropped) of every token colour: the own palettes and their high-contrast forms, the
+/// appearance presets, accents, avatars and shadows.
 pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
     static SET: OnceLock<BTreeSet<[u8; 3]>> = OnceLock::new();
     SET.get_or_init(|| {
         let mut all: Vec<Rgba> = Vec::new();
         let mut pairs: Vec<Pair> = Vec::new();
-        for palette in [PALETTE, SYNC_LABS_PALETTE] {
+        for palette in [
+            PALETTE,
+            SYNC_LABS_PALETTE,
+            STANDARD_HIGH_CONTRAST_PALETTE,
+            SYNC_LABS_HIGH_CONTRAST_PALETTE,
+        ] {
             pairs.extend(palette_pairs(&palette));
         }
-        for accents in [ACCENTS, SYNC_LABS_ACCENTS] {
+        for accents in [
+            ACCENTS,
+            SYNC_LABS_ACCENTS,
+            STANDARD_HIGH_CONTRAST_ACCENTS,
+            SYNC_LABS_HIGH_CONTRAST_ACCENTS,
+        ] {
             for a in [
                 accents.blue,
                 accents.ember,
@@ -74,7 +86,12 @@ pub fn token_colors() -> &'static BTreeSet<[u8; 3]> {
         for p in pairs {
             all.extend([p.light, p.dark]);
         }
-        for avatar in [AVATAR, SYNC_LABS_AVATAR] {
+        for avatar in [
+            AVATAR,
+            SYNC_LABS_AVATAR,
+            STANDARD_HIGH_CONTRAST_AVATAR,
+            SYNC_LABS_HIGH_CONTRAST_AVATAR,
+        ] {
             all.extend(avatar.colors);
             all.push(avatar.me);
         }

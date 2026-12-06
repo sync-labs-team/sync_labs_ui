@@ -229,7 +229,10 @@ Exemplo executável: `cargo run -p sync_labs_ui_rune --example mixed_composition
 `Theme::new(dark, accent)` cria o tema padrão. `with_color_theme(ColorTheme::SyncLabs)` e
 `with_accent(..)` mudam o tema de cor e o destaque de forma independente; o destaque Sync Labs funciona
 nos dois temas e nos modos claro e escuro. `with_dark(..)` troca o modo sem perder as duas escolhas.
-`Theme::ALL` enumera as 20 combinações. `ColorTheme::key()` e `Accent::key()` fornecem chaves estáveis para
+`Theme::ALL` enumera as 56 combinações: as quatro bases próprias (Padrão, Sync Labs e a forma de alto
+contraste de cada uma) em cada modo e destaque, e os oito presets de aparência em claro e escuro.
+`with_increased_contrast()` leva cada base à sua forma de alto contraste, e `Appearance` resolve as
+preferências do app (tema único ou seguir o sistema, chave de contraste por modo). `ColorTheme::key()` e `Accent::key()` fornecem chaves estáveis para
 o estado do aplicativo. A resolução de cores (`Theme::tone()`) é pura; o kit Rune só é criado quando um
 componente precisa dele.
 

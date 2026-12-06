@@ -3824,6 +3824,22 @@ fn app_spec() -> r::AppSpec<State> {
                     V2Section::Overview,
                 )
             }),
+            ("v2-theme-standard-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::StandardHighContrast,
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-sync-labs-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::SyncLabsHighContrast,
+                    Accent::SyncLabs,
+                    V2Section::Overview,
+                )
+            }),
             ("v2-theme-preset-default", |s| {
                 vitrine_v2::theme_scene(
                     s,

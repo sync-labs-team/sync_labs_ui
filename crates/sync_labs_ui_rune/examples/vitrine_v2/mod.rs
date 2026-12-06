@@ -118,6 +118,8 @@ fn base_name(base: ColorTheme) -> &'static str {
     match base {
         ColorTheme::Standard => "Padrão",
         ColorTheme::SyncLabs => "Sync Labs",
+        ColorTheme::StandardHighContrast => "Padrão, alto contraste",
+        ColorTheme::SyncLabsHighContrast => "Sync Labs, alto contraste",
         ColorTheme::Preset(p) => match p {
             ui::Preset::Default => "Predefinido",
             ui::Preset::HighContrast => "Alto contraste",
@@ -531,7 +533,7 @@ pub(super) fn view(s: &State, ctx: &Ctx) -> Node {
                 format!("Tema base: {}", base_name(chosen.base)),
             )
             .on_press(|s: &mut State, _| {
-                // Cycle every base: the two own bases, then the presets.
+                // Cycle every base: the own bases and their high-contrast forms, then the presets.
                 let all = ColorTheme::ALL;
                 let i = all.iter().position(|b| *b == s.v2_theme.base).unwrap_or(0);
                 s.v2_theme.base = all[(i + 1) % all.len()];

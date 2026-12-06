@@ -112,18 +112,25 @@ impl Preset {
 }
 
 /// The independently selectable bases, not an appearance mode or accent: the library's two
-/// own bases and the appearance presets.
+/// own bases, their high-contrast forms and the appearance presets.
+///
+/// `StandardHighContrast` and `SyncLabsHighContrast` are the library's own designs, not copies of a
+/// preset: text reaches 7:1 (AAA) on every surface, controls 4.5:1, and they keep the five accents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColorTheme {
     Standard,
     SyncLabs,
+    StandardHighContrast,
+    SyncLabsHighContrast,
     Preset(Preset),
 }
 
 impl ColorTheme {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::Standard,
         Self::SyncLabs,
+        Self::StandardHighContrast,
+        Self::SyncLabsHighContrast,
         Self::Preset(Preset::Default),
         Self::Preset(Preset::HighContrast),
         Self::Preset(Preset::ProtanDeutan),
@@ -138,6 +145,8 @@ impl ColorTheme {
         match self {
             Self::Standard => "standard",
             Self::SyncLabs => "sync-labs",
+            Self::StandardHighContrast => "standard-high-contrast",
+            Self::SyncLabsHighContrast => "sync-labs-high-contrast",
             Self::Preset(Preset::Default) => "preset-default",
             Self::Preset(Preset::HighContrast) => "preset-high-contrast",
             Self::Preset(Preset::ProtanDeutan) => "preset-protan-deutan",
@@ -152,6 +161,16 @@ impl ColorTheme {
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|t| t.key() == value)
     }
+
+    /// The high-contrast form of this base (itself when already high contrast): each own base has
+    /// its own, each preset its Primer counterpart.
+    pub const fn with_increased_contrast(self) -> Self {
+        match self {
+            Self::Standard | Self::StandardHighContrast => Self::StandardHighContrast,
+            Self::SyncLabs | Self::SyncLabsHighContrast => Self::SyncLabsHighContrast,
+            Self::Preset(p) => Self::Preset(p.with_increased_contrast()),
+        }
+    }
 }
 
 /// An application-owned appearance choice; resolving it needs no UI runtime or hidden state.
@@ -162,15 +181,20 @@ impl ColorTheme {
 /// assert_eq!(dark.accent(), Accent::Forest);
 /// assert_eq!(dark.color_theme(), ColorTheme::SyncLabs);
 /// assert_ne!(t.tone().page, dark.tone().page);
-/// assert_eq!(Theme::ALL.len(), 36);
+/// assert_eq!(Theme::ALL.len(), 56);
 /// ```
-/// Presets are bases too; a contrast request picks their high-contrast form.
+/// A contrast request picks the high-contrast form of the base: the own bases have their own,
+/// presets their Primer counterpart.
 /// ```
 /// use sync_labs_ui_tokens::theme::{Accent, ColorTheme, Preset, Theme};
 /// let dimmed = Theme::new(true, Accent::Blue).with_color_theme(ColorTheme::Preset(Preset::Dimmed));
 /// let hc = dimmed.with_increased_contrast();
 /// assert_eq!(hc.color_theme(), ColorTheme::Preset(Preset::DimmedHighContrast));
 /// assert_ne!(dimmed.tone().text, hc.tone().text);
+/// let brand = Theme::new(false, Accent::SyncLabs).with_color_theme(ColorTheme::SyncLabs);
+/// let brand_hc = brand.with_increased_contrast();
+/// assert_eq!(brand_hc.color_theme(), ColorTheme::SyncLabsHighContrast);
+/// assert_eq!(brand_hc.accent(), Accent::SyncLabs);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Theme {
@@ -180,9 +204,9 @@ pub struct Theme {
 }
 
 impl Theme {
-    /// Every distinct resolution in stable order: the own bases by base, mode and accent (20), then
-    /// each preset in light and dark with `Accent::Blue` (16), since presets ignore the accent.
-    pub const ALL: [Self; 36] = combinations();
+    /// Every distinct resolution in stable order: the four own bases by base, mode and accent (40),
+    /// then each preset in light and dark with `Accent::Blue` (16), since presets ignore the accent.
+    pub const ALL: [Self; 56] = combinations();
 
     pub const fn new(dark: bool, accent: Accent) -> Self {
         Self {
@@ -212,22 +236,22 @@ impl Theme {
         self.accent = accent;
         self
     }
-    /// The same mode and accent in the high-contrast form of the base. The own bases have no
-    /// high-contrast data, so they move to [`Preset::HighContrast`].
+    /// The same mode and accent in the high-contrast form of the base
+    /// ([`ColorTheme::with_increased_contrast`]).
     pub const fn with_increased_contrast(mut self) -> Self {
-        self.color_theme = ColorTheme::Preset(match self.color_theme {
-            ColorTheme::Standard | ColorTheme::SyncLabs => Preset::HighContrast,
-            ColorTheme::Preset(p) => p.with_increased_contrast(),
-        });
+        self.color_theme = self.color_theme.with_increased_contrast();
         self
     }
     /// Index in `ALL`: own bases have light then dark and the five accents repeat; each preset
     /// has light then dark whatever the accent.
     pub const fn variant_index(self) -> usize {
+        let own = (self.dark as usize) * 5 + self.accent as usize;
         match self.color_theme {
-            ColorTheme::Standard => (self.dark as usize) * 5 + self.accent as usize,
-            ColorTheme::SyncLabs => 10 + (self.dark as usize) * 5 + self.accent as usize,
-            ColorTheme::Preset(p) => 20 + (p as usize) * 2 + self.dark as usize,
+            ColorTheme::Standard => own,
+            ColorTheme::SyncLabs => 10 + own,
+            ColorTheme::StandardHighContrast => 20 + own,
+            ColorTheme::SyncLabsHighContrast => 30 + own,
+            ColorTheme::Preset(p) => 40 + (p as usize) * 2 + self.dark as usize,
         }
     }
     /// Resolved colour data has a stable address and no dependency on Rune.
@@ -236,16 +260,16 @@ impl Theme {
     }
 }
 
-const fn combinations() -> [Theme; 36] {
-    let mut all = [Theme::new(false, Accent::Blue); 36];
+const fn combinations() -> [Theme; 56] {
+    let mut all = [Theme::new(false, Accent::Blue); 56];
     let mut i = 0;
-    while i < 20 {
+    while i < 40 {
         all[i] =
             Theme::new(i % 10 >= 5, Accent::ALL[i % 5]).with_color_theme(ColorTheme::ALL[i / 10]);
         i += 1;
     }
     while i < all.len() {
-        let preset = Preset::ALL[(i - 20) / 2];
+        let preset = Preset::ALL[(i - 40) / 2];
         all[i] = Theme::new(i % 2 == 1, Accent::Blue).with_color_theme(ColorTheme::Preset(preset));
         i += 1;
     }
@@ -272,6 +296,8 @@ macro_rules! roles {
                 let (p, a, avatar): (Palette, crate::Accent, Avatar) = match theme.color_theme {
                     ColorTheme::Standard => (crate::PALETTE, theme.accent.tokens(crate::ACCENTS), crate::AVATAR),
                     ColorTheme::SyncLabs => (crate::SYNC_LABS_PALETTE, theme.accent.tokens(crate::SYNC_LABS_ACCENTS), crate::SYNC_LABS_AVATAR),
+                    ColorTheme::StandardHighContrast => (crate::STANDARD_HIGH_CONTRAST_PALETTE, theme.accent.tokens(crate::STANDARD_HIGH_CONTRAST_ACCENTS), crate::STANDARD_HIGH_CONTRAST_AVATAR),
+                    ColorTheme::SyncLabsHighContrast => (crate::SYNC_LABS_HIGH_CONTRAST_PALETTE, theme.accent.tokens(crate::SYNC_LABS_HIGH_CONTRAST_ACCENTS), crate::SYNC_LABS_HIGH_CONTRAST_AVATAR),
                     ColorTheme::Preset(preset) => {
                         let d = crate::PRESETS[preset as usize];
                         (d.palette, d.accent, at(d.avatar, theme.dark))
@@ -331,8 +357,8 @@ roles!(
     scrim_dialog
 );
 
-static TONES: [Tone; 36] = {
-    let mut out = [Tone::resolve(Theme::ALL[0]); 36];
+static TONES: [Tone; 56] = {
+    let mut out = [Tone::resolve(Theme::ALL[0]); 56];
     let mut i = 0;
     while i < out.len() {
         out[i] = Tone::resolve(Theme::ALL[i]);
