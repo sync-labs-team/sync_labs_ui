@@ -25,7 +25,7 @@ The bridge reports `Unknown` on Web, macOS, iOS, other targets, headless and mis
 
 `RUNE_CPU_FIRST` or the corresponding browser global can override requested startup; the API does not mutate global settings. GPU backend/adapter selection remains Rune's responsibility. Android and other unqualified targets must be validated separately. Platform capability in this table describes the pinned engine, not a guarantee that every component/effect works on every path.
 
-## CPU-produced opaque surface
+## CPU-produced pixel surface
 
 ```rust
 use sync_labs_ui::{CpuPixelSurface, OpaqueRect};
@@ -37,6 +37,22 @@ surface.draw([21, 25, 31], &[
 let preview = surface.node("sample", "Illustrative preview: one rectangle");
 ```
 
-Keep the surface in application state. The core raster is framework-independent, opaque RGB only, and uses integer clipping and ordered overwrite. `draw` fully repaints RGBA and publishes it through a stable Rune `Pixels::replace` handle, reusing the previous buffer when Rune can reclaim it. It does not wait for GPU upload/present. `with_rgba` reads the actual published CPU bytes, not the composited framebuffer. A new surface has a black frame; first `draw` replaces it. Dimensions are fixed, nonzero, at most 4096 per side and 4,194,304 pixels in total. Resize by creating another surface. The application's key/label gives the read-only image semantic identity; expose underlying data and interactive actions in semantic nodes, not image pixels alone.
+Keep the surface in application state. The existing opaque RGB core raster is framework-independent and uses integer clipping and ordered overwrite. `draw` fully repaints RGBA and publishes it through a stable Rune `Pixels::replace` handle, reusing the previous buffer when Rune can reclaim it. It does not wait for GPU upload/present. `with_rgba` reads the actual published CPU bytes, not the composited framebuffer. A new surface has a black frame; first `draw` replaces it. Dimensions are fixed, nonzero, at most 4096 per side and 4,194,304 pixels in total. Resize by creating another surface. The application's key/label gives the read-only image semantic identity; expose underlying data and interactive actions in semantic nodes, not image pixels alone.
 
-This primitive is not a general DisplayList or a second UI engine. It implements neither text, paths, alpha blending, effects nor damage tracking. The core and existing component APIs remain available in all modes; no CPUI code or dependency is used. Live-window, browser, platform and hardware qualifications require separate scene and device evidence. Source references: pinned Rune `window/cpu_first.rs`, `runtime/cx.rs`, `render/renderer_kind.rs`, `app/web.rs`, `rune-image/src/pixels.rs`.
+The opt-in `draw_commands([r,g,b,a], commands)` accepts `DrawCommand::FillRect`, `PushClip` and `PopClip` with integer `PixelRect` bounds. The core validates the full list before altering the scratch bytes (balanced clip stack, maximum depth 64); malformed input leaves the published frame and generation unchanged. It uses straight RGBA8 source-over in sRGB-encoded byte-channel space, not linear-light blending or numerical parity with GPU painters. Both paths publish the same fixed-size image handle.
+
+```rust
+use sync_labs_ui::{CpuPixelSurface, DrawCommand, PixelRect};
+let mut surface = CpuPixelSurface::new(8, 6).unwrap();
+surface.draw_commands([0, 0, 0, 0], &[
+    DrawCommand::PushClip(PixelRect::new(1, 1, 4, 3)),
+    DrawCommand::FillRect {
+        rect: PixelRect::new(0, 0, 8, 6),
+        rgba: [255, 0, 0, 128],
+    },
+    DrawCommand::PopClip,
+]).unwrap();
+let preview = surface.node("sample", "Clipped translucent rectangle");
+```
+
+This bounded command list is not a general DisplayList or a second UI engine. It implements neither text, paths, transforms, effects nor damage tracking. The core and existing component APIs remain available in all modes; no CPUI code or dependency is used. Live-window, browser, platform and hardware qualifications require separate scene and device evidence. Source references: pinned Rune `window/cpu_first.rs`, `runtime/cx.rs`, `render/renderer_kind.rs`, `app/web.rs`, `rune-image/src/pixels.rs`.
