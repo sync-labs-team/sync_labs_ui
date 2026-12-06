@@ -2,6 +2,11 @@ name: UI check (Linux software Vulkan proof)
 
 on:
   workflow_dispatch:
+    inputs:
+      visibility_trace:
+        description: 'Also run the full headless matrix with optional visibility trace'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,11 +74,83 @@ jobs:
                   assert row['hybrid_headless_exit'] == 0 and row['hybrid_headless_capture'] and row['hybrid_headless_tree'], row
                   assert row['hybrid_headless_semantic_image'] and row['hybrid_headless_cpu_bytes'] and row['hybrid_native_cpu_bytes'] and row['hybrid_native_cpu_updated_bytes'], row
           PY
+      - name: Optional full visibility trace matrix (headless)
+        if: ${{ inputs.visibility_trace }}
+        run: |
+          set -euo pipefail
+          config="$RUNNER_TEMP/ui-check-visibility.toml"
+          if grep -Eq '^[[:space:]]*visibility_trace[[:space:]]*=' ui_check.toml; then
+            echo 'comparative opt-in requires the legacy default config' >&2
+            exit 1
+          fi
+          { printf 'visibility_trace = true\n\n'; cat ui_check.toml; } > "$config"
+          legacy="$GITHUB_WORKSPACE/target/ui-check-legacy"
+          trace="$GITHUB_WORKSPACE/target/ui-check-trace"
+          test "$UI_CHECK_REPORT_DIR" = "$GITHUB_WORKSPACE/target/ui-check"
+          test -f "$UI_CHECK_REPORT_DIR/vitrine_passes_with_zero_blocking.json"
+          test ! -e "$legacy" && test ! -e "$trace"
+          mv -- "$UI_CHECK_REPORT_DIR" "$legacy"
+          archive_and_restore() {
+            status=$?
+            trap - EXIT
+            if [[ -d "$UI_CHECK_REPORT_DIR" ]]; then
+              mv -- "$UI_CHECK_REPORT_DIR" "$trace" || status=1
+            fi
+            if [[ ! -e "$UI_CHECK_REPORT_DIR" ]]; then
+              mv -- "$legacy" "$UI_CHECK_REPORT_DIR" || status=1
+            else
+              status=1
+            fi
+            exit "$status"
+          }
+          trap archive_and_restore EXIT
+          mkdir -p "$UI_CHECK_REPORT_DIR"
+          cp -- "$config" "$UI_CHECK_REPORT_DIR/config.toml"
+          git rev-parse HEAD > "$UI_CHECK_REPORT_DIR/revision.txt"
+          cargo build --locked -p sync_labs_ui_check_cli --bin sync_labs_ui_check
+          xvfb-run -a target/debug/sync_labs_ui_check run --app . --example vitrine -p sync_labs_ui_rune --locked --config "$config" 2>&1 | tee "$UI_CHECK_REPORT_DIR/trace.log"
+          python3 -B - <<'PY'
+          import hashlib, json, os, pathlib
+          path = pathlib.Path(os.environ['UI_CHECK_REPORT_DIR'])
+          legacy = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'target/ui-check-legacy'
+          report = json.loads((path / 'report.json').read_text())
+          baseline = json.loads((legacy / 'vitrine_passes_with_zero_blocking.json').read_text())
+          revision = (path / 'revision.txt').read_text().strip()
+          assert report['checker']['rev'] == baseline['checker']['rev'] == revision
+          assert report['status'] == 'done' and not report['summary']['blocking']
+          assert baseline['status'] == 'done' and not baseline['summary']['blocking']
+          assert all(report['matrix'][k] == baseline['matrix'][k] for k in ('scenes', 'captures'))
+          proofs = list(path.glob('*.visibility.json'))
+          assert len(proofs) == report['matrix']['captures'], 'missing visibility sidecar'
+          errors = [p.name for p in proofs if 'error' in json.loads(p.read_text())]
+          print('trace sidecars:', len(proofs), 'explicit errors:', len(errors))
+          assert not errors, errors
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          mismatches = []
+          for proof in proofs:
+              stem = proof.name.removesuffix('.visibility.json')
+              data = json.loads(proof.read_text())
+              expected = {'png_sha256': sha(path / (stem + '.png')), 'tree_sha256': sha(path / (stem + '.json')), 'trace_sha256': sha(path / (stem + '.trace.jsonl'))}
+              assert data['inputs'] == expected, proof.name
+              if expected['png_sha256'] != sha(legacy / (stem + '.png')) or expected['tree_sha256'] != sha(legacy / (stem + '.json')):
+                  mismatches.append(stem)
+          comparison = {'revision': revision, 'pairs': len(proofs), 'identical_pairs': len(proofs) - len(mismatches), 'mismatches': sorted(mismatches)}
+          (path / 'comparison.json').write_text(json.dumps(comparison, indent=2) + '\n')
+          PY
       - name: Upload Linux proof evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-check-linux-software-vulkan
           path: target/ui-check/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload optional visibility trace evidence
+        if: ${{ always() && inputs.visibility_trace }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-check-linux-visibility-trace
+          path: target/ui-check-trace/
           if-no-files-found: warn
           retention-days: 14
