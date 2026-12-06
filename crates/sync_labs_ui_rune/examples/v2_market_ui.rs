@@ -5,6 +5,11 @@ use sync_labs_ui_rune as ui;
 struct State {
     market: market::State,
 }
+// Same launch-width seed as the vitrine: the requested --size, else this window's width.
+fn initial_vitrine_width() -> Option<f32> {
+    let width = r::tooling::Args::parse().size.map(|size| size.0);
+    Some(width.filter(|w| w.is_finite() && *w > 0.).unwrap_or(1440.))
+}
 fn main() {
     r::run(r::AppSpec::<State> {
         scenes: &[

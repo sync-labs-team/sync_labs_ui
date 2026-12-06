@@ -4240,7 +4240,7 @@ fn app_spec() -> r::AppSpec<State> {
         poll: Some(poll),
         ..r::AppSpec::new(
             "sync_labs_ui",
-            (900., 700.),
+            VITRINE_WINDOW_SIZE,
             || State {
                 qualification_surface: qualification_surface(),
                 reduced_motion: r::tooling::extra_args()
@@ -4385,7 +4385,22 @@ fn qualification_view(s: &State, cx: &mut r::Cx<State>) -> r::El {
     }
 }
 
+const VITRINE_WINDOW_SIZE: (f32, f32) = (900., 700.);
+static INITIAL_VITRINE_WIDTH: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+
+fn initial_vitrine_width() -> Option<f32> {
+    INITIAL_VITRINE_WIDTH.get().copied()
+}
+
 fn main() {
+    // Tooling's requested logical window size is known before the fixture is built.
+    // Native window constraints may still change it; measured layout owns subsequent sizes.
+    let width = r::tooling::Args::parse()
+        .size
+        .map(|size| size.0)
+        .filter(|width| width.is_finite() && *width > 0.)
+        .unwrap_or(VITRINE_WINDOW_SIZE.0);
+    let _ = INITIAL_VITRINE_WIDTH.set(width);
     if qualification_policy().is_some() {
         let plan = qualification_plan();
         let mut spec = app_spec();

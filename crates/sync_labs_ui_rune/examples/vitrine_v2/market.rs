@@ -160,15 +160,31 @@ impl State {
                 panel.label = label.into();
             }
         }
+        // Retain the original demo preset; fit only the active layout to the initial
+        // requested viewport, using the same validation as the measured-layout callback.
+        let original = layout.clone();
+        let mut initial_bounds = bounds(1100., scene == 81);
+        let mut compact = false;
+        if matches!(scene, 76 | 81 | 82 | 83)
+            && let Some(viewport_width) = crate::initial_vitrine_width()
+        {
+            let width = (viewport_width - 2. * tok::SPACE.m).max(180.);
+            let fit = bounds(width, scene == 81);
+            if let Ok(fitted) = apply_layout_edit(&layout, WorkspaceEdit::FitBounds, fit) {
+                initial_bounds = fit;
+                compact = width < 700.;
+                layout = fitted;
+            }
+        }
         let depth_extra = vec![Column::new("note", "Note")];
         let tape_extra = vec![Column::new("note", "Note")];
         let depth_schema = depth_columns(&depth_extra);
         let tape_schema = event_columns(&tape_extra);
         Self {
             scene,
-            bounds: bounds(1100., scene == 81),
-            compact: false,
-            layout: layout.clone(),
+            bounds: initial_bounds,
+            compact,
+            layout,
             preview: None,
             presets: vec![WorkspacePreset {
                 id: "preset-demo".into(),
@@ -178,7 +194,7 @@ impl State {
                     "Demo layout"
                 }
                 .into(),
-                layout,
+                layout: original,
             }],
             preset_name: TextEdit::new("My sample"),
             pending: None,

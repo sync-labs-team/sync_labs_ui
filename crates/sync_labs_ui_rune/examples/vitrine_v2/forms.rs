@@ -76,7 +76,9 @@ impl Default for SampleState {
             minute: TextEdit::new("30"),
             radio: Some(0),
             slider: 40.,
-            slider_width: 180.,
+            slider_width: super::super::initial_vitrine_width()
+                .map(|width| (width - 2. * tok::SPACE.l - tok::SPACE.x3).max(0.))
+                .unwrap_or(180.),
             tags: vec![
                 Tag {
                     id: "draft".into(),
@@ -318,7 +320,7 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 .build(&t)
                 .key("slider-shell")
                 .on_layout(|s: &mut super::State, rect| {
-                    s.forms.slider_width = (rect.w - 32.).max(0.);
+                    s.forms.slider_width = (rect.w - tok::SPACE.x3).max(0.);
                 }),
         ),
         Section::Tags => base.child(title("Tags")).child(
