@@ -867,12 +867,12 @@ export const tokens = {
         },
         "ember": {
           "fill": {
-            "dark": "#FC7255",
-            "light": "#A9210D"
+            "dark": "#F09B48",
+            "light": "#804906"
           },
           "text": {
-            "dark": "#FF967D",
-            "light": "#8E1B12"
+            "dark": "#F09B48",
+            "light": "#703F07"
           }
         },
         "forest": {

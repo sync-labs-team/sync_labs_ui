@@ -607,6 +607,104 @@ fn own_high_contrast_bases_have_headroom() {
     assert_eq!(count, 2 * (2 * 84 + 6));
 }
 
+/// CIEDE2000 between two opaque colours (Sharma et al. 2005).
+fn delta_e(x: Rgba, y: Rgba) -> f64 {
+    let lab = |Rgba(r, g, b, _): Rgba| {
+        let c = |v: u8| {
+            let v = f64::from(v) / 255.;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let (r, g, b) = (c(r), c(g), c(b));
+        let xyz = [
+            (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047,
+            0.2126729 * r + 0.7151522 * g + 0.0721750 * b,
+            (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883,
+        ];
+        let f = |t: f64| {
+            if t > 216. / 24389. {
+                t.cbrt()
+            } else {
+                (24389. / 27. * t + 16.) / 116.
+            }
+        };
+        let (fx, fy, fz) = (f(xyz[0]), f(xyz[1]), f(xyz[2]));
+        (116. * fy - 16., 500. * (fx - fy), 200. * (fy - fz))
+    };
+    let ((l1, a1, b1), (l2, a2, b2)) = (lab(x), lab(y));
+    let cb = (a1.hypot(b1) + a2.hypot(b2)) / 2.;
+    let g = 0.5 * (1. - (cb.powi(7) / (cb.powi(7) + 25f64.powi(7))).sqrt());
+    let (a1, a2) = ((1. + g) * a1, (1. + g) * a2);
+    let (c1, c2) = (a1.hypot(b1), a2.hypot(b2));
+    let hue = |a: f64, b: f64| {
+        if a == 0. && b == 0. {
+            0.
+        } else {
+            b.atan2(a).to_degrees().rem_euclid(360.)
+        }
+    };
+    let (h1, h2) = (hue(a1, b1), hue(a2, b2));
+    let mut dh = h2 - h1;
+    if dh > 180. {
+        dh -= 360.
+    } else if dh < -180. {
+        dh += 360.
+    }
+    let big_dh = 2. * (c1 * c2).sqrt() * (dh.to_radians() / 2.).sin();
+    let (lm, cm) = ((l1 + l2) / 2., (c1 + c2) / 2.);
+    let hm = if c1 * c2 == 0. {
+        h1 + h2
+    } else if (h1 - h2).abs() > 180. {
+        (h1 + h2 + if h1 + h2 < 360. { 360. } else { -360. }) / 2.
+    } else {
+        (h1 + h2) / 2.
+    };
+    let cos = |d: f64| d.to_radians().cos();
+    let t = 1. - 0.17 * cos(hm - 30.) + 0.24 * cos(2. * hm) + 0.32 * cos(3. * hm + 6.)
+        - 0.2 * cos(4. * hm - 63.);
+    let sl = 1. + 0.015 * (lm - 50.).powi(2) / (20. + (lm - 50.).powi(2)).sqrt();
+    let (sc, sh) = (1. + 0.045 * cm, 1. + 0.015 * cm * t);
+    let rt = -(2. * 30. * (-((hm - 275.) / 25.).powi(2)).exp())
+        .to_radians()
+        .sin()
+        * 2.
+        * (cm.powi(7) / (cm.powi(7) + 25f64.powi(7))).sqrt();
+    let (dl, dc) = ((l2 - l1) / sl, (c2 - c1) / sc);
+    let dhh = big_dh / sh;
+    (dl * dl + dc * dc + dhh * dhh + rt * dc * dhh).sqrt()
+}
+
+/// The five highlights of an own high-contrast base must stay told apart: no pair of fills
+/// closer than CIEDE2000 4 in either mode, and Ember (Brasa) well away from the brand
+/// red-orange (Sync Labs) on the Sync Labs base, where it once sat at 0.8.
+#[test]
+fn own_high_contrast_highlights_stay_apart() {
+    let own = own();
+    for (i, min_ember) in [(2, 0.), (3, 15.)] {
+        let (_, accents, _) = own[i];
+        let fills = highlights(accents).map(|a| a.fill);
+        for dark in [false, true] {
+            for (a, x) in fills.iter().enumerate() {
+                for (b, y) in fills.iter().enumerate().skip(a + 1) {
+                    let d = delta_e(at(*x, dark), at(*y, dark));
+                    assert!(d >= 4., "base {i} dark={dark} fills {a}/{b}: {d:.2}");
+                }
+            }
+            let d = delta_e(
+                at(accents.ember.fill, dark),
+                at(accents.sync_labs.fill, dark),
+            );
+            assert!(
+                d >= min_ember,
+                "base {i} dark={dark} ember/sync_labs: {d:.2} < {min_ember}"
+            );
+        }
+    }
+}
+
 #[test]
 fn appearance_follows_system_mode_and_contrast() {
     use crate::theme::{

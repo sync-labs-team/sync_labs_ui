@@ -442,8 +442,8 @@
   --sl-color-toast-link: #FFA28D;
   --sl-accent-blue-fill: #074FC0;
   --sl-accent-blue-text: #064AB4;
-  --sl-accent-ember-fill: #A9210D;
-  --sl-accent-ember-text: #8E1B12;
+  --sl-accent-ember-fill: #804906;
+  --sl-accent-ember-text: #703F07;
   --sl-accent-forest-fill: #0E6136;
   --sl-accent-forest-text: #065D32;
   --sl-accent-indigo-fill: #3F3BC4;
@@ -469,8 +469,8 @@
   --sl-accent-text: #3F3BC4;
 }
 :root[data-palette="sync-labs-high-contrast"][data-accent="ember"] {
-  --sl-accent-fill: #A9210D;
-  --sl-accent-text: #8E1B12;
+  --sl-accent-fill: #804906;
+  --sl-accent-text: #703F07;
 }
 :root[data-palette="sync-labs-high-contrast"][data-accent="forest"] {
   --sl-accent-fill: #0E6136;
@@ -727,8 +727,8 @@
     --sl-color-toast-link: #8E1B12;
     --sl-accent-blue-fill: #8CB8FF;
     --sl-accent-blue-text: #8CB8FF;
-    --sl-accent-ember-fill: #FC7255;
-    --sl-accent-ember-text: #FF967D;
+    --sl-accent-ember-fill: #F09B48;
+    --sl-accent-ember-text: #F09B48;
     --sl-accent-forest-fill: #7ADDA8;
     --sl-accent-forest-text: #7ADDA8;
     --sl-accent-indigo-fill: #B3B0FF;
@@ -754,8 +754,8 @@
     --sl-accent-text: #B3B0FF;
   }
   :root:not([data-theme="light"])[data-palette="sync-labs-high-contrast"][data-accent="ember"] {
-    --sl-accent-fill: #FC7255;
-    --sl-accent-text: #FF967D;
+    --sl-accent-fill: #F09B48;
+    --sl-accent-text: #F09B48;
   }
   :root:not([data-theme="light"])[data-palette="sync-labs-high-contrast"][data-accent="forest"] {
     --sl-accent-fill: #7ADDA8;
@@ -1012,8 +1012,8 @@
   --sl-color-toast-link: #8E1B12;
   --sl-accent-blue-fill: #8CB8FF;
   --sl-accent-blue-text: #8CB8FF;
-  --sl-accent-ember-fill: #FC7255;
-  --sl-accent-ember-text: #FF967D;
+  --sl-accent-ember-fill: #F09B48;
+  --sl-accent-ember-text: #F09B48;
   --sl-accent-forest-fill: #7ADDA8;
   --sl-accent-forest-text: #7ADDA8;
   --sl-accent-indigo-fill: #B3B0FF;
@@ -1039,8 +1039,8 @@
   --sl-accent-text: #B3B0FF;
 }
 :root[data-theme="dark"][data-palette="sync-labs-high-contrast"][data-accent="ember"] {
-  --sl-accent-fill: #FC7255;
-  --sl-accent-text: #FF967D;
+  --sl-accent-fill: #F09B48;
+  --sl-accent-text: #F09B48;
 }
 :root[data-theme="dark"][data-palette="sync-labs-high-contrast"][data-accent="forest"] {
   --sl-accent-fill: #7ADDA8;

@@ -426,7 +426,7 @@ pub const SYNC_LABS_HIGH_CONTRAST_PALETTE: Palette = Palette {
 /// SYNC_LABS_HIGH_CONTRAST_ACCENTS token values.
 pub const SYNC_LABS_HIGH_CONTRAST_ACCENTS: Accents = Accents {
     blue: Accent { fill: Pair { light: Rgba(7, 79, 192, 255), dark: Rgba(140, 184, 255, 255) }, text: Pair { light: Rgba(6, 74, 180, 255), dark: Rgba(140, 184, 255, 255) } },
-    ember: Accent { fill: Pair { light: Rgba(169, 33, 13, 255), dark: Rgba(252, 114, 85, 255) }, text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 150, 125, 255) } },
+    ember: Accent { fill: Pair { light: Rgba(128, 73, 6, 255), dark: Rgba(240, 155, 72, 255) }, text: Pair { light: Rgba(112, 63, 7, 255), dark: Rgba(240, 155, 72, 255) } },
     forest: Accent { fill: Pair { light: Rgba(14, 97, 54, 255), dark: Rgba(122, 221, 168, 255) }, text: Pair { light: Rgba(6, 93, 50, 255), dark: Rgba(122, 221, 168, 255) } },
     indigo: Accent { fill: Pair { light: Rgba(63, 59, 196, 255), dark: Rgba(179, 176, 255, 255) }, text: Pair { light: Rgba(63, 59, 196, 255), dark: Rgba(179, 176, 255, 255) } },
     sync_labs: Accent { fill: Pair { light: Rgba(165, 40, 21, 255), dark: Rgba(253, 113, 81, 255) }, text: Pair { light: Rgba(142, 27, 18, 255), dark: Rgba(255, 176, 152, 255) } },
