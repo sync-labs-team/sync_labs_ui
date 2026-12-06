@@ -1,7 +1,7 @@
 use crate::testing::{Harness, Key};
 use crate::{
-    Accent, Button, Ctx, Markdown, MessageBubble, Node, Theme, VirtualList, VirtualListItem, col,
-    text,
+    Accent, Accordion, Button, Ctx, Markdown, MessageBubble, Node, Theme, VirtualList,
+    VirtualListItem, col, text,
 };
 use std::{cell::Cell, ops::Range};
 
@@ -14,6 +14,7 @@ struct State {
     actions: Vec<String>,
     factories: Cell<usize>,
     range_callbacks: usize,
+    follow: bool,
 }
 
 fn item(i: usize) -> VirtualListItem {
@@ -30,6 +31,7 @@ fn fixture() -> State {
         actions: vec![],
         factories: Cell::new(0),
         range_callbacks: 0,
+        follow: true,
     }
 }
 
@@ -67,7 +69,7 @@ fn view(s: &State, cx: &Ctx) -> Node {
         },
     )
     .auto_height()
-    .follow_end(true)
+    .follow_end(s.follow)
     .on_visible_rows(|s: &mut State, range, ids| {
         s.range_callbacks += 1;
         let changed = s.visible_range != range || s.visible.as_slice() != ids;
@@ -99,7 +101,7 @@ fn view(s: &State, cx: &Ctx) -> Node {
         )
 }
 
-fn settle(h: &mut Harness<State>) {
+fn settle<S>(h: &mut Harness<S>) {
     for _ in 0..40 {
         h.frame(1. / 60.);
     }
@@ -329,4 +331,109 @@ fn message_scroller_visible_action_focus_survives_prepend_no_auto_action() {
     h.frame(0.);
     assert_eq!(h.state().actions, [chosen.clone(), chosen]);
     assert_eq!(h.state().jumps, 0);
+}
+
+/// Rows with an expander inside an `auto_height` list: what keeps its own motion. The turn of
+/// the disclosure arrow (Accordion's own `›`, with its spring) is what a reader sees move.
+struct Expander {
+    open: bool,
+    follow: bool,
+    escape: bool,
+}
+
+fn expander_view(s: &Expander, cx: &Ctx) -> Node {
+    use crate::theme::spring;
+    use sync_labs_ui_tokens as tok;
+    let t = Theme::new(cx.system_dark, Accent::Blue);
+    let rows = [
+        VirtualListItem::new("a", "Linha A"),
+        VirtualListItem::new("b", "Linha B"),
+    ];
+    VirtualList::new(
+        "exp",
+        "Lista",
+        &rows,
+        400.,
+        60.,
+        move |s: &Expander, row| {
+            let arrow = rune::text("›")
+                .key(format!("arrow-{}", row.id))
+                .rotate(if s.open {
+                    std::f32::consts::FRAC_PI_2
+                } else {
+                    0.
+                })
+                .motion(spring(tok::SPRING.slide));
+            let content = col()
+                .w_full()
+                .child(
+                    Accordion::new(
+                        format!("acc-{}", row.id),
+                        row.label.clone(),
+                        text("Detalhe").key(format!("detail-{}", row.id)),
+                    )
+                    .open(s.open)
+                    .on_toggle(|s: &mut Expander, open, _| s.open = open)
+                    .build(&t),
+                )
+                .child(Node::from_el(arrow));
+            if s.escape {
+                Node::from_el(content.el.animated_changes())
+            } else {
+                content
+            }
+        },
+    )
+    .auto_height()
+    .follow_end(s.follow)
+    .build(&t)
+}
+
+/// Turn of the arrow 50 ms after the press that opens the expander (a quarter turn when landed).
+fn arrow_turn_after_open(follow: bool, escape: bool) -> f32 {
+    let s = Expander {
+        open: false,
+        follow,
+        escape,
+    };
+    let mut h = Harness::new(s, expander_view, (360., 500.), false);
+    settle(&mut h);
+    h.press("acc-a-heading");
+    h.frame(0.05);
+    assert!(h.state().open);
+    assert!(h.find("acc-a-body").is_some());
+    h.rotation("arrow-a")
+}
+
+#[test]
+fn auto_height_rows_keep_child_motion_unless_the_list_follows_the_end() {
+    let landed = std::f32::consts::FRAC_PI_2;
+    let mid = |turn: f32| turn > 0.05 && turn < landed - 0.05;
+    // A variable-height list that does not follow the end is not a chat: its rows animate.
+    let free = arrow_turn_after_open(false, false);
+    assert!(mid(free), "child transform must spring: {free}");
+    // A followed (chat) list lands its changes at once, so a new message never grows from 0.
+    let chat = arrow_turn_after_open(true, false);
+    assert!((chat - landed).abs() < 1e-3, "chat lands at once: {chat}");
+    // The documented escape: a child that wants its own motion opts back in.
+    let escaped = arrow_turn_after_open(true, true);
+    assert!(mid(escaped), "animated_changes() escapes: {escaped}");
+}
+
+#[test]
+fn auto_height_list_that_does_not_follow_keeps_the_reader_row_on_prepend() {
+    let mut s = fixture();
+    s.follow = false;
+    let mut h = Harness::new(s, view, (360., 800.), false);
+    h.wheel("messages", -1500.);
+    settle(&mut h);
+    let anchor = first_visible(&h);
+    h.update(|s, _| s.rows.splice(0..0, (940..1000).map(item)).for_each(drop));
+    h.frame(0.);
+    assert_anchor(&h, &anchor);
+    for _ in 0..20 {
+        h.frame(1. / 60.);
+        assert_anchor(&h, &anchor);
+    }
+    assert_range_caption(&h);
 }

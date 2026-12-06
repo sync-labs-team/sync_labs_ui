@@ -118,8 +118,8 @@ impl<S: 'static> VirtualList<S> {
         }
     }
     /// Rows take their content's height; `row_height` becomes the estimate for rows not yet
-    /// measured. Use for variable content such as messages. Changes inside the list land at once
-    /// (no grow-in of new rows); hover colours keep their springs.
+    /// measured. Use for variable content such as messages. Rows keep their own motion (an
+    /// expander inside a row still animates) unless the list also [`Self::follow_end`]s.
     pub fn auto_height(mut self) -> Self {
         self.auto_height = true;
         self
@@ -127,6 +127,11 @@ impl<S: 'static> VirtualList<S> {
     /// Open at the end and keep following new rows while the reader is there; scrolling away
     /// stops following (rows added then keep the reader's row in place) until the end is reached
     /// again, e.g. by [`Tx::scroll_to_bottom_instant`] from a host "jump to latest" action.
+    /// With [`Self::auto_height`] (a chat) every change inside the list lands at once, so a new
+    /// message never grows in from zero height under the followed end: layout, opacity,
+    /// transforms and entrances of the rows and what they hold; hover colours keep their springs.
+    /// A row's child that needs its own motion (an expander) opts back in with Rune's
+    /// `El::animated_changes()` on that child.
     pub fn follow_end(mut self, on: bool) -> Self {
         self.follow_end = on;
         self
@@ -232,7 +237,8 @@ impl<S: 'static> VirtualList<S> {
             .virtual_overscan(0.75, 0.5);
         // Variable rows land at full height in the commit that adds them: a growth-in would
         // leave a new message near zero height under a followed end for the first frames.
-        let list = if auto_height {
+        // Only a followed (chat) list needs it; other variable lists keep their rows' motion.
+        let list = if auto_height && self.follow_end {
             list.instant_changes()
         } else {
             list
