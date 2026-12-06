@@ -110,6 +110,7 @@ pub use drop_zone::{DropZone, drag_copy};
 pub use progress_bar::{BarSize, ProgressBar};
 
 mod banner;
+mod code_block;
 mod command_palette;
 mod markdown;
 mod message_bubble;
@@ -118,6 +119,7 @@ mod sheet;
 #[cfg(test)]
 mod tests_panel;
 pub use banner::{Banner, BannerKind};
+pub use code_block::{CodeBlock, LineMark};
 pub use command_palette::{CommandPalette, PaletteRow, fold_matches};
 pub use markdown::Markdown;
 pub use message_bubble::{MessageBubble, MessageDelivery};
@@ -342,3 +344,6 @@ mod tests_combobox_groups;
 
 #[cfg(test)]
 mod tests_column_window_probe;
+
+#[cfg(test)]
+mod tests_code_block;

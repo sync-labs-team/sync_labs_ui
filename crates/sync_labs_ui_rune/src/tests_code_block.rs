@@ -1,0 +1,261 @@
+use crate::code_block::{MAX_LINES, line_spans, split_lines, syntax_ink, tint};
+use crate::testing::{Harness, Key};
+use crate::{Accent, CodeBlock, Ctx, LineMark, Node, Theme, col};
+use rune_kit::syntax::{self, Syntax};
+use sync_labs_ui_tokens::Rgba;
+
+const RUST: &str = "fn main() {\n    let total = 42; // soma\n    println!(\"ok {total}\");\n}\n";
+
+struct State {
+    code: String,
+    lang: Option<&'static str>,
+    wrap: bool,
+    copied: bool,
+    got: Vec<String>,
+}
+
+fn state(code: &str, lang: Option<&'static str>) -> State {
+    State {
+        code: code.into(),
+        lang,
+        wrap: false,
+        copied: false,
+        got: vec![],
+    }
+}
+
+fn view(s: &State, cx: &Ctx) -> Node {
+    let t = Theme::new(cx.system_dark, Accent::Blue);
+    col().w_full().pad(8.).child(
+        CodeBlock::new("code", "Exemplo", s.code.clone())
+            .title("main.rs")
+            .language(s.lang)
+            .line_numbers(10)
+            .line_marks(&[
+                (10, LineMark::Highlighted),
+                (11, LineMark::Added),
+                (12, LineMark::Removed),
+            ])
+            .wrap(s.wrap)
+            .copied(s.copied)
+            .on_copy(|s: &mut State, code, _| {
+                s.got.push(code);
+                s.copied = true;
+            })
+            .build(&t),
+    )
+}
+
+#[test]
+fn code_block_tree_names_language_lines_and_marks_in_words() {
+    for (w, dark) in [(360., false), (1280., true)] {
+        let h = Harness::new(state(RUST, Some("rust")), view, (w, 800.), dark);
+        let root = h.inspect("code").unwrap();
+        assert_eq!(
+            (root.role, root.label.as_deref()),
+            ("group", Some("Exemplo"))
+        );
+        assert_eq!(root.description.as_deref(), Some("rust · 4 linhas"));
+        assert!(!root.focusable, "the block itself is not a tab stop");
+        for (key, label) in [
+            ("code-line-10", "Linha 10, destacada"),
+            ("code-line-11", "Linha 11, adicionada"),
+            ("code-line-12", "Linha 12, removida"),
+            ("code-line-13", "Linha 13"),
+        ] {
+            assert_eq!(h.find(key).unwrap().label, label);
+        }
+        assert!(
+            h.find("code-line-14").is_none(),
+            "a final newline opens no line"
+        );
+        assert!(h.inspect_text("    let total = 42; // soma").is_some());
+        assert!(h.inspect_text("+").is_some() && h.inspect_text("−").is_some());
+        let copy = h.find("code-copy").unwrap();
+        assert_eq!(
+            (copy.role.as_str(), copy.label.as_str()),
+            ("button", "Copiar")
+        );
+    }
+}
+
+#[test]
+fn copy_hands_the_whole_code_to_the_host_by_press_and_keyboard() {
+    let mut h = Harness::new(state(RUST, Some("rust")), view, (800., 600.), false);
+    h.press("code-copy");
+    assert_eq!(h.state().got, vec![RUST.to_owned()]);
+    assert_eq!(h.find("code-copy").unwrap().label, "Copiado");
+    h.update(|s, _| s.copied = false);
+    h.frame(0.);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(
+        h.find("code-copy").unwrap().focused,
+        "Copy is the only tab stop"
+    );
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().got.len(), 2);
+}
+
+#[test]
+fn empty_code_says_so_and_disables_copy() {
+    let mut h = Harness::new(state("", Some("rust")), view, (360., 600.), false);
+    assert_eq!(
+        h.inspect("code").unwrap().description.as_deref(),
+        Some("rust · vazio")
+    );
+    assert!(h.inspect_text("Sem código").is_some());
+    h.press("code-copy");
+    assert!(h.state().got.is_empty());
+}
+
+#[test]
+fn unknown_or_missing_language_stays_plain() {
+    let h = Harness::new(state("x = 1", Some("brainfuck")), view, (360., 600.), false);
+    assert_eq!(
+        h.inspect("code").unwrap().description.as_deref(),
+        Some("brainfuck (sem realce) · 1 linha")
+    );
+    let h = Harness::new(state("x = 1", None), view, (360., 600.), false);
+    assert_eq!(
+        h.inspect("code").unwrap().description.as_deref(),
+        Some("Texto · 1 linha")
+    );
+}
+
+#[test]
+fn rust_tokens_take_accent_inks_and_a_block_comment_colours_every_line() {
+    let t = Theme::new(false, Accent::Ember);
+    let code = "fn a() {}\n/* um\ndois */ 7";
+    let hl = syntax::highlight(Some("rust"), code);
+    let lines = split_lines(code);
+    let mut next = 0;
+    let per: Vec<_> = lines
+        .iter()
+        .map(|l| line_spans(&t, &hl, l.clone(), &mut next))
+        .collect();
+    let ink = |k| Some(crate::theme::colour(syntax_ink(&t, k)));
+    // `fn` is a keyword: indigo whatever accent the app picked.
+    assert!(
+        per[0]
+            .iter()
+            .any(|s| s.start == 0 && s.end >= 2 && s.color == ink(Syntax::Keyword))
+    );
+    assert!(
+        per[1]
+            .iter()
+            .any(|s| s.start == 0 && s.color == ink(Syntax::Comment))
+    );
+    assert!(
+        per[2]
+            .iter()
+            .any(|s| s.start == 0 && s.color == ink(Syntax::Comment))
+    );
+    assert!(per[2].iter().any(|s| s.color == ink(Syntax::Number)));
+    assert!(syntax::highlight(Some("brainfuck"), code).is_empty());
+    assert_eq!(
+        syntax_ink(&t, Syntax::Keyword),
+        t.with_accent(Accent::Indigo).tone().accent_text
+    );
+}
+
+#[test]
+fn split_lines_handles_crlf_trailing_newline_and_empty() {
+    assert!(split_lines("").is_empty());
+    assert_eq!(split_lines("a\r\nb\n"), vec![0..1, 3..4]);
+    assert_eq!(split_lines("a\n\nb"), vec![0..1, 2..2, 3..4]);
+}
+
+fn lin(c: u8) -> f64 {
+    let c = f64::from(c) / 255.;
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+fn lum(c: [u8; 3]) -> f64 {
+    0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+}
+fn over(fg: Rgba, bg: [u8; 3]) -> [u8; 3] {
+    let a = f64::from(fg.3) / 255.;
+    let m = |f: u8, b: u8| (f64::from(f) * a + f64::from(b) * (1. - a)).round() as u8;
+    [m(fg.0, bg[0]), m(fg.1, bg[1]), m(fg.2, bg[2])]
+}
+
+#[test]
+fn syntax_inks_keep_aa_contrast_on_every_line_wash_in_every_theme() {
+    let kinds = [
+        Syntax::Keyword,
+        Syntax::String,
+        Syntax::Number,
+        Syntax::Comment,
+        Syntax::Type,
+        Syntax::Function,
+        Syntax::Property,
+        Syntax::Punctuation,
+        Syntax::Inserted,
+        Syntax::Deleted,
+        Syntax::Parameter,
+        Syntax::Heading,
+        Syntax::Link,
+        Syntax::Operator,
+        Syntax::Regex,
+        Syntax::Attribute,
+        Syntax::Variable,
+    ];
+    let mut worst = f64::MAX;
+    for t in Theme::ALL {
+        let q = t.tone();
+        let tile = [q.card.0, q.card.1, q.card.2];
+        let washes = [
+            tile,
+            over(q.selected, tile),
+            over(tint(q.live), tile),
+            over(tint(q.red), tile),
+        ];
+        for (wash, bg) in washes.into_iter().enumerate() {
+            for k in kinds {
+                let ink = syntax_ink(&t, k);
+                let fg = over(ink, bg);
+                let (a, b) = (lum(fg), lum(bg));
+                let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+                worst = worst.min(ratio);
+                assert!(ratio >= 4.5, "{t:?} {k:?} wash {wash} {ratio:.2}");
+            }
+        }
+    }
+    eprintln!("worst syntax contrast {worst:.2}");
+}
+
+#[test]
+fn long_lines_scroll_sideways_or_wrap_inside_the_width() {
+    let long = format!("let s = \"{}\";", "x".repeat(300));
+    let mut h = Harness::new(state(&long, Some("rust")), view, (360., 600.), false);
+    let block = h.find("code").unwrap().rect;
+    assert!(block.w <= 360.);
+    let line = h.find("code-line-10").unwrap().rect;
+    assert!(
+        line.w > block.w,
+        "unwrapped line is wider than the viewport: {line:?}"
+    );
+    h.update(|s, _| s.wrap = true);
+    h.frame(0.);
+    let line = h.find("code-line-10").unwrap().rect;
+    assert!(
+        line.w <= block.w + 0.5 && line.h > 40.,
+        "wrapped line stays inside: {line:?}"
+    );
+}
+
+#[test]
+fn lines_past_the_limit_draw_as_a_count_and_copy_keeps_everything() {
+    let code: String = (0..MAX_LINES + 5).map(|i| format!("l{i}\n")).collect();
+    let mut h = Harness::new(state(&code, None), view, (360., 800.), false);
+    assert!(h.find(&format!("code-line-{}", 9 + MAX_LINES)).is_some());
+    assert!(h.find(&format!("code-line-{}", 10 + MAX_LINES)).is_none());
+    assert!(h.inspect_text("5 linhas não exibidas").is_some());
+    h.press("code-copy");
+    assert_eq!(h.state().got[0], code);
+}
