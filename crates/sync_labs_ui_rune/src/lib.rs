@@ -38,9 +38,12 @@ pub use root::root;
 pub use tx::Tx;
 
 mod button;
+mod button_group;
 mod check;
 mod segmented;
 mod switch;
+#[cfg(test)]
+mod tests_button_group;
 #[cfg(test)]
 mod tests_controls;
 #[cfg(test)]
@@ -53,6 +56,7 @@ mod tests_message_scroller;
 mod tests_virtual_list;
 mod toggle_group;
 pub use button::Button;
+pub use button_group::{ButtonGroup, GroupButton};
 pub use check::{CheckBox, CheckCircle};
 pub use segmented::Segmented;
 pub use switch::Switch;
@@ -69,13 +73,17 @@ pub use surface::Surface;
 
 mod chip_menu;
 mod editable_text;
+mod input_group;
 #[cfg(test)]
 mod tests_fields;
+#[cfg(test)]
+mod tests_input_group;
 #[cfg(test)]
 mod tests_rune_proofs;
 mod text_field;
 pub use chip_menu::ChipMenu;
 pub use editable_text::EditableText;
+pub use input_group::InputGroup;
 pub use text_field::TextField;
 
 mod fit_grid;

@@ -17,7 +17,7 @@ use sync_labs_ui_tokens as tok;
 pub struct TextField {
     key: String,
     edit: r::TextEdit,
-    locked: bool,
+    pub(crate) locked: bool,
     icon: Option<&'static Icon>,
     placeholder: String,
     label: Option<String>,
@@ -30,6 +30,9 @@ pub struct TextField {
     on_edit: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     on_submit: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     input_map: Option<Box<dyn FnOnce(r::El) -> r::El>>,
+    // InputGroup's addons, inside the field surface and its focus-within ring.
+    lead: Vec<r::El>,
+    trail: Vec<r::El>,
 }
 impl TextField {
     /// `locked` = `Submit::locked()`.
@@ -49,6 +52,8 @@ impl TextField {
             on_edit: None,
             on_submit: None,
             input_map: None,
+            lead: Vec::new(),
+            trail: Vec::new(),
         }
     }
     /// 16, `text2`, at the start.
@@ -118,6 +123,12 @@ impl TextField {
         }));
         self
     }
+    /// Addons before and after the input, inside the surface (InputGroup).
+    pub(crate) fn slots(mut self, lead: Vec<r::El>, trail: Vec<r::El>) -> Self {
+        self.lead = lead;
+        self.trail = trail;
+        self
+    }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let body = text_style(tok::TYPE.body);
@@ -179,7 +190,7 @@ impl TextField {
                     .a11y_hidden(),
             );
         }
-        wrap = wrap.child(input);
+        wrap = wrap.children(self.lead).child(input).children(self.trail);
         if self.locked {
             if let Some(s) = self.sending {
                 let small = tok::Text {
