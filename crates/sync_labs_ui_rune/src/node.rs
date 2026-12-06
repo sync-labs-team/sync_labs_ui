@@ -244,9 +244,10 @@ pub fn icon(i: &'static Icon, size: f32) -> Node {
     Node::from_el(r::icon(i.rune_icon(), size))
 }
 impl Node {
-    /// A catalogue icon at a token size. Ink it with `.color(role.color(tone))` and hide it with
-    /// `.decorative()` when the control around it carries the name.
+    /// A catalogue icon at a token size, named by `Ic::label()` (an image in the tree). Ink it with
+    /// `.color(role.color(tone))` and hide it with
+    /// `.decorative()` when the control around it carries the name; `.label(..)` localizes it.
     pub fn icon(ic: Ic, size: IconSize) -> Node {
-        icon(ic.icon(), size.px())
+        icon(ic.icon(), size.px()).label(ic.label())
     }
 }

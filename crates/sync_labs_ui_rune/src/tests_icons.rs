@@ -352,3 +352,38 @@ fn catalogue_rasterizes_identically_on_every_target() {
     }
     assert_eq!(h, EXPECTED, "catalogue fingerprint is now {h:016x}");
 }
+
+#[test]
+fn icon_name_reaches_the_tree_alone_and_in_an_icon_only_button() {
+    let mut h = Harness::new(
+        (),
+        |_, cx| {
+            let t = crate::Theme::ALL[0];
+            let _ = cx;
+            row()
+                .child(Node::icon(Ic::Candles, IconSize::Md).key("alone"))
+                .child(
+                    Node::icon(Ic::Candles, IconSize::Md)
+                        .key("quiet")
+                        .decorative(),
+                )
+                .child(
+                    crate::Button::icon("btn", Ic::Candles.icon(), Ic::Candles.label()).build(&t),
+                )
+        },
+        (200., 60.),
+        false,
+    );
+    let alone = h.a11y("alone").expect("a named icon is in the tree");
+    assert_eq!(alone["role"], "image", "{alone}");
+    assert_eq!(alone["name"], Ic::Candles.label(), "{alone}");
+    assert!(h.a11y("quiet").is_none(), "decorative leaves the tree");
+    let btn = h.a11y("btn").unwrap();
+    assert_eq!(btn["role"], "button");
+    assert_eq!(btn["name"], Ic::Candles.label(), "{btn}");
+    assert!(
+        h.a11y("btn-icon").is_none(),
+        "the glyph does not repeat the name"
+    );
+    let _ = &mut h;
+}
