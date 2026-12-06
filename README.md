@@ -94,7 +94,7 @@ edição no próprio lugar, salvamento automático quando cabe ao aplicativo, tr
 - **Qualidade verificável:** testes funcionais e um checker que mede a árvore semântica e os pixels de cenas reais.
 
 **Estado atual:** desenvolvimento inicial. A versão `0.0.0` é provisória e a fachada declara `publish = false`.
-O catálogo contém 81 entradas (tema e 80 componentes), todas marcadas como candidatas, com comprovação de
+O catálogo contém 85 entradas (tema e 84 componentes), todas marcadas como candidatas, com comprovação de
 runtime pendente no catálogo. A existência do código ou de uma cena não equivale à aprovação visual ou à
 validação de todas as plataformas.
 
