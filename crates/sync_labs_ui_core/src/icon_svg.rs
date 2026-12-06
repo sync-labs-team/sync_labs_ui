@@ -140,6 +140,62 @@ fn paint(key: &str, value: &str, element: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn num(value: &str) -> Option<f32> {
+    value.trim().parse::<f32>().ok().filter(|n| n.is_finite())
+}
+
+/// Values the rasterizer would paint as nothing or misplace: opacity outside 0..=1, a stroke width
+/// that is not positive, a percentage size, a transform that is unparseable or collapses an axis.
+fn value(key: &str, value: &str, element: &str) -> Result<(), String> {
+    let bad = |why: &str| Err(format!("{element}: {key}=\"{value}\" {why}"));
+    match key {
+        "opacity" | "fill-opacity" | "stroke-opacity" => {
+            if !num(value).is_some_and(|n| (0.0..=1.0).contains(&n)) {
+                return bad("must be a number in 0..=1");
+            }
+        }
+        "stroke-width" => {
+            if !num(value).is_some_and(|n| n > 0.0) {
+                return bad("must be a positive number");
+            }
+        }
+        "width" | "height" => {
+            if !num(value).is_some_and(|n| n >= 0.0) {
+                return bad("must be a plain non-negative number, not a percentage");
+            }
+        }
+        "transform" => transform(value).or_else(|why| bad(&why))?,
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Accepts `translate`, `scale`, `rotate` and `matrix` with numeric arguments and no collapsed scale.
+fn transform(value: &str) -> Result<(), String> {
+    let mut rest = value.trim();
+    while !rest.is_empty() {
+        let (name, after) = rest.split_once('(').ok_or("expected name(args)")?;
+        let (args, tail) = after.split_once(')').ok_or("unclosed (")?;
+        let n: Vec<f32> = args
+            .split([',', ' '])
+            .filter(|a| !a.is_empty())
+            .map(|a| num(a).ok_or("non-numeric argument"))
+            .collect::<Result<_, _>>()?;
+        let collapsed = match (name.trim(), n.len()) {
+            ("translate", 1 | 2) | ("rotate", 1 | 3) => false,
+            ("scale", 1) => n[0] == 0.0,
+            ("scale", 2) => n[0] == 0.0 || n[1] == 0.0,
+            ("matrix", 6) => n[0] * n[3] - n[1] * n[2] == 0.0,
+            _ => return Err(format!("unsupported transform {}", name.trim())),
+        };
+        if collapsed {
+            return Err("transform collapses the icon to nothing".into());
+        }
+        rest = tail.trim_start_matches([',', ' ']);
+    }
+    Ok(())
+}
+
 /// Checks a catalogue body (a fragment of painting elements, as embedded in an `Icon`).
 ///
 /// Refuses any element outside [`ELEMENTS`], unknown attributes (`style`, `class`, `clip-path`,
@@ -169,6 +225,7 @@ pub fn validate(body: &str) -> Result<(), String> {
                 ));
             }
             paint(key, value, t.name)?;
+            self::value(key, value, t.name)?;
         }
         if !t.self_closing {
             open.push(t.name);
@@ -303,6 +360,34 @@ mod tests {
             r#"<path d=M0/>"#,
         ] {
             assert!(validate(bad).is_err(), "accepted {bad}");
+        }
+    }
+
+    #[test]
+    fn validate_refuses_values_the_rasterizer_would_paint_as_nothing_or_misplace() {
+        for bad in [
+            r#"<path d="M0 0" fill-opacity="abc"/>"#,
+            r#"<path d="M0 0" opacity="2"/>"#,
+            r#"<path d="M0 0" opacity="-0.1"/>"#,
+            r#"<path d="M0 0" stroke-opacity="1.5"/>"#,
+            r#"<path d="M0 0" stroke-width="-3"/>"#,
+            r#"<path d="M0 0" stroke-width="0"/>"#,
+            r#"<rect width="50%" height="4"/>"#,
+            r#"<rect width="4" height="10%"/>"#,
+            r#"<path d="M0 0" transform="scale(0)"/>"#,
+            r#"<path d="M0 0" transform="scale(0 2)"/>"#,
+            r#"<path d="M0 0" transform="scale(2,0)"/>"#,
+            r#"<path d="M0 0" transform="matrix(0 0 0 0 1 1)"/>"#,
+            r#"<path d="M0 0" transform="translate(a)"/>"#,
+        ] {
+            assert!(validate(bad).is_err(), "accepted {bad}");
+        }
+        for good in [
+            r#"<path d="M0 0" opacity="0" fill-opacity="0.5" stroke-opacity="1"/>"#,
+            r#"<path d="M0 0" stroke-width="1.8" transform="translate(1 2) scale(0.5) rotate(45)"/>"#,
+            r#"<rect width="4" height="6"/>"#,
+        ] {
+            validate(good).unwrap_or_else(|e| panic!("refused {good}: {e}"));
         }
     }
 
