@@ -1,4 +1,4 @@
-use crate::button::{act, ring};
+use crate::button::{Act, act, ring};
 use crate::theme::{colour, text_style};
 use crate::{Node, Theme, Tx};
 use rune as r;
@@ -32,6 +32,8 @@ impl ToggleItem {
     }
 }
 
+type ToggleAction = Rc<dyn Fn(String, bool) -> Act>;
+
 /// Named group of independent toggle buttons, unlike the exclusive [Segmented](crate::Segmented).
 /// Selection and disabled status remain host-owned. Each enabled item has its own tab stop,
 /// accepts pointer, Space and Return, and announces its checked state. Empty or repeated IDs
@@ -51,7 +53,7 @@ pub struct ToggleGroup {
     key: String,
     label: String,
     items: Vec<ToggleItem>,
-    action: Option<Rc<dyn Fn(r::El, String, bool) -> r::El>>,
+    action: Option<ToggleAction>,
 }
 impl ToggleGroup {
     pub fn new(key: impl Into<String>, label: impl Into<String>, items: &[ToggleItem]) -> Self {
@@ -67,9 +69,9 @@ impl ToggleGroup {
         f: impl Fn(&mut S, &str, bool, &mut Tx<'_>) + 'static,
     ) -> Self {
         let f = Rc::new(f);
-        self.action = Some(Rc::new(move |el, id, selected| {
+        self.action = Some(Rc::new(move |id, selected| {
             let f = f.clone();
-            act(move |state: &mut S, tx| f(state, &id, selected, tx)).apply(el)
+            act(move |state: &mut S, tx| f(state, &id, selected, tx))
         }));
         self
     }
@@ -109,7 +111,7 @@ impl ToggleGroup {
             if disabled {
                 option = option.disabled(true);
             } else if let Some(action) = &self.action {
-                option = action(ring(option, t, 2.), item.id, !selected);
+                option = action(item.id, !selected).apply(ring(option, t, 2.));
             }
             group = group.child(option);
         }

@@ -1059,6 +1059,7 @@ fn v2_05_check_box_visual_20_target_24_disabled_and_keyboard() {
 
 #[test]
 fn toggle_group_independent_host_state_and_keyboard() {
+    type ToggleFixture = ([bool; 2], Vec<(String, bool)>);
     let mut h = Harness::new(
         ([true, false], Vec::<(String, bool)>::new()),
         |s, cx| {
@@ -1071,7 +1072,7 @@ fn toggle_group_independent_host_state_and_keyboard() {
                     ToggleItem::new("c", "C").disabled(true),
                 ],
             )
-            .on_toggle(|host: &mut ([bool; 2], Vec<(String, bool)>), id, next, _| {
+            .on_toggle(|host: &mut ToggleFixture, id, next, _| {
                 host.1.push((id.to_owned(), next));
                 host.0[usize::from(id == "b")] = next;
             })
@@ -1080,7 +1081,7 @@ fn toggle_group_independent_host_state_and_keyboard() {
         (320., 100.),
         false,
     );
-    let checked = |h: &Harness<([bool; 2], Vec<(String, bool)>)>, key| {
+    let checked = |h: &Harness<ToggleFixture>, key| {
         h.a11y(key).unwrap()["states"]
             .as_array()
             .unwrap()
