@@ -231,6 +231,8 @@ fn trading_station_set_is_complete() {
 
 #[test]
 fn every_state_keeps_icon_contrast_on_every_surface() {
+    // Collects every violation (not the first) so one run shows the whole list.
+    let mut bad = Vec::new();
     for (theme, tone) in tones() {
         let surfaces = [
             ("page", tone.page),
@@ -246,26 +248,25 @@ fn every_state_keeps_icon_contrast_on_every_surface() {
                     let ratio = contrast(blend(role.color(&tone), 1.0, bg), bg);
                     if role == IconRole::Disabled {
                         // Disabled controls are exempt (WCAG 1.4.11); it must still read as dimmer.
-                        assert!(
-                            ratio > 1.2,
-                            "{theme}/{surface}: disabled vanishes ({ratio})"
-                        );
-                        if base != IconRole::Disabled {
-                            assert!(
-                                ratio < rest,
-                                "{theme}/{surface}/{base:?}: disabled not dimmer"
-                            );
+                        if ratio <= 1.2 {
+                            bad.push(format!("{theme}/{surface}: disabled vanishes ({ratio})"));
                         }
-                    } else {
-                        assert!(
-                            ratio >= 3.0,
+                        if base != IconRole::Disabled && ratio >= rest {
+                            bad.push(format!(
+                                "{theme}/{surface}/{base:?}: disabled not dimmer ({ratio:.2} >= {rest:.2})"
+                            ));
+                        }
+                    } else if ratio < 3.0 {
+                        bad.push(format!(
                             "{theme}/{surface}/{base:?}/{state:?}: {ratio:.2} < 3:1"
-                        );
+                        ));
                     }
                 }
             }
         }
     }
+    let list = bad.join("\n");
+    assert!(bad.is_empty(), "{} failures:\n{list}", bad.len());
 }
 
 #[test]

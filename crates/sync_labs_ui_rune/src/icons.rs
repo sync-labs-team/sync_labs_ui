@@ -108,7 +108,8 @@ pub enum IconRole {
     Negative,
     /// `Tone::orange`: attention.
     Warning,
-    /// `Tone::text2` at [`DISABLED_OPACITY`]; exempt from contrast, as disabled controls are.
+    /// `Tone::gray` at [`DISABLED_OPACITY`]; exempt from contrast, as disabled controls are. It
+    /// starts from the weakest ink (Muted), so it reads dimmer than every other role in every theme.
     Disabled,
 }
 
@@ -135,7 +136,7 @@ impl IconRole {
             Self::Negative => tone.red_text,
             Self::Warning => tone.orange,
             Self::Disabled => {
-                let tok::Rgba(r, g, b, a) = tone.text2;
+                let tok::Rgba(r, g, b, a) = tone.gray;
                 tok::Rgba(r, g, b, (f32::from(a) * DISABLED_OPACITY).round() as u8)
             }
         }
