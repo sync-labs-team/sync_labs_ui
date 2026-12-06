@@ -24,6 +24,9 @@ pub(crate) struct State {
     table_state: ui::TableState,
     large_rows: Option<Rc<[ui::Row]>>,
     filter_demo: Option<FilterDemo>,
+    virtual_list_items: Vec<ui::VirtualListItem>,
+    virtual_list_passive: bool,
+    virtual_list_disabled: bool,
     board: Vec<Vec<String>>,
     interaction: ui::BoardInteraction,
     group: String,
@@ -47,6 +50,9 @@ impl State {
             table_state: ui::TableState::Ready,
             large_rows: None,
             filter_demo: None,
+            virtual_list_items: Vec::new(),
+            virtual_list_passive: false,
+            virtual_list_disabled: false,
             board: vec![vec!["a".into(), "b".into()], vec!["c".into()], vec![]],
             interaction: ui::BoardInteraction::default(),
             group: String::new(),
@@ -59,6 +65,17 @@ impl State {
             members: false,
             message: String::new(),
         }
+    }
+    pub(crate) fn virtual_list(passive: bool, disabled: bool) -> Self {
+        let mut s = Self::new(84);
+        s.virtual_list_passive = passive;
+        s.virtual_list_disabled = disabled;
+        s.virtual_list_items = (0..if passive { 200 } else { 10_000 })
+            .map(|i| ui::VirtualListItem::new(format!("r{i:05}"), format!("Registro {i:05}")))
+            .collect();
+        s.group = "r00000".into();
+        s.message = "Ações locais: 0".into();
+        s
     }
     pub(crate) fn virtual_table() -> Self {
         let mut s = Self::new(39);
@@ -314,6 +331,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
         39 => "DataTable",
         40 => "Board",
         41 => "CardList",
+        84 => "VirtualList",
         42 => "Stat / KPI",
         43 => "Badge / StatusPill",
         44 => "Chip",
@@ -539,6 +557,61 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     })
                     .build_in(&t, &mut layer),
             );
+        }
+        84 => {
+            let theme = t;
+            let mut list = ui::VirtualList::new(
+                "h-virtual-list",
+                "Registros fictícios",
+                &s.virtual_list_items,
+                260.,
+                44.,
+                move |root: &super::State, row| {
+                    if root.data.virtual_list_passive {
+                        let id = row.id.clone();
+                        ui::Button::row(
+                            format!("h-list-action-{id}"),
+                            format!("Conferir {}", row.label),
+                        )
+                        .disabled(root.data.virtual_list_disabled)
+                        .on_press(move |root: &mut super::State, _| {
+                            root.data.variant += 1;
+                            root.data.message =
+                                format!("Conferido {id} · Ações locais: {}", root.data.variant);
+                        })
+                        .build(&theme)
+                    } else {
+                        ui::text(row.label.clone())
+                            .style(tok::TYPE.body)
+                            .color(theme.tone().text)
+                            .wrap()
+                    }
+                },
+            );
+            if !s.virtual_list_passive {
+                list = list
+                    .selected(Some(&s.group))
+                    .on_pick(|root: &mut super::State, id, _| {
+                        root.data.variant += 1;
+                        root.data.group = id.clone();
+                        root.data.message =
+                            format!("Selecionado {id} · Ações locais: {}", root.data.variant);
+                    });
+            }
+            body = body
+                .child(caption(
+                    &t,
+                    if s.virtual_list_passive {
+                        "Lista de ações independentes (conteúdo do app)"
+                    } else {
+                        "Seleção do host · Home/End revelam os extremos"
+                    },
+                ))
+                .child(list.build(&t))
+                .child(caption(
+                    &t,
+                    format!("{} registros lógicos", s.virtual_list_items.len()),
+                ));
         }
         41 => {
             body = body.child(

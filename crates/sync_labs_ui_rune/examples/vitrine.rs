@@ -4063,6 +4063,18 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(41);
             }),
+            ("v2-84-virtual-list", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::virtual_list(false, false);
+            }),
+            ("v2-84-virtual-list-passive", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::virtual_list(true, false);
+            }),
+            ("v2-84-virtual-list-disabled", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::virtual_list(true, true);
+            }),
             ("v2-42-stat-kpi", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(42);
