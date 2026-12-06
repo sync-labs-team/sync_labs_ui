@@ -78,6 +78,8 @@ pub struct A11yNode {
     pub key: Option<String>,
     pub bounds: Option<[f32; 4]>,
     pub actions: Vec<String>,
+    /// Rune resolves this key only when the active descendant is mounted.
+    pub active_descendant: Option<String>,
     pub states: Vec<String>,
     /// Names of the fields present in the node (including unknown ones).
     pub fields: Vec<String>,
@@ -194,6 +196,7 @@ fn flatten(m: &Map<String, Value>, parent: &str, index: Option<usize>, out: &mut
         key: string(m, "key"),
         bounds: m.get("bounds").and_then(floats::<4>),
         actions: strings(m, "actions"),
+        active_descendant: string(m, "activeDescendant"),
         states: strings(m, "states"),
         fields: m.keys().cloned().collect(),
     });

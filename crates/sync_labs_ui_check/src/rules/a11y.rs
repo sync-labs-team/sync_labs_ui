@@ -263,6 +263,88 @@ pub(super) fn hidden_control(group: &Group<'_>, _: &Limits) -> RuleOutput {
     out
 }
 
+// Only a positive, uniquely linked composite AX/element owner is evidence of the
+// active-descendant pattern; no static snapshot proves keyboard reachability.
+fn composite_owner<'a>(t: &'a Tree, row: &A11yNode) -> Option<&'a str> {
+    fn descendant(child: &str, parent: &str) -> bool {
+        child
+            .strip_prefix(parent)
+            .is_some_and(|tail| tail.starts_with('/'))
+    }
+    fn row_kind(role: Option<&str>) -> Option<&'static str> {
+        match role {
+            Some("tree-item" | "treeitem") => Some("tree"),
+            Some("option" | "list-box-option") => Some("listbox"),
+            _ => None,
+        }
+    }
+    fn owner_kind(role: Option<&str>) -> Option<&'static str> {
+        match role {
+            Some("tree") => Some("tree"),
+            Some("listbox" | "list-box") => Some("listbox"),
+            _ => None,
+        }
+    }
+    fn unique_ax<'a>(t: &'a Tree, key: &str) -> Option<&'a A11yNode> {
+        let mut matches = t.a11y.iter().filter(|n| n.key.as_deref() == Some(key));
+        let found = matches.next()?;
+        matches.next().is_none().then_some(found)
+    }
+    fn element<'a>(t: &'a Tree, n: &A11yNode) -> Option<&'a crate::tree::Element> {
+        let key = n.key.as_deref()?;
+        unique_ax(t, key)?;
+        let mut matches = t.elements.iter().filter(|e| e.key.as_deref() == Some(key));
+        let found = matches.next()?;
+        let rect = found.rect?;
+        (matches.next().is_none()
+            && Some(rect) == n.bounds
+            && rect.iter().all(|v| v.is_finite())
+            && rect[2] > 0.0
+            && rect[3] > 0.0
+            && found.inert == Some(false)
+            && found.opacity.is_some_and(|v| v.is_finite() && v > 0.0)
+            && found
+                .layer_opacity
+                .is_some_and(|v| v.is_finite() && v > 0.0))
+        .then_some(found)
+    }
+    let kind = row_kind(row.role.as_deref())?;
+    let owner = t
+        .a11y
+        .iter()
+        .filter(|n| owner_kind(n.role.as_deref()).is_some() && descendant(&row.path, &n.path))
+        .max_by_key(|n| n.path.len())?;
+    if owner_kind(owner.role.as_deref()) != Some(kind) || !has(owner, "focus") {
+        return None;
+    }
+    let owner_el = element(t, owner)?;
+    if owner_kind(owner_el.role.as_deref()) != Some(kind) || owner_el.focusable != Some(true) {
+        return None;
+    }
+    let active = unique_ax(t, owner.active_descendant.as_deref()?)?;
+    for n in [row, active] {
+        if row_kind(n.role.as_deref()) != Some(kind)
+            || !descendant(&n.path, &owner.path)
+            || !has(n, "click")
+        {
+            return None;
+        }
+        let el = element(t, n)?;
+        if row_kind(el.role.as_deref()) != Some(kind) || !descendant(&el.path, &owner_el.path) {
+            return None;
+        }
+        // A nested composite belongs to its own nearest focus owner.
+        if t.a11y.iter().any(|nested| {
+            owner_kind(nested.role.as_deref()).is_some()
+                && descendant(&nested.path, &owner.path)
+                && descendant(&n.path, &nested.path)
+        }) {
+            return None;
+        }
+    }
+    owner.key.as_deref()
+}
+
 pub(super) fn unfocusable_control(group: &Group<'_>, _: &Limits) -> RuleOutput {
     let Some(t) = tree(group) else {
         return empty();
@@ -277,12 +359,35 @@ pub(super) fn unfocusable_control(group: &Group<'_>, _: &Limits) -> RuleOutput {
         .iter()
         .filter(|n| has(n, "click") && n.role.as_deref() != Some("list-box-option"))
     {
-        out.measured += 1;
-        if !has(n, "focus") {
-            let mut f = node_finding(group, "unfocusable-control", Verdict::Fail, n);
+        if has(n, "focus") {
+            out.measured += 1;
+        } else {
+            let owner = composite_owner(t, n);
+            if owner.is_none() {
+                out.measured += 1;
+            }
+            let mut f = node_finding(
+                group,
+                "unfocusable-control",
+                if owner.is_some() {
+                    Verdict::Indeterminate
+                } else {
+                    Verdict::Fail
+                },
+                n,
+            );
             f.measured = json!({ "actions": n.actions });
             f.limit = "a clickable control accepts focus".into();
             f.hint = format!("Make {} focusable by keyboard.", label(n));
+            if let Some(owner) = owner {
+                f.measured["composite_owner"] = json!(owner);
+                f.reason = Some(
+                    "valid active-descendant relation; keyboard reachability requires replay"
+                        .into(),
+                );
+                f.hint =
+                    format!("Verify navigation and activation through composite owner {owner}.");
+            }
             out.findings.push(f);
         }
     }

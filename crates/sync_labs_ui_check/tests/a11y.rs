@@ -431,3 +431,103 @@ fn m10_unstable_neighbour_does_not_block_the_free_circle() {
     let r = judge_one("painel", tree);
     assert_eq!(count(&r, "target-size"), 0, "{:#?}", r.failures);
 }
+
+#[test]
+fn composite_focus_owner_is_evidence_not_keyboard_replay() {
+    use sync_labs_ui_check::parse_tree;
+    // Actual Rune shape: role aliases differ between element and AX; rows are nested
+    // below scroll-view/group, and the owner exposes an activeDescendant key.
+    for (owner_role, row_role, ax_role) in [
+        ("tree", "treeitem", "tree-item"),
+        ("listbox", "option", "option"),
+    ] {
+        let fixture = json!({
+            "viewport": [360, 300],
+            "elements": [
+                {"path":"root/owner","key":"owner","role":owner_role,"rect":[0,0,360,220],"focusable":true,"inert":false,"opacity":1,"layerOpacity":1},
+                {"path":"root/owner/viewport/rows/a","key":"a","role":row_role,"rect":[0,0,360,44],"focusable":false,"inert":false,"opacity":1,"layerOpacity":1},
+                {"path":"root/owner/viewport/rows/b","key":"b","role":row_role,"rect":[0,44,360,44],"focusable":false,"inert":false,"opacity":1,"layerOpacity":1},
+                {"path":"root/standalone","key":"standalone","role":"button","rect":[0,230,44,44],"focusable":false,"inert":false,"opacity":1,"layerOpacity":1}
+            ],
+            "accessibility":{"role":"window","children":[
+                {"role":owner_role,"key":"owner","actions":["focus"],"activeDescendant":"a","bounds":[0,0,360,220],"children":[
+                    {"role":"scroll-view","children":[{"role":"group","children":[
+                        {"role":ax_role,"key":"a","actions":["click"],"bounds":[0,0,360,44]},
+                        {"role":ax_role,"key":"b","actions":["click"],"bounds":[0,44,360,44]}
+                    ]}]}
+                ]},
+                {"role":"button","key":"standalone","actions":["click"],"bounds":[0,230,44,44]}
+            ]}
+        });
+        let judge = |value: &serde_json::Value| {
+            judge_one("composite", parse_tree(&value.to_string()).unwrap())
+        };
+        let report = judge(&fixture);
+        let capture = common::capture("composite", parse_tree(&fixture.to_string()).unwrap());
+        let output = (sync_labs_ui_check::rule("unfocusable-control")
+            .unwrap()
+            .check)(
+            &sync_labs_ui_check::Group {
+                normal: &capture,
+                reduced_transparency: None,
+                tab: None,
+            },
+            &Limits::default(),
+        );
+        assert_eq!(output.measured, 1, "only standalone failure is measurable");
+        for key in ["a", "b"] {
+            let findings = on_key(&report, "unfocusable-control", key);
+            assert_eq!(findings.len(), 1);
+            assert_eq!(
+                findings[0].verdict,
+                Verdict::Indeterminate,
+                "static composite relation is not a verified keyboard path"
+            );
+        }
+        assert_eq!(
+            on_key(&report, "unfocusable-control", "standalone")[0].verdict,
+            Verdict::Fail
+        );
+
+        for defect in [
+            "missing-active",
+            "invalid-active",
+            "foreign-active",
+            "hidden-owner",
+            "unfocusable-owner",
+            "duplicate-active",
+            "wrong-owner-role",
+        ] {
+            let mut invalid = fixture.clone();
+            match defect {
+                "missing-active" => {
+                    invalid["accessibility"]["children"][0]
+                        .as_object_mut()
+                        .unwrap()
+                        .remove("activeDescendant");
+                }
+                "invalid-active" => {
+                    invalid["accessibility"]["children"][0]["activeDescendant"] = json!("stale")
+                }
+                "foreign-active" => {
+                    invalid["accessibility"]["children"][0]["activeDescendant"] =
+                        json!("standalone")
+                }
+                "hidden-owner" => invalid["elements"][0]["inert"] = json!(true),
+                "unfocusable-owner" => invalid["elements"][0]["focusable"] = json!(false),
+                "duplicate-active" => {
+                    let duplicate = invalid["accessibility"]["children"][0]["children"][0]["children"][0]["children"][0].clone();
+                    invalid["accessibility"]["children"][0]["children"][0]["children"][0]["children"].as_array_mut().unwrap().push(duplicate);
+                }
+                "wrong-owner-role" => {
+                    invalid["accessibility"]["children"][0]["role"] = json!("group")
+                }
+                _ => unreachable!(),
+            }
+            let report = judge(&invalid);
+            let findings = on_key(&report, "unfocusable-control", "b");
+            assert_eq!(findings.len(), 1, "{defect}");
+            assert_eq!(findings[0].verdict, Verdict::Fail, "{defect}");
+        }
+    }
+}
