@@ -2059,6 +2059,7 @@
         "v2-84-virtual-list-disabled",
         "v2-84-virtual-list-empty",
         "v2-84-virtual-list-loading",
+        "v2-84-virtual-list-loading-rows",
         "v2-84-virtual-list-passive"
       ],
       "symbols": [
