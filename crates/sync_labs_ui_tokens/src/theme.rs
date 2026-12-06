@@ -196,12 +196,22 @@ impl ColorTheme {
 /// assert_eq!(brand_hc.color_theme(), ColorTheme::SyncLabsHighContrast);
 /// assert_eq!(brand_hc.accent(), Accent::SyncLabs);
 /// ```
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
 pub struct Theme {
     dark: bool,
     accent: Accent,
     color_theme: ColorTheme,
 }
+
+/// Two themes are equal when they resolve to the same colours (the same [`Theme::variant_index`]):
+/// presets ignore the accent, so a preset with any accent equals its item in [`Theme::ALL`]
+/// ([`Theme::accent`] still returns the stored one, kept for when the app returns to an own base).
+impl PartialEq for Theme {
+    fn eq(&self, other: &Self) -> bool {
+        self.variant_index() == other.variant_index()
+    }
+}
+impl Eq for Theme {}
 
 impl Theme {
     /// Every distinct resolution in stable order: the four own bases by base, mode and accent (40),

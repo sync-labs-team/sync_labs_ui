@@ -696,3 +696,25 @@ fn appearance_follows_system_mode_and_contrast() {
         Some(ThemeMode::System)
     );
 }
+
+#[test]
+fn a_theme_equals_the_item_of_all_it_renders_as() {
+    use crate::theme::{Accent, ColorTheme, Theme};
+    // Presets ignore the accent, so the saved theme of any accent is the same as the one in ALL.
+    for theme in Theme::ALL {
+        for accent in Accent::ALL {
+            let t = theme.with_accent(accent);
+            let same_look = Theme::ALL[t.variant_index()];
+            assert!(std::ptr::eq(t.tone(), same_look.tone()));
+            let preset = matches!(t.color_theme(), ColorTheme::Preset(_));
+            assert_eq!(
+                t == same_look,
+                preset || accent == same_look.accent(),
+                "{t:?}"
+            );
+            if preset {
+                assert!(Theme::ALL.contains(&t), "{t:?} not in Theme::ALL");
+            }
+        }
+    }
+}
