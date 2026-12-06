@@ -3940,6 +3940,33 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-83-message-bubble-disabled", |s| {
                 vitrine_v2::controls_scene(s, "v2-83-message-bubble-disabled")
             }),
+            ("v2-86-button-group", |s| {
+                vitrine_v2::controls_scene(s, "v2-86-button-group")
+            }),
+            ("v2-86-button-group-split", |s| {
+                vitrine_v2::controls_scene(s, "v2-86-button-group-split")
+            }),
+            ("v2-86-button-group-vertical", |s| {
+                vitrine_v2::controls_scene(s, "v2-86-button-group-vertical")
+            }),
+            ("v2-86-button-group-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-86-button-group-disabled")
+            }),
+            ("v2-87-input-group", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group")
+            }),
+            ("v2-87-input-group-pending", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-pending")
+            }),
+            ("v2-87-input-group-error", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-error")
+            }),
+            ("v2-87-input-group-multiline", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-multiline")
+            }),
+            ("v2-87-input-group-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-disabled")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),

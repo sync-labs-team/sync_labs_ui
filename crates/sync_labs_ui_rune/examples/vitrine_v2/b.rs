@@ -15,6 +15,25 @@ pub enum Scene {
     ToggleGroup(bool),
     InputOtp(bool),
     MessageBubble { failed: bool, disabled: bool },
+    ButtonGroup(GroupScene),
+    InputGroup(FieldScene),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum GroupScene {
+    Normal,
+    Split,
+    Vertical,
+    Disabled,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum FieldScene {
+    Normal,
+    Pending,
+    Error,
+    Multiline,
+    Disabled,
 }
 
 pub struct State {
@@ -31,6 +50,14 @@ pub struct State {
     toggles: [bool; 3],
     otp: ui::OtpEdit,
     otp_changes: u32,
+    group_pressed: Vec<String>,
+    split_open: bool,
+    split_rect: Option<ui::Rect>,
+    price: ui::TextEdit,
+    site: ui::TextEdit,
+    search: ui::TextEdit,
+    note: ui::TextEdit,
+    field_actions: u32,
 }
 
 impl State {
@@ -56,6 +83,14 @@ impl State {
                 },
             ),
             otp_changes: 0,
+            group_pressed: Vec::new(),
+            split_open: matches!(scene, Scene::ButtonGroup(GroupScene::Split)),
+            split_rect: None,
+            price: ui::TextEdit::new("1.250"),
+            site: ui::TextEdit::new("sync-labs"),
+            search: ui::TextEdit::new(""),
+            note: ui::TextEdit::new("Revisar o contrato fictício\nAnexar a planilha de exemplo"),
+            field_actions: 0,
         }
     }
 
@@ -435,8 +470,197 @@ fn message_bubble<S: AsMut<State> + 'static>(
         .child(caption(t, format!("Ações locais: {}", s.actions[0])))
 }
 
+fn button_group<S: AsMut<State> + 'static>(
+    s: &State,
+    t: &ui::Theme,
+    which: GroupScene,
+    layer: &mut Vec<ui::Node>,
+) -> ui::Node {
+    use ui::{ButtonGroup, GroupButton, Ic};
+    let press = |host: &mut S, id: &str, _: &mut ui::Tx<'_>| {
+        let s = host.as_mut();
+        s.group_pressed.push(id.to_owned());
+        if id == "more" {
+            s.split_open = !s.split_open;
+        }
+    };
+    let off = which == GroupScene::Disabled;
+    let align = ButtonGroup::new(
+        "b-align",
+        "Alinhamento",
+        &[
+            GroupButton::new("left", "Esquerda"),
+            GroupButton::new("center", "Centro"),
+            GroupButton::new("right", "Direita"),
+        ],
+    )
+    .disabled(off)
+    .on_press(press)
+    .build(t);
+    let view = ButtonGroup::new(
+        "b-view",
+        "Vista do painel",
+        &[
+            GroupButton::new("grid", "Grade").icon_only(Ic::LayoutGrid),
+            GroupButton::new("columns", "Dividir em colunas").icon_only(Ic::SplitColumns),
+            GroupButton::new("rows", "Dividir em linhas").icon_only(Ic::SplitRows),
+            GroupButton::new("full", "Tela cheia")
+                .icon_only(Ic::Fullscreen)
+                .disabled(true),
+        ],
+    )
+    .disabled(off)
+    .on_press(press)
+    .build(t);
+    let save = if off {
+        GroupButton::new("save", "Salvar")
+            .icon(Ic::Save)
+            .pending("Salvando…")
+    } else {
+        GroupButton::new("save", "Salvar").icon(Ic::Save)
+    };
+    let split = ButtonGroup::new(
+        "b-split",
+        "Salvar documento",
+        &[
+            save,
+            GroupButton::new("more", "Mais opções de salvar")
+                .menu(s.split_open)
+                .controls("b-split-menu"),
+        ],
+    )
+    .on_press(press)
+    .build(t)
+    .on_layout(|host: &mut S, rect| host.as_mut().split_rect = Some(rect));
+    if s.split_open
+        && let Some(r) = s.split_rect
+    {
+        let back = |host: &mut S, _: &mut ui::Tx<'_>| host.as_mut().split_open = false;
+        ui::ContextMenu::new(
+            "b-split-menu",
+            "Mais opções de salvar",
+            // Under the group's start edge; the menu turns inward near the window edge.
+            [r.x, r.y + r.h + tok::SPACE.xs],
+        )
+        .from("b-split-more")
+        .item(ui::MenuItem::new("copy", "Salvar uma cópia").on_pick(back))
+        .item(ui::MenuItem::new("pdf", "Exportar como PDF").on_pick(back))
+        .separator()
+        .item(ui::MenuItem::new("lock", "Salvar e bloquear").disabled("Sem permissão no exemplo"))
+        .on_close(back)
+        .build(t, layer);
+    }
+    let rail = ButtonGroup::new(
+        "b-rail",
+        "Ferramentas de desenho",
+        &[
+            GroupButton::new("pointer", "Ponteiro").icon_only(Ic::Pointer),
+            GroupButton::new("cross", "Mira").icon_only(Ic::Crosshair),
+            GroupButton::new("trend", "Linha de tendência").icon_only(Ic::TrendLine),
+            GroupButton::new("text", "Texto").icon_only(Ic::Text),
+            GroupButton::new("eraser", "Borracha").icon_only(Ic::Eraser),
+        ],
+    )
+    .vertical(true)
+    .on_press(press)
+    .build(t);
+    let stack = ButtonGroup::new(
+        "b-stack",
+        "Ordem da camada",
+        &[
+            GroupButton::new("front", "Trazer para a frente"),
+            GroupButton::new("back", "Enviar para trás"),
+            GroupButton::new("group", "Agrupar").icon(Ic::Group),
+        ],
+    )
+    .vertical(true)
+    .on_press(press)
+    .build(t);
+    let last = s
+        .group_pressed
+        .last()
+        .map_or("nenhuma".to_owned(), |id| id.clone());
+    let body = match which {
+        GroupScene::Vertical => ui::row()
+            .gap(tok::SPACE.l)
+            .wrap_children()
+            .child(rail)
+            .child(stack),
+        _ => ui::col()
+            .gap(tok::SPACE.m)
+            .child(title(t, "Alinhamento"))
+            .child(align)
+            .child(title(t, "Vista"))
+            .child(view)
+            .child(title(t, "Salvar"))
+            .child(split),
+    };
+    ui::col()
+        .gap(tok::SPACE.m)
+        .child(body)
+        .child(caption(t, format!("Última ação: {last}")).role(ui::Role::Status))
+}
+
+fn input_group<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, which: FieldScene) -> ui::Node {
+    use ui::{Ic, InputGroup};
+    let off = which == FieldScene::Disabled;
+    let clear = |host: &mut S, _: &mut ui::Tx<'_>| {
+        let s = host.as_mut();
+        s.field_actions += 1;
+        s.price = ui::TextEdit::new("");
+    };
+    let mut price = InputGroup::new("b-price", "Valor da proposta", &s.price)
+        .prefix("R$")
+        .suffix(",00")
+        .action("Limpar valor", Some(Ic::Close))
+        .on_action(clear)
+        .on_edit(|host: &mut S| &mut host.as_mut().price)
+        .disabled(off);
+    if which == FieldScene::Error {
+        price = price.error("Valor acima do limite do exemplo");
+    }
+    let mut site = InputGroup::new("b-site", "Endereço do site", &s.site)
+        .prefix("https://")
+        .suffix(".com")
+        .on_edit(|host: &mut S| &mut host.as_mut().site)
+        .disabled(off);
+    if which == FieldScene::Pending {
+        site = site.pending("Conferindo…");
+    }
+    let search = InputGroup::new("b-search", "Nome do painel", &s.search)
+        .icon(Ic::Workspace)
+        .placeholder("Painel fictício")
+        .action("Salvar", None)
+        .on_action(|host: &mut S, _| host.as_mut().field_actions += 1)
+        .on_edit(|host: &mut S| &mut host.as_mut().search)
+        .on_submit(|host: &mut S, _| host.as_mut().field_actions += 1)
+        .disabled(off);
+    let mut body = ui::col().gap(tok::SPACE.m);
+    if which == FieldScene::Multiline {
+        body = body.child(title(t, "Nota")).child(
+            InputGroup::new("b-note", "Nota da tarefa", &s.note)
+                .icon(Ic::Text)
+                .action("Enviar", None)
+                .on_action(|host: &mut S, _| host.as_mut().field_actions += 1)
+                .on_edit(|host: &mut S| &mut host.as_mut().note)
+                .multiline(2, 5)
+                .build(t),
+        );
+    } else {
+        body = body
+            .child(title(t, "Valor"))
+            .child(price.build(t))
+            .child(title(t, "Site"))
+            .child(site.build(t))
+            .child(title(t, "Painel"))
+            .child(search.build(t));
+    }
+    body.child(caption(t, format!("Ações do campo: {}", s.field_actions)).role(ui::Role::Status))
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
+    let mut layer = Vec::new();
     let (name, piece) = match s.scene {
         Scene::Button => ("01 · Button", button::<S>(s, &t)),
         Scene::Segmented => ("02 · Segmented", segmented::<S>(s, &t)),
@@ -449,8 +673,13 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
             "83 · MessageBubble",
             message_bubble::<S>(s, &t, failed, disabled),
         ),
+        Scene::ButtonGroup(which) => (
+            "86 · ButtonGroup",
+            button_group::<S>(s, &t, which, &mut layer),
+        ),
+        Scene::InputGroup(which) => ("87 · InputGroup", input_group::<S>(s, &t, which)),
     };
-    ui::col()
+    let page = ui::col()
         .key("v2-controls-root")
         .w_full()
         .h_full()
@@ -477,7 +706,12 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                 .fill(t.tone().card)
                 .border(1., t.tone().sep)
                 .child(piece),
-        )
+        );
+    if layer.is_empty() {
+        page
+    } else {
+        ui::root(page, layer)
+    }
 }
 
 pub fn poll(s: &mut State, now: f64, tx: &mut ui::Tx<'_>) -> bool {
@@ -547,5 +781,32 @@ pub const SCENES: &[SceneSetup] = &[
             failed: true,
             disabled: true,
         })
+    }),
+    ("v2-86-button-group", |s| {
+        *s = State::new(Scene::ButtonGroup(GroupScene::Normal))
+    }),
+    ("v2-86-button-group-split", |s| {
+        *s = State::new(Scene::ButtonGroup(GroupScene::Split))
+    }),
+    ("v2-86-button-group-vertical", |s| {
+        *s = State::new(Scene::ButtonGroup(GroupScene::Vertical))
+    }),
+    ("v2-86-button-group-disabled", |s| {
+        *s = State::new(Scene::ButtonGroup(GroupScene::Disabled))
+    }),
+    ("v2-87-input-group", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::Normal))
+    }),
+    ("v2-87-input-group-pending", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::Pending))
+    }),
+    ("v2-87-input-group-error", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::Error))
+    }),
+    ("v2-87-input-group-multiline", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::Multiline))
+    }),
+    ("v2-87-input-group-disabled", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::Disabled))
     }),
 ];
