@@ -123,7 +123,10 @@ pub use markdown::Markdown;
 pub use message_bubble::{MessageBubble, MessageDelivery};
 pub use sheet::Sheet;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The system context a screen sees. `#[non_exhaustive]`: apps read the fields and build one with
+/// `Ctx::default()` and the `with_*` setters, so a new field never breaks them again.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Ctx {
     pub system_dark: bool,
     pub reduced_motion: bool,
@@ -137,10 +140,26 @@ pub struct Ctx {
 }
 
 impl Ctx {
+    pub const fn with_system_dark(mut self, on: bool) -> Self {
+        self.system_dark = on;
+        self
+    }
+    pub const fn with_reduced_motion(mut self, on: bool) -> Self {
+        self.reduced_motion = on;
+        self
+    }
+    pub const fn with_reduced_transparency(mut self, on: bool) -> Self {
+        self.reduced_transparency = on;
+        self
+    }
+    pub const fn with_increased_contrast(mut self, on: bool) -> Self {
+        self.increased_contrast = on;
+        self
+    }
     /// What [`Appearance::resolve`] needs from the system: its light/dark mode and contrast.
     /// ```
     /// use sync_labs_ui_rune::{Appearance, Ctx};
-    /// let ctx = Ctx { system_dark: true, reduced_motion: false, reduced_transparency: false, increased_contrast: true };
+    /// let ctx = Ctx::default().with_system_dark(true).with_increased_contrast(true);
     /// let theme = Appearance::default().resolve(ctx.system_appearance());
     /// assert!(theme.dark());
     /// ```
