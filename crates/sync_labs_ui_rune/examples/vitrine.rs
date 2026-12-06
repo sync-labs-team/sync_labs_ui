@@ -3851,6 +3851,15 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-82-input-otp-error", |s| {
                 vitrine_v2::controls_scene(s, "v2-82-input-otp-error")
             }),
+            ("v2-83-message-bubble", |s| {
+                vitrine_v2::controls_scene(s, "v2-83-message-bubble")
+            }),
+            ("v2-83-message-bubble-failed", |s| {
+                vitrine_v2::controls_scene(s, "v2-83-message-bubble-failed")
+            }),
+            ("v2-83-message-bubble-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-83-message-bubble-disabled")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),

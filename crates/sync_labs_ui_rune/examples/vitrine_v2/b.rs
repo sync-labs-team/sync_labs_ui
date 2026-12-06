@@ -14,6 +14,7 @@ pub enum Scene {
     CheckBox,
     ToggleGroup(bool),
     InputOtp(bool),
+    MessageBubble { failed: bool, disabled: bool },
 }
 
 pub struct State {
@@ -376,6 +377,64 @@ fn input_otp<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, error: bool) -
         ))
         .child(caption(t, format!("Alterações: {}", s.otp_changes)))
 }
+fn message_bubble<S: AsMut<State> + 'static>(
+    s: &State,
+    t: &ui::Theme,
+    failed: bool,
+    disabled: bool,
+) -> ui::Node {
+    let first = ui::MessageBubble::new(
+        "b-msg-ana",
+        "Ana",
+        ui::Markdown::new(
+            "b-msg-body-a",
+            "**Revisão de amostra**. Dois itens para conferir no quadro de demonstração.",
+        )
+        .build(t),
+    )
+    .time("09:42")
+    .delivery(ui::MessageDelivery::Delivered)
+    .build(t);
+    let status = if s.actions[0] > 0 {
+        ui::MessageDelivery::Delivered
+    } else if failed {
+        ui::MessageDelivery::Failed("Amostra indisponível".into())
+    } else {
+        ui::MessageDelivery::Pending
+    };
+    let second = ui::MessageBubble::new(
+        "b-msg-beto",
+        "Beto",
+        ui::text("O resultado é ilustrativo; não há envio nem serviço conectado.")
+            .key("b-msg-body-b")
+            .style(tok::TYPE.body)
+            .color(t.tone().text)
+            .wrap(),
+    )
+    .time("09:43")
+    .delivery(status)
+    .action(
+        ui::Button::row(
+            "b-msg-action",
+            if failed {
+                "Repetir amostra"
+            } else {
+                "Conferir amostra"
+            },
+        )
+        .disabled(disabled)
+        .on_press(|host: &mut S, _| host.as_mut().actions[0] += 1)
+        .build(t),
+    )
+    .build(t);
+    ui::col()
+        .gap(tok::SPACE.m)
+        .child(title(t, "Mensagens de demonstração"))
+        .child(first)
+        .child(second)
+        .child(caption(t, format!("Ações locais: {}", s.actions[0])))
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let (name, piece) = match s.scene {
@@ -386,6 +445,10 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
         Scene::CheckBox => ("05 · CheckBox", check_box::<S>(s, &t)),
         Scene::ToggleGroup(disabled) => ("81 · ToggleGroup", toggle_group::<S>(s, &t, disabled)),
         Scene::InputOtp(error) => ("82 · InputOtp", input_otp::<S>(s, &t, error)),
+        Scene::MessageBubble { failed, disabled } => (
+            "83 · MessageBubble",
+            message_bubble::<S>(s, &t, failed, disabled),
+        ),
     };
     ui::col()
         .key("v2-controls-root")
@@ -466,5 +529,23 @@ pub const SCENES: &[SceneSetup] = &[
     }),
     ("v2-82-input-otp-error", |s| {
         *s = State::new(Scene::InputOtp(true))
+    }),
+    ("v2-83-message-bubble", |s| {
+        *s = State::new(Scene::MessageBubble {
+            failed: false,
+            disabled: false,
+        })
+    }),
+    ("v2-83-message-bubble-failed", |s| {
+        *s = State::new(Scene::MessageBubble {
+            failed: true,
+            disabled: false,
+        })
+    }),
+    ("v2-83-message-bubble-disabled", |s| {
+        *s = State::new(Scene::MessageBubble {
+            failed: true,
+            disabled: true,
+        })
     }),
 ];
