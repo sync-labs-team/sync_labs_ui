@@ -10,7 +10,7 @@
 
 ## Entries
 
-- theme · Theme — candidate (runtime pending, approval pending); `Theme, Tone, ColorTheme, Accent, FONTS, Icon` · `v2-theme`
+- theme · Theme — candidate (runtime pending, approval pending); `Theme, Tone, ColorTheme, Accent, FONTS, Icon, Ic, IconSize, IconRole, IconState` · `v2-theme`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-theme --theme light`
 - 01 · Button — candidate (runtime pending, approval pending); `Button` · `v2-01-button`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-01-button --theme light`

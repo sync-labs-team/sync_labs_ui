@@ -1,5 +1,5 @@
 id	family	name	symbols	aliases	paths	scene	implementation	runtime_proof
-theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs,r:fonts.rs,r:icons.rs,e:vitrine_v2/mod.rs	v2-theme	candidate	pending
+theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon,Ic,IconSize,IconRole,IconState		t:theme.rs,r:theme.rs,r:fonts.rs,r:icons.rs,r:icon_catalog.rs,e:vitrine_v2/mod.rs	v2-theme	candidate	pending
 01	input	Button	Button		r:button.rs,e:vitrine_v2/b.rs	v2-01-button	candidate	pending
 02	input	Segmented	Segmented		r:segmented.rs,c:choice.rs,e:vitrine_v2/b.rs	v2-02-segmented	candidate	pending
 03	input	Switch	Switch		r:switch.rs,e:vitrine_v2/b.rs	v2-03-switch	candidate	pending

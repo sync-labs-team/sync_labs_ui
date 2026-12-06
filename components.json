@@ -13,6 +13,7 @@
         "crates/sync_labs_ui_rune/src/theme.rs",
         "crates/sync_labs_ui_rune/src/fonts.rs",
         "crates/sync_labs_ui_rune/src/icons.rs",
+        "crates/sync_labs_ui_rune/src/icon_catalog.rs",
         "crates/sync_labs_ui_rune/examples/vitrine_v2/mod.rs"
       ],
       "runtime_proof": "pending",
@@ -43,7 +44,11 @@
         "ColorTheme",
         "Accent",
         "FONTS",
-        "Icon"
+        "Icon",
+        "Ic",
+        "IconSize",
+        "IconRole",
+        "IconState"
       ]
     },
     {

@@ -14,6 +14,44 @@ cargo run -p sync_labs_ui_rune --example vitrine -- --scene tema --size 900x700 
 The detailed proof scenes are `paleta`, `tema-sync-labs`, `tipografia`, `molas`, `forma` and `icones`.
 Use `--theme dark` for the second appearance mode.
 
+### Icons
+
+`icons` keeps the ten R0 glyphs (`icons::HOJE`...) and adds the generated catalogue `Ic`: 48
+icons imported from Lucide 1.88.0 and 20 trading icons drawn for this library on the same
+24-point grid, 1.8 stroke, round caps and joins. Use semantic names and tokens, never numbers or
+colours:
+
+```rust
+use sync_labs_ui::icons::{Ic, IconRole, IconSize, IconState, by_name, role_for};
+use sync_labs_ui::{Accent, Node, Theme};
+let t = Theme::new(false, Accent::Blue);
+let tool = Node::icon(Ic::Pitchfork, IconSize::Md) // tok::ICON: xs 12, sm 14, md 16, lg 20, xl 24
+    .color(role_for(IconState::Hover, IconRole::Text2).color(t.tone()))
+    .decorative();
+assert_eq!(by_name("price_ladder"), Some(Ic::PriceLadder));
+let _ = tool;
+```
+
+- Roles: `Text`, `Text2`, `Muted`, `Accent`, `Positive`, `Negative`, `Warning`, `Disabled`, read
+  from `Tone`, so any preset an app maps onto `Tone` inks the icons. Bodies only use `currentColor`.
+- States: `role_for(state, base)` is a pure map: Hover lifts `Text2`/`Muted` to `Text`, Active
+  selects `Accent`, Disabled uses `Text2` at `DISABLED_OPACITY` (0.55, as a disabled button).
+  Rest, Hover and Active keep 3:1 on page, side and card in every theme (test `tests_icons`).
+- Accessibility: an icon inside a named control is `.decorative()`; an icon alone in a control
+  gives the control `Ic::label()` (English default, localize it) as its name.
+- Adding an icon: draw a 24x24 SVG with the root attributes of the existing files
+  (`fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"`, elements
+  `path rect circle ellipse line polyline polygon g`, no `defs`, `clipPath`, `mask` or fixed
+  colour) in `assets/icons/trading/`, add a row to `assets/icons/catalog.tsv` and run
+  `cargo xtask icons` (`--check` verifies the committed catalogue). Lucide files are copied
+  unmodified into `assets/icons/lucide/` with their `LICENSE`; see `THIRD_PARTY.md`.
+- The sheet of every icon by category, with the token sizes and the four states, is the
+  `v2-theme-icons` scene:
+
+```sh
+cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-theme-icons --size 1280x800 --theme dark --snap icons.png
+```
+
 ### Optional column layout
 
 DataTable defaults to the schema's declared order. To preview an independent layout, pass
