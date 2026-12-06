@@ -44,7 +44,7 @@ fn main() {
     }
     fn assert_pixels(pixels: &[u8], clip_x: usize) {
         assert_eq!(pixels.len(), (W * H * 4) as usize);
-        for (i, px) in pixels.chunks_exact(4).enumerate() {
+        for (i, px) in pixels.as_chunks::<4>().0.iter().enumerate() {
             let (x, y) = (i % W as usize, i / W as usize);
             let want = expected(x, y, clip_x);
             assert!(
