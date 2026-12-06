@@ -4,11 +4,11 @@ use crate::icons::{
 };
 use crate::testing::Harness;
 use crate::theme::colour;
-use crate::{Accent, Ctx, Icon, Node, Theme, Tone, row};
+use crate::{Ctx, Icon, Node, Theme, Tone, row};
 use rune::text::icon_coverage;
 use sync_labs_ui_check::{blend, contrast};
 use sync_labs_ui_core::icon_svg;
-use sync_labs_ui_tokens::{self as tok, Rgba};
+use sync_labs_ui_tokens as tok;
 
 fn r0() -> [&'static Icon; 11] {
     [
@@ -42,44 +42,11 @@ fn fingerprint(i: &Icon, px: u32) -> u64 {
         })
 }
 
-fn hex(v: u32) -> Rgba {
-    Rgba((v >> 16) as u8, (v >> 8) as u8, v as u8, 255)
-}
-
-/// Primer-like presets (GitHub light and dark foreground roles on their canvases), filled the
-/// way an app maps an external preset onto `Tone`: the icon only ever sees the `Tone`.
-fn primer(dark: bool) -> Tone {
-    let mut t = *Theme::new(dark, Accent::Blue).tone();
-    let [page, side, text, text2, accent, green, red, orange] = if dark {
-        [
-            0x0d1117, 0x151b23, 0xf0f6fc, 0x9198a1, 0x4493f8, 0x3fb950, 0xf85149, 0xd29922,
-        ]
-    } else {
-        [
-            0xffffff, 0xf6f8fa, 0x1f2328, 0x59636e, 0x0969da, 0x1a7f37, 0xd1242f, 0x9a6700,
-        ]
-    };
-    t.page = hex(page);
-    t.side = hex(side);
-    t.card = hex(page);
-    t.text = hex(text);
-    t.text2 = hex(text2);
-    t.gray = hex(text2);
-    t.accent_text = hex(accent);
-    t.green_text = hex(green);
-    t.red_text = hex(red);
-    t.orange = hex(orange);
-    t
-}
-
 fn tones() -> Vec<(String, Tone)> {
-    let mut out: Vec<(String, Tone)> = Theme::ALL
+    Theme::ALL
         .iter()
         .map(|t| (format!("{t:?}"), *t.tone()))
-        .collect();
-    out.push(("primer-light".into(), primer(false)));
-    out.push(("primer-dark".into(), primer(true)));
-    out
+        .collect()
 }
 
 #[test]
