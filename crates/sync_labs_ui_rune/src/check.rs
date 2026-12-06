@@ -56,7 +56,7 @@ impl Check {
         let motion = spring(tok::SPRING.toggle);
         let mark = r::icon(
             icons::VISTO.rune_icon(),
-            if role == "button" { 18. } else { 16. },
+            if role == "button" { 18. } else { tok::ICON.md },
         )
         .key(format!("{key}-mark"))
         .color(colour(ink))

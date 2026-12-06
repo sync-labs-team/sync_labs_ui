@@ -232,7 +232,7 @@ impl ChipMenu {
                     );
                 if on {
                     row = row.child(
-                        r::icon(icons::VISTO.rune_icon(), 16.)
+                        r::icon(icons::VISTO.rune_icon(), tok::ICON.md)
                             .key(format!("{row_key}-mark"))
                             .color(colour(q.accent_text))
                             .a11y_hidden(),

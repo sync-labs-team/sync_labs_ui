@@ -67,7 +67,7 @@ impl BottomNav {
             }
             if let Some(icon) = item.icon {
                 el = el.child(
-                    r::icon(icon.rune_icon(), 20.)
+                    r::icon(icon.rune_icon(), tok::ICON.lg)
                         .color(colour(if active { q.accent_text } else { q.text2 }))
                         .a11y_hidden(),
                 );

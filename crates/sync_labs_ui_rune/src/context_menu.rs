@@ -367,7 +367,7 @@ impl ContextMenu {
                     let lead = match it.lead {
                         Lead::None => r::el(),
                         Lead::Icon(i, turned) => {
-                            let icon = r::icon(i.rune_icon(), 16.).color(colour(q.text2));
+                            let icon = r::icon(i.rune_icon(), tok::ICON.md).color(colour(q.text2));
                             if turned {
                                 icon.rotate(std::f32::consts::FRAC_PI_4)
                             } else {
@@ -416,7 +416,7 @@ impl ContextMenu {
                     }
                     if on {
                         row = row.child(
-                            r::icon(icons::VISTO.rune_icon(), 16.)
+                            r::icon(icons::VISTO.rune_icon(), tok::ICON.md)
                                 .key(format!("{row_key}-check"))
                                 .color(colour(q.accent_text))
                                 .a11y_hidden(),

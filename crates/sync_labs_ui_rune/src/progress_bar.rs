@@ -95,7 +95,7 @@ impl ProgressBar {
             .a11y_hidden();
         if full {
             row = row.child(
-                r::icon(icons::VISTO.rune_icon(), 14.)
+                r::icon(icons::VISTO.rune_icon(), tok::ICON.sm)
                     .key(format!("{prefix}-check"))
                     .color(colour(ink)),
             );

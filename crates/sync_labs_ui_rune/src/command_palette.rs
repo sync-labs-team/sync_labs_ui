@@ -317,7 +317,7 @@ impl CommandPalette {
                             .radius(tok::RADIUS.control)
                             .fill(colour(q.fill))
                             .center()
-                            .child(r::icon(i.rune_icon(), 16.).color(colour(q.text2))),
+                            .child(r::icon(i.rune_icon(), tok::ICON.md).color(colour(q.text2))),
                     ),
                     Lead::Badge(letter, fill) => Some(
                         r::row()
@@ -462,7 +462,7 @@ impl CommandPalette {
             .py(s.l)
             .border_sides([0., 0., 1., 0.], colour(q.sep))
             .child(
-                r::icon(icons::BUSCAR.rune_icon(), 20.)
+                r::icon(icons::BUSCAR.rune_icon(), tok::ICON.lg)
                     .color(colour(q.text2))
                     .a11y_hidden(),
             )

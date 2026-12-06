@@ -228,7 +228,7 @@ impl<K: Clone + Eq + Hash + 'static> EditableText<K> {
                     .center_y()
                     .live_region(r::LiveRegion::Polite)
                     .child(
-                        r::icon(icons::VISTO.rune_icon(), 16.)
+                        r::icon(icons::VISTO.rune_icon(), tok::ICON.md)
                             .color(green)
                             .a11y_hidden(),
                     )

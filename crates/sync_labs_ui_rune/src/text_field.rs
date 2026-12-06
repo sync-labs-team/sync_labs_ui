@@ -172,7 +172,7 @@ impl TextField {
             .focus_ring_radius(tok::RADIUS.field);
         if let Some(i) = self.icon {
             wrap = wrap.child(
-                r::icon(i.rune_icon(), 16.)
+                r::icon(i.rune_icon(), tok::ICON.md)
                     .key(format!("{}-icon", self.key))
                     .color(colour(q.text2))
                     .mt(2.)

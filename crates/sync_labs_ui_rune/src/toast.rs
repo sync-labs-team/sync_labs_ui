@@ -124,7 +124,7 @@ impl Toast {
             .clip_rounded(radius)
             // Accepted `.x-ticon { margin-right: -4px }`: 8 from the check to the text.
             .child(
-                r::icon(icons::VISTO.rune_icon(), 16.)
+                r::icon(icons::VISTO.rune_icon(), tok::ICON.md)
                     .color(colour(q.toast_fg))
                     .mr(-s.xs)
                     .a11y_hidden(),

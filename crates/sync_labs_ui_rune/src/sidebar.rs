@@ -179,7 +179,7 @@ impl Look<'_> {
             el = el.child(a.el.a11y_hidden());
         } else if let Some(i) = row.icon {
             el = el.child(
-                r::icon(i.rune_icon(), 16.)
+                r::icon(i.rune_icon(), tok::ICON.md)
                     .key(format!("{key}-icon"))
                     .color(colour(if sel { q.accent_text } else { q.text }))
                     .a11y_hidden(),

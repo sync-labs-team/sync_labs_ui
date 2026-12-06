@@ -145,7 +145,7 @@ impl Button {
                         colour(q.fill)
                     });
                 if let Some(i) = self.icon {
-                    el = el.child(glyph(i, 20., ink));
+                    el = el.child(glyph(i, tok::ICON.lg, ink));
                 }
                 if round {
                     el = el.fill(colour(q.accent));
@@ -175,7 +175,7 @@ impl Button {
                         .border_layout();
                 }
                 if let Some(i) = self.icon {
-                    el = el.child(glyph(i, 16., q.text));
+                    el = el.child(glyph(i, tok::ICON.md, q.text));
                 }
                 let label = r::text(self.label.clone())
                     .font(text_style(tok::TYPE.body))
