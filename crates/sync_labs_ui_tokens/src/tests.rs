@@ -677,30 +677,28 @@ fn delta_e(x: Rgba, y: Rgba) -> f64 {
     (dl * dl + dc * dc + dhh * dhh + rt * dc * dhh).sqrt()
 }
 
-/// The five highlights of an own high-contrast base must stay told apart: no pair of fills
-/// closer than CIEDE2000 4 in either mode, and Ember (Brasa) well away from the brand
-/// red-orange (Sync Labs) on the Sync Labs base, where it once sat at 0.8.
+/// In both own high-contrast bases every pair of the five highlight fills stays told apart
+/// in both modes: CIEDE2000 7 at least, and 15 for any pair with Ember (Brasa), which once
+/// sat 0.8 (Sync Labs base) and 4.4 (Standard base) from the brand red-orange.
 #[test]
 fn own_high_contrast_highlights_stay_apart() {
     let own = own();
-    for (i, min_ember) in [(2, 0.), (3, 15.)] {
-        let (_, accents, _) = own[i];
-        let fills = highlights(accents).map(|a| a.fill);
+    let names = ["blue", "indigo", "ember", "forest", "sync_labs"];
+    for base in [2, 3] {
+        let fills = highlights(own[base].1).map(|a| a.fill);
         for dark in [false, true] {
             for (a, x) in fills.iter().enumerate() {
                 for (b, y) in fills.iter().enumerate().skip(a + 1) {
+                    let min = if a == 2 || b == 2 { 15. } else { 7. };
                     let d = delta_e(at(*x, dark), at(*y, dark));
-                    assert!(d >= 4., "base {i} dark={dark} fills {a}/{b}: {d:.2}");
+                    assert!(
+                        d >= min,
+                        "base {base} dark={dark} {}/{}: {d:.2} < {min}",
+                        names[a],
+                        names[b]
+                    );
                 }
             }
-            let d = delta_e(
-                at(accents.ember.fill, dark),
-                at(accents.sync_labs.fill, dark),
-            );
-            assert!(
-                d >= min_ember,
-                "base {i} dark={dark} ember/sync_labs: {d:.2} < {min_ember}"
-            );
         }
     }
 }

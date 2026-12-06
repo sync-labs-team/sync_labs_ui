@@ -495,12 +495,12 @@ export const tokens = {
         },
         "ember": {
           "fill": {
-            "dark": "#F2A383",
-            "light": "#973808"
+            "dark": "#F09B48",
+            "light": "#804906"
           },
           "text": {
-            "dark": "#F2A383",
-            "light": "#923401"
+            "dark": "#F09B48",
+            "light": "#703F07"
           }
         },
         "forest": {
