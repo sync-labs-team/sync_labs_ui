@@ -1,7 +1,10 @@
 //! Candidate scenes for batch E. Integration adds these to the existing showcase router.
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
-use ui::{Accent, Button, Ctx, Dialog, Markdown, Node, Swatches, Theme, TreeBranch, col, text};
+use ui::{
+    Accent, Button, CodeBlock, Ctx, Dialog, LineMark, Markdown, Node, Swatches, Theme, TreeBranch,
+    col, text,
+};
 
 #[derive(Clone, Copy, Default)]
 pub(crate) enum Section {
@@ -10,6 +13,19 @@ pub(crate) enum Section {
     TreeBranch,
     Markdown,
     Dialog,
+    Code(Code),
+}
+
+/// CodeBlock (ID 85) states; each one is a scene.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Code {
+    Rust,
+    Plain,
+    Diff,
+    Long,
+    Wrap,
+    Empty,
+    Copied,
 }
 
 pub(crate) struct SampleState {
@@ -18,6 +34,7 @@ pub(crate) struct SampleState {
     expanded: bool,
     selected: usize,
     dialog: bool,
+    copied: bool,
 }
 impl Default for SampleState {
     fn default() -> Self {
@@ -27,6 +44,7 @@ impl Default for SampleState {
             expanded: true,
             selected: 1,
             dialog: true,
+            copied: false,
         }
     }
 }
@@ -102,6 +120,11 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
             base = base.child(title("Project notes"))
                 .child(Markdown::new("notes", "# Review\n\n**Fictional project** — draft only.\n\n- Prepare the layout\n- Verify the labels\n\n`sample.txt`\n\n[Reference](https://example.invalid)\n\nA longer paragraph wraps inside a small viewport.").build(&t));
         }
+        Section::Code(code) => {
+            base = base
+                .child(title("Code block"))
+                .child(code_scene(code, sample.copied, &t));
+        }
         Section::Dialog => {
             base = base.child(title("Project dialog")).child(
                 Button::row("open-dialog", "Open details")
@@ -131,4 +154,70 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
         }
     }
     ui::root(base, layer)
+}
+
+const RUST: &str = "/// Soma os itens de um pedido fictício.
+fn total(itens: &[u32]) -> u32 {
+    let base = 10; // taxa fixa
+    itens.iter().sum::<u32>() + base
+}
+";
+const DIFF: &str = "fn saudacao(nome: &str) -> String {
+    format!(\"Olá {nome}\")
+    format!(\"Olá, {nome}!\")
+}
+";
+const LONG: &str = "let mensagem = \"Uma linha muito longa de exemplo que passa da largura do bloco e precisa rolar para o lado ou quebrar\";
+let curta = 1;
+";
+
+fn code_scene(code: Code, copied: bool, t: &Theme) -> Node {
+    let copy = |b: CodeBlock| b.on_copy(|s: &mut super::State, _code, _| s.p2_new.copied = true);
+    match code {
+        Code::Rust | Code::Copied => copy(
+            CodeBlock::new("code", "Exemplo em Rust", RUST)
+                .title("pedido.rs")
+                .language(Some("rust"))
+                .line_numbers(1)
+                .line_marks(&[(3, LineMark::Highlighted)])
+                .copied(copied || code == Code::Copied),
+        )
+        .build(t),
+        Code::Plain => col()
+            .w_full()
+            .gap(tok::SPACE.m)
+            .child(
+                copy(CodeBlock::new(
+                    "code",
+                    "Saída do comando",
+                    "build ok\n3 avisos\n",
+                ))
+                .build(t),
+            )
+            .child(
+                copy(
+                    CodeBlock::new("code-unknown", "Linguagem desconhecida", "+[->+<]>.\n")
+                        .language(Some("brainfuck")),
+                )
+                .build(t),
+            ),
+        Code::Diff => copy(
+            CodeBlock::new("code", "Alteração proposta", DIFF)
+                .title("saudacao.rs")
+                .language(Some("rust"))
+                .line_numbers(1)
+                .line_marks(&[(2, LineMark::Removed), (3, LineMark::Added)]),
+        )
+        .build(t),
+        Code::Long | Code::Wrap => copy(
+            CodeBlock::new("code", "Linha longa", LONG)
+                .language(Some("rust"))
+                .line_numbers(1)
+                .wrap(code == Code::Wrap),
+        )
+        .build(t),
+        Code::Empty => {
+            copy(CodeBlock::new("code", "Sem conteúdo", "").language(Some("rust"))).build(t)
+        }
+    }
 }

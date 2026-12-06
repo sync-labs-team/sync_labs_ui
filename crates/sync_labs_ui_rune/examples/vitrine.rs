@@ -4024,6 +4024,48 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-38-markdown", |s| {
                 vitrine_v2::new_p2_scene(s, vitrine_v2::p2_new::Section::Markdown)
             }),
+            ("v2-85-code-block", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Rust),
+                )
+            }),
+            ("v2-85-code-block-plain", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Plain),
+                )
+            }),
+            ("v2-85-code-block-diff", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Diff),
+                )
+            }),
+            ("v2-85-code-block-long", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Long),
+                )
+            }),
+            ("v2-85-code-block-wrap", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Wrap),
+                )
+            }),
+            ("v2-85-code-block-empty", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Empty),
+                )
+            }),
+            ("v2-85-code-block-copied", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Copied),
+                )
+            }),
             ("v2-65-dialog", |s| {
                 vitrine_v2::new_p2_scene(s, vitrine_v2::p2_new::Section::Dialog)
             }),
