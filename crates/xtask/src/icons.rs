@@ -14,6 +14,7 @@ const CRATE: &str = "crates/sync_labs_ui_rune";
 const MANIFEST: &str = "assets/icons/catalog.tsv";
 const OUTPUT: &str = "src/icon_catalog.rs";
 const SUMS: &str = "assets/icons/lucide/SHA256SUMS";
+const UPSTREAM: &str = "lucide/UPSTREAM.sha256";
 const SOURCES: &[&str] = &["lucide", "trading"];
 
 struct Row {
@@ -254,6 +255,26 @@ fn orphans(icons: &Path, manifest: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// The Lucide sums regenerated from disk must equal the pinned ones of the official 1.88.0 zip,
+/// so an edited icon cannot launder itself through `cargo xtask icons`.
+fn verify_upstream(sums: &str, upstream: &str) -> Result<(), String> {
+    let pinned: std::collections::BTreeMap<&str, &str> = upstream
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once("  "))
+        .map(|(sum, name)| (name, sum))
+        .collect();
+    for line in sums.lines() {
+        let (sum, name) = line.split_once("  ").ok_or("malformed SHA256SUMS line")?;
+        if pinned.get(name) != Some(&sum) {
+            return Err(format!(
+                "lucide/{name} differs from the official Lucide 1.88.0 ({UPSTREAM}); restore the upstream file"
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn outputs(root: &Path) -> Result<(String, String), String> {
     let krate = root.join(CRATE);
     let icons = krate.join("assets/icons");
@@ -268,9 +289,13 @@ fn outputs(root: &Path) -> Result<(String, String), String> {
             extra.join(", ")
         ));
     }
-    generate(&manifest, stroke(&tokens)?, |path| {
+    let (code, sums) = generate(&manifest, stroke(&tokens)?, |path| {
         std::fs::read(icons.join(path)).map_err(|e| format!("{path}: {e}"))
-    })
+    })?;
+    let upstream =
+        std::fs::read_to_string(icons.join(UPSTREAM)).map_err(|e| format!("{UPSTREAM}: {e}"))?;
+    verify_upstream(&sums, &upstream)?;
+    Ok((code, sums))
 }
 
 pub(super) fn command(root: &Path, check: bool) -> Result<(), String> {
@@ -365,6 +390,19 @@ mod tests {
             format!("{HEADER}gone\ttrading\ttrading/gone\tGone\n"),
         ] {
             assert!(generate(&bad, 1.8, read).is_err(), "accepted {bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_lucide_file_that_differs_from_the_official_sums_is_refused() {
+        let upstream = "# official\naa  plus.svg\nbb  x.svg\ncc  LICENSE\n";
+        verify_upstream("aa  plus.svg\ncc  LICENSE\n", upstream).unwrap();
+        for bad in [
+            "ab  plus.svg\ncc  LICENSE\n",
+            "aa  plus.svg\ncd  LICENSE\n",
+            "aa  plus.svg\nbb  extra.svg\ncc  LICENSE\n",
+        ] {
+            assert!(verify_upstream(bad, upstream).is_err(), "accepted {bad:?}");
         }
     }
 
