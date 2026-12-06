@@ -11,7 +11,7 @@ E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com
 
 ## Acompanhamento das decisões
 
-O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 31 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 1 `baseline-partial` (P01, evidência delimitada na [qualificação](qualification.md)) e 3 `partial-published` (D02, C01, C02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 31 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 4 `partial-published` (D02, C01, C02, P01). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
 
 ### D02 — avanço publicado, ainda parcial
 
@@ -23,6 +23,10 @@ A virtualização horizontal de colunas, filtros avançados e edição de múlti
 ### C01/C02 — controles com prova delimitada
 
 [Revisão c8ed069](qualification/windows-controls-c8ed069.md): ToggleGroup com seleção independente pelo host (81), e InputOtp com um editor real por slot (82). O aceite original de C02 com textbox único não foi implementado; não há promessa de autofill, IME ou autenticação. Os testes e a qualificação Windows cobrem os quatro estados novos, sem promover a maturidade do catálogo ou afirmar paridade com controles Web.
+
+### P01 — arquitetura e plataformas com prova delimitada
+
+[Comandos CPU e composição offscreen Windows, d184295](qualification/windows-display-list-d184295.md) e [gates puros Linux local WSL2, 62000574](qualification/linux-wsl-62000574.md) ampliam o registro sem afirmar motor completo, execução de janela Linux local ou qualificação global de plataformas. Os critérios originais e provas independentes permanecem.
 
 ## Ondas de evolução
 

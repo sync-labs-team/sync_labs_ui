@@ -8,6 +8,8 @@
 - [Linux — revisão 2a95aeb: checker e janela representativa sob Vulkan por software](qualification/linux-2a95aeb.md).
 - [Linux — revisão 68590805: checker, DataTable e janela representativa](qualification/linux-68590805.md); [macOS — revisão 68590805: checker headless](qualification/macos-68590805.md).
 - [Windows — revisão c8ed069: ToggleGroup e InputOtp, quatro políticas](qualification/windows-controls-c8ed069.md).
+- [Windows — revisão d184295: comandos CPU e composição offscreen](qualification/windows-display-list-d184295.md).
+- [Linux local WSL2 — revisão 62000574: gates puros e alvo WASM](qualification/linux-wsl-62000574.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
