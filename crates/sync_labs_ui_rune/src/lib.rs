@@ -285,3 +285,6 @@ mod tests_tree_virtual_lazy;
 
 #[cfg(test)]
 mod tests_combobox_groups;
+
+#[cfg(test)]
+mod tests_column_window_probe;
