@@ -7,6 +7,7 @@
 - [Web no Android — revisão ad83f8f: quatro políticas em dispositivo físico, com limites](qualification/android-ad83f8f.md).
 - [Linux — revisão 2a95aeb: checker e janela representativa sob Vulkan por software](qualification/linux-2a95aeb.md).
 - [Linux — revisão 68590805: checker, DataTable e janela representativa](qualification/linux-68590805.md); [macOS — revisão 68590805: checker headless](qualification/macos-68590805.md).
+- [Windows — revisão c8ed069: ToggleGroup e InputOtp, quatro políticas](qualification/windows-controls-c8ed069.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 

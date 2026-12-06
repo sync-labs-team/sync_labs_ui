@@ -11,7 +11,7 @@ E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com
 
 ## Acompanhamento das decisões
 
-O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 33 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 1 `baseline-partial` (P01, evidência delimitada na [qualificação](qualification.md)) e 1 `partial-published` (D02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 31 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 1 `baseline-partial` (P01, evidência delimitada na [qualificação](qualification.md)) e 3 `partial-published` (D02, C01, C02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
 
 ### D02 — avanço publicado, ainda parcial
 
@@ -19,6 +19,10 @@ O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` 
 - [4afeac29](https://github.com/sync-labs-team/sync_labs_ui/commit/4afeac29f1403bd4e925d38fb99667a208622d73): filtro explícito aplicado pelo host, composição de filtro por coluna e editor de texto inline, sessão por endereço/revisão, validação/Salvar/Cancelar/Enter/Escape, retorno à célula fora da janela, sem autosave. [tests_datatable_filter_edit.rs](../crates/sync_labs_ui_rune/src/tests_datatable_filter_edit.rs) e cenas `v2-39-data-table-filter-edit` / `v2-39-data-table-filter-edit-active`. Os gates locais dessa revisão passaram 459 testes unitários Rune (1 ignorado), 42 de integração e 96 doctests (2 ignorados); checker de quatro estados, 20 capturas, zero bloqueantes após corrigir alvos de 24pt, nove avisos e observações de contraste/viewport ainda indeterminadas. Os arquivos de captura e logs não foram incluídos no repositório; os testes e cenas publicados permitem reexecutar a prova.
 
 A virtualização horizontal de colunas, filtros avançados e edição de múltiplos tipos/células ainda não têm prova publicada. Não declarar D02 integral, equivalência comercial MUI X nem qualificação de todos os backends, plataformas ou acessibilidade do SO.
+
+### C01/C02 — controles com prova delimitada
+
+[Revisão c8ed069](qualification/windows-controls-c8ed069.md): ToggleGroup com seleção independente pelo host (81), e InputOtp com um editor real por slot (82). O aceite original de C02 com textbox único não foi implementado; não há promessa de autofill, IME ou autenticação. Os testes e a qualificação Windows cobrem os quatro estados novos, sem promover a maturidade do catálogo ou afirmar paridade com controles Web.
 
 ## Ondas de evolução
 
