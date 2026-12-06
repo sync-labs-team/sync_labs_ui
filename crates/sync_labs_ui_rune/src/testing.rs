@@ -53,7 +53,9 @@ pub struct Harness<S: 'static> {
     poll: Option<Poll<S>>,
     _local: PhantomData<Rc<()>>,
 }
+/// Keys the Harness can send. New keys may be added: match with a wildcard arm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Key {
     Enter,
     /// Return with Shift held: a line break in a multi-line field.
