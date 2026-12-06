@@ -167,7 +167,7 @@ pub use link::Link;
 mod breadcrumbs;
 pub use breadcrumbs::{Breadcrumbs, Crumb};
 mod tree;
-pub use tree::{Tree, TreeNode};
+pub use tree::{Tree, TreeLoadState, TreeNode};
 mod status_pill;
 #[cfg(test)]
 mod tests_data_v2;
@@ -275,3 +275,6 @@ mod tests_datatable_virtual;
 
 #[cfg(test)]
 mod tests_datatable_filter_edit;
+
+#[cfg(test)]
+mod tests_tree_virtual_lazy;

@@ -2,6 +2,10 @@ use rune as r;
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 
+struct TreeDemo {
+    nodes: Vec<ui::TreeNode>,
+    lazy: Option<ui::TreeLoadState>,
+}
 pub(crate) struct State {
     scene: u8,
     selected: usize,
@@ -16,6 +20,7 @@ pub(crate) struct State {
     expanded: Vec<String>,
     tree_id: String,
     remove: bool,
+    tree_demo: Option<TreeDemo>,
 }
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
@@ -33,7 +38,39 @@ impl State {
             expanded: vec!["projects".into()],
             tree_id: "alpha".into(),
             remove: false,
+            tree_demo: None,
         }
+    }
+    pub(crate) fn tree_virtual() -> Self {
+        let mut s = Self::new(34);
+        s.tree_id = "projects".into();
+        s.tree_demo = Some(TreeDemo {
+            nodes: vec![
+                ui::TreeNode::new("projects", "Projetos").children(
+                    (0..10_000)
+                        .map(|i| {
+                            ui::TreeNode::new(format!("record-{i:05}"), format!("Registro {i:05}"))
+                        })
+                        .collect(),
+                ),
+                ui::TreeNode::new("archive", "Arquivo"),
+            ],
+            lazy: None,
+        });
+        s
+    }
+    pub(crate) fn tree_lazy(state: ui::TreeLoadState) -> Self {
+        let mut s = Self::new(34);
+        s.expanded = vec!["archive".into()];
+        s.tree_id = "archive".into();
+        s.tree_demo = Some(TreeDemo {
+            nodes: vec![
+                ui::TreeNode::new("archive", "Arquivo"),
+                ui::TreeNode::new("local", "Local"),
+            ],
+            lazy: Some(state),
+        });
+        s
     }
 }
 fn caption(t: &ui::Theme, words: impl Into<String>) -> ui::Node {
@@ -267,6 +304,55 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                         })
                         .build(&t),
                 );
+        }
+        34 if s.tree_demo.is_some() => {
+            let demo = s.tree_demo.as_ref().expect("tree demo");
+            let mut tree = ui::Tree::new("g-tree", "Projetos fictícios", &demo.nodes)
+                .expanded(&s.expanded)
+                .selected(Some(&s.tree_id))
+                .virtual_rows::<super::State>(264.)
+                .on_toggle(|root: &mut super::State, id, open, _| {
+                    let s = &mut root.navigation;
+                    if open {
+                        if !s.expanded.contains(&id) {
+                            s.expanded.push(id.clone());
+                        }
+                    } else {
+                        s.expanded.retain(|v| v != &id);
+                    }
+                    if id == "archive"
+                        && open
+                        && let Some(demo) = &mut s.tree_demo
+                        && demo.lazy.is_some()
+                    {
+                        // Synthetic host state only: no request or external operation.
+                        demo.lazy = Some(ui::TreeLoadState::Loading);
+                    }
+                })
+                .on_pick(|root: &mut super::State, id, _| root.navigation.tree_id = id);
+            if let Some(state) = &demo.lazy {
+                tree = tree.lazy_branch("archive", state.clone());
+                body = body.child(caption(
+                    &t,
+                    "Estado local da amostra · feche e abra o ramo para tentar de novo.",
+                ));
+            } else if demo.nodes[0].id == "projects" {
+                body = body.child(caption(
+                    &t,
+                    "10.000 registros fictícios · viewport virtual de altura limitada",
+                ));
+            }
+            body = body.child(tree.build(&t));
+            if matches!(&demo.lazy, Some(ui::TreeLoadState::Loading)) {
+                body = body.child(action(&t, "g-load", "Concluir amostra", |s, _| {
+                    if let Some(demo) = &mut s.tree_demo {
+                        demo.lazy = None;
+                        demo.nodes[0].children =
+                            vec![ui::TreeNode::new("sample", "Registro carregado")];
+                    }
+                }));
+            }
+            body = body.child(caption(&t, format!("ID selecionado: {}", s.tree_id)));
         }
         34 => {
             let mut children = vec![

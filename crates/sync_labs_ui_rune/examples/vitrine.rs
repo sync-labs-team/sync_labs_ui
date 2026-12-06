@@ -3999,6 +3999,22 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::NavigationV2;
                 s.navigation = vitrine_v2::navigation::State::new(34);
             }),
+            ("v2-34-tree-virtual", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::tree_virtual();
+            }),
+            ("v2-34-tree-lazy-loading", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::tree_lazy(
+                    sync_labs_ui_rune::TreeLoadState::Loading,
+                );
+            }),
+            ("v2-34-tree-lazy-error", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::tree_lazy(
+                    sync_labs_ui_rune::TreeLoadState::Failed("Amostra".into()),
+                );
+            }),
             ("v2-39-data-table", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(39);

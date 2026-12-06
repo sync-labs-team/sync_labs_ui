@@ -23,6 +23,16 @@ fn main() {
             }),
             ("v2-33-link", |s| s.navigation = navigation::State::new(33)),
             ("v2-34-tree", |s| s.navigation = navigation::State::new(34)),
+            ("v2-34-tree-virtual", |s| {
+                s.navigation = navigation::State::tree_virtual()
+            }),
+            ("v2-34-tree-lazy-loading", |s| {
+                s.navigation = navigation::State::tree_lazy(ui::TreeLoadState::Loading)
+            }),
+            ("v2-34-tree-lazy-error", |s| {
+                s.navigation =
+                    navigation::State::tree_lazy(ui::TreeLoadState::Failed("Amostra".into()))
+            }),
         ],
         fonts: &ui::FONTS,
         families: ("Inter", "Inter"),

@@ -33,7 +33,7 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs
 31	navigation	Pagination	Pagination		r:pagination.rs,e:vitrine_v2/navigation.rs	v2-31-pagination	candidate	pending
 32	navigation	Breadcrumbs	Breadcrumbs,Crumb		r:breadcrumbs.rs,e:vitrine_v2/navigation.rs	v2-32-breadcrumbs	candidate	pending
 33	navigation	Link	Link		r:link.rs,e:vitrine_v2/navigation.rs	v2-33-link	candidate	pending
-34	navigation	Tree	Tree,TreeNode		r:tree.rs,c:tree.rs,e:vitrine_v2/navigation.rs	v2-34-tree	candidate	pending
+34	navigation	Tree	Tree,TreeNode,TreeLoadState		r:tree.rs,c:tree.rs,e:vitrine_v2/navigation.rs	v2-34-tree	candidate	pending
 35	data	Avatar	Avatar,AvatarKind		r:avatar.rs,c:avatar.rs,e:vitrine_v2/c.rs	v2-35-avatar	candidate	pending
 36	data	Surface	Surface		r:surface.rs,e:vitrine_v2/c.rs	v2-36-surface	candidate	pending
 37	data	FitGrid	FitGrid		r:fit_grid.rs,c:fit.rs,e:vitrine_v2/c.rs	v2-37-fit-grid	candidate	pending

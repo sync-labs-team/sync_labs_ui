@@ -19,6 +19,8 @@ pub struct TreeBranch {
     depth: u16,
     expanded: Option<bool>,
     selected: bool,
+    focus_owner: Option<String>,
+    load_status: Option<(String, bool)>,
     pick: Option<Act>,
     toggle: Option<Toggle<r::El>>,
 }
@@ -30,6 +32,8 @@ impl TreeBranch {
             depth: 0,
             expanded: None,
             selected: false,
+            focus_owner: None,
+            load_status: None,
             pick: None,
             toggle: None,
         }
@@ -46,8 +50,22 @@ impl TreeBranch {
         self.selected = on;
         self
     }
+    pub(crate) fn load_status(mut self, text: String, failed: bool) -> Self {
+        self.load_status = Some((text, failed));
+        self
+    }
+    pub(crate) fn focus_owner(mut self, key: String) -> Self {
+        self.focus_owner = Some(key);
+        self
+    }
     pub fn on_pick<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
-        self.pick = Some(act(f));
+        let owner = self.focus_owner.clone();
+        self.pick = Some(act(move |s, tx| {
+            f(s, tx);
+            if let Some(key) = &owner {
+                tx.focus_ring(key, false);
+            }
+        }));
         self
     }
     pub fn on_toggle<S: 'static>(
@@ -55,7 +73,7 @@ impl TreeBranch {
         f: impl Fn(&mut S, bool, &mut Tx<'_>) + 'static,
     ) -> Self {
         let f = Rc::new(f);
-        let key = self.key.clone();
+        let key = self.focus_owner.clone().unwrap_or_else(|| self.key.clone());
         self.toggle = Some(Box::new(move |row, button, open| {
             let g = f.clone();
             let row = row.on_key(move |s: &mut S, ev, tx| {
@@ -95,8 +113,18 @@ impl TreeBranch {
         if self.selected {
             row = row.fill(colour(q.fill2));
         }
+        // In the virtual tree, the stable container owns the only focus ring.
+        // Rune paints a nonfocusable child's explicit ring for its focusable
+        // ancestor; retaining row rings would outline every mounted row.
+        let row_focus = |row| {
+            if self.focus_owner.is_none() {
+                ring(row, t, 2.)
+            } else {
+                row
+            }
+        };
         if let Some(pick) = self.pick {
-            row = pick.apply(ring(row, t, 2.));
+            row = pick.apply(row_focus(row));
         }
         if let Some(open) = self.expanded {
             row = row.expanded(open);
@@ -111,25 +139,51 @@ impl TreeBranch {
                         .a11y_hidden(),
                 );
             if let Some(f) = self.toggle {
-                (row, toggle) = f(ring(row, t, 2.), toggle.focusable(false), open);
+                (row, toggle) = f(row_focus(row), toggle.focusable(false), open);
             }
             row = row.child(toggle);
         } else {
             row = row.child(r::el().size(28., 28.).a11y_hidden());
         }
-        Node::from_el(
-            row.child(
-                r::text(self.label)
-                    .font(text_style(tok::TYPE.body))
-                    .color(colour(if self.selected && t.dark() {
-                        q.accent_text
-                    } else {
-                        q.text
-                    }))
-                    .truncate()
-                    .a11y_hidden(),
-            ),
-        )
+        let label = r::text(self.label)
+            .font(text_style(tok::TYPE.body))
+            .color(colour(if self.selected && t.dark() {
+                q.accent_text
+            } else {
+                q.text
+            }))
+            .truncate()
+            .a11y_hidden();
+        if let Some((status, failed)) = self.load_status {
+            // Selected light rows paint fill2, where red_text falls below
+            // 4.5:1. The explicit "Falha:" caption carries the error meaning;
+            // use the existing high-contrast text foreground there.
+            let status_ink = if failed {
+                if self.selected && !t.dark() {
+                    q.text
+                } else {
+                    q.red_text
+                }
+            } else {
+                q.text2
+            };
+            row = row
+                .description(status.clone())
+                .child(label.grow(1.).min_w(0.).shrink())
+                .child(
+                    r::text(status)
+                        .font(text_style(tok::TYPE.caption))
+                        .color(colour(status_ink))
+                        .max_w(130.)
+                        .min_w(0.)
+                        .shrink()
+                        .truncate()
+                        .a11y_hidden(),
+                );
+        } else {
+            row = row.child(label);
+        }
+        Node::from_el(row)
     }
 }
 

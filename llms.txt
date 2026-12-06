@@ -78,7 +78,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-32-breadcrumbs --theme light`
 - 33 · Link — candidate (runtime pending, approval pending); `Link` · `v2-33-link`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-33-link --theme light`
-- 34 · Tree — candidate (runtime pending, approval pending); `Tree, TreeNode` · `v2-34-tree`
+- 34 · Tree — candidate (runtime pending, approval pending); `Tree, TreeNode, TreeLoadState` · `v2-34-tree`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-34-tree --theme light`
 - 35 · Avatar — candidate (runtime pending, approval pending); `Avatar, AvatarKind` · `v2-35-avatar`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-35-avatar --theme light`
