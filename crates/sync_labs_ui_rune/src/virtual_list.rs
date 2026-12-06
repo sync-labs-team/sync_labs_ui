@@ -48,8 +48,8 @@ fn bounded(value: f32, minimum: f32, default: f32) -> f32 {
 /// absent selection uses the first item as cursor without changing the host model.
 /// Keys: Up/Down, Home/End, PageUp/PageDown (one viewport of whole rows, at least one, clamped
 /// at the ends), Enter/Space activate; a key that leaves the cursor where it is (Home or PageUp
-/// on the first row) changes nothing. The set is one bordered surface; rows are flush bands with
-/// a hairline between them. An empty list shows a centred "Sem itens" status ("Carregando" while
+/// on the first row) changes nothing. The set is one bordered surface; fixed rows are flush bands
+/// with a hairline between them, `auto_height` rows are spaced without rules. An empty list shows a centred "Sem itens" status ("Carregando" while
 /// the host reports `loading`) and is not a tab stop. `loading` with rows marks the set busy and
 /// shows a polite "Carregando" status beside it (outside the set); the rows stay usable.
 ///
@@ -210,11 +210,14 @@ impl<S: 'static> VirtualList<S> {
                         .w_full()
                         .px(tok::SPACE.l)
                         .child(body);
-                    if i + 1 < mount_rows.len() {
-                        row = row.border_sides([0., 0., 1., 0.], colour(q.sep));
-                    }
-                    if !auto_height {
+                    if auto_height {
+                        // Variable content (a message) is not a table row: air, no rule.
+                        row = row.py(tok::SPACE.xs);
+                    } else {
                         row = row.h(row_height).center_y();
+                        if i + 1 < mount_rows.len() {
+                            row = row.border_sides([0., 0., 1., 0.], colour(q.sep));
+                        }
                     }
                     if let Some(pick) = &row_pick {
                         let pick = pick.clone();

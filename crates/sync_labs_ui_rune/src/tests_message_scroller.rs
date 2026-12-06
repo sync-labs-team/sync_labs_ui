@@ -437,3 +437,22 @@ fn auto_height_list_that_does_not_follow_keeps_the_reader_row_on_prepend() {
     }
     assert_range_caption(&h);
 }
+
+#[test]
+fn message_rows_are_spaced_without_rules() {
+    let mut h = Harness::new(fixture(), view, (360., 800.), false);
+    settle(&mut h);
+    let list = h.inspect("messages").unwrap();
+    for id in &h.state().visible[..2] {
+        let row = h.inspect(&row_key(id)).unwrap();
+        // A conversation is not a table: no hairline under each message, air around it.
+        assert_eq!(row.border_color, None, "{id}");
+        assert!(
+            row.inset[1] >= 4. && row.inset[3] >= 4.,
+            "{id}: {:?}",
+            row.inset
+        );
+        let bubble = h.find(&format!("bubble-{id}")).unwrap().rect;
+        assert!(bubble.x >= list.rect[0] + 14. - 0.5, "{id}: {bubble:?}");
+    }
+}

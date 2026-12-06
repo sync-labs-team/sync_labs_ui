@@ -38,6 +38,9 @@ fn main() {
             ("v2-84-virtual-list-loading-rows", |s| {
                 s.data = data::State::virtual_list_loading_rows()
             }),
+            ("v2-84-virtual-list-messages", |s| {
+                s.data = data::State::virtual_list_messages()
+            }),
             ("v2-42-stat-kpi", |s| s.data = data::State::new(42)),
             ("v2-43-badge-status-pill", |s| s.data = data::State::new(43)),
             ("v2-44-chip", |s| s.data = data::State::new(44)),

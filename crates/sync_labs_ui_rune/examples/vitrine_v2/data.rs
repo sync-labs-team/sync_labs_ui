@@ -28,6 +28,7 @@ pub(crate) struct State {
     virtual_list_passive: bool,
     virtual_list_disabled: bool,
     virtual_list_loading: bool,
+    virtual_list_messages: bool,
     board: Vec<Vec<String>>,
     interaction: ui::BoardInteraction,
     group: String,
@@ -55,6 +56,7 @@ impl State {
             virtual_list_passive: false,
             virtual_list_disabled: false,
             virtual_list_loading: false,
+            virtual_list_messages: false,
             board: vec![vec!["a".into(), "b".into()], vec!["c".into()], vec![]],
             interaction: ui::BoardInteraction::default(),
             group: String::new(),
@@ -90,6 +92,15 @@ impl State {
         s
     }
     /// A first page on screen while the host fetches more.
+    /// A conversation: variable rows that follow the end (`auto_height` + `follow_end`).
+    pub(crate) fn virtual_list_messages() -> Self {
+        let mut s = Self::virtual_list(false, false);
+        s.virtual_list_messages = true;
+        s.virtual_list_items = (0..400)
+            .map(|i| ui::VirtualListItem::new(format!("m{i:05}"), format!("Mensagem {i:05}")))
+            .collect();
+        s
+    }
     pub(crate) fn virtual_list_loading_rows() -> Self {
         let mut s = Self::virtual_list(false, false);
         s.virtual_list_items.truncate(40);
@@ -576,6 +587,47 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     })
                     .build_in(&t, &mut layer),
             );
+        }
+        84 if s.virtual_list_messages => {
+            let theme = t;
+            const LINES: [&str; 4] = [
+                "Chegou o relatório da semana.",
+                "Conferi os números com a planilha e bateu tudo, menos a linha de frete.",
+                "Pode mandar a versão final quando estiver pronta?",
+                "Combinado. Ajusto o frete, gero o PDF de novo e te envio ainda hoje à tarde, junto com o resumo.",
+            ];
+            let list = ui::VirtualList::new(
+                "h-virtual-list",
+                "Conversa fictícia",
+                &s.virtual_list_items,
+                360.,
+                96.,
+                move |_: &super::State, row| {
+                    let n: usize = row.id[1..].parse().unwrap_or(0);
+                    ui::MessageBubble::new(
+                        format!("h-msg-{}", row.id),
+                        if n % 2 == 0 { "Ana" } else { "Você" },
+                        ui::text(LINES[n % LINES.len()])
+                            .style(tok::TYPE.body)
+                            .color(theme.tone().text)
+                            .wrap(),
+                    )
+                    .time(format!("{:02}:{:02}", 9 + n / 60 % 9, n % 60))
+                    .build(&theme)
+                },
+            )
+            .auto_height()
+            .follow_end(true);
+            body = body
+                .child(caption(
+                    &t,
+                    "Conversa · segue o fim enquanto o leitor está lá",
+                ))
+                .child(list.build(&t))
+                .child(caption(
+                    &t,
+                    format!("{} mensagens lógicas", s.virtual_list_items.len()),
+                ));
         }
         84 => {
             let theme = t;

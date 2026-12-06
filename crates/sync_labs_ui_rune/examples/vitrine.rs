@@ -4087,6 +4087,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::virtual_list_loading_rows();
             }),
+            ("v2-84-virtual-list-messages", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::virtual_list_messages();
+            }),
             ("v2-42-stat-kpi", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(42);
