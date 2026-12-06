@@ -10,6 +10,9 @@ struct State {
     factories: Cell<usize>,
     passive: bool,
     plant_inner_action: bool,
+    viewport: f32,
+    row: f32,
+    loading: bool,
 }
 
 fn fixture(count: usize, passive: bool) -> State {
@@ -23,6 +26,9 @@ fn fixture(count: usize, passive: bool) -> State {
         factories: Cell::new(0),
         passive,
         plant_inner_action: false,
+        viewport: 220.,
+        row: 44.,
+        loading: false,
     }
 }
 
@@ -36,8 +42,8 @@ fn view(s: &State, cx: &Ctx) -> Node {
         "list",
         "Records",
         &s.rows,
-        220.,
-        44.,
+        s.viewport,
+        s.row,
         move |s: &State, row: &VirtualListItem| {
             s.factories.set(s.factories.get() + 1);
             // In passive mode this row owns a distinct host action. Interactive
@@ -54,7 +60,8 @@ fn view(s: &State, cx: &Ctx) -> Node {
                     .wrap()
             }
         },
-    );
+    )
+    .loading(s.loading);
     if !s.passive {
         list = list
             .selected(Some(&s.selected))
@@ -206,4 +213,118 @@ fn virtual_list_selectable_factory_inert_child_cannot_activate_or_focus() {
     active(&h, "r00001");
     assert_eq!(h.state().picks, ["r00000", "r00001"]);
     assert!(h.state().actions.is_empty());
+}
+
+#[test]
+fn virtual_list_page_keys_move_one_viewport_of_rows_and_clamp() {
+    // 220pt viewport / 44pt rows: a page is 5 rows.
+    let mut h = Harness::new(fixture(10_000, false), view, (360., 300.), false);
+    settle(&mut h);
+    press(&mut h, Key::Tab);
+    press(&mut h, Key::PageDown);
+    active(&h, "r00005");
+    assert_eq!(h.state().picks, ["r00005"]);
+    press(&mut h, Key::PageDown);
+    active(&h, "r00010");
+    press(&mut h, Key::PageUp);
+    press(&mut h, Key::PageUp);
+    active(&h, "r00000");
+    press(&mut h, Key::PageUp); // already first: no duplicate callback
+    active(&h, "r00000");
+    assert_eq!(h.state().picks, ["r00005", "r00010", "r00005", "r00000"]);
+    press(&mut h, Key::End);
+    press(&mut h, Key::PageUp);
+    active(&h, "r09994");
+    press(&mut h, Key::PageDown);
+    press(&mut h, Key::PageDown); // already last: clamped, no callback
+    active(&h, "r09999");
+    assert_eq!(h.state().picks[4..], ["r09999", "r09994", "r09999"]);
+    assert!(mounted(&h, "option") < 40);
+}
+
+#[test]
+fn virtual_list_heights_are_bounded_and_page_never_stalls() {
+    for (viewport, row, want_viewport, want_row) in [
+        (f32::NAN, f32::NAN, 320., 44.),
+        (f32::INFINITY, f32::NEG_INFINITY, 320., 44.),
+        (0., 0., 44., 24.),
+        (-5., -5., 44., 24.),
+        (5_000., 5_000., 1200., 1200.),
+    ] {
+        let mut s = fixture(50, false);
+        s.viewport = viewport;
+        s.row = row;
+        let mut h = Harness::new(s, view, (360., 1400.), false);
+        settle(&mut h);
+        let case = format!("viewport {viewport}, row {row}");
+        assert_eq!(h.find("list").unwrap().rect.h, want_viewport, "{case}");
+        assert_eq!(h.find(&key("r00000")).unwrap().rect.h, want_row, "{case}");
+        press(&mut h, Key::Tab);
+        press(&mut h, Key::PageDown);
+        // A row taller than the viewport still pages by one row.
+        let step = ((want_viewport / want_row).floor() as usize).max(1);
+        active(&h, &format!("r{step:05}"));
+        assert_eq!(h.state().picks.len(), 1, "{case}");
+    }
+}
+
+#[test]
+fn virtual_list_empty_names_the_set_and_has_nothing_to_activate() {
+    for passive in [false, true] {
+        let mut h = Harness::new(fixture(0, passive), view, (360., 300.), false);
+        settle(&mut h);
+        let list = h.find("list").unwrap();
+        assert_eq!(list.role, if passive { "list" } else { "listbox" });
+        assert_eq!(list.label, "Records");
+        assert_eq!(list.rect.h, 220.);
+        let empty = h.find("list-empty").expect("empty status");
+        assert_eq!(
+            (empty.role.as_str(), empty.text.as_str()),
+            ("status", "Sem itens")
+        );
+        assert!(h.a11y("list-empty").is_some());
+        assert!(h.a11y("list").unwrap()["activeDescendant"].is_null());
+        // Nothing to choose: the empty set is not a tab stop.
+        assert!(!h.inspect("list").unwrap().focusable);
+        for k in [
+            Key::Tab,
+            Key::Down,
+            Key::PageDown,
+            Key::End,
+            Key::Enter,
+            Key::Space,
+        ] {
+            press(&mut h, k);
+        }
+        assert!(!h.find("list").unwrap().focused);
+        assert!(h.state().picks.is_empty());
+        assert_eq!(mounted(&h, "option") + mounted(&h, "listitem"), 0);
+    }
+}
+
+#[test]
+fn virtual_list_loading_is_host_state_and_keeps_supplied_rows_usable() {
+    let mut s = fixture(0, false);
+    s.loading = true;
+    let mut h = Harness::new(s, view, (360., 300.), false);
+    settle(&mut h);
+    let status = h.find("list-empty").expect("loading status");
+    assert_eq!(
+        (status.role.as_str(), status.text.as_str()),
+        ("status", "Carregando")
+    );
+    assert!(!h.inspect("list").unwrap().focusable);
+    // The host delivers a page while still loading more: rows work, no status row inside the set.
+    h.update(|s, _| s.rows = fixture(30, false).rows);
+    settle(&mut h);
+    assert!(h.find("list-empty").is_none());
+    press(&mut h, Key::Tab);
+    press(&mut h, Key::PageDown);
+    active(&h, "r00005");
+    h.update(|s, _| {
+        s.loading = false;
+        s.rows.clear();
+    });
+    settle(&mut h);
+    assert_eq!(h.find("list-empty").unwrap().text, "Sem itens");
 }

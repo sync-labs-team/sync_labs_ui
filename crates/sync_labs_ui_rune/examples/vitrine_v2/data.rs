@@ -27,6 +27,7 @@ pub(crate) struct State {
     virtual_list_items: Vec<ui::VirtualListItem>,
     virtual_list_passive: bool,
     virtual_list_disabled: bool,
+    virtual_list_loading: bool,
     board: Vec<Vec<String>>,
     interaction: ui::BoardInteraction,
     group: String,
@@ -53,6 +54,7 @@ impl State {
             virtual_list_items: Vec::new(),
             virtual_list_passive: false,
             virtual_list_disabled: false,
+            virtual_list_loading: false,
             board: vec![vec!["a".into(), "b".into()], vec!["c".into()], vec![]],
             interaction: ui::BoardInteraction::default(),
             group: String::new(),
@@ -75,6 +77,16 @@ impl State {
             .collect();
         s.group = "r00000".into();
         s.message = "Ações locais: 0".into();
+        s
+    }
+    pub(crate) fn virtual_list_empty() -> Self {
+        let mut s = Self::virtual_list(false, false);
+        s.virtual_list_items.clear();
+        s
+    }
+    pub(crate) fn virtual_list_loading() -> Self {
+        let mut s = Self::virtual_list_empty();
+        s.virtual_list_loading = true;
         s
     }
     pub(crate) fn virtual_table() -> Self {
@@ -588,6 +600,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     }
                 },
             );
+            list = list.loading(s.virtual_list_loading);
             if !s.virtual_list_passive {
                 list = list
                     .selected(Some(&s.group))
@@ -604,7 +617,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     if s.virtual_list_passive {
                         "Lista de ações independentes (conteúdo do app)"
                     } else {
-                        "Seleção do host · Home/End revelam os extremos"
+                        "Seleção do host · Home/End e PgUp/PgDn movem a seleção"
                     },
                 ))
                 .child(list.build(&t))

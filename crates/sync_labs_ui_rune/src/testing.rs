@@ -73,6 +73,8 @@ pub enum Key {
     ShiftF10,
     Home,
     End,
+    PageUp,
+    PageDown,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Found {
@@ -322,6 +324,8 @@ impl<S: 'static> Harness<S> {
             Key::ShiftF10 => r::Key::Function(10),
             Key::Home => r::Key::Home,
             Key::End => r::Key::End,
+            Key::PageUp => r::Key::PageUp,
+            Key::PageDown => r::Key::PageDown,
         };
         let mut ev = r::KeyEvent::from(key);
         if matches!(k, Key::Ctrl(_)) {

@@ -44,6 +44,10 @@ fn bounded(value: f32, minimum: f32, default: f32) -> f32 {
 /// The stable listbox owns keyboard focus; host selection is the logical cursor, and an active
 /// descendant is exposed only when actually mounted. Manual scroll does not select. Invalid or
 /// absent selection uses the first item as cursor without changing the host model.
+/// Keys: Up/Down, Home/End, PageUp/PageDown (one viewport of whole rows, at least one, clamped
+/// at the ends), Enter/Space activate. An empty list shows a "Sem itens" status ("Carregando"
+/// while the host reports `loading`) and is not a tab stop. `loading` with rows only marks the
+/// set busy; the rows already supplied stay usable.
 ///
 /// ```
 /// use sync_labs_ui_rune::{Accent, Theme, VirtualList, VirtualListItem, text};
@@ -62,6 +66,7 @@ pub struct VirtualList<S: 'static> {
     factory: Factory<S>,
     selected: Option<String>,
     pick: Option<Pick<S>>,
+    loading: bool,
 }
 
 impl<S: 'static> VirtualList<S> {
@@ -99,11 +104,17 @@ impl<S: 'static> VirtualList<S> {
             factory: Rc::new(factory),
             selected: None,
             pick: None,
+            loading: false,
         }
     }
     /// Selection is only displayed in listbox mode and never changed by rendering.
     pub fn selected(mut self, id: Option<&str>) -> Self {
         self.selected = id.map(str::to_owned);
+        self
+    }
+    /// Host-owned loading flag: exposed as busy; with no rows the status reads "Carregando".
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
         self
     }
     /// Opt in to one row action, receiving a stable ID. Use passive list mode for independent
@@ -126,7 +137,11 @@ impl<S: 'static> VirtualList<S> {
         let mount_rows = rows.clone();
         let factory = self.factory;
         let row_height = self.row_height;
-        let pick = self.pick;
+        let page = ((self.viewport_height / row_height).floor() as usize).max(1);
+        let has_rows = !rows.is_empty();
+        // An empty listbox keeps its role; it only has nothing to focus or pick.
+        let listbox = self.pick.is_some();
+        let pick = self.pick.filter(|_| has_rows);
         let row_pick = pick.clone();
         let row_select = select.clone();
         let list = r::col()
@@ -187,9 +202,24 @@ impl<S: 'static> VirtualList<S> {
             .scroll(r::ScrollSpec {
                 stick_bottom: false,
             })
-            .role(if pick.is_some() { "listbox" } else { "list" })
+            .role(if listbox { "listbox" } else { "list" })
             .label(self.label)
-            .child(list);
+            .busy(self.loading);
+        root = if has_rows {
+            root.child(list)
+        } else {
+            root.child(
+                r::text(if self.loading {
+                    "Carregando"
+                } else {
+                    "Sem itens"
+                })
+                .key(format!("{}-empty", self.key))
+                .role("status")
+                .color(colour(theme.tone().text2))
+                .wrap(),
+            )
+        };
         if let Some(pick) = pick {
             root = ring(root, t, 2.);
             if let Some(index) = cursor {
@@ -210,6 +240,8 @@ impl<S: 'static> VirtualList<S> {
                     r::Key::Down => (index + 1 < rows.len()).then_some(index + 1),
                     r::Key::Home => Some(0),
                     r::Key::End => Some(rows.len() - 1),
+                    r::Key::PageUp => Some(index.saturating_sub(page)),
+                    r::Key::PageDown => Some((index + page).min(rows.len() - 1)),
                     _ if activate => Some(index),
                     _ => return false,
                 };

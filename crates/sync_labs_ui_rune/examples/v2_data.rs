@@ -20,6 +20,21 @@ fn main() {
             }),
             ("v2-40-board", |s| s.data = data::State::new(40)),
             ("v2-41-grouped-card-list", |s| s.data = data::State::new(41)),
+            ("v2-84-virtual-list", |s| {
+                s.data = data::State::virtual_list(false, false)
+            }),
+            ("v2-84-virtual-list-passive", |s| {
+                s.data = data::State::virtual_list(true, false)
+            }),
+            ("v2-84-virtual-list-disabled", |s| {
+                s.data = data::State::virtual_list(true, true)
+            }),
+            ("v2-84-virtual-list-empty", |s| {
+                s.data = data::State::virtual_list_empty()
+            }),
+            ("v2-84-virtual-list-loading", |s| {
+                s.data = data::State::virtual_list_loading()
+            }),
             ("v2-42-stat-kpi", |s| s.data = data::State::new(42)),
             ("v2-43-badge-status-pill", |s| s.data = data::State::new(43)),
             ("v2-44-chip", |s| s.data = data::State::new(44)),
