@@ -10,8 +10,13 @@ mod theme;
 
 pub use fonts::FONTS;
 pub use icons::{Ic, Icon, IconCategory, IconRole, IconSize, IconState};
-pub use theme::{Accent, ColorTheme, Theme, Tone, avatar_color};
+pub use theme::{
+    Accent, Appearance, ColorTheme, Preset, SystemAppearance, Theme, ThemeMode, ThemeSlot, Tone,
+    avatar_color,
+};
 
+#[cfg(test)]
+mod tests_appearance;
 #[cfg(test)]
 mod tests_icons;
 #[cfg(test)]
@@ -125,6 +130,26 @@ pub struct Ctx {
     /// The system asks for less transparency (Windows without transparency effects, macOS
     /// Reduce Transparency, or `RUNE_REDUCE_TRANSPARENCY=1`): Rune drops backdrop blur.
     pub reduced_transparency: bool,
+    /// The system asks for more contrast (macOS Increase Contrast, a Windows contrast theme,
+    /// the Linux portal's contrast setting, or the browser's `prefers-contrast: more` /
+    /// `forced-colors: active`).
+    pub increased_contrast: bool,
+}
+
+impl Ctx {
+    /// What [`Appearance::resolve`] needs from the system: its light/dark mode and contrast.
+    /// ```
+    /// use sync_labs_ui_rune::{Appearance, Ctx};
+    /// let ctx = Ctx { system_dark: true, reduced_motion: false, reduced_transparency: false, increased_contrast: true };
+    /// let theme = Appearance::default().resolve(ctx.system_appearance());
+    /// assert!(theme.dark());
+    /// ```
+    pub const fn system_appearance(&self) -> SystemAppearance {
+        SystemAppearance {
+            dark: self.system_dark,
+            increased_contrast: self.increased_contrast,
+        }
+    }
 }
 
 mod swatches;

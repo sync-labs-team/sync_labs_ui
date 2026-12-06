@@ -41,6 +41,7 @@ pub fn ctx<S>(cx: &r::Cx<S>) -> Ctx {
         system_dark: cx.system_dark(),
         reduced_motion: cx.is_reduced_motion(),
         reduced_transparency: cx.system_reduced_transparency(),
+        increased_contrast: cx.system_increased_contrast(),
     }
 }
 pub fn tx(tx: &mut r::Tx) -> Tx<'_> {

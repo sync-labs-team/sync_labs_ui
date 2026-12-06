@@ -1,4 +1,5 @@
-//! Framework-neutral resolution of the two bases, two modes and five independent accents.
+//! Framework-neutral resolution of the bases, two modes and five independent accents, plus the
+//! appearance presets (palette based on Primer, MIT) and the app's theme preferences.
 
 use crate::{Accents, Avatar, Pair, Palette, Rgba};
 
@@ -47,20 +48,104 @@ impl Accent {
     }
 }
 
-/// The two independently selectable bases, not an appearance mode or accent.
+/// Appearance presets, each with a light and a dark form (palette based on Primer, MIT).
+///
+/// `ProtanDeutan` suits protanopia and deuteranopia, `Tritan` suits tritanopia. `Dimmed` is a
+/// softer dark; it has no light form, so in light mode it resolves to `Default` (and
+/// `DimmedHighContrast` to `HighContrast`). A preset carries its own accent: the five
+/// [`Accent`]s recolour only the library's own bases.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Preset {
+    Default,
+    HighContrast,
+    ProtanDeutan,
+    ProtanDeutanHighContrast,
+    Tritan,
+    TritanHighContrast,
+    Dimmed,
+    DimmedHighContrast,
+}
+
+impl Preset {
+    pub const ALL: [Self; 8] = [
+        Self::Default,
+        Self::HighContrast,
+        Self::ProtanDeutan,
+        Self::ProtanDeutanHighContrast,
+        Self::Tritan,
+        Self::TritanHighContrast,
+        Self::Dimmed,
+        Self::DimmedHighContrast,
+    ];
+
+    /// Stable key for application-owned state.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::HighContrast => "high-contrast",
+            Self::ProtanDeutan => "protan-deutan",
+            Self::ProtanDeutanHighContrast => "protan-deutan-high-contrast",
+            Self::Tritan => "tritan",
+            Self::TritanHighContrast => "tritan-high-contrast",
+            Self::Dimmed => "dimmed",
+            Self::DimmedHighContrast => "dimmed-high-contrast",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|p| p.key() == value)
+    }
+
+    /// The high-contrast form of the same family (itself when already high contrast).
+    pub const fn with_increased_contrast(self) -> Self {
+        match self {
+            Self::Default | Self::HighContrast => Self::HighContrast,
+            Self::ProtanDeutan | Self::ProtanDeutanHighContrast => Self::ProtanDeutanHighContrast,
+            Self::Tritan | Self::TritanHighContrast => Self::TritanHighContrast,
+            Self::Dimmed | Self::DimmedHighContrast => Self::DimmedHighContrast,
+        }
+    }
+
+    pub const fn is_high_contrast(self) -> bool {
+        self as usize == self.with_increased_contrast() as usize
+    }
+}
+
+/// The independently selectable bases, not an appearance mode or accent: the library's two
+/// own bases and the appearance presets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColorTheme {
     Standard,
     SyncLabs,
+    Preset(Preset),
 }
 
 impl ColorTheme {
-    pub const ALL: [Self; 2] = [Self::Standard, Self::SyncLabs];
+    pub const ALL: [Self; 10] = [
+        Self::Standard,
+        Self::SyncLabs,
+        Self::Preset(Preset::Default),
+        Self::Preset(Preset::HighContrast),
+        Self::Preset(Preset::ProtanDeutan),
+        Self::Preset(Preset::ProtanDeutanHighContrast),
+        Self::Preset(Preset::Tritan),
+        Self::Preset(Preset::TritanHighContrast),
+        Self::Preset(Preset::Dimmed),
+        Self::Preset(Preset::DimmedHighContrast),
+    ];
 
     pub const fn key(self) -> &'static str {
         match self {
             Self::Standard => "standard",
             Self::SyncLabs => "sync-labs",
+            Self::Preset(Preset::Default) => "preset-default",
+            Self::Preset(Preset::HighContrast) => "preset-high-contrast",
+            Self::Preset(Preset::ProtanDeutan) => "preset-protan-deutan",
+            Self::Preset(Preset::ProtanDeutanHighContrast) => "preset-protan-deutan-high-contrast",
+            Self::Preset(Preset::Tritan) => "preset-tritan",
+            Self::Preset(Preset::TritanHighContrast) => "preset-tritan-high-contrast",
+            Self::Preset(Preset::Dimmed) => "preset-dimmed",
+            Self::Preset(Preset::DimmedHighContrast) => "preset-dimmed-high-contrast",
         }
     }
 
@@ -77,7 +162,15 @@ impl ColorTheme {
 /// assert_eq!(dark.accent(), Accent::Forest);
 /// assert_eq!(dark.color_theme(), ColorTheme::SyncLabs);
 /// assert_ne!(t.tone().page, dark.tone().page);
-/// assert_eq!(Theme::ALL.len(), 20);
+/// assert_eq!(Theme::ALL.len(), 36);
+/// ```
+/// Presets are bases too; a contrast request picks their high-contrast form.
+/// ```
+/// use sync_labs_ui_tokens::theme::{Accent, ColorTheme, Preset, Theme};
+/// let dimmed = Theme::new(true, Accent::Blue).with_color_theme(ColorTheme::Preset(Preset::Dimmed));
+/// let hc = dimmed.with_increased_contrast();
+/// assert_eq!(hc.color_theme(), ColorTheme::Preset(Preset::DimmedHighContrast));
+/// assert_ne!(dimmed.tone().text, hc.tone().text);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Theme {
@@ -87,8 +180,9 @@ pub struct Theme {
 }
 
 impl Theme {
-    /// All combinations in stable order: base, mode, accent.
-    pub const ALL: [Self; 20] = combinations();
+    /// Every distinct resolution in stable order: the own bases by base, mode and accent (20), then
+    /// each preset in light and dark with `Accent::Blue` (16), since presets ignore the accent.
+    pub const ALL: [Self; 36] = combinations();
 
     pub const fn new(dark: bool, accent: Accent) -> Self {
         Self {
@@ -118,9 +212,23 @@ impl Theme {
         self.accent = accent;
         self
     }
-    /// Index in `ALL`, where each base has light then dark and the five accents repeat.
+    /// The same mode and accent in the high-contrast form of the base. The own bases have no
+    /// high-contrast data, so they move to [`Preset::HighContrast`].
+    pub const fn with_increased_contrast(mut self) -> Self {
+        self.color_theme = ColorTheme::Preset(match self.color_theme {
+            ColorTheme::Standard | ColorTheme::SyncLabs => Preset::HighContrast,
+            ColorTheme::Preset(p) => p.with_increased_contrast(),
+        });
+        self
+    }
+    /// Index in `ALL`: own bases have light then dark and the five accents repeat; each preset
+    /// has light then dark whatever the accent.
     pub const fn variant_index(self) -> usize {
-        (self.color_theme as usize) * 10 + (self.dark as usize) * 5 + self.accent as usize
+        match self.color_theme {
+            ColorTheme::Standard => (self.dark as usize) * 5 + self.accent as usize,
+            ColorTheme::SyncLabs => 10 + (self.dark as usize) * 5 + self.accent as usize,
+            ColorTheme::Preset(p) => 20 + (p as usize) * 2 + self.dark as usize,
+        }
     }
     /// Resolved colour data has a stable address and no dependency on Rune.
     pub fn tone(&self) -> &'static Tone {
@@ -128,12 +236,17 @@ impl Theme {
     }
 }
 
-const fn combinations() -> [Theme; 20] {
-    let mut all = [Theme::new(false, Accent::Blue); 20];
+const fn combinations() -> [Theme; 36] {
+    let mut all = [Theme::new(false, Accent::Blue); 36];
     let mut i = 0;
-    while i < all.len() {
+    while i < 20 {
         all[i] =
             Theme::new(i % 10 >= 5, Accent::ALL[i % 5]).with_color_theme(ColorTheme::ALL[i / 10]);
+        i += 1;
+    }
+    while i < all.len() {
+        let preset = Preset::ALL[(i - 20) / 2];
+        all[i] = Theme::new(i % 2 == 1, Accent::Blue).with_color_theme(ColorTheme::Preset(preset));
         i += 1;
     }
     all
@@ -156,11 +269,14 @@ macro_rules! roles {
         }
         impl Tone {
             const fn resolve(theme: Theme) -> Self {
-                let (p, accents, avatar): (Palette, Accents, Avatar) = match theme.color_theme {
-                    ColorTheme::Standard => (crate::PALETTE, crate::ACCENTS, crate::AVATAR),
-                    ColorTheme::SyncLabs => (crate::SYNC_LABS_PALETTE, crate::SYNC_LABS_ACCENTS, crate::SYNC_LABS_AVATAR),
+                let (p, a, avatar): (Palette, crate::Accent, Avatar) = match theme.color_theme {
+                    ColorTheme::Standard => (crate::PALETTE, theme.accent.tokens(crate::ACCENTS), crate::AVATAR),
+                    ColorTheme::SyncLabs => (crate::SYNC_LABS_PALETTE, theme.accent.tokens(crate::SYNC_LABS_ACCENTS), crate::SYNC_LABS_AVATAR),
+                    ColorTheme::Preset(preset) => {
+                        let d = crate::PRESETS[preset as usize];
+                        (d.palette, d.accent, at(d.avatar, theme.dark))
+                    }
                 };
-                let a = theme.accent.tokens(accents);
                 Self {
                     $($role: at(p.$role,theme.dark),)+
                     accent: at(a.fill,theme.dark), accent_text: at(a.text,theme.dark),
@@ -215,8 +331,8 @@ roles!(
     scrim_dialog
 );
 
-static TONES: [Tone; 20] = {
-    let mut out = [Tone::resolve(Theme::ALL[0]); 20];
+static TONES: [Tone; 36] = {
+    let mut out = [Tone::resolve(Theme::ALL[0]); 36];
     let mut i = 0;
     while i < out.len() {
         out[i] = Tone::resolve(Theme::ALL[i]);
@@ -224,3 +340,122 @@ static TONES: [Tone; 20] = {
     }
     out
 };
+
+/// Whether the app shows one fixed theme or follows the system's light/dark appearance.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ThemeMode {
+    Single,
+    #[default]
+    System,
+}
+
+impl ThemeMode {
+    pub const ALL: [Self; 2] = [Self::Single, Self::System];
+
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Single => "single",
+            Self::System => "system",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|m| m.key() == value)
+    }
+}
+
+/// Which theme preference is showing, for an "active" marker in a preferences screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemeSlot {
+    Single,
+    Light,
+    Dark,
+}
+
+/// What the system reports: its light/dark appearance and whether it asks for more contrast.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SystemAppearance {
+    pub dark: bool,
+    pub increased_contrast: bool,
+}
+
+/// The app's theme preferences: one fixed theme, or a light and a dark theme that follow the
+/// system, plus a switch per mode that turns on high contrast. All of it is application state;
+/// resolving it is pure.
+///
+/// Any theme may sit in any slot, including a dark one in the light slot. The contrast switch
+/// that applies is the one for the mode of the theme being shown, and a system request for more
+/// contrast turns high contrast on in both modes.
+/// ```
+/// use sync_labs_ui_tokens::theme::{
+///     Accent, Appearance, ColorTheme, Preset, SystemAppearance, Theme, ThemeSlot,
+/// };
+/// let preset = |p, dark| Theme::new(dark, Accent::Blue).with_color_theme(ColorTheme::Preset(p));
+/// let prefs = Appearance {
+///     light: preset(Preset::Default, false),
+///     dark: preset(Preset::Dimmed, true),
+///     contrast_dark: true,
+///     ..Appearance::default()
+/// };
+/// let night = SystemAppearance { dark: true, increased_contrast: false };
+/// assert_eq!(prefs.active(night), ThemeSlot::Dark);
+/// assert_eq!(prefs.resolve(night), preset(Preset::DimmedHighContrast, true));
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Appearance {
+    pub mode: ThemeMode,
+    /// Shown in [`ThemeMode::Single`].
+    pub single: Theme,
+    /// Shown in [`ThemeMode::System`] while the system is light.
+    pub light: Theme,
+    /// Shown in [`ThemeMode::System`] while the system is dark.
+    pub dark: Theme,
+    /// High contrast whenever a light theme is shown.
+    pub contrast_light: bool,
+    /// High contrast whenever a dark theme is shown.
+    pub contrast_dark: bool,
+}
+
+impl Default for Appearance {
+    /// Follow the system with the standard base and blue accent, contrast switches off.
+    fn default() -> Self {
+        Self {
+            mode: ThemeMode::System,
+            single: Theme::new(false, Accent::Blue),
+            light: Theme::new(false, Accent::Blue),
+            dark: Theme::new(true, Accent::Blue),
+            contrast_light: false,
+            contrast_dark: false,
+        }
+    }
+}
+
+impl Appearance {
+    /// The preference that is showing for this system appearance.
+    pub const fn active(&self, system: SystemAppearance) -> ThemeSlot {
+        match (self.mode, system.dark) {
+            (ThemeMode::Single, _) => ThemeSlot::Single,
+            (ThemeMode::System, false) => ThemeSlot::Light,
+            (ThemeMode::System, true) => ThemeSlot::Dark,
+        }
+    }
+
+    /// The theme to build with for this system appearance.
+    pub const fn resolve(&self, system: SystemAppearance) -> Theme {
+        let theme = match self.active(system) {
+            ThemeSlot::Single => self.single,
+            ThemeSlot::Light => self.light,
+            ThemeSlot::Dark => self.dark,
+        };
+        let switch = if theme.dark {
+            self.contrast_dark
+        } else {
+            self.contrast_light
+        };
+        if switch || system.increased_contrast {
+            theme.with_increased_contrast()
+        } else {
+            theme
+        }
+    }
+}

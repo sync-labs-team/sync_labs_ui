@@ -184,7 +184,7 @@ fn controls<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
                     let s = host.as_mut();
                     s.base = match s.base {
                         ColorTheme::Standard => ColorTheme::SyncLabs,
-                        ColorTheme::SyncLabs => ColorTheme::Standard,
+                        ColorTheme::SyncLabs | ColorTheme::Preset(_) => ColorTheme::Standard,
                     }
                 })
                 .build(t)

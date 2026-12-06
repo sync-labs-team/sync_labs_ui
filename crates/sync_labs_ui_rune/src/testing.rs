@@ -173,6 +173,10 @@ impl<S: 'static> Harness<S> {
             rt.set_system_reduced_transparency(on);
         });
     }
+    /// The system asks for more contrast (`Ctx::increased_contrast`).
+    pub fn increased_contrast(&mut self, on: bool) {
+        self.call(|rt| rt.set_system_increased_contrast(on));
+    }
     pub fn find(&self, key: &str) -> Option<Found> {
         self.runtime
             .elements()

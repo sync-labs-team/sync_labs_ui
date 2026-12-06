@@ -55,6 +55,14 @@ pub struct Accent {
     pub text: Pair,
 }
 
+/// Colour data of one appearance preset: palette, its own accent and per-mode avatars.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PresetTokens {
+    pub palette: generated::Palette,
+    pub accent: Accent,
+    pub avatar: Pair<generated::Avatar>,
+}
+
 /// The kind of an approved repeating animation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LoopKind {
@@ -65,6 +73,10 @@ pub enum LoopKind {
 #[rustfmt::skip]
 mod generated;
 pub use generated::*;
+// Palette based on Primer (MIT); regenerate with tools/presets/primer_presets.py.
+#[rustfmt::skip]
+mod presets;
+pub use presets::*;
 pub mod theme;
 
 #[cfg(test)]

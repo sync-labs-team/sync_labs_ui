@@ -166,3 +166,37 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Primer primitives 11.10.0 (MIT License)
+
+Official source: [@primer/primitives 11.10.0](https://www.npmjs.com/package/@primer/primitives/v/11.10.0)
+([github.com/primer/primitives](https://github.com/primer/primitives)), npm tarball.
+
+- primer-primitives-11.10.0.tgz SHA-256: 99f4ebd9b6ef21ce06ac8081ed0456cc7bea016c268f0cfc6898dda895cab4a9
+
+The appearance presets (`theme::Preset`) use colour values of the 14 functional themes in
+`dist/docs/functional/themes/`, mapped onto the library's roles by `tools/presets/primer_presets.py`
+into `crates/sync_labs_ui_tokens/src/presets.rs`. Only colour values are used; no names, logos or
+other material.
+
+The MIT License (MIT)
+
+Copyright (c) 2018 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

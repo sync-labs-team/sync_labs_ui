@@ -3,7 +3,9 @@ use rune_kit as rk;
 use std::sync::LazyLock;
 use sync_labs_ui_tokens as tok;
 
-pub use tok::theme::{Accent, ColorTheme, Theme, Tone};
+pub use tok::theme::{
+    Accent, Appearance, ColorTheme, Preset, SystemAppearance, Theme, ThemeMode, ThemeSlot, Tone,
+};
 
 fn at<T: Copy>(pair: tok::Pair<T>, dark: bool) -> T {
     if dark { pair.dark } else { pair.light }

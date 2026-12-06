@@ -10,6 +10,27 @@ The default theme uses `PALETTE`, `ACCENTS` and `AVATAR`. The Sync Labs theme us
 (`blue`, `indigo`, `ember`, `forest`, `sync_labs`). This crate supplies the data;
 the application controls theme, mode and accent selection.
 
+### Appearance presets
+
+`theme::Preset` adds eight more bases with a palette based on Primer (MIT): `Default`,
+`HighContrast`, `ProtanDeutan` (protanopia and deuteranopia), `Tritan` (tritanopia) and `Dimmed`
+(a softer dark), plus the high-contrast forms of the last three. Select one with
+`ColorTheme::Preset(..)`; the mode still comes from `Theme::dark`. A preset carries its own accent,
+so the five accents only recolour the own bases. `Dimmed` has no light form and resolves to
+`Default` in light mode. `Theme::with_increased_contrast` moves any base to its high-contrast form
+(the own bases move to `Preset::HighContrast`).
+
+`theme::Appearance` holds the theme preferences an app keeps in its state: `ThemeMode::Single` or
+`ThemeMode::System`, the single, light and dark themes (any theme fits any slot) and a contrast
+switch per mode. `resolve(SystemAppearance { dark, increased_contrast })` returns the theme to
+build with; `active` says which preference is showing.
+
+The values are generated constants (`src/presets.rs`) from the npm package; nothing is fetched
+at run time. To update, run `npm pack @primer/primitives@<version>` and
+`python -I tools/presets/primer_presets.py <tarball>`, then run the tests. Some source pairs fall
+below the library's contrast criterion (dark high-contrast fills and `Dimmed`); the tests keep them
+in an exact ledger (`PRESETS_BELOW`) instead of relaxing the criterion.
+
 Typography, spacing, shape, shadows, motion and sizes are shared across the themes:
 `FONT`, `TYPE`, `SPACE`, `MARGIN`, `RADIUS`, `SHADOW`, `SPRING`, `TWEEN`, `LOOP` and `SIZE`.
 Lengths are logical points and durations are seconds; `Rgba` channels are bytes.

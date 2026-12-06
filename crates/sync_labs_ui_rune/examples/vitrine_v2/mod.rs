@@ -118,6 +118,16 @@ fn base_name(base: ColorTheme) -> &'static str {
     match base {
         ColorTheme::Standard => "Padrão",
         ColorTheme::SyncLabs => "Sync Labs",
+        ColorTheme::Preset(p) => match p {
+            ui::Preset::Default => "Predefinido",
+            ui::Preset::HighContrast => "Alto contraste",
+            ui::Preset::ProtanDeutan => "Protanopia e deuteranopia",
+            ui::Preset::ProtanDeutanHighContrast => "Protanopia e deuteranopia, alto contraste",
+            ui::Preset::Tritan => "Tritanopia",
+            ui::Preset::TritanHighContrast => "Tritanopia, alto contraste",
+            ui::Preset::Dimmed => "Esmaecido",
+            ui::Preset::DimmedHighContrast => "Esmaecido, alto contraste",
+        },
     }
 }
 
@@ -521,10 +531,10 @@ pub(super) fn view(s: &State, ctx: &Ctx) -> Node {
                 format!("Tema base: {}", base_name(chosen.base)),
             )
             .on_press(|s: &mut State, _| {
-                s.v2_theme.base = match s.v2_theme.base {
-                    ColorTheme::Standard => ColorTheme::SyncLabs,
-                    ColorTheme::SyncLabs => ColorTheme::Standard,
-                };
+                // Cycle every base: the two own bases, then the presets.
+                let all = ColorTheme::ALL;
+                let i = all.iter().position(|b| *b == s.v2_theme.base).unwrap_or(0);
+                s.v2_theme.base = all[(i + 1) % all.len()];
             })
             .build(&t)
             .value(chosen.base.key()),

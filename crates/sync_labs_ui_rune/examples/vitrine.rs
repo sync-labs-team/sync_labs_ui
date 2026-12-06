@@ -10,10 +10,10 @@ use sync_labs_ui_core::tween::Tween;
 use sync_labs_ui_rune::{
     Accent, Avatar, AvatarKind, Banner, BannerKind, BarSize, Button, CheckBox, CheckCircle,
     ChipMenu, ClockSize, ColorTheme, CommandPalette, ContextMenu, CountUp, DropZone, EditableText,
-    FONTS, FitGrid, Icon, Markdown, MenuItem, MenuStatus, Node, PaletteRow, ProgressBar, Ring,
-    RingSize, RollClock, Segmented, Sheet, Sidebar, SidebarRow, SidebarSection, Surface, Switch,
-    TextEdit, TextField, Theme, Toast, Tone, TopBar, bridge, col, drag_copy, fold_matches, icons,
-    kind_tag, live_dot, live_strip, row, spacer, text, toast_stack,
+    FONTS, FitGrid, Icon, Markdown, MenuItem, MenuStatus, Node, PaletteRow, Preset, ProgressBar,
+    Ring, RingSize, RollClock, Segmented, Sheet, Sidebar, SidebarRow, SidebarSection, Surface,
+    Switch, TextEdit, TextField, Theme, Toast, Tone, TopBar, bridge, col, drag_copy, fold_matches,
+    icons, kind_tag, live_dot, live_strip, row, spacer, text, toast_stack,
 };
 use sync_labs_ui_tokens as tok;
 
@@ -3821,6 +3821,70 @@ fn app_spec() -> r::AppSpec<State> {
                     s,
                     ColorTheme::SyncLabs,
                     Accent::SyncLabs,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-default", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::Default),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::HighContrast),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-protan-deutan", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::ProtanDeutan),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-protan-deutan-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::ProtanDeutanHighContrast),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-tritan", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::Tritan),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-tritan-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::TritanHighContrast),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-dimmed", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::Dimmed),
+                    Accent::Blue,
+                    V2Section::Overview,
+                )
+            }),
+            ("v2-theme-preset-dimmed-high-contrast", |s| {
+                vitrine_v2::theme_scene(
+                    s,
+                    ColorTheme::Preset(Preset::DimmedHighContrast),
+                    Accent::Blue,
                     V2Section::Overview,
                 )
             }),

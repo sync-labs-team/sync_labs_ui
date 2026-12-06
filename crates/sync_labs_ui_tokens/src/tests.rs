@@ -34,10 +34,93 @@ fn check(f: Rgba, b: Rgba, min: f64) {
     assert!(ratio >= min, "{f:?} on {b:?}: {ratio:.4} < {min}");
 }
 
-const THEMES: [(Palette, Accents, Avatar); 2] = [
-    (PALETTE, ACCENTS, AVATAR),
-    (SYNC_LABS_PALETTE, SYNC_LABS_ACCENTS, SYNC_LABS_AVATAR),
+/// Every base the library resolves: the two own bases with their five accents, then the presets,
+/// each with its own accent and per-mode avatars.
+fn sets() -> Vec<(Palette, Vec<Accent>, Pair<Avatar>)> {
+    let same = |av: Avatar| Pair {
+        light: av,
+        dark: av,
+    };
+    let mut out = vec![
+        (PALETTE, highlights(ACCENTS).to_vec(), same(AVATAR)),
+        (
+            SYNC_LABS_PALETTE,
+            highlights(SYNC_LABS_ACCENTS).to_vec(),
+            same(SYNC_LABS_AVATAR),
+        ),
+    ];
+    out.extend(
+        PRESETS
+            .iter()
+            .map(|p| (p.palette, vec![p.accent], p.avatar)),
+    );
+    out
+}
+
+/// Pairs of the source presets below the library's criterion: (preset, dark, fg, bg, minimum x10).
+/// The criterion is not relaxed and the values are not altered: this exact ledger keeps every
+/// failure visible, so a new failure and a fixed one both break the test.
+const PRESETS_BELOW: &[(&str, bool, u32, u32, u8)] = &[
+    ("high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
+    ("high-contrast", true, 0x006222, 0x010409, 30), // live on page 2.71
+    ("high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
+    ("high-contrast", true, 0xad0116, 0x010409, 30), // red on page 2.73
+    ("high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
+    ("high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
+    ("protan-deutan-high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
+    ("protan-deutan-high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
+    ("protan-deutan-high-contrast", true, 0x8f3c00, 0x010409, 30), // red on page 2.75
+    ("protan-deutan-high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
+    ("protan-deutan-high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
+    ("tritan-high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
+    ("tritan-high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
+    ("tritan-high-contrast", true, 0xad0116, 0x010409, 30), // red on page 2.73
+    ("tritan-high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
+    ("tritan-high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
+    ("dimmed", true, 0x9198a1, 0x2a313c, 45),        // text2 on menu 4.50
+    ("dimmed", true, 0x478be6, 0x212830, 45),        // accent_text on page 4.33
+    ("dimmed", true, 0x478be6, 0x2a313c, 45),        // accent_text on menu 3.81
+    ("dimmed", true, 0xe5534b, 0x212830, 45),        // red_text on page 4.02
+    ("dimmed", true, 0x316dca, 0x212830, 30),        // accent_fill on page 2.96
+    ("dimmed", true, 0x347d39, 0x212830, 30),        // live on page 2.93
+    ("dimmed", true, 0x966600, 0x212830, 30),        // orange on page 2.98
+    ("dimmed", true, 0xc93c37, 0x212830, 30),        // red on page 2.97
+    ("dimmed", true, 0x8256d0, 0x212830, 30),        // purple on page 2.97
+    ("dimmed", true, 0x656c76, 0x212830, 30),        // gray on page 2.81
+    ("dimmed-high-contrast", true, 0x1b4b91, 0x212830, 30), // accent_fill on page 1.74
+    ("dimmed-high-contrast", true, 0x245829, 0x212830, 30), // live on page 1.77
+    ("dimmed-high-contrast", true, 0x6c4400, 0x212830, 30), // orange on page 1.75
+    ("dimmed-high-contrast", true, 0x922323, 0x212830, 30), // red on page 1.76
+    ("dimmed-high-contrast", true, 0x5936a2, 0x212830, 30), // purple on page 1.75
+    ("dimmed-high-contrast", true, 0x3d444d, 0x212830, 30), // gray on page 1.51
 ];
+
+type Below = std::collections::BTreeSet<(&'static str, bool, u32, u32, u8)>;
+
+/// The own bases (sets 0 and 1) must pass; a preset's failure is recorded for the ledger.
+fn gate(below: &mut Below, set: usize, dark: bool, f: Rgba, b: Rgba, min: f64) {
+    if set < 2 {
+        return check(f, b, min);
+    }
+    if contrast(f, b) < min {
+        let rgb =
+            |Rgba(r, g, b, _): Rgba| (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
+        let key = crate::theme::Preset::ALL[set - 2].key();
+        below.insert((key, dark, rgb(f), rgb(b), (min * 10.) as u8));
+    }
+}
+
+fn assert_ledger(below: Below, min: f64) {
+    let want: Below = PRESETS_BELOW
+        .iter()
+        .copied()
+        .filter(|e| e.4 == (min * 10.) as u8)
+        .collect();
+    assert_eq!(
+        below, want,
+        "preset pairs below {min}:1 differ from the ledger"
+    );
+}
 
 fn highlights(a: Accents) -> [Accent; 5] {
     [a.blue, a.indigo, a.ember, a.forest, a.sync_labs]
@@ -49,11 +132,11 @@ fn statuses(p: Palette) -> [Pair; 5] {
 
 #[test]
 fn text_pairs_at_least_4_5() {
-    let mut count = 0;
-    for (p, a, _) in THEMES {
+    let (mut count, mut below) = (0, Below::new());
+    for (i, (p, a, _)) in sets().into_iter().enumerate() {
         for dark in [false, true] {
             let mut test = |f, b| {
-                check(at(f, dark), at(b, dark), 4.5);
+                gate(&mut below, i, dark, at(f, dark), at(b, dark), 4.5);
                 count += 1;
             };
             for f in [p.text, p.text2] {
@@ -61,7 +144,7 @@ fn text_pairs_at_least_4_5() {
                     test(f, b);
                 }
             }
-            for accent in highlights(a) {
+            for accent in a.iter().copied() {
                 for b in [p.page, p.card, p.side, p.menu] {
                     test(accent.text, b);
                 }
@@ -74,20 +157,21 @@ fn text_pairs_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 136);
+    assert_eq!(count, 136 + 16 * 18);
+    assert_ledger(below, 4.5);
 }
 
 #[test]
 fn components_at_least_3() {
-    let mut count = 0;
-    for (p, a, _) in THEMES {
+    let (mut count, mut below) = (0, Below::new());
+    for (i, (p, a, _)) in sets().into_iter().enumerate() {
         for dark in [false, true] {
             let mut test = |f, b| {
-                check(at(f, dark), at(b, dark), 3.);
+                gate(&mut below, i, dark, at(f, dark), at(b, dark), 3.);
                 count += 1;
             };
             for b in [p.page, p.side, p.card] {
-                for accent in highlights(a) {
+                for accent in a.iter().copied() {
                     test(accent.fill, b);
                 }
                 for s in statuses(p) {
@@ -97,27 +181,29 @@ fn components_at_least_3() {
             test(p.switch_off, p.card);
         }
     }
-    assert_eq!(count, 124);
+    assert_eq!(count, 124 + 16 * 19);
+    assert_ledger(below, 3.);
 }
 
 #[test]
 fn on_accent_at_least_4_5() {
     let mut count = 0;
-    for (p, a, _) in THEMES {
+    for (p, a, _) in sets() {
         for dark in [false, true] {
-            for accent in highlights(a) {
+            for accent in a.iter().copied() {
                 check(at(p.on_accent, dark), at(accent.fill, dark), 4.5);
                 count += 1;
             }
         }
     }
-    assert_eq!(count, 20);
+    assert_eq!(count, 20 + 16);
 }
 
 #[test]
 fn v2_theme_enumerates_neutral_independent_combinations() {
     use crate::theme::{Accent as Choice, ColorTheme, Theme};
-    let mut seen = [false; 20];
+    assert_eq!(Theme::ALL.len(), 20 + 16);
+    let mut seen = vec![false; Theme::ALL.len()];
     for theme in Theme::ALL {
         let index = theme.variant_index();
         assert!(!seen[index]);
@@ -128,9 +214,22 @@ fn v2_theme_enumerates_neutral_independent_combinations() {
             Some(theme.color_theme())
         );
         let tone = theme.tone();
-        let (palette, accents, av) =
-            THEMES[usize::from(theme.color_theme() == ColorTheme::SyncLabs)];
-        let accent = highlights(accents)[theme.accent() as usize];
+        let (palette, accent, av) = match theme.color_theme() {
+            ColorTheme::Standard => (
+                PALETTE,
+                highlights(ACCENTS)[theme.accent() as usize],
+                AVATAR,
+            ),
+            ColorTheme::SyncLabs => (
+                SYNC_LABS_PALETTE,
+                highlights(SYNC_LABS_ACCENTS)[theme.accent() as usize],
+                SYNC_LABS_AVATAR,
+            ),
+            ColorTheme::Preset(p) => {
+                let d = PRESETS[p as usize];
+                (d.palette, d.accent, at(d.avatar, theme.dark()))
+            }
+        };
         macro_rules! roles { ($($role:ident),*) => { $(
             assert_eq!(tone.role(stringify!($role)), Some(at(palette.$role, theme.dark())));
             assert_eq!(tone.$role, at(palette.$role, theme.dark()));
@@ -181,9 +280,12 @@ fn v2_theme_enumerates_neutral_independent_combinations() {
                 (changed.color_theme(), changed.dark(), changed.tone().page),
                 (theme.color_theme(), theme.dark(), tone.page)
             );
-            check(changed.tone().accent_text, tone.page, 4.5);
             check(changed.tone().on_accent, changed.tone().accent, 4.5);
-            check(changed.tone().accent, tone.page, 3.0);
+            if !matches!(theme.color_theme(), ColorTheme::Preset(_)) {
+                // Presets: measured in the criteria tests above, against the exact ledger.
+                check(changed.tone().accent_text, tone.page, 4.5);
+                check(changed.tone().accent, tone.page, 3.0);
+            }
         }
         assert_eq!(theme.with_dark(!theme.dark()).accent(), theme.accent());
         assert_eq!(
@@ -206,13 +308,15 @@ fn v2_theme_enumerates_neutral_independent_combinations() {
 #[test]
 fn avatar_initial_at_least_4_5() {
     let mut count = 0;
-    for (_, _, av) in THEMES {
-        for c in av.colors.into_iter().chain([av.me]) {
-            check(Rgba(255, 255, 255, 255), c, 4.5);
-            count += 1;
+    for (_, _, av) in sets() {
+        for av in [av.light, av.dark] {
+            for c in av.colors.into_iter().chain([av.me]) {
+                check(Rgba(255, 255, 255, 255), c, 4.5);
+                count += 1;
+            }
         }
     }
-    assert_eq!(count, 12);
+    assert_eq!(count, 24 + 16 * 6);
 }
 
 #[test]
@@ -227,7 +331,7 @@ fn palette_is_its_own() {
         let rgb = (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
         assert!(!preview.contains(&rgb), "preview colour #{rgb:06X}");
     };
-    for (p, a, av) in THEMES {
+    for (p, a, av) in sets() {
         let palette = [
             p.page,
             p.side,
@@ -262,13 +366,15 @@ fn palette_is_its_own() {
         ];
         for pair in palette
             .into_iter()
-            .chain(highlights(a).into_iter().flat_map(|ac| [ac.fill, ac.text]))
+            .chain(a.iter().flat_map(|ac| [ac.fill, ac.text]))
         {
             check(pair.light);
             check(pair.dark);
         }
-        for c in av.colors.into_iter().chain([av.me]) {
-            check(c);
+        for av in [av.light, av.dark] {
+            for c in av.colors.into_iter().chain([av.me]) {
+                check(c);
+            }
         }
     }
 }
@@ -343,7 +449,7 @@ fn springs_are_the_table() {
 #[test]
 fn status_label_at_least_4_5() {
     let mut count = 0;
-    for (p, _, _) in THEMES {
+    for (p, _, _) in sets() {
         for dark in [false, true] {
             for s in statuses(p) {
                 check(at(p.on_status, dark), at(s, dark), 4.5);
@@ -351,25 +457,194 @@ fn status_label_at_least_4_5() {
             }
         }
     }
-    assert_eq!(count, 20);
+    assert_eq!(count, 20 + 16 * 5);
     assert!(contrast(Rgba(255, 255, 255, 255), Rgba(61, 203, 108, 255)) < 4.5);
 }
 
 #[test]
 fn glyph_on_colour_at_least_3() {
     let mut count = 0;
-    for (p, a, _) in THEMES {
+    for (p, a, _) in sets() {
         for dark in [false, true] {
             for s in [p.live, p.gray] {
                 check(at(p.on_status, dark), at(s, dark), 3.);
                 count += 1;
             }
-            for ac in highlights(a) {
+            for ac in a.iter().copied() {
                 check(at(p.on_accent, dark), at(ac.fill, dark), 3.);
                 count += 1;
             }
         }
     }
-    assert_eq!(count, 28);
+    assert_eq!(count, 28 + 16 * 3);
     assert!(contrast(Rgba(255, 255, 255, 255), Rgba(61, 203, 108, 255)) < 3.);
+}
+
+#[test]
+fn presets_follow_the_source_mapping() {
+    use crate::theme::{Accent as Choice, ColorTheme, Preset, Theme};
+    assert_eq!(PRESET_SOURCE_VERSION, "11.10.0");
+    let tone = |p, dark| {
+        *Theme::new(dark, Choice::Blue)
+            .with_color_theme(ColorTheme::Preset(p))
+            .tone()
+    };
+    let hex = |v: u32| Rgba((v >> 16) as u8, (v >> 8) as u8, v as u8, 255);
+    // Hand-copied from dist/docs/functional/themes/*.json of @primer/primitives 11.10.0.
+    assert_eq!(tone(Preset::Default, true).page, hex(0x0d1117));
+    assert_eq!(tone(Preset::Default, false).text, hex(0x1f2328));
+    assert_eq!(tone(Preset::Default, false).sep, hex(0xd1d9e0));
+    assert_eq!(tone(Preset::Dimmed, true).page, hex(0x212830));
+    assert_eq!(tone(Preset::Dimmed, false), tone(Preset::Default, false));
+    assert_eq!(
+        tone(Preset::DimmedHighContrast, false),
+        tone(Preset::HighContrast, false)
+    );
+    assert_eq!(tone(Preset::HighContrast, true).text, hex(0xffffff));
+    assert_eq!(tone(Preset::HighContrast, false).text2, hex(0x454c54));
+    assert_eq!(tone(Preset::ProtanDeutan, false).green_text, hex(0x0969da));
+    assert_eq!(tone(Preset::ProtanDeutan, true).red_text, hex(0xf0883e));
+    assert_eq!(tone(Preset::Tritan, true).green_text, hex(0x58a6ff));
+    assert_eq!(
+        tone(Preset::TritanHighContrast, false).red_text,
+        hex(0x86061d)
+    );
+    assert_eq!(
+        tone(Preset::DimmedHighContrast, true).accent_text,
+        hex(0x96d0ff)
+    );
+    assert_eq!(
+        tone(Preset::ProtanDeutanHighContrast, true).accent,
+        hex(0x194fb1)
+    );
+    // The inverse toast links with the other mode's high-contrast accent text (derived).
+    assert_eq!(tone(Preset::Default, false).toast_link, hex(0x74b9ff));
+    assert_eq!(tone(Preset::Dimmed, true).toast_link, hex(0x023b95));
+    // A preset owns its accent: the five library accents do not recolour it.
+    for p in Preset::ALL {
+        for dark in [false, true] {
+            for a in Choice::ALL {
+                let t = Theme::new(dark, a).with_color_theme(ColorTheme::Preset(p));
+                assert!(std::ptr::eq(t.tone(), t.with_accent(Choice::Blue).tone()));
+            }
+        }
+    }
+}
+
+#[test]
+fn increased_contrast_picks_the_high_contrast_counterpart() {
+    use crate::theme::{Accent as Choice, ColorTheme, Preset, Theme};
+    let pairs = [
+        (Preset::Default, Preset::HighContrast),
+        (Preset::HighContrast, Preset::HighContrast),
+        (Preset::ProtanDeutan, Preset::ProtanDeutanHighContrast),
+        (
+            Preset::ProtanDeutanHighContrast,
+            Preset::ProtanDeutanHighContrast,
+        ),
+        (Preset::Tritan, Preset::TritanHighContrast),
+        (Preset::TritanHighContrast, Preset::TritanHighContrast),
+        (Preset::Dimmed, Preset::DimmedHighContrast),
+        (Preset::DimmedHighContrast, Preset::DimmedHighContrast),
+    ];
+    assert_eq!(pairs.len(), Preset::ALL.len());
+    for (from, to) in pairs {
+        assert_eq!(from.with_increased_contrast(), to);
+        assert!(to.is_high_contrast());
+        assert_eq!(from.is_high_contrast(), from == to);
+        assert_eq!(Preset::parse(from.key()), Some(from));
+        for dark in [false, true] {
+            let t = Theme::new(dark, Choice::Ember).with_color_theme(ColorTheme::Preset(from));
+            let hc = t.with_increased_contrast();
+            assert_eq!(hc.color_theme(), ColorTheme::Preset(to));
+            assert_eq!((hc.dark(), hc.accent()), (dark, Choice::Ember));
+        }
+    }
+    // The own bases have no high-contrast data: a contrast request uses the high-contrast preset.
+    for base in [ColorTheme::Standard, ColorTheme::SyncLabs] {
+        for dark in [false, true] {
+            let hc = Theme::new(dark, Choice::Forest)
+                .with_color_theme(base)
+                .with_increased_contrast();
+            assert_eq!(hc.color_theme(), ColorTheme::Preset(Preset::HighContrast));
+            assert_eq!((hc.dark(), hc.accent()), (dark, Choice::Forest));
+        }
+    }
+    assert_eq!(Preset::parse("missing"), None);
+}
+
+#[test]
+fn appearance_follows_system_mode_and_contrast() {
+    use crate::theme::{
+        Accent as Choice, Appearance, ColorTheme, Preset, SystemAppearance, Theme, ThemeMode,
+        ThemeSlot,
+    };
+    let preset = |p, dark| Theme::new(dark, Choice::Blue).with_color_theme(ColorTheme::Preset(p));
+    let sys = |dark, increased_contrast| SystemAppearance {
+        dark,
+        increased_contrast,
+    };
+    let fallback = Appearance::default();
+    assert_eq!(fallback.mode, ThemeMode::System);
+    assert_eq!(fallback.light, Theme::new(false, Choice::Blue));
+    assert_eq!(fallback.dark, Theme::new(true, Choice::Blue));
+    assert!(!fallback.contrast_light && !fallback.contrast_dark);
+    assert_eq!(
+        fallback.resolve(sys(true, false)),
+        Theme::new(true, Choice::Blue)
+    );
+
+    let (light, dark) = (preset(Preset::Tritan, false), preset(Preset::Dimmed, true));
+    let mut a = Appearance {
+        light,
+        dark,
+        ..Appearance::default()
+    };
+    assert_eq!(a.resolve(sys(false, false)), light);
+    assert_eq!(a.resolve(sys(true, false)), dark);
+    assert_eq!(a.active(sys(false, false)), ThemeSlot::Light);
+    assert_eq!(a.active(sys(true, true)), ThemeSlot::Dark);
+    // The system asks for more contrast.
+    assert_eq!(
+        a.resolve(sys(true, true)),
+        preset(Preset::DimmedHighContrast, true)
+    );
+    assert_eq!(
+        a.resolve(sys(false, true)),
+        preset(Preset::TritanHighContrast, false)
+    );
+    // The per-mode switch follows the shown theme's mode.
+    a.contrast_dark = true;
+    assert_eq!(
+        a.resolve(sys(true, false)),
+        preset(Preset::DimmedHighContrast, true)
+    );
+    assert_eq!(a.resolve(sys(false, false)), light);
+    a.contrast_light = true;
+    assert_eq!(
+        a.resolve(sys(false, false)),
+        preset(Preset::TritanHighContrast, false)
+    );
+    // Any variant may sit in either slot; a dark theme in the light slot uses the dark switch.
+    a.light = preset(Preset::Default, true);
+    a.contrast_dark = false;
+    assert_eq!(a.resolve(sys(false, false)), preset(Preset::Default, true));
+    // Single theme ignores the system appearance but still honours its contrast request.
+    a.mode = ThemeMode::Single;
+    a.single = preset(Preset::ProtanDeutan, false);
+    a.contrast_light = false;
+    assert_eq!(a.active(sys(true, false)), ThemeSlot::Single);
+    assert_eq!(a.resolve(sys(true, false)), a.single);
+    assert_eq!(
+        a.resolve(sys(true, true)),
+        preset(Preset::ProtanDeutanHighContrast, false)
+    );
+    assert_eq!(
+        ThemeMode::parse(ThemeMode::Single.key()),
+        Some(ThemeMode::Single)
+    );
+    assert_eq!(
+        ThemeMode::parse(ThemeMode::System.key()),
+        Some(ThemeMode::System)
+    );
 }
