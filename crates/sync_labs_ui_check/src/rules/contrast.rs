@@ -149,7 +149,23 @@ fn ink_contrast(
         f.role = e.role.clone();
         f.rect = e.rect;
         f.limit = limit.into();
-        let reason = match (e.rect, t.scale, eff, e.color, img) {
+        let rect = if t.visibility_requested {
+            e.visible_rect
+        } else {
+            e.rect
+        };
+        if t.visibility_requested {
+            let Some(visible) = rect else {
+                f.reason = Some("same-frame visibility not verified".into());
+                out.findings.push(f);
+                continue;
+            };
+            if visible[2] == 0.0 || visible[3] == 0.0 {
+                continue;
+            }
+            f.rect = Some(visible);
+        }
+        let reason = match (rect, t.scale, eff, e.color, img) {
             (_, _, _, _, None) => Some("no capture image".to_string()),
             (_, _, _, None, _) => Some("colour missing".into()),
             (None, ..) => Some("rect missing".into()),

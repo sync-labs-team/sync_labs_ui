@@ -30,6 +30,10 @@ pub struct Tree {
     pub warnings: Vec<String>,
     pub viewport: Option<[f32; 2]>,
     pub scale: Option<f32>,
+    /// Virtual snapshot time in seconds, used only for same-frame trace pairing.
+    pub snapshot_t: Option<f64>,
+    /// True only when the caller explicitly requests trace-based visibility.
+    pub visibility_requested: bool,
 }
 
 #[derive(Debug, Default)]
@@ -38,6 +42,8 @@ pub struct Element {
     pub key: Option<String>,
     pub role: Option<String>,
     pub rect: Option<[f32; 4]>,
+    /// Verified effective visible area from a same-frame trace, not from arbitrary tree input.
+    pub visible_rect: Option<[f32; 4]>,
     pub target: Option<[f32; 4]>,
     pub fill: Option<Rgba>,
     pub color: Option<Rgba>,
@@ -83,6 +89,7 @@ pub fn parse_tree(json: &str) -> Result<Tree, TreeError> {
     let mut tree = Tree {
         viewport: top.get("viewport").and_then(floats::<2>),
         scale: top.get("scale").and_then(num),
+        snapshot_t: top.get("t").and_then(Value::as_f64),
         ..Tree::default()
     };
     if let Some(list) = top.get("elements").and_then(Value::as_array) {
@@ -143,6 +150,7 @@ fn element(m: &Map<String, Value>) -> Element {
         key: string(m, "key"),
         role: string(m, "role"),
         rect: m.get("rect").and_then(floats::<4>),
+        visible_rect: None,
         target: m.get("target").and_then(floats::<4>),
         fill: color(m, "fill"),
         color: color(m, "color"),

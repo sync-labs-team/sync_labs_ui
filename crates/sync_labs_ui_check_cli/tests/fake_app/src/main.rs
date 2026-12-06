@@ -42,9 +42,12 @@ fn main() {
     if let Some(path) = var("RUNE_MOTION_GATE") {
         let _ = std::fs::write(path, var("FAKE_MOTION").unwrap_or_default());
     }
-    for (flag, env) in [("--tree", "FAKE_TREE"), ("--snap", "FAKE_PNG")] {
+    for (flag, env) in [("--tree", "FAKE_TREE"), ("--snap", "FAKE_PNG"), ("--trace", "FAKE_TRACE")] {
         if let (Some(dst), Some(src)) = (after(flag), var(env)) {
             let _ = std::fs::copy(src, dst);
         }
+    }
+    if let Some(dir) = var("FAKE_PROOF_BLOCK") {
+        let _ = std::fs::create_dir(dir);
     }
 }

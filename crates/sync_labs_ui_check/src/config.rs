@@ -7,6 +7,9 @@ use serde::Deserialize;
 #[derive(Deserialize, Default, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
+    /// Request Rune's same-frame visibility trace. Legacy apps retain tree-only behaviour.
+    #[serde(default)]
+    pub visibility_trace: bool,
     #[serde(default)]
     pub matrix: MatrixConfig,
     #[serde(default)]

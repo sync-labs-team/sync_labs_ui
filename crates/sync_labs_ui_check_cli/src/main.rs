@@ -19,7 +19,8 @@ fn go(cli: Cli) -> Result<u8, Fatal> {
             let p = prepare(&app, None)?;
             let out = Path::new(&app.app).join("target/ui-check");
             let capturer = ProcessCapturer::new(&p.exe, &out, CAPTURE_TIMEOUT)
-                .map_err(|e| Fatal::Io(e.to_string()))?;
+                .map_err(|e| Fatal::Io(e.to_string()))?
+                .with_visibility_trace(p.config.visibility_trace);
             let report = run_matrix(&p, &req, &capturer, &|n, t| eprintln!("capture {n}/{t}"))?;
             eprint!("{}", warning_lines(&report));
             println!("{}", sync_labs_ui_check::summary_text(&report));

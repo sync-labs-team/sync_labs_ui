@@ -7,14 +7,15 @@ use crate::matrix::{
 };
 use crate::process::{Captured, cargo_build, is_no_adapter, list_scenes, run_captured};
 use sha2::{Digest, Sha256};
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use sync_labs_ui_check::{
     AppInfo, Capture, CheckerInfo, Config, Context, HostInfo, Limits, Meta, Pass, ProcessOutcome,
-    Report, Tree, Warning, crop_bounds, decode_png, judge, parse_tree, summary_text,
+    Report, Tree, Warning, crop_bounds, decode_png, enrich_visibility, judge, parse_tree,
+    summary_text,
 };
 
 pub const CAPTURE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -39,7 +40,44 @@ pub struct ProcessCapturer {
     pub timeout: Duration,
     /// Extra variables for the app (tests drive the fake app with them); part of the cache key.
     pub extra_env: Vec<(String, String)>,
+    visibility_trace: bool,
     gpu: Mutex<Option<String>>,
+}
+
+fn read_trace(path: &Path) -> io::Result<String> {
+    let max = sync_labs_ui_check::visibility::MAX_TRACE_BYTES;
+    let mut text = String::new();
+    std::fs::File::open(path)?
+        .take(max as u64 + 1)
+        .read_to_string(&mut text)?;
+    if text.len() > max {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "trace exceeds byte limit",
+        ));
+    }
+    Ok(text)
+}
+
+fn remove_if_present(path: &Path) -> io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        result => result,
+    }
+}
+
+fn trace_inputs(png: &[u8], tree: &[u8], trace: &str) -> serde_json::Value {
+    let hash = |bytes: &[u8]| hex(&Sha256::digest(bytes));
+    serde_json::json!({"png_sha256":hash(png), "tree_sha256":hash(tree), "trace_sha256":hash(trace.as_bytes())})
+}
+
+fn trace_image_matches(tree: &Tree, image: &sync_labs_ui_check::Image) -> bool {
+    let (Some([w, h]), Some(scale)) = (tree.viewport, tree.scale) else {
+        return false;
+    };
+    [w, h, scale].iter().all(|v| v.is_finite() && *v > 0.0)
+        && (f64::from(w) * f64::from(scale)).round() == f64::from(image.width)
+        && (f64::from(h) * f64::from(scale)).round() == f64::from(image.height)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -66,8 +104,14 @@ impl ProcessCapturer {
             out_dir: out_dir.to_path_buf(),
             timeout,
             extra_env: Vec::new(),
+            visibility_trace: false,
             gpu: Mutex::new(None),
         })
+    }
+
+    pub fn with_visibility_trace(mut self, enabled: bool) -> Self {
+        self.visibility_trace = enabled;
+        self
     }
 
     fn note_gpu(&self, gpu: Option<String>) {
@@ -104,6 +148,9 @@ impl ProcessCapturer {
         if with_motion {
             h.update(b"RUNE_MOTION_GATE=enabled\0");
         }
+        if self.visibility_trace {
+            h.update(b"visibility_trace=v2\0");
+        }
         self.out_dir.join("cache").join(&hex(&h.finalize())[..16])
     }
 
@@ -114,6 +161,8 @@ impl ProcessCapturer {
             self.out_dir.join(format!("{stem}.json")),
         );
         let motion_file = self.out_dir.join(format!("{stem}.motion.txt"));
+        let trace_file = self.out_dir.join(format!("{stem}.trace.jsonl"));
+        let visibility_file = self.out_dir.join(format!("{stem}.visibility.json"));
         let _ = std::fs::remove_file(&motion_file);
         let context = Context {
             scene: spec.scene_label().to_string(),
@@ -125,16 +174,60 @@ impl ProcessCapturer {
         let cache = self.cache_dir(spec, with_motion);
         let (cpng, cjson) = (cache.join("capture.png"), cache.join("capture.json"));
         let cmotion = cache.join("motion.txt");
+        let ctrace = cache.join("trace.jsonl");
+        let cinputs = cache.join("visibility-inputs.json");
+        // Even a later legacy capture must not leave a previous proof alongside its output.
+        // Try every cleanup independently, beginning with the previous derived proof.
+        let proof_ready = remove_if_present(&visibility_file);
+        let trace_ready = remove_if_present(&trace_file);
+        let mut sidecar_ready = proof_ready.and(trace_ready);
+        if self.visibility_trace {
+            let png_ready = remove_if_present(&png);
+            let tree_ready = remove_if_present(&json);
+            sidecar_ready = sidecar_ready.and(png_ready).and(tree_ready);
+        }
+        let cleanup_ok = sidecar_ready.is_ok();
+        let valid_cached_trace = || {
+            let Ok(text) = std::fs::read_to_string(&cjson) else {
+                return false;
+            };
+            let Ok(mut tree) = parse_tree(&text) else {
+                return false;
+            };
+            let Ok(raw) = read_trace(&ctrace) else {
+                return false;
+            };
+            let Ok(pixels) = std::fs::read(&cpng) else {
+                return false;
+            };
+            if !decode_png(&pixels).is_ok_and(|image| trace_image_matches(&tree, &image)) {
+                return false;
+            }
+            let Ok(expected) = std::fs::read(&cinputs).and_then(|b| {
+                serde_json::from_slice::<serde_json::Value>(&b).map_err(io::Error::other)
+            }) else {
+                return false;
+            };
+            if expected != trace_inputs(&pixels, text.as_bytes(), &raw) {
+                return false;
+            }
+            enrich_visibility(&mut tree, &raw).is_ok()
+        };
         // a truncated or corrupt entry is a miss: the app runs again and rewrites it
         let hit = cpng.is_file()
             && cjson.is_file()
             && std::fs::read(&cpng).is_ok_and(|b| decode_png(&b).is_ok())
             && std::fs::read_to_string(&cjson).is_ok_and(|t| parse_tree(&t).is_ok())
-            && (!with_motion || std::fs::read_to_string(&cmotion).is_ok());
+            && (!with_motion || std::fs::read_to_string(&cmotion).is_ok())
+            && sidecar_ready.is_ok()
+            && (!self.visibility_trace || valid_cached_trace());
         let (outcome, gpu) = if hit {
             let mut copied = std::fs::copy(&cpng, &png).and_then(|_| std::fs::copy(&cjson, &json));
             if with_motion {
                 copied = copied.and_then(|_| std::fs::copy(&cmotion, &motion_file));
+            }
+            if self.visibility_trace {
+                copied = copied.and_then(|_| std::fs::copy(&ctrace, &trace_file));
             }
             let gpu = std::fs::read_to_string(cache.join("gpu.txt")).ok();
             (
@@ -147,20 +240,27 @@ impl ProcessCapturer {
             )
         } else {
             // a stale file from an earlier run must not pass for this capture
-            let _ = std::fs::remove_file(&png);
-            let _ = std::fs::remove_file(&json);
+            if !self.visibility_trace {
+                let _ = std::fs::remove_file(&png);
+                let _ = std::fs::remove_file(&json);
+            }
             let mut cmd = Command::new(&self.exe);
             let script = (spec.pass == Pass::Tab).then(|| self.out_dir.join("tab.json"));
             cmd.args(spec.args(&png, &json, script.as_deref()));
+            if self.visibility_trace {
+                cmd.arg("--trace").arg(&trace_file).arg("--trace-all");
+            }
             cmd.envs(spec.env());
             cmd.envs(self.extra_env.iter().map(|(k, v)| (k, v)));
             cmd.env_remove("RUNE_MOTION_GATE");
             if with_motion {
                 cmd.env("RUNE_MOTION_GATE", &motion_file);
             }
-            let prepared = script
-                .as_ref()
-                .map_or(Ok(()), |p| write_atomic(p, TAB_SCRIPT.as_bytes()));
+            let prepared = sidecar_ready.and_then(|_| {
+                script
+                    .as_ref()
+                    .map_or(Ok(()), |p| write_atomic(p, TAB_SCRIPT.as_bytes()))
+            });
             match prepared.and_then(|()| run_captured(&mut cmd, Some(self.timeout))) {
                 Ok(Captured {
                     code,
@@ -189,9 +289,13 @@ impl ProcessCapturer {
             }
         };
         self.note_gpu(gpu.clone());
-        let json_bytes = std::fs::read(&json).ok();
-        let png_bytes = std::fs::read(&png).ok();
-        let tree = json_bytes
+        let json_bytes = (!self.visibility_trace || cleanup_ok)
+            .then(|| std::fs::read(&json).ok())
+            .flatten();
+        let png_bytes = (!self.visibility_trace || cleanup_ok)
+            .then(|| std::fs::read(&png).ok())
+            .flatten();
+        let mut tree = json_bytes
             .as_deref()
             .and_then(|b| parse_tree(&String::from_utf8_lossy(b)).ok());
         let image = png_bytes.as_deref().and_then(|b| decode_png(b).ok());
@@ -201,17 +305,94 @@ impl ProcessCapturer {
             None
         };
         let clean = outcome.code == Some(0) && !outcome.timed_out;
-        if !hit && clean && tree.is_some() && image.is_some() && (!with_motion || motion.is_some())
+        let mut raw_trace = None;
+        let mut inputs = None;
+        if self.visibility_trace {
+            if let Some(t) = &mut tree {
+                t.visibility_requested = true;
+            }
+            let proof = if clean
+                && tree
+                    .as_ref()
+                    .zip(image.as_ref())
+                    .is_some_and(|(t, i)| trace_image_matches(t, i))
+                && json_bytes
+                    .as_deref()
+                    .is_some_and(|b| std::str::from_utf8(b).is_ok())
+            {
+                match (tree.as_mut(), read_trace(&trace_file)) {
+                    (Some(t), Ok(raw)) => match enrich_visibility(t, &raw) {
+                        Ok(proof) => {
+                            let digests = trace_inputs(
+                                png_bytes.as_deref().unwrap_or_default(),
+                                json_bytes.as_deref().unwrap_or_default(),
+                                &raw,
+                            );
+                            let result = serde_json::to_value(proof).ok().map(|mut v| {
+                                v["inputs"] = digests.clone();
+                                v
+                            });
+                            inputs = Some(digests);
+                            raw_trace = Some(raw);
+                            result
+                        }
+                        Err(e) => Some(serde_json::json!({"error":e})),
+                    },
+                    _ => Some(
+                        serde_json::json!({"error":"missing or unreadable same-frame trace/tree"}),
+                    ),
+                }
+            } else {
+                Some(
+                    serde_json::json!({"error":"capture did not complete with valid PNG and UTF-8 tree"}),
+                )
+            };
+            let persisted = cleanup_ok
+                && proof.as_ref().is_some_and(|proof| {
+                    serde_json::to_vec_pretty(proof)
+                        .is_ok_and(|bytes| write_atomic(&visibility_file, &bytes).is_ok())
+                });
+            if !persisted {
+                // N/A decisions must have an auditable proof. If this artifact cannot be
+                // persisted, do not keep an in-memory success that the report cannot trace.
+                if let Some(tree) = &mut tree {
+                    for e in &mut tree.elements {
+                        e.visible_rect = None;
+                    }
+                }
+                raw_trace = None;
+                inputs = None;
+            }
+        }
+        if !hit
+            && clean
+            && tree.is_some()
+            && image.is_some()
+            && (!with_motion || motion.is_some())
+            && (!self.visibility_trace || raw_trace.is_some())
         {
             // json last: a half-written entry has no json and is a miss
             let _ = std::fs::create_dir_all(&cache);
+            // Do not retain an old completion marker if a replacement is interrupted.
+            let cache_ready = remove_if_present(&cjson).is_ok();
             if let Some(g) = &gpu {
                 let _ = write_atomic(&cache.join("gpu.txt"), g.as_bytes());
             }
             let motion_ok = motion
                 .as_ref()
                 .is_none_or(|s| write_atomic(&cmotion, s.as_bytes()).is_ok());
-            if motion_ok && write_atomic(&cpng, png_bytes.as_deref().unwrap_or_default()).is_ok() {
+            let trace_ok = raw_trace
+                .as_ref()
+                .is_none_or(|s| write_atomic(&ctrace, s.as_bytes()).is_ok());
+            let inputs_ok = inputs.as_ref().is_none_or(|v| {
+                serde_json::to_vec(v).is_ok_and(|bytes| write_atomic(&cinputs, &bytes).is_ok())
+            });
+            if cache_ready
+                && trace_ok
+                && inputs_ok
+                && motion_ok
+                && write_atomic(&cpng, png_bytes.as_deref().unwrap_or_default()).is_ok()
+            {
                 let _ = write_atomic(&cjson, json_bytes.as_deref().unwrap_or_default());
             }
         }

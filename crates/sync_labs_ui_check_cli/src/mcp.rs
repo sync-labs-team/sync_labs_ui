@@ -289,7 +289,8 @@ pub fn view(app: &AppArgs, req: &ViewRequest, image: bool) -> Result<ViewOut, Fa
     };
     let out = app.app.join("target/ui-check");
     let capturer = ProcessCapturer::new(&p.exe, &out, CAPTURE_TIMEOUT)
-        .map_err(|e| Fatal::Io(e.to_string()))?;
+        .map_err(|e| Fatal::Io(e.to_string()))?
+        .with_visibility_trace(p.config.visibility_trace);
     let capture = capturer.capture(&spec);
     if capture.outcome.code != Some(0) || capture.outcome.timed_out {
         return Err(Fatal::Io(format!(
@@ -370,7 +371,8 @@ impl JudgeServer {
                         &app.app.join("target/ui-check"),
                         CAPTURE_TIMEOUT,
                     )
-                    .map_err(|e| Fatal::Io(e.to_string()))?;
+                    .map_err(|e| Fatal::Io(e.to_string()))?
+                    .with_visibility_trace(p.config.visibility_trace);
                     run_matrix(&p, &req, &capturer, progress)
                         .map(|r| ToolOutput::Check(Box::new(r)))
                 }

@@ -17,13 +17,15 @@ pub(super) fn viewport_overflow(group: &Group<'_>, _: &Limits) -> RuleOutput {
         .iter()
         .filter(|e| !e.is_unstable() && e.opacity.is_none_or(|o| o > 0.0))
     {
-        if tree.elements.iter().any(|parent| {
-            // Rune emits scroll viewports as role "group".
-            (parent.role.as_deref() == Some("scroll-view") || parent.clips == Some(true))
-                && e.path
-                    .strip_prefix(parent.path.as_str())
-                    .is_some_and(|p| p.starts_with('/'))
-        }) {
+        if !tree.visibility_requested
+            && tree.elements.iter().any(|parent| {
+                // Rune emits scroll viewports as role "group".
+                (parent.role.as_deref() == Some("scroll-view") || parent.clips == Some(true))
+                    && e.path
+                        .strip_prefix(parent.path.as_str())
+                        .is_some_and(|p| p.starts_with('/'))
+            })
+        {
             continue;
         }
         let mut f = finding(
@@ -36,7 +38,23 @@ pub(super) fn viewport_overflow(group: &Group<'_>, _: &Limits) -> RuleOutput {
         f.rect = e.rect;
         f.role = e.role.clone();
         f.limit = "viewport + 0.5pt".into();
-        let reason = match (e.rect, tree.viewport) {
+        let rect = if tree.visibility_requested {
+            e.visible_rect
+        } else {
+            e.rect
+        };
+        if tree.visibility_requested {
+            let Some(visible) = rect else {
+                f.reason = Some("same-frame visibility not verified".into());
+                out.findings.push(f);
+                continue;
+            };
+            if visible[2] == 0.0 || visible[3] == 0.0 {
+                continue;
+            }
+            f.rect = Some(visible);
+        }
+        let reason = match (rect, tree.viewport) {
             (Some([x, y, w, h]), Some([vw, vh]))
                 if [x, y, w, h, vw, vh].iter().all(|v| v.is_finite())
                     && w >= 0.0
@@ -53,7 +71,7 @@ pub(super) fn viewport_overflow(group: &Group<'_>, _: &Limits) -> RuleOutput {
                 f.measured = json!({"rect":[x,y,w,h],"viewport":[vw,vh]});
                 if e.opacity.is_none() {
                     "opacity missing"
-                } else if e.clips.is_none() {
+                } else if !tree.visibility_requested && e.clips.is_none() {
                     "no per-element clip information in --tree"
                 } else {
                     out.measured += 1;

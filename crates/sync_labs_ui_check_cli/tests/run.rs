@@ -47,6 +47,152 @@ fn plain_args(app: PathBuf) -> AppArgs {
     }
 }
 
+#[test]
+fn visibility_sidecar_is_opt_in_pair_verified_and_never_stale() {
+    use sync_labs_ui_check::Pass;
+    use sync_labs_ui_check_cli::matrix::Width;
+    let tree = r#"{"t":1,"viewport":[1280,800],"scale":1,"elements":[{"path":"root","role":"group","rect":[0,0,1280,800],"opacity":1}]}"#;
+    let rig = Rig::new("trace-cache", tree, &[]);
+    let trace = rig.assets.join("trace.jsonl");
+    let raw = concat!(
+        "{\"type\":\"header\",\"launch\":\"rune\",\"clock\":\"virtual\",\"units\":\"pt\",\"width\":1280,\"height\":800,\"scale\":1}\n",
+        "{\"t\":1000,\"m\":[{\"id\":1,\"nm\":\"root\",\"role\":\"group\"}],\"e\":[[1,0,0,1280,800,1,0,0]]}\n"
+    );
+    std::fs::write(&trace, raw).unwrap();
+    let spec = CaptureSpec {
+        scene: Some("alpha".into()),
+        theme: Theme::Dark,
+        width: Width::Size(1280, 800),
+        scale: 1,
+        pass: Pass::Normal,
+    };
+    let mut c = rig.capturer(Duration::from_secs(10));
+    c.extra_env
+        .push(("FAKE_TRACE".into(), trace.display().to_string()));
+    assert!(!c.capture(&spec).tree.unwrap().visibility_requested);
+    assert_eq!(rig.log_lines().len(), 1);
+    assert!(!rig.log_lines()[0].contains("--trace"));
+    c = c.with_visibility_trace(true);
+    let first = c.capture(&spec).tree.unwrap();
+    assert!(first.visibility_requested);
+    assert_eq!(first.elements[0].visible_rect, first.elements[0].rect);
+    assert_eq!(rig.log_lines().len(), 2);
+    assert!(rig.log_lines()[1].contains("--trace-all"));
+    assert!(
+        rig.out()
+            .join("alpha-dark-1280x800.visibility.json")
+            .is_file()
+    );
+    assert_eq!(
+        c.capture(&spec).tree.unwrap().elements[0].visible_rect,
+        first.elements[0].rect
+    );
+    assert_eq!(rig.log_lines().len(), 2); // valid triple cache hit
+    let proof: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(rig.out().join("alpha-dark-1280x800.visibility.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(proof["inputs"]["png_sha256"].as_str().unwrap().len(), 64);
+    c = c.with_visibility_trace(false);
+    assert!(!c.capture(&spec).tree.unwrap().visibility_requested);
+    assert_eq!(rig.log_lines().len(), 2);
+    assert!(!rig.out().join("alpha-dark-1280x800.trace.jsonl").exists());
+    assert!(
+        !rig.out()
+            .join("alpha-dark-1280x800.visibility.json")
+            .exists()
+    );
+    c = c.with_visibility_trace(true);
+    let cached_trace = std::fs::read_dir(rig.out().join("cache"))
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|entry| entry.path().join("trace.jsonl"))
+        .find(|p| p.is_file())
+        .unwrap();
+    // A valid PNG with different pixels is not the paired image from the capture.
+    let cache_png = cached_trace.with_file_name("capture.png");
+    let original_png = std::fs::read(&cache_png).unwrap();
+    let mut encoder = png::Encoder::new(std::fs::File::create(&cache_png).unwrap(), 1280, 800);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    encoder
+        .write_header()
+        .unwrap()
+        .write_image_data(&vec![199u8; 1280 * 800 * 4])
+        .unwrap();
+    assert_eq!(
+        c.capture(&spec).tree.unwrap().elements[0].visible_rect,
+        first.elements[0].rect
+    );
+    assert_eq!(rig.log_lines().len(), 3); // valid image but wrong digest is a miss
+    assert_eq!(std::fs::read(&cache_png).unwrap(), original_png);
+    std::fs::write(&cached_trace, raw.replace("1000", "999")).unwrap();
+    assert_eq!(
+        c.capture(&spec).tree.unwrap().elements[0].visible_rect,
+        first.elements[0].rect
+    );
+    assert_eq!(rig.log_lines().len(), 4); // wrong-frame cache is a miss
+    std::fs::remove_file(cached_trace).unwrap();
+    std::fs::remove_file(&trace).unwrap(); // old app succeeds but omits the opt-in sidecar
+    let missing = c.capture(&spec).tree.unwrap();
+    assert!(missing.visibility_requested);
+    assert_eq!(missing.elements[0].visible_rect, None);
+    assert_eq!(rig.log_lines().len(), 5);
+    assert!(!rig.out().join("alpha-dark-1280x800.trace.jsonl").exists());
+    let proof: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(rig.out().join("alpha-dark-1280x800.visibility.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(proof["error"].is_string());
+
+    // Even a valid pair must not grant N/A if the auditable result cannot be stored.
+    std::fs::write(&trace, raw).unwrap();
+    let proof_path = rig.out().join("alpha-dark-1280x800.visibility.json");
+    c.extra_env
+        .push(("FAKE_PROOF_BLOCK".into(), proof_path.display().to_string()));
+    let blocked = c.capture(&spec).tree.unwrap();
+    assert!(blocked.visibility_requested);
+    assert_eq!(blocked.elements[0].visible_rect, None);
+    assert!(proof_path.is_dir());
+    assert_eq!(rig.log_lines().len(), 6);
+}
+
+#[test]
+fn visibility_cleanup_failure_cannot_leave_old_proof_or_launch_with_stale_inputs() {
+    use sync_labs_ui_check::Pass;
+    use sync_labs_ui_check_cli::matrix::Width;
+    let tree = r#"{"t":1,"viewport":[1280,800],"scale":1,"elements":[{"path":"root","role":"group","rect":[0,0,1280,800],"opacity":1}]}"#;
+    let spec = CaptureSpec {
+        scene: Some("alpha".into()),
+        theme: Theme::Dark,
+        width: Width::Size(1280, 800),
+        scale: 1,
+        pass: Pass::Normal,
+    };
+    for blocked in ["trace.jsonl", "png", "json"] {
+        let rig = Rig::new(&format!("trace-cleanup-{blocked}"), tree, &[]);
+        let out = rig.out();
+        std::fs::create_dir_all(&out).unwrap();
+        let old_proof = out.join("alpha-dark-1280x800.visibility.json");
+        std::fs::write(&old_proof, b"{\"matched\":1}").unwrap();
+        let obstructed = out.join(format!("alpha-dark-1280x800.{blocked}"));
+        std::fs::create_dir(&obstructed).unwrap();
+        let c = rig
+            .capturer(Duration::from_secs(10))
+            .with_visibility_trace(true);
+        let capture = c.capture(&spec);
+        assert!(
+            !old_proof.exists(),
+            "{blocked}: stale proof must be discarded"
+        );
+        assert_ne!(capture.outcome.code, Some(0), "{blocked}: cleanup failed");
+        assert!(
+            rig.log_lines().is_empty(),
+            "{blocked}: process must not run after cleanup failure"
+        );
+    }
+}
+
 /// The fake app, built once per test binary (folder with a space in its name).
 fn fake_exe() -> &'static PathBuf {
     static EXE: OnceLock<PathBuf> = OnceLock::new();

@@ -11,6 +11,7 @@ pub mod palette;
 pub mod report;
 pub mod rules;
 pub mod tree;
+pub mod visibility;
 
 pub use color::{blend, contrast, parse_hex};
 pub use config::{
@@ -28,3 +29,4 @@ pub use report::{
 pub use rules::{Group, RULES, Rule, RuleOutput, RuleStatus, rule};
 pub use sync_labs_ui_tokens::Rgba;
 pub use tree::{A11yNode, Element, Tree, TreeError, parse_tree};
+pub use visibility::{VisibilityProof, enrich_visibility};
