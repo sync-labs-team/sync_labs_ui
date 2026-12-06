@@ -405,9 +405,17 @@ fn virtual_list_draws_one_bordered_surface_with_inset_flush_rows() {
         settle(&mut h);
         let list = h.inspect("list").unwrap();
         assert_eq!(list.fill, colour(q.card), "dark {dark}");
-        assert_eq!(list.border_color, Some(colour(q.sep)));
         assert_eq!(list.radius, tok::RADIUS.field);
         assert!(list.clips);
+        // The scroll clip covers the border box: rows scrolled under the edge would paint over
+        // a border of the set itself. The border is a separate edge painted above the set.
+        let edge = h.inspect("list-edge").expect("edge above the set");
+        assert_eq!(edge.border_color, Some(colour(q.sep)));
+        assert_eq!((edge.radius, edge.fill.a), (tok::RADIUS.field, 0.));
+        assert_eq!(edge.rect, list.rect);
+        let parent = h.inspect_parent("list-edge").unwrap();
+        assert_eq!(h.inspect_parent("list").unwrap().path, parent.path);
+        assert!(h.a11y("list-edge").is_none(), "decoration only");
         let (first, second) = (
             h.inspect(&key("r00000")).unwrap(),
             h.inspect(&key("r00001")).unwrap(),

@@ -209,10 +209,10 @@ impl<S: 'static> VirtualList<S> {
             .label(self.label)
             .busy(self.loading)
             .fill(colour(q.card))
-            .border(1., colour(q.sep))
-            // Rune paints the border inside the box without reserving it: rows stay off it.
+            // Room for the edge drawn above the set (below): rows stay off it.
             .padding(1.)
-            .radius(tok::RADIUS.field);
+            .radius(tok::RADIUS.field)
+            .clip_rounded(tok::RADIUS.field);
         root = if has_rows {
             root.child(list)
         } else {
@@ -300,8 +300,10 @@ impl<S: 'static> VirtualList<S> {
                         .a11y_hidden(),
                 )
         });
+        let edge_key = format!("{}-edge", self.key);
         if let Some(pick) = pick {
-            root = ring(root, t, 2.);
+            // Inside the set: its rounded clip (rows stay in the corners) would cut a ring outside.
+            root = ring(root, t, -3.);
             if let Some(index) = cursor {
                 root = root.active_descendant(row_key(&self.key, &rows[index].id));
             }
@@ -337,8 +339,17 @@ impl<S: 'static> VirtualList<S> {
                 true
             });
         }
-        // The frame anchors the loading status over the set's corner.
-        let mut frame = r::col().w_full().child(root);
+        // The scroll clip covers the border box, so a border of the set would be painted over by
+        // rows scrolled under it. The edge is drawn above the set instead, inert to the pointer.
+        let edge = r::col()
+            .key(edge_key)
+            .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+            .radius(tok::RADIUS.field)
+            .border(1., colour(q.sep))
+            .inert()
+            .a11y_hidden();
+        // The frame anchors the edge and the loading status over the set.
+        let mut frame = r::col().w_full().child(root).child(edge);
         if let Some(status) = loading_status {
             frame = frame.child(status);
         }
