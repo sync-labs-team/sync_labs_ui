@@ -30,7 +30,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-08-chip-menu --theme light`
 - 09 · Swatches — candidate (runtime pending, approval pending); `Swatches` · `v2-09-swatches`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-09-swatches --theme light`
-- 10 · Select and Combobox — candidate (runtime pending, approval pending); `Select, Combobox` · `v2-10-select-combobox`
+- 10 · Select and Combobox — candidate (runtime pending, approval pending); `Select, Combobox, ComboChoice` · `v2-10-select-combobox`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-10-select-combobox --theme light`
 - 11 · Field and Form — candidate (runtime pending, approval pending); `Field, Form` · `v2-11-field-form`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-11-field-form --theme light`

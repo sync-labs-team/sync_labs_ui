@@ -145,7 +145,7 @@ pub use input_otp::{InputOtp, OtpEdit};
 pub use masked_field::{Mask, MaskedField};
 pub use number_field::NumberField;
 pub use select::Select;
-pub use suggestion_search::{Combobox, SuggestionSearch};
+pub use suggestion_search::{ComboChoice, Combobox, SuggestionSearch};
 pub use time_picker::{CivilTime, TimePicker};
 mod radio_group;
 mod rating;
@@ -282,3 +282,6 @@ mod tests_datatable_filter_edit;
 
 #[cfg(test)]
 mod tests_tree_virtual_lazy;
+
+#[cfg(test)]
+mod tests_combobox_groups;

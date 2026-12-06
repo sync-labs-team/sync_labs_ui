@@ -9,7 +9,7 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,FONTS,Icon		t:theme.rs,r:theme.rs
 07	input	EditableText	EditableText		r:editable_text.rs,c:autosave.rs,e:vitrine_v2/c.rs	v2-07-editable-text	candidate	pending
 08	input	ChipMenu	ChipMenu		r:chip_menu.rs,c:one_open.rs,c:choice.rs,c:list_nav.rs,e:vitrine_v2/c.rs	v2-08-chip-menu	candidate	pending
 09	input	Swatches	Swatches		r:swatches.rs,c:choice.rs,e:vitrine_v2/p2_new.rs	v2-09-swatches	candidate	pending
-10	input	Select and Combobox	Select,Combobox	Combobox	r:select.rs,e:vitrine_v2/forms.rs,r:suggestion_search.rs	v2-10-select-combobox	candidate	pending
+10	input	Select and Combobox	Select,Combobox,ComboChoice	Combobox	r:select.rs,e:vitrine_v2/forms.rs,r:suggestion_search.rs	v2-10-select-combobox	candidate	pending
 11	input	Field and Form	Field,Form	Form	r:field.rs,e:vitrine_v2/forms.rs	v2-11-field-form	candidate	pending
 12	input	MaskedField	MaskedField,Mask		r:masked_field.rs,c:fields.rs,e:vitrine_v2/forms.rs	v2-12-masked-field	candidate	pending
 13	input	NumberField	NumberField		r:number_field.rs,c:fields.rs,e:vitrine_v2/forms.rs	v2-13-number-field	candidate	pending

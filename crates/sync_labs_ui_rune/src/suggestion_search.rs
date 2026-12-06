@@ -1,11 +1,113 @@
-use crate::button::act;
+use crate::button::{Act, act};
 use crate::select::option_row;
-use crate::theme::colour;
+use crate::theme::{colour, text_style};
 use crate::{Node, TextEdit, TextField, Theme, Tx, fold_matches};
 use rune as r;
-use std::rc::Rc;
+use std::{collections::HashSet, rc::Rc};
 use sync_labs_ui_core::fields::results_current_generation;
 use sync_labs_ui_tokens as tok;
+
+/// Stable app-owned combobox option. Labels may repeat; IDs identify choices.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ComboChoice {
+    pub id: String,
+    pub label: String,
+    pub group: Option<(String, String)>,
+    pub disabled: bool,
+}
+
+impl ComboChoice {
+    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            group: None,
+            disabled: false,
+        }
+    }
+
+    pub fn group(mut self, id: impl Into<String>, label: impl Into<String>) -> Self {
+        self.group = Some((id.into(), label.into()));
+        self
+    }
+
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.disabled = on;
+        self
+    }
+}
+
+type ChoicePick = Rc<dyn Fn(String, bool) -> Act>;
+
+struct ChoiceMode {
+    choices: Vec<ComboChoice>,
+    selected: Vec<String>,
+    multiple: bool,
+    pick: Option<ChoicePick>,
+}
+
+struct ChoiceGroup {
+    group: Option<(String, String)>,
+    choices: Vec<ComboChoice>,
+}
+
+fn choice_key(prefix: &str, kind: &str, id: &str) -> String {
+    format!("{prefix}-{kind}-{}-{id}", id.len())
+}
+
+fn valid_choice(choice: &ComboChoice) -> bool {
+    !choice.id.trim().is_empty() && !choice.label.trim().is_empty()
+}
+
+impl ChoiceMode {
+    /// First valid ID wins before filtering, group order/label from first
+    /// occurrence, and items preserve host order within each group.
+    fn groups(&self, query: &str) -> Vec<ChoiceGroup> {
+        let mut seen = HashSet::new();
+        let mut groups: Vec<ChoiceGroup> = Vec::new();
+        for choice in &self.choices {
+            if !valid_choice(choice) || !seen.insert(choice.id.as_str()) {
+                continue;
+            }
+            let group = choice
+                .group
+                .as_ref()
+                .filter(|(id, label)| !id.trim().is_empty() && !label.trim().is_empty());
+            let pos = groups
+                .iter()
+                .position(|g| g.group.as_ref().map(|(id, _)| id) == group.map(|(id, _)| id));
+            let index = pos.unwrap_or_else(|| {
+                groups.push(ChoiceGroup {
+                    group: group.cloned(),
+                    choices: Vec::new(),
+                });
+                groups.len() - 1
+            });
+            if fold_matches(&choice.label, query) {
+                groups[index].choices.push(choice.clone());
+            }
+        }
+        groups.retain(|g| !g.choices.is_empty());
+        groups
+    }
+
+    fn selected(&self, id: &str) -> bool {
+        if self.multiple {
+            self.selected.iter().any(|selected| selected == id)
+        } else {
+            // Even inconsistent supplied selection cannot expose two selected
+            // options in single mode. The host remains the state authority.
+            self.selected
+                .iter()
+                .find(|selected| {
+                    self.choices.iter().any(|choice| {
+                        valid_choice(choice) && choice.id.as_str() == selected.as_str()
+                    })
+                })
+                .is_some_and(|selected| selected == id)
+        }
+    }
+}
 
 /// Application-owned query/results, with explicit stale-response guard and selection.
 /// ```
@@ -18,6 +120,7 @@ pub struct SuggestionSearch<'a> {
     label: String,
     edit: &'a TextEdit,
     items: Vec<String>,
+    choices: Option<ChoiceMode>,
     result_query: Option<String>,
     request_generation: Option<u64>,
     result_generation: Option<u64>,
@@ -45,6 +148,7 @@ impl<'a> SuggestionSearch<'a> {
             label: label.into(),
             edit,
             items: items.iter().map(|s| s.as_ref().into()).collect(),
+            choices: None,
             result_query: None,
             request_generation: None,
             result_generation: None,
@@ -60,6 +164,83 @@ impl<'a> SuggestionSearch<'a> {
             close: None,
             reopen: None,
         }
+    }
+    /// Opt into stable-ID grouped choices instead of the legacy index path.
+    /// Blank IDs or labels are omitted, duplicate valid IDs use the first
+    /// occurrence. Blank group IDs or labels mean ungrouped; a repeated
+    /// valid group uses its first label.
+    /// Results still obey the query/generation guard. The app owns selection,
+    /// query and open state; no request or selection is performed on render.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{Combobox, ComboChoice, TextEdit, Theme, Accent};
+    /// let edit = TextEdit::new("");
+    /// let choices = [ComboChoice::new("a", "Alpha").group("team", "Team")];
+    /// let _ = Combobox::from_choices("pick", "Project", &edit, &choices)
+    ///     .show_all_when_empty(true).open(true).build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn from_choices(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        edit: &'a TextEdit,
+        choices: &[ComboChoice],
+    ) -> Self {
+        let mut search = Self::new(key, label, edit, &[] as &[&str]);
+        search.choices = Some(ChoiceMode {
+            choices: choices.to_vec(),
+            selected: Vec::new(),
+            multiple: false,
+            pick: None,
+        });
+        search
+    }
+
+    /// Host selection in stable-choice mode; missing IDs do not create options.
+    pub fn selected_ids(mut self, ids: &[String]) -> Self {
+        if let Some(choices) = &mut self.choices {
+            choices.selected = ids.to_vec();
+        }
+        self
+    }
+
+    /// Stable-choice mode supports one or multiple selected IDs. Default single.
+    pub fn multiple(mut self, on: bool) -> Self {
+        if let Some(choices) = &mut self.choices {
+            choices.multiple = on;
+        }
+        self
+    }
+
+    /// Explicit request to the host. Single mode requests true; multiple mode
+    /// toggles the current selected state. This never replaces query/selection,
+    /// closes the options, or interprets the label as an identity.
+    pub fn on_select_choice<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, String, bool, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        if let Some(choices) = &mut self.choices {
+            let f = Rc::new(f);
+            let input = format!("{}-input", self.key);
+            self.navigate = Some(Box::new(move |el, first| {
+                el.on_input_key(move |_: &mut S, ev, tx| {
+                    if matches!(ev.key, r::Key::Down | r::Key::Up) {
+                        tx.focus(first.clone(), true);
+                        true
+                    } else {
+                        false
+                    }
+                })
+            }));
+            choices.pick = Some(Rc::new(move |id, desired| {
+                let f = f.clone();
+                let key = input.clone();
+                act(move |s: &mut S, tx| {
+                    f(s, id.clone(), desired, tx);
+                    tx.focus(&key);
+                })
+            }));
+        }
+        self
     }
     pub fn result_query(mut self, s: impl Into<String>) -> Self {
         self.result_query = Some(s.into());
@@ -152,6 +333,7 @@ impl<'a> SuggestionSearch<'a> {
     pub fn on_close<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
         let f = Rc::new(f);
         let input = format!("{}-input", self.key);
+        let grouped = self.choices.is_some();
         let dismiss = f.clone();
         self.dismiss = Some(Box::new(move |el| {
             el.on_focus_within_change(move |s: &mut S, within, tx| {
@@ -163,7 +345,7 @@ impl<'a> SuggestionSearch<'a> {
         self.close = Some(Rc::new(move |el| {
             let f = f.clone();
             let k = input.clone();
-            el.on_key(move |s: &mut S, ev, tx| {
+            let handle = move |s: &mut S, ev: &r::KeyEvent, tx: &mut r::Tx| {
                 if ev.key != r::Key::Escape {
                     return false;
                 }
@@ -171,7 +353,16 @@ impl<'a> SuggestionSearch<'a> {
                 f(s, &mut tx);
                 tx.focus(&k);
                 true
-            })
+            };
+            if grouped {
+                // The editable field's normal key route owns Escape and
+                // blurs before a bubbling handler can preserve its focus.
+                // Preview runs after Rune's IME composition guard, before
+                // the text editor, and is installed only while open.
+                el.on_key_preview(handle)
+            } else {
+                el.on_key(handle)
+            }
         }));
         self
     }
@@ -208,6 +399,10 @@ impl<'a> SuggestionSearch<'a> {
             .enumerate()
             .filter(|(_, s)| fold_matches(s, self.edit.text()))
             .collect();
+        let groups = self
+            .choices
+            .as_ref()
+            .map(|choices| choices.groups(self.edit.text()));
         let first = options
             .iter()
             .find(|(i, _)| !self.disabled_indices.contains(i))
@@ -215,13 +410,28 @@ impl<'a> SuggestionSearch<'a> {
         let list_key = format!("{key}-options");
         let option_key = key.clone();
         let close = self.close.clone();
+        let grouped = self.choices.is_some();
         let mut field = TextField::new(key.clone(), self.edit, self.disabled).label(self.label);
         if let Some(f) = self.query.filter(|_| !self.disabled) {
             field = f(field)
         }
-        let result_key = first
-            .filter(|_| open && current && !prompt && !self.loading && self.pick.is_some())
-            .map(|i| format!("{key}-option-{i}"));
+        let result_key = if open && current && !prompt && !self.loading {
+            if let (Some(choices), Some(groups)) = (&self.choices, &groups) {
+                choices.pick.as_ref().and_then(|_| {
+                    groups
+                        .iter()
+                        .flat_map(|g| &g.choices)
+                        .find(|choice| !choice.disabled)
+                        .map(|choice| choice_key(&key, "option", &choice.id))
+                })
+            } else {
+                first
+                    .filter(|_| self.pick.is_some())
+                    .map(|i| format!("{key}-option-{i}"))
+            }
+        } else {
+            None
+        };
         let editor_key = key.clone();
         let labelled = self.edit.text().to_owned();
         field = field.map_input(move |el| {
@@ -241,11 +451,17 @@ impl<'a> SuggestionSearch<'a> {
         }
         // The input receives all edits and the combobox state.
         let mut input = field.build(t).el;
-        if let Some(f) = close.as_ref() {
+        if !grouped && let Some(f) = close.as_ref() {
             input = f(input)
         }
         // The query input remains a Tab stop; the next stop is the first available result.
         let mut wrap = r::col().w_full().gap(tok::SPACE.xs).child(input);
+        if open
+            && grouped
+            && let Some(f) = close.as_ref()
+        {
+            wrap = f(wrap);
+        }
         if open && let Some(dismiss) = self.dismiss {
             wrap = dismiss(wrap)
         }
@@ -258,6 +474,9 @@ impl<'a> SuggestionSearch<'a> {
                 .fill(colour(q.card))
                 .radius(tok::RADIUS.field)
                 .padding(tok::SPACE.xs);
+            if let Some(choices) = &self.choices {
+                list = list.multiselectable(choices.multiple);
+            }
             if prompt {
                 list = list.child(
                     r::text("Digite para buscar")
@@ -266,8 +485,46 @@ impl<'a> SuggestionSearch<'a> {
                 );
             } else if self.loading || !current {
                 list = list.child(r::text("Loading").role("status").color(colour(q.text2)));
-            } else if options.is_empty() {
+            } else if groups.as_ref().map_or(options.is_empty(), Vec::is_empty) {
                 list = list.child(r::text("No results").role("status").color(colour(q.text2)));
+            } else if let (Some(choices), Some(groups)) = (&self.choices, groups) {
+                for group in groups {
+                    let rows = group.choices.into_iter().map(|choice| {
+                        let selected = choices.selected(&choice.id);
+                        let row = option_row(
+                            choice_key(&option_key, "option", &choice.id),
+                            choice.label,
+                            selected,
+                            t,
+                        );
+                        if choice.disabled || choices.pick.is_none() {
+                            row.disabled(true)
+                        } else if let Some(f) = &choices.pick {
+                            f(choice.id, !choices.multiple || !selected).apply(row)
+                        } else {
+                            row
+                        }
+                    });
+                    if let Some((id, label)) = group.group {
+                        list = list.child(
+                            r::col()
+                                .key(choice_key(&option_key, "group", &id))
+                                .role("group")
+                                .label(label.clone())
+                                .w_full()
+                                .child(
+                                    r::text(label)
+                                        .font(text_style(tok::TYPE.caption))
+                                        .color(colour(q.text2))
+                                        .padding(tok::SPACE.s)
+                                        .a11y_hidden(),
+                                )
+                                .children(rows),
+                        );
+                    } else {
+                        list = list.children(rows);
+                    }
+                }
             } else {
                 for (i, label) in options {
                     let mut row = option_row(format!("{option_key}-option-{i}"), label, false, t);
@@ -282,15 +539,25 @@ impl<'a> SuggestionSearch<'a> {
                     list = list.child(row)
                 }
             }
-            wrap = wrap.child(
-                r::col()
-                    .w_full()
-                    .max_h(200.)
-                    .scroll(r::ScrollSpec {
-                        stick_bottom: false,
-                    })
-                    .child(list),
-            );
+            let mut viewport = r::col()
+                .w_full()
+                .max_h(200.)
+                .scroll(r::ScrollSpec {
+                    stick_bottom: false,
+                })
+                .child(list);
+            if self.choices.is_some() {
+                // Disabled options/headings have no primary hit target. The
+                // scroll region is a genuine focusable primary surface, but
+                // is skipped by Tab; blank presses preserve the editor.
+                // Enabled descendant options still take focus normally.
+                viewport = viewport
+                    .key(format!("{key}-viewport"))
+                    .focusable(true)
+                    .tab_index(-1)
+                    .preserve_focus_on_press(true);
+            }
+            wrap = wrap.child(viewport);
         }
         Node::from_el(wrap)
     }

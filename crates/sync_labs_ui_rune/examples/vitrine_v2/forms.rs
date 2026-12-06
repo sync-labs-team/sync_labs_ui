@@ -7,6 +7,7 @@ use ui::*;
 pub(crate) enum Section {
     #[default]
     Select,
+    Grouped,
     Form,
     Mask,
     Number,
@@ -19,6 +20,96 @@ pub(crate) enum Section {
     Rating,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum GroupedScene {
+    Single,
+    Multi,
+    Loading,
+    Stale,
+    Disabled,
+}
+
+struct GroupedDemo {
+    mode: GroupedScene,
+    edit: TextEdit,
+    choices: Vec<ComboChoice>,
+    selected: Vec<String>,
+    open: bool,
+    multiple: bool,
+    loading: bool,
+    request_generation: u64,
+    result_generation: u64,
+    result_query: String,
+    picks: usize,
+    closes: usize,
+}
+
+impl GroupedDemo {
+    fn new(mode: GroupedScene) -> Self {
+        let unavailable = matches!(mode, GroupedScene::Disabled);
+        Self {
+            mode,
+            edit: TextEdit::new(""),
+            choices: vec![
+                ComboChoice::new("team-atlas", "Atlas")
+                    .group("team", "Team projects")
+                    .disabled(unavailable),
+                ComboChoice::new("team-archived", "Archived")
+                    .group("team", "Team projects")
+                    .disabled(true),
+                ComboChoice::new("personal-atlas", "Atlas")
+                    .group("personal", "Personal projects")
+                    .disabled(unavailable),
+            ],
+            selected: if unavailable {
+                Vec::new()
+            } else {
+                vec!["team-atlas".into()]
+            },
+            open: true,
+            multiple: matches!(mode, GroupedScene::Multi),
+            loading: matches!(mode, GroupedScene::Loading),
+            request_generation: 2,
+            result_generation: if matches!(mode, GroupedScene::Stale) {
+                1
+            } else {
+                2
+            },
+            result_query: String::new(),
+            picks: 0,
+            closes: 0,
+        }
+    }
+
+    fn current(&self) -> bool {
+        !self.loading
+            && self.request_generation == self.result_generation
+            && self.result_query == self.edit.text()
+    }
+
+    fn pick(&mut self, id: String, desired: bool) {
+        if !self.current()
+            || !self
+                .choices
+                .iter()
+                .any(|choice| choice.id == id && !choice.disabled)
+        {
+            return;
+        }
+        self.picks += 1;
+        if !self.multiple {
+            self.selected.clear();
+        }
+        if desired {
+            if !self.selected.contains(&id) {
+                self.selected.push(id);
+            }
+        } else {
+            self.selected.retain(|selected| selected != &id);
+        }
+    }
+}
+
 pub(crate) struct SampleState {
     pub section: Section,
     selected: Option<usize>,
@@ -26,6 +117,7 @@ pub(crate) struct SampleState {
     combo_open: bool,
     combo_selected: Option<usize>,
     combo_query: TextEdit,
+    grouped: Option<GroupedDemo>,
     search_confirmed: String,
     search_generation: u64,
     open: bool,
@@ -58,6 +150,7 @@ impl Default for SampleState {
             combo_open: false,
             combo_selected: None,
             combo_query: TextEdit::new(""),
+            grouped: None,
             search_confirmed: String::new(),
             search_generation: 0,
             open: true,
@@ -91,6 +184,15 @@ impl Default for SampleState {
             ],
             tag_edit: TextEdit::new(""),
             rating: Some(3),
+        }
+    }
+}
+impl SampleState {
+    pub(crate) fn grouped(mode: GroupedScene) -> Self {
+        Self {
+            section: Section::Grouped,
+            grouped: Some(GroupedDemo::new(mode)),
+            ..Self::default()
         }
     }
 }
@@ -151,6 +253,83 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                     )
                     .build(&t),
             ),
+        Section::Grouped => {
+            let demo = a.grouped.as_ref().expect("grouped sample");
+            let title_text = match demo.mode {
+                GroupedScene::Single => "Grouped combobox · single",
+                GroupedScene::Multi => "Grouped combobox · multiple",
+                GroupedScene::Loading => "Grouped combobox · loading",
+                GroupedScene::Stale => "Grouped combobox · stale result",
+                GroupedScene::Disabled => "Grouped combobox · unavailable choices",
+            };
+            let mut content = base
+                .child(title(title_text))
+                .child(status("Fictional choices · app-owned IDs".into()))
+                .child(
+                    Combobox::from_choices("grouped", "Project", &demo.edit, &demo.choices)
+                        .selected_ids(&demo.selected)
+                        .multiple(demo.multiple)
+                        .show_all_when_empty(true)
+                        .open(demo.open)
+                        .loading(demo.loading)
+                        .request_generation(demo.request_generation)
+                        .result_generation(demo.result_generation)
+                        .result_query(&demo.result_query)
+                        .on_query(
+                            |s: &mut super::State| {
+                                &mut s.forms.grouped.as_mut().expect("grouped sample").edit
+                            },
+                            |s: &mut super::State, _, _| {
+                                let d = s.forms.grouped.as_mut().expect("grouped sample");
+                                d.request_generation = d.request_generation.saturating_add(1);
+                                d.open = true;
+                                d.loading = true;
+                            },
+                        )
+                        .on_select_choice(|s: &mut super::State, id, desired, _| {
+                            s.forms
+                                .grouped
+                                .as_mut()
+                                .expect("grouped sample")
+                                .pick(id, desired);
+                        })
+                        .on_open(|s: &mut super::State, _| {
+                            s.forms.grouped.as_mut().expect("grouped sample").open = true;
+                        })
+                        .on_close(|s: &mut super::State, _| {
+                            let d = s.forms.grouped.as_mut().expect("grouped sample");
+                            d.open = false;
+                            d.closes += 1;
+                        })
+                        .build(&t),
+                );
+            if !demo.current() {
+                content = content.child(
+                    Button::row("grouped-resolve", "Resolve local sample")
+                        .on_press(|s: &mut super::State, _| {
+                            let d = s.forms.grouped.as_mut().expect("grouped sample");
+                            d.result_query = d.edit.text().to_owned();
+                            d.result_generation = d.request_generation;
+                            d.loading = false;
+                            d.open = true;
+                        })
+                        .build(&t),
+                );
+            }
+            content
+                .child(status(format!(
+                    "Selected IDs: {}",
+                    demo.selected.join(", ")
+                )))
+                .child(status(format!(
+                    "Picks: {} · Closes: {}",
+                    demo.picks, demo.closes
+                )))
+                .child(status(format!(
+                    "Request {} · Result {}",
+                    demo.request_generation, demo.result_generation
+                )))
+        }
         Section::Form => {
             let invalid = a.field.text().trim().is_empty();
             let mut f = Field::editor(

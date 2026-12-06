@@ -54,6 +54,11 @@ pub(super) fn forms_scene(s: &mut State, section: forms::Section) {
     s.forms.section = section;
 }
 
+pub(super) fn grouped_combobox_scene(s: &mut State, mode: forms::GroupedScene) {
+    s.scene = Scene::FormsV2;
+    s.forms = forms::SampleState::grouped(mode);
+}
+
 use super::{Scene, State};
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;

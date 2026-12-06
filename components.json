@@ -274,11 +274,17 @@
       "scene": "v2-10-select-combobox",
       "scene_declared": true,
       "scenes": [
-        "v2-10-select-combobox"
+        "v2-10-select-combobox",
+        "v2-10-select-combobox-grouped-disabled",
+        "v2-10-select-combobox-grouped-loading",
+        "v2-10-select-combobox-grouped-multi",
+        "v2-10-select-combobox-grouped-single",
+        "v2-10-select-combobox-grouped-stale"
       ],
       "symbols": [
         "Select",
-        "Combobox"
+        "Combobox",
+        "ComboChoice"
       ]
     },
     {

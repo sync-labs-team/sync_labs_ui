@@ -3950,6 +3950,21 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-10-select-combobox", |s| {
                 vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Select)
             }),
+            ("v2-10-select-combobox-grouped-single", |s| {
+                vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Single)
+            }),
+            ("v2-10-select-combobox-grouped-multi", |s| {
+                vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Multi)
+            }),
+            ("v2-10-select-combobox-grouped-loading", |s| {
+                vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Loading)
+            }),
+            ("v2-10-select-combobox-grouped-stale", |s| {
+                vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Stale)
+            }),
+            ("v2-10-select-combobox-grouped-disabled", |s| {
+                vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Disabled)
+            }),
             ("v2-11-field-form", |s| {
                 vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Form)
             }),
@@ -4501,6 +4516,63 @@ mod tests {
             .into_iter()
             .find(|e| !e.exiting && e.key.as_deref() == Some(key))
             .unwrap_or_else(|| panic!("missing {key}"))
+    }
+
+    #[test]
+    fn grouped_combobox_named_scenes_drive_real_host_selection_and_results() {
+        let team = "grouped-option-10-team-atlas";
+        let personal = "grouped-option-14-personal-atlas";
+        let archived = "grouped-option-13-team-archived";
+        let visible = |rt: &r::Runtime<State>, key: &str| {
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some(key))
+        };
+        let words = |rt: &r::Runtime<State>, label: &str| {
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.text.as_deref().is_some_and(|t| t.contains(label)))
+        };
+        let mut rt = scene("v2-10-select-combobox-grouped-single", false);
+        assert!(element(&rt, team).item_selected);
+        press(&mut rt, personal);
+        assert!(!element(&rt, team).item_selected);
+        assert!(element(&rt, personal).item_selected);
+        assert!(words(&rt, "Selected IDs: personal-atlas"));
+        assert!(words(&rt, "Picks: 1"));
+
+        let mut rt = scene("v2-10-select-combobox-grouped-multi", true);
+        press(&mut rt, personal);
+        assert!(element(&rt, team).item_selected);
+        assert!(element(&rt, personal).item_selected);
+        press(&mut rt, archived);
+        assert!(element(&rt, "grouped-input").focused);
+        assert!(words(&rt, "Picks: 1 · Closes: 0"));
+        rt.key(r::KeyEvent::from(r::Key::Escape));
+        rt.frame(0.);
+        assert!(element(&rt, "grouped-input").focused);
+        assert!(!visible(&rt, "grouped-options"));
+        assert!(words(&rt, "Picks: 1 · Closes: 1"));
+
+        for name in [
+            "v2-10-select-combobox-grouped-loading",
+            "v2-10-select-combobox-grouped-stale",
+        ] {
+            let mut rt = scene(name, false);
+            assert!(words(&rt, "Loading"));
+            assert!(!visible(&rt, team));
+            press(&mut rt, "grouped-resolve");
+            assert!(visible(&rt, team));
+            assert!(words(&rt, "Request 2 · Result 2"));
+            assert!(words(&rt, "Picks: 0"));
+        }
+        let mut rt = scene("v2-10-select-combobox-grouped-disabled", false);
+        assert!(!element(&rt, team).focusable);
+        press(&mut rt, "grouped-input");
+        rt.key(r::KeyEvent::from(r::Key::Down));
+        rt.key(r::KeyEvent::from(r::Key::Enter));
+        rt.frame(0.);
+        assert!(words(&rt, "Picks: 0 · Closes: 0"));
     }
 
     #[test]
