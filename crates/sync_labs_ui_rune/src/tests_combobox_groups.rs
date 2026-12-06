@@ -133,6 +133,12 @@ fn grouped_multi_choices_use_stable_ids_and_explicit_host_callbacks() {
     assert!(h.state().open);
     let viewport = h.a11y("combo-viewport").unwrap();
     let actions = viewport["actions"].as_array().unwrap();
+    assert!(
+        viewport["name"]
+            .as_str()
+            .is_some_and(|n| !n.trim().is_empty()),
+        "grouped viewport needs an accessible name: {viewport}"
+    );
     assert!(actions.iter().any(|a| a == "set-scroll-offset"));
     assert!(!actions.iter().any(|a| a == "click"));
     h.key(Key::Tab);

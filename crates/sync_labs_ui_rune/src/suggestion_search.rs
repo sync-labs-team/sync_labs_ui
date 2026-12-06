@@ -411,6 +411,7 @@ impl<'a> SuggestionSearch<'a> {
         let option_key = key.clone();
         let close = self.close.clone();
         let grouped = self.choices.is_some();
+        let viewport_label = format!("{} options", self.label);
         let mut field = TextField::new(key.clone(), self.edit, self.disabled).label(self.label);
         if let Some(f) = self.query.filter(|_| !self.disabled) {
             field = f(field)
@@ -553,6 +554,7 @@ impl<'a> SuggestionSearch<'a> {
                 // Enabled descendant options still take focus normally.
                 viewport = viewport
                     .key(format!("{key}-viewport"))
+                    .label(viewport_label)
                     .focusable(true)
                     .tab_index(-1)
                     .preserve_focus_on_press(true);
