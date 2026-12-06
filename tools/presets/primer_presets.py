@@ -7,6 +7,10 @@ Usage (from the workspace root):
 The script reads the npm tarball without extracting it, maps Primer's functional colour tokens of the
 14 themes onto the library's semantic roles (crates/sync_labs_ui_tokens/tokens.json `color`), and writes
 crates/sync_labs_ui_tokens/src/presets.rs. Nothing is fetched at run time; regenerate to update.
+
+Where a mapped Primer token falls below the library's contrast criterion, SWAPS picks another token
+of the same theme file (see the comment above SWAPS); the generator measures both and refuses a swap
+that is not needed or not enough.
 """
 
 import hashlib
@@ -64,6 +68,106 @@ AVATAR = [
 ]
 AVATAR_ME = "bgColor-neutral-emphasis"
 
+# Swaps, decided by Kayo on 06/12/2026: a mapped token below the library's criterion (the one in
+# crates/sync_labs_ui_tokens/src/tests.rs, unchanged) is replaced by another token of the SAME theme
+# file of the same package. Rule for the pick: among the theme's tokens that pass every pair the
+# role takes part in, keeping the counterpart token when some candidate allows it, the closest one
+# to the original in CIEDE2000 (least visible change); syntax-highlighting, terminal (ansi),
+# contribution-graph, avatar-stack and disabled-state tokens are left out of the pool.
+# - Dark high contrast (HC, protan-deutan HC, tritan HC): the emphasis fills sit at ~2.73:1 on the
+#   near-black page; the `display-*-scale-4` steps (or control-danger-bgColor-active) clear 3:1 and
+#   keep white labels above 5.5:1.
+# - Dimmed and Dimmed HC: no token of these themes clears 3:1 on the page and still carries the
+#   light fgColor-onEmphasis label at 4.5:1, so the fills move to brighter steps and the labels
+#   (on_accent, on_status) to the theme's fgColor-onInverse; Dimmed's muted, accent and danger
+#   texts move to the nearest steps that clear 4.5:1 on every surface.
+# Theme file -> {role: token}; "accent.fill" and "accent.text" name the accent pair.
+SWAPS = {
+    "dark-high-contrast": {
+        "accent.fill": "display-blue-scale-4",
+        "live": "display-green-scale-4",
+        "orange": "display-yellow-scale-4",
+        "red": "control-danger-bgColor-active",
+        "purple": "display-purple-scale-4",
+        "gray": "display-gray-scale-4",
+    },
+    "dark-colorblind-high-contrast": {
+        "accent.fill": "display-blue-scale-4",
+        "live": "display-blue-scale-4",
+        "orange": "display-yellow-scale-4",
+        "red": "display-orange-scale-4",
+        "purple": "display-purple-scale-4",
+        "gray": "display-gray-scale-4",
+    },
+    "dark-tritanopia-high-contrast": {
+        "accent.fill": "display-blue-scale-4",
+        "live": "display-blue-scale-4",
+        "orange": "display-yellow-scale-4",
+        "red": "control-danger-bgColor-active",
+        "purple": "display-purple-scale-4",
+        "gray": "display-gray-scale-4",
+    },
+    "dark-dimmed": {
+        "text2": "display-gray-fgColor",
+        "accent.text": "button-outline-fgColor-hover",
+        "red_text": "control-danger-fgColor-hover",
+        "accent.fill": "control-checked-bgColor-hover",
+        "live": "button-primary-bgColor-hover",
+        "orange": "display-yellow-scale-5",
+        "red": "display-red-scale-5",
+        "purple": "display-purple-scale-5",
+        "gray": "display-gray-scale-5",
+        "on_accent": "fgColor-onInverse",
+        "on_status": "fgColor-onInverse",
+    },
+    "dark-dimmed-high-contrast": {
+        "accent.fill": "control-checked-bgColor-active",
+        "live": "display-green-scale-5",
+        "orange": "display-yellow-scale-5",
+        "red": "display-red-scale-5",
+        "purple": "display-purple-scale-5",
+        "gray": "display-gray-scale-5",
+        "on_accent": "fgColor-onInverse",
+        "on_status": "fgColor-onInverse",
+    },
+}
+
+# The library's criterion for the swappable roles: (surfaces, minimum ratio).
+FILLS = ("page", "side", "card")
+CRITERION = {
+    "text2": (("page", "side", "tile", "card", "menu"), 4.5),
+    "accent.text": (("page", "card", "side", "menu"), 4.5),
+    "red_text": (("page",), 4.5),
+    "accent.fill": (FILLS, 3.0),
+    **{s: (FILLS, 3.0) for s in ("live", "orange", "red", "purple", "gray")},
+    "on_accent": (("accent.fill",), 4.5),
+    "on_status": (("live", "orange", "red", "purple", "gray"), 4.5),
+}
+
+
+def channels(value):
+    v = value.lstrip("#")
+    return tuple(int(v[i : i + 2], 16) for i in range(0, len(v), 2)) + ((255,) if len(v) == 6 else ())
+
+
+def contrast(fg, bg):
+    """Same formula as tests.rs: a translucent background composites on white first."""
+
+    def over(f, b):
+        a = f[3] / 255
+        return tuple(round(f[i] * a + b[i] * (1 - a)) for i in range(3)) + (255,)
+
+    def lum(c):
+        lin = [(v / 255 / 12.92) if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in c[:3]]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    f, b = channels(fg), channels(bg)
+    if b[3] != 255:
+        b = over(b, (255, 255, 255, 255))
+    x, y = lum(over(f, b)), lum(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
 # Preset (Rust constant suffix) -> (light theme, dark theme). Dimmed has no light form in Primer: its
 # light member repeats the matching light theme so every preset resolves in both modes.
 PRESETS = [
@@ -113,10 +217,40 @@ def main():
     if set(roles) != set(ROLES):
         raise SystemExit(f"role map out of date: {sorted(set(roles) ^ set(ROLES))}")
 
-    def token(theme, name):
+    def hexval(theme, name):
         if name not in themes[theme]:
             raise SystemExit(f"{theme}: missing {name}")
-        return rgba(themes[theme][name])
+        return themes[theme][name]
+
+    def token(theme, name):
+        return rgba(hexval(theme, name))
+
+    def source(role):
+        return ACCENT[role[7:]] if role.startswith("accent.") else ROLES[role]
+
+    def mapped(theme, role):
+        """The token a role uses in a theme: the swap if there is one, else the mapping."""
+        return SWAPS.get(theme, {}).get(role, source(role))
+
+    # Measure every swap against the swapped surfaces: it must be needed and it must be enough.
+    swap_notes = []
+    for theme, swaps in SWAPS.items():
+        for role, new in swaps.items():
+            surfaces, minimum = CRITERION[role]
+            old = source(role)
+
+            def worst(name):
+                return min(contrast(hexval(theme, name), hexval(theme, mapped(theme, b))) for b in surfaces)
+
+            before, after = worst(old), worst(new)
+            if not before < minimum <= after:
+                raise SystemExit(f"{theme} {role}: {old} {before:.2f} -> {new} {after:.2f} (min {minimum})")
+            # Ratios truncated to two decimals, so 4.4977 reads 4.49 and never looks like a pass.
+            before, after = (int(x * 100) / 100 for x in (before, after))
+            swap_notes.append(
+                f"//   {theme} {role}: {old} {hexval(theme, old)} {before:.2f}:1"
+                f" -> {new} {hexval(theme, new)} {after:.2f}:1 (min {minimum:g})"
+            )
 
     def toast_link(theme):
         # The inverse surface is the other mode's page, so its link is the other mode's accent text,
@@ -139,6 +273,10 @@ def main():
         "/// Version of the Primer primitives package the presets were generated from.",
         f'pub const PRESET_SOURCE_VERSION: &str = "{version}";',
         "",
+        "// Tokens swapped because the mapped one is below the library's criterion (worst pair, before ->",
+        "// after; see SWAPS in the script):",
+        *swap_notes,
+        "",
         "/// Preset data in `theme::Preset::ALL` order.",
         "pub const PRESETS: [PresetTokens; 8] = [",
     ]
@@ -150,11 +288,11 @@ def main():
             if role == "toast_link":
                 lines.append(f"            {role}: {pair(light, dark, toast_link)},")
             else:
-                lines.append(f"            {role}: {pair(light, dark, lambda t: token(t, ROLES[role]))},")
+                lines.append(f"            {role}: {pair(light, dark, lambda t: token(t, mapped(t, role)))},")
         lines.append("        },")
         lines.append("        accent: Accent {")
         for k, v in ACCENT.items():
-            lines.append(f"            {k}: {pair(light, dark, lambda t: token(t, v))},")
+            lines.append(f"            {k}: {pair(light, dark, lambda t: token(t, mapped(t, 'accent.' + k)))},")
         lines.append("        },")
         lines.append("        avatar: Pair {")
         for mode, theme in (("light", light), ("dark", dark)):

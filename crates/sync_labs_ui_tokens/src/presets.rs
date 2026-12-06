@@ -6,6 +6,46 @@ use super::{Accent, Avatar, Pair, Palette, PresetTokens, Rgba};
 /// Version of the Primer primitives package the presets were generated from.
 pub const PRESET_SOURCE_VERSION: &str = "11.10.0";
 
+// Tokens swapped because the mapped one is below the library's criterion (worst pair, before ->
+// after; see SWAPS in the script):
+//   dark-high-contrast accent.fill: bgColor-accent-emphasis #194fb1 2.73:1 -> display-blue-scale-4 #005bd1 3.34:1 (min 3)
+//   dark-high-contrast live: bgColor-success-emphasis #006222 2.70:1 -> display-green-scale-4 #2f6f37 3.37:1 (min 3)
+//   dark-high-contrast orange: bgColor-attention-emphasis #7b4900 2.73:1 -> display-yellow-scale-4 #895906 3.41:1 (min 3)
+//   dark-high-contrast red: bgColor-danger-emphasis #ad0116 2.73:1 -> control-danger-bgColor-active #c51120 3.39:1 (min 3)
+//   dark-high-contrast purple: bgColor-done-emphasis #6921d7 2.73:1 -> display-purple-scale-4 #7730e8 3.29:1 (min 3)
+//   dark-high-contrast gray: bgColor-neutral-emphasis #3d444d 2.08:1 -> display-gray-scale-4 #576270 3.31:1 (min 3)
+//   dark-colorblind-high-contrast accent.fill: bgColor-accent-emphasis #194fb1 2.73:1 -> display-blue-scale-4 #005bd1 3.34:1 (min 3)
+//   dark-colorblind-high-contrast live: bgColor-success-emphasis #194fb1 2.73:1 -> display-blue-scale-4 #005bd1 3.34:1 (min 3)
+//   dark-colorblind-high-contrast orange: bgColor-attention-emphasis #7b4900 2.73:1 -> display-yellow-scale-4 #895906 3.41:1 (min 3)
+//   dark-colorblind-high-contrast red: bgColor-danger-emphasis #8f3c00 2.75:1 -> display-orange-scale-4 #984b10 3.27:1 (min 3)
+//   dark-colorblind-high-contrast purple: bgColor-done-emphasis #6921d7 2.73:1 -> display-purple-scale-4 #7730e8 3.29:1 (min 3)
+//   dark-colorblind-high-contrast gray: bgColor-neutral-emphasis #3d444d 2.08:1 -> display-gray-scale-4 #576270 3.31:1 (min 3)
+//   dark-tritanopia-high-contrast accent.fill: bgColor-accent-emphasis #194fb1 2.73:1 -> display-blue-scale-4 #005bd1 3.34:1 (min 3)
+//   dark-tritanopia-high-contrast live: bgColor-success-emphasis #194fb1 2.73:1 -> display-blue-scale-4 #005bd1 3.34:1 (min 3)
+//   dark-tritanopia-high-contrast orange: bgColor-attention-emphasis #7b4900 2.73:1 -> display-yellow-scale-4 #895906 3.41:1 (min 3)
+//   dark-tritanopia-high-contrast red: bgColor-danger-emphasis #ad0116 2.73:1 -> control-danger-bgColor-active #c51120 3.39:1 (min 3)
+//   dark-tritanopia-high-contrast purple: bgColor-done-emphasis #6921d7 2.73:1 -> display-purple-scale-4 #7730e8 3.29:1 (min 3)
+//   dark-tritanopia-high-contrast gray: bgColor-neutral-emphasis #3d444d 2.08:1 -> display-gray-scale-4 #576270 3.31:1 (min 3)
+//   dark-dimmed text2: fgColor-muted #9198a1 4.49:1 -> display-gray-fgColor #92a1b5 4.98:1 (min 4.5)
+//   dark-dimmed accent.text: fgColor-accent #478be6 3.80:1 -> button-outline-fgColor-hover #539bf5 4.60:1 (min 4.5)
+//   dark-dimmed red_text: fgColor-danger #e5534b 4.01:1 -> control-danger-fgColor-hover #f47067 5.21:1 (min 4.5)
+//   dark-dimmed accent.fill: bgColor-accent-emphasis #316dca 2.95:1 -> control-checked-bgColor-hover #3876d3 3.33:1 (min 3)
+//   dark-dimmed live: bgColor-success-emphasis #347d39 2.93:1 -> button-primary-bgColor-hover #3b8640 3.31:1 (min 3)
+//   dark-dimmed orange: bgColor-attention-emphasis #966600 2.97:1 -> display-yellow-scale-5 #aa7109 3.59:1 (min 3)
+//   dark-dimmed red: bgColor-danger-emphasis #c93c37 2.96:1 -> display-red-scale-5 #eb3342 3.60:1 (min 3)
+//   dark-dimmed purple: bgColor-done-emphasis #8256d0 2.97:1 -> display-purple-scale-5 #975bf1 3.60:1 (min 3)
+//   dark-dimmed gray: bgColor-neutral-emphasis #656c76 2.80:1 -> display-gray-scale-5 #6e7f96 3.64:1 (min 3)
+//   dark-dimmed on_accent: fgColor-onEmphasis #f0f6fc 4.10:1 -> fgColor-onInverse #010409 4.59:1 (min 4.5)
+//   dark-dimmed on_status: fgColor-onEmphasis #f0f6fc 3.75:1 -> fgColor-onInverse #010409 4.56:1 (min 4.5)
+//   dark-dimmed-high-contrast accent.fill: bgColor-accent-emphasis #1b4b91 1.74:1 -> control-checked-bgColor-active #3c79d0 3.42:1 (min 3)
+//   dark-dimmed-high-contrast live: bgColor-success-emphasis #245829 1.77:1 -> display-green-scale-5 #388f3f 3.66:1 (min 3)
+//   dark-dimmed-high-contrast orange: bgColor-attention-emphasis #6c4400 1.74:1 -> display-yellow-scale-5 #aa7109 3.59:1 (min 3)
+//   dark-dimmed-high-contrast red: bgColor-danger-emphasis #922323 1.76:1 -> display-red-scale-5 #eb3342 3.60:1 (min 3)
+//   dark-dimmed-high-contrast purple: bgColor-done-emphasis #5936a2 1.75:1 -> display-purple-scale-5 #975bf1 3.60:1 (min 3)
+//   dark-dimmed-high-contrast gray: bgColor-neutral-emphasis #3d444d 1.51:1 -> display-gray-scale-5 #6e7f96 3.64:1 (min 3)
+//   dark-dimmed-high-contrast on_accent: fgColor-onEmphasis #ffffff 4.34:1 -> fgColor-onInverse #010409 4.73:1 (min 4.5)
+//   dark-dimmed-high-contrast on_status: fgColor-onEmphasis #ffffff 4.06:1 -> fgColor-onInverse #010409 4.96:1 (min 4.5)
+
 /// Preset data in `theme::Preset::ALL` order.
 pub const PRESETS: [PresetTokens; 8] = [
     // DEFAULT: light / dark
@@ -69,11 +109,11 @@ pub const PRESETS: [PresetTokens; 8] = [
             toast_bg: Pair { light: Rgba(37, 41, 46, 255), dark: Rgba(255, 255, 255, 255) },
             toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             toast_link: Pair { light: Rgba(116, 185, 255, 255), dark: Rgba(2, 59, 149, 255) },
-            live: Pair { light: Rgba(5, 93, 32, 255), dark: Rgba(0, 98, 34, 255) },
-            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(123, 73, 0, 255) },
-            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(173, 1, 22, 255) },
-            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(105, 33, 215, 255) },
-            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(61, 68, 77, 255) },
+            live: Pair { light: Rgba(5, 93, 32, 255), dark: Rgba(47, 111, 55, 255) },
+            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(137, 89, 6, 255) },
+            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(197, 17, 32, 255) },
+            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(119, 48, 232, 255) },
+            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(87, 98, 112, 255) },
             switch_off: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(255, 255, 255, 255) },
             on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
             on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
@@ -86,7 +126,7 @@ pub const PRESETS: [PresetTokens; 8] = [
             scrim_dialog: Pair { light: Rgba(57, 63, 70, 102), dark: Rgba(209, 215, 224, 102) },
         },
         accent: Accent {
-            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(25, 79, 177, 255) },
+            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(0, 91, 209, 255) },
             text: Pair { light: Rgba(2, 59, 149, 255), dark: Rgba(116, 185, 255, 255) },
         },
         avatar: Pair {
@@ -155,11 +195,11 @@ pub const PRESETS: [PresetTokens; 8] = [
             toast_bg: Pair { light: Rgba(37, 41, 46, 255), dark: Rgba(255, 255, 255, 255) },
             toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             toast_link: Pair { light: Rgba(116, 185, 255, 255), dark: Rgba(2, 59, 149, 255) },
-            live: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(25, 79, 177, 255) },
-            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(123, 73, 0, 255) },
-            red: Pair { light: Rgba(135, 56, 0, 255), dark: Rgba(143, 60, 0, 255) },
-            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(105, 33, 215, 255) },
-            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(61, 68, 77, 255) },
+            live: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(0, 91, 209, 255) },
+            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(137, 89, 6, 255) },
+            red: Pair { light: Rgba(135, 56, 0, 255), dark: Rgba(152, 75, 16, 255) },
+            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(119, 48, 232, 255) },
+            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(87, 98, 112, 255) },
             switch_off: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(255, 255, 255, 255) },
             on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
             on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
@@ -172,7 +212,7 @@ pub const PRESETS: [PresetTokens; 8] = [
             scrim_dialog: Pair { light: Rgba(57, 63, 70, 102), dark: Rgba(209, 215, 224, 102) },
         },
         accent: Accent {
-            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(25, 79, 177, 255) },
+            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(0, 91, 209, 255) },
             text: Pair { light: Rgba(2, 59, 149, 255), dark: Rgba(116, 185, 255, 255) },
         },
         avatar: Pair {
@@ -241,11 +281,11 @@ pub const PRESETS: [PresetTokens; 8] = [
             toast_bg: Pair { light: Rgba(37, 41, 46, 255), dark: Rgba(255, 255, 255, 255) },
             toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             toast_link: Pair { light: Rgba(116, 185, 255, 255), dark: Rgba(2, 59, 149, 255) },
-            live: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(25, 79, 177, 255) },
-            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(123, 73, 0, 255) },
-            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(173, 1, 22, 255) },
-            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(105, 33, 215, 255) },
-            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(61, 68, 77, 255) },
+            live: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(0, 91, 209, 255) },
+            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(137, 89, 6, 255) },
+            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(197, 17, 32, 255) },
+            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(119, 48, 232, 255) },
+            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(87, 98, 112, 255) },
             switch_off: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(255, 255, 255, 255) },
             on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
             on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
@@ -258,7 +298,7 @@ pub const PRESETS: [PresetTokens; 8] = [
             scrim_dialog: Pair { light: Rgba(57, 63, 70, 102), dark: Rgba(209, 215, 224, 102) },
         },
         accent: Accent {
-            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(25, 79, 177, 255) },
+            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(0, 91, 209, 255) },
             text: Pair { light: Rgba(2, 59, 149, 255), dark: Rgba(116, 185, 255, 255) },
         },
         avatar: Pair {
@@ -278,20 +318,20 @@ pub const PRESETS: [PresetTokens; 8] = [
             sep: Pair { light: Rgba(209, 217, 224, 255), dark: Rgba(61, 68, 77, 255) },
             fill: Pair { light: Rgba(246, 248, 250, 255), dark: Rgba(42, 49, 60, 255) },
             text: Pair { light: Rgba(31, 35, 40, 255), dark: Rgba(209, 215, 224, 255) },
-            text2: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(145, 152, 161, 255) },
+            text2: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(146, 161, 181, 255) },
             green_text: Pair { light: Rgba(26, 127, 55, 255), dark: Rgba(87, 171, 90, 255) },
-            red_text: Pair { light: Rgba(209, 36, 47, 255), dark: Rgba(229, 83, 75, 255) },
+            red_text: Pair { light: Rgba(209, 36, 47, 255), dark: Rgba(244, 112, 103, 255) },
             toast_bg: Pair { light: Rgba(37, 41, 46, 255), dark: Rgba(205, 217, 229, 255) },
             toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             toast_link: Pair { light: Rgba(116, 185, 255, 255), dark: Rgba(2, 59, 149, 255) },
-            live: Pair { light: Rgba(31, 136, 61, 255), dark: Rgba(52, 125, 57, 255) },
-            orange: Pair { light: Rgba(154, 103, 0, 255), dark: Rgba(150, 102, 0, 255) },
-            red: Pair { light: Rgba(207, 34, 46, 255), dark: Rgba(201, 60, 55, 255) },
-            purple: Pair { light: Rgba(130, 80, 223, 255), dark: Rgba(130, 86, 208, 255) },
-            gray: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(101, 108, 118, 255) },
+            live: Pair { light: Rgba(31, 136, 61, 255), dark: Rgba(59, 134, 64, 255) },
+            orange: Pair { light: Rgba(154, 103, 0, 255), dark: Rgba(170, 113, 9, 255) },
+            red: Pair { light: Rgba(207, 34, 46, 255), dark: Rgba(235, 51, 66, 255) },
+            purple: Pair { light: Rgba(130, 80, 223, 255), dark: Rgba(151, 91, 241, 255) },
+            gray: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(110, 127, 150, 255) },
             switch_off: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(145, 152, 161, 255) },
-            on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(240, 246, 252, 255) },
-            on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(240, 246, 252, 255) },
+            on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
+            on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             sheet: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(42, 49, 60, 255) },
             bar: Pair { light: Rgba(246, 248, 250, 255), dark: Rgba(38, 44, 54, 255) },
             fill2: Pair { light: Rgba(239, 242, 245, 255), dark: Rgba(47, 55, 66, 255) },
@@ -301,8 +341,8 @@ pub const PRESETS: [PresetTokens; 8] = [
             scrim_dialog: Pair { light: Rgba(200, 209, 218, 102), dark: Rgba(38, 44, 54, 102) },
         },
         accent: Accent {
-            fill: Pair { light: Rgba(9, 105, 218, 255), dark: Rgba(49, 109, 202, 255) },
-            text: Pair { light: Rgba(9, 105, 218, 255), dark: Rgba(71, 139, 230, 255) },
+            fill: Pair { light: Rgba(9, 105, 218, 255), dark: Rgba(56, 118, 211, 255) },
+            text: Pair { light: Rgba(9, 105, 218, 255), dark: Rgba(83, 155, 245, 255) },
         },
         avatar: Pair {
             light: Avatar { colors: [Rgba(9, 105, 218, 255), Rgba(130, 80, 223, 255), Rgba(188, 76, 0, 255), Rgba(31, 136, 61, 255), Rgba(191, 57, 137, 255)], me: Rgba(89, 99, 110, 255) },
@@ -327,14 +367,14 @@ pub const PRESETS: [PresetTokens; 8] = [
             toast_bg: Pair { light: Rgba(37, 41, 46, 255), dark: Rgba(205, 217, 229, 255) },
             toast_fg: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             toast_link: Pair { light: Rgba(116, 185, 255, 255), dark: Rgba(2, 59, 149, 255) },
-            live: Pair { light: Rgba(5, 93, 32, 255), dark: Rgba(36, 88, 41, 255) },
-            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(108, 68, 0, 255) },
-            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(146, 35, 35, 255) },
-            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(89, 54, 162, 255) },
-            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(61, 68, 77, 255) },
+            live: Pair { light: Rgba(5, 93, 32, 255), dark: Rgba(56, 143, 63, 255) },
+            orange: Pair { light: Rgba(116, 69, 0, 255), dark: Rgba(170, 113, 9, 255) },
+            red: Pair { light: Rgba(160, 17, 31, 255), dark: Rgba(235, 51, 66, 255) },
+            purple: Pair { light: Rgba(98, 44, 188, 255), dark: Rgba(151, 91, 241, 255) },
+            gray: Pair { light: Rgba(69, 76, 84, 255), dark: Rgba(110, 127, 150, 255) },
             switch_off: Pair { light: Rgba(89, 99, 110, 255), dark: Rgba(183, 189, 200, 255) },
-            on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
-            on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(255, 255, 255, 255) },
+            on_accent: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
+            on_status: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(1, 4, 9, 255) },
             sheet: Pair { light: Rgba(255, 255, 255, 255), dark: Rgba(38, 44, 54, 255) },
             bar: Pair { light: Rgba(230, 234, 239, 255), dark: Rgba(38, 44, 54, 255) },
             fill2: Pair { light: Rgba(218, 224, 231, 255), dark: Rgba(42, 49, 60, 255) },
@@ -344,7 +384,7 @@ pub const PRESETS: [PresetTokens; 8] = [
             scrim_dialog: Pair { light: Rgba(57, 63, 70, 102), dark: Rgba(145, 152, 161, 102) },
         },
         accent: Accent {
-            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(27, 75, 145, 255) },
+            fill: Pair { light: Rgba(3, 73, 180, 255), dark: Rgba(60, 121, 208, 255) },
             text: Pair { light: Rgba(2, 59, 149, 255), dark: Rgba(150, 208, 255, 255) },
         },
         avatar: Pair {

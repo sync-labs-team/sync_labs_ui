@@ -57,71 +57,6 @@ fn sets() -> Vec<(Palette, Vec<Accent>, Pair<Avatar>)> {
     out
 }
 
-/// Pairs of the source presets below the library's criterion: (preset, dark, fg, bg, minimum x10).
-/// The criterion is not relaxed and the values are not altered: this exact ledger keeps every
-/// failure visible, so a new failure and a fixed one both break the test.
-const PRESETS_BELOW: &[(&str, bool, u32, u32, u8)] = &[
-    ("high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
-    ("high-contrast", true, 0x006222, 0x010409, 30), // live on page 2.71
-    ("high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
-    ("high-contrast", true, 0xad0116, 0x010409, 30), // red on page 2.73
-    ("high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
-    ("high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
-    ("protan-deutan-high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
-    ("protan-deutan-high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
-    ("protan-deutan-high-contrast", true, 0x8f3c00, 0x010409, 30), // red on page 2.75
-    ("protan-deutan-high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
-    ("protan-deutan-high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
-    ("tritan-high-contrast", true, 0x194fb1, 0x010409, 30), // accent_fill on page 2.73
-    ("tritan-high-contrast", true, 0x7b4900, 0x010409, 30), // orange on page 2.73
-    ("tritan-high-contrast", true, 0xad0116, 0x010409, 30), // red on page 2.73
-    ("tritan-high-contrast", true, 0x6921d7, 0x010409, 30), // purple on page 2.74
-    ("tritan-high-contrast", true, 0x3d444d, 0x010409, 30), // gray on page 2.09
-    ("dimmed", true, 0x9198a1, 0x2a313c, 45),        // text2 on menu 4.50
-    ("dimmed", true, 0x478be6, 0x212830, 45),        // accent_text on page 4.33
-    ("dimmed", true, 0x478be6, 0x2a313c, 45),        // accent_text on menu 3.81
-    ("dimmed", true, 0xe5534b, 0x212830, 45),        // red_text on page 4.02
-    ("dimmed", true, 0x316dca, 0x212830, 30),        // accent_fill on page 2.96
-    ("dimmed", true, 0x347d39, 0x212830, 30),        // live on page 2.93
-    ("dimmed", true, 0x966600, 0x212830, 30),        // orange on page 2.98
-    ("dimmed", true, 0xc93c37, 0x212830, 30),        // red on page 2.97
-    ("dimmed", true, 0x8256d0, 0x212830, 30),        // purple on page 2.97
-    ("dimmed", true, 0x656c76, 0x212830, 30),        // gray on page 2.81
-    ("dimmed-high-contrast", true, 0x1b4b91, 0x212830, 30), // accent_fill on page 1.74
-    ("dimmed-high-contrast", true, 0x245829, 0x212830, 30), // live on page 1.77
-    ("dimmed-high-contrast", true, 0x6c4400, 0x212830, 30), // orange on page 1.75
-    ("dimmed-high-contrast", true, 0x922323, 0x212830, 30), // red on page 1.76
-    ("dimmed-high-contrast", true, 0x5936a2, 0x212830, 30), // purple on page 1.75
-    ("dimmed-high-contrast", true, 0x3d444d, 0x212830, 30), // gray on page 1.51
-];
-
-type Below = std::collections::BTreeSet<(&'static str, bool, u32, u32, u8)>;
-
-/// The own bases (sets 0 and 1) must pass; a preset's failure is recorded for the ledger.
-fn gate(below: &mut Below, set: usize, dark: bool, f: Rgba, b: Rgba, min: f64) {
-    if set < 2 {
-        return check(f, b, min);
-    }
-    if contrast(f, b) < min {
-        let rgb =
-            |Rgba(r, g, b, _): Rgba| (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
-        let key = crate::theme::Preset::ALL[set - 2].key();
-        below.insert((key, dark, rgb(f), rgb(b), (min * 10.) as u8));
-    }
-}
-
-fn assert_ledger(below: Below, min: f64) {
-    let want: Below = PRESETS_BELOW
-        .iter()
-        .copied()
-        .filter(|e| e.4 == (min * 10.) as u8)
-        .collect();
-    assert_eq!(
-        below, want,
-        "preset pairs below {min}:1 differ from the ledger"
-    );
-}
-
 fn highlights(a: Accents) -> [Accent; 5] {
     [a.blue, a.indigo, a.ember, a.forest, a.sync_labs]
 }
@@ -132,11 +67,11 @@ fn statuses(p: Palette) -> [Pair; 5] {
 
 #[test]
 fn text_pairs_at_least_4_5() {
-    let (mut count, mut below) = (0, Below::new());
-    for (i, (p, a, _)) in sets().into_iter().enumerate() {
+    let mut count = 0;
+    for (p, a, _) in sets() {
         for dark in [false, true] {
             let mut test = |f, b| {
-                gate(&mut below, i, dark, at(f, dark), at(b, dark), 4.5);
+                check(at(f, dark), at(b, dark), 4.5);
                 count += 1;
             };
             for f in [p.text, p.text2] {
@@ -158,16 +93,15 @@ fn text_pairs_at_least_4_5() {
         }
     }
     assert_eq!(count, 136 + 16 * 18);
-    assert_ledger(below, 4.5);
 }
 
 #[test]
 fn components_at_least_3() {
-    let (mut count, mut below) = (0, Below::new());
-    for (i, (p, a, _)) in sets().into_iter().enumerate() {
+    let mut count = 0;
+    for (p, a, _) in sets() {
         for dark in [false, true] {
             let mut test = |f, b| {
-                gate(&mut below, i, dark, at(f, dark), at(b, dark), 3.);
+                check(at(f, dark), at(b, dark), 3.);
                 count += 1;
             };
             for b in [p.page, p.side, p.card] {
@@ -182,7 +116,6 @@ fn components_at_least_3() {
         }
     }
     assert_eq!(count, 124 + 16 * 19);
-    assert_ledger(below, 3.);
 }
 
 #[test]
@@ -281,11 +214,8 @@ fn v2_theme_enumerates_neutral_independent_combinations() {
                 (theme.color_theme(), theme.dark(), tone.page)
             );
             check(changed.tone().on_accent, changed.tone().accent, 4.5);
-            if !matches!(theme.color_theme(), ColorTheme::Preset(_)) {
-                // Presets: measured in the criteria tests above, against the exact ledger.
-                check(changed.tone().accent_text, tone.page, 4.5);
-                check(changed.tone().accent, tone.page, 3.0);
-            }
+            check(changed.tone().accent_text, tone.page, 4.5);
+            check(changed.tone().accent, tone.page, 3.0);
         }
         assert_eq!(theme.with_dark(!theme.dark()).accent(), theme.accent());
         assert_eq!(
@@ -513,10 +443,16 @@ fn presets_follow_the_source_mapping() {
         tone(Preset::DimmedHighContrast, true).accent_text,
         hex(0x96d0ff)
     );
+    // Pairs below the library's criterion use another token of the same theme (generator SWAPS).
     assert_eq!(
         tone(Preset::ProtanDeutanHighContrast, true).accent,
-        hex(0x194fb1)
+        hex(0x005bd1) // display-blue-scale-4, was bgColor-accent-emphasis #194fb1
     );
+    assert_eq!(tone(Preset::HighContrast, true).on_status, hex(0xffffff));
+    assert_eq!(tone(Preset::Dimmed, true).accent_text, hex(0x539bf5));
+    assert_eq!(tone(Preset::Dimmed, true).text2, hex(0x92a1b5));
+    assert_eq!(tone(Preset::Dimmed, true).on_status, hex(0x010409));
+    assert_eq!(tone(Preset::DimmedHighContrast, true).red, hex(0xeb3342));
     // The inverse toast links with the other mode's high-contrast accent text (derived).
     assert_eq!(tone(Preset::Default, false).toast_link, hex(0x74b9ff));
     assert_eq!(tone(Preset::Dimmed, true).toast_link, hex(0x023b95));
