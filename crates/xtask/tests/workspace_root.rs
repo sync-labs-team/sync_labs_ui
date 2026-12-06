@@ -25,6 +25,7 @@ impl Fixture {
             "Cargo.lock",
             "crates/xtask/Cargo.toml",
             "crates/xtask/catalog.tsv",
+            "crates/xtask/catalog-last-id.txt",
             "crates/sync_labs_ui/Cargo.toml",
             "crates/sync_labs_ui_tokens/tokens.json",
             "crates/sync_labs_ui_rune/examples/vitrine.rs",
