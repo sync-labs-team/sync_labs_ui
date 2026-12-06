@@ -25,6 +25,12 @@ impl<'a> Tx<'a> {
     pub(crate) fn blur(&mut self) {
         self.tx.blur()
     }
+    /// Jump the scroll viewport keyed `key` (or the one containing it) to its end at once, as a
+    /// "jump to latest" button does; a [`VirtualList::follow_end`](crate::VirtualList::follow_end)
+    /// list follows new rows again from there. Only on an explicit action, never on render.
+    pub fn scroll_to_bottom_instant(&mut self, key: &str) {
+        self.tx.scroll_to_bottom_instant(key)
+    }
     pub fn focused(&self) -> Option<&str> {
         self.tx.focused()
     }

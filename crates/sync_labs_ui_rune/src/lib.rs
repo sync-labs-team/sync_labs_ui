@@ -43,6 +43,8 @@ mod tests_l1_v2;
 #[cfg(test)]
 mod tests_message_bubble;
 #[cfg(test)]
+mod tests_message_scroller;
+#[cfg(test)]
 mod tests_virtual_list;
 mod toggle_group;
 pub use button::Button;

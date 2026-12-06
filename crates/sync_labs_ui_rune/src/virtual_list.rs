@@ -3,7 +3,7 @@ use crate::button::{act, ring};
 use crate::theme::{colour, text_style};
 use crate::{Node, Spinner, Theme, Tx};
 use rune as r;
-use std::{borrow::Cow, collections::HashSet, rc::Rc};
+use std::{borrow::Cow, collections::HashSet, ops::Range, rc::Rc};
 use sync_labs_ui_tokens as tok;
 
 /// Stable identity and accessible name supplied by the host.
@@ -22,6 +22,7 @@ impl VirtualListItem {
 }
 type Factory<S> = Rc<dyn Fn(&S, &VirtualListItem) -> Node>;
 type Pick<S> = Rc<dyn Fn(&mut S, String, &mut Tx<'_>)>;
+type Visible<S> = Rc<dyn Fn(&mut S, Range<usize>, &[String]) -> bool>;
 
 fn row_key(prefix: &str, id: &str) -> String {
     format!("{prefix}-item-{}-{id}", id.len())
@@ -34,10 +35,11 @@ fn bounded(value: f32, minimum: f32, default: f32) -> f32 {
     }
 }
 
-/// A fixed-height virtual list with a lazy, typed Node factory. Only mounted rows and overscan
+/// A virtual list (fixed row height unless [`VirtualList::auto_height`]) with a lazy, typed Node factory. Only mounted rows and overscan
 /// have UI nodes; the host's IDs are validated in O(n) per builder. The host owns selection/data.
-/// Choose adequate row height for content. No variable-height anchoring or retained focus promise
-/// for independent child controls after their row leaves the mounted range.
+/// Choose adequate row height for content, or opt into [`VirtualList::auto_height`] (Rune keeps
+/// the reader's row in place on insert/prepend). No retained focus promise for independent child
+/// controls after their row leaves the mounted range.
 ///
 /// Without on_pick the list preserves each row's own controls. With on_pick the list is a
 /// listbox: the row's body is render-only and inert, its label is the accessible option name.
@@ -69,6 +71,9 @@ pub struct VirtualList<S: 'static> {
     selected: Option<String>,
     pick: Option<Pick<S>>,
     loading: bool,
+    auto_height: bool,
+    follow_end: bool,
+    visible: Option<Visible<S>>,
 }
 
 impl<S: 'static> VirtualList<S> {
@@ -107,7 +112,34 @@ impl<S: 'static> VirtualList<S> {
             selected: None,
             pick: None,
             loading: false,
+            auto_height: false,
+            follow_end: false,
+            visible: None,
         }
+    }
+    /// Rows take their content's height; `row_height` becomes the estimate for rows not yet
+    /// measured. Use for variable content such as messages. Changes inside the list land at once
+    /// (no grow-in of new rows); hover colours keep their springs.
+    pub fn auto_height(mut self) -> Self {
+        self.auto_height = true;
+        self
+    }
+    /// Open at the end and keep following new rows while the reader is there; scrolling away
+    /// stops following (rows added then keep the reader's row in place) until the end is reached
+    /// again, e.g. by [`Tx::scroll_to_bottom_instant`] from a host "jump to latest" action.
+    pub fn follow_end(mut self, on: bool) -> Self {
+        self.follow_end = on;
+        self
+    }
+    /// Report the logical range and the stable IDs of the rows actually visible, on first layout
+    /// and whenever they change. Return `true` only when state the view reads changed. A last row
+    /// partly visible does not mean the list is at its end.
+    pub fn on_visible_rows(
+        mut self,
+        f: impl Fn(&mut S, Range<usize>, &[String]) -> bool + 'static,
+    ) -> Self {
+        self.visible = Some(Rc::new(f));
+        self
     }
     /// Selection is only displayed in listbox mode and never changed by rendering.
     pub fn selected(mut self, id: Option<&str>) -> Self {
@@ -139,6 +171,7 @@ impl<S: 'static> VirtualList<S> {
         let mount_rows = rows.clone();
         let factory = self.factory;
         let row_height = self.row_height;
+        let auto_height = self.auto_height;
         let page = ((self.viewport_height / row_height).floor() as usize).max(1);
         let has_rows = !rows.is_empty();
         // An empty listbox keeps its role; it only has nothing to focus or pick.
@@ -170,12 +203,13 @@ impl<S: 'static> VirtualList<S> {
                         .label(item.label.clone())
                         .position_in_set(i + 1, mount_rows.len())
                         .w_full()
-                        .h(row_height)
-                        .center_y()
                         .px(tok::SPACE.l)
                         .child(body);
                     if i + 1 < mount_rows.len() {
                         row = row.border_sides([0., 0., 1., 0.], colour(q.sep));
+                    }
+                    if !auto_height {
+                        row = row.h(row_height).center_y();
                     }
                     if let Some(pick) = &row_pick {
                         let pick = pick.clone();
@@ -196,6 +230,28 @@ impl<S: 'static> VirtualList<S> {
                 },
             )
             .virtual_overscan(0.75, 0.5);
+        // Variable rows land at full height in the commit that adds them: a growth-in would
+        // leave a new message near zero height under a followed end for the first frames.
+        let list = if auto_height {
+            list.instant_changes()
+        } else {
+            list
+        };
+        let list = match self.visible {
+            Some(visible) => {
+                let ids = rows.clone();
+                list.on_visible_rows(move |s: &mut S, range| {
+                    let visible_ids: Vec<String> = ids
+                        .get(range.clone())
+                        .unwrap_or_default()
+                        .iter()
+                        .map(|item| item.id.clone())
+                        .collect();
+                    visible(s, range, &visible_ids)
+                })
+            }
+            None => list,
+        };
         // The ordered set itself is the scroll owner. A separate semantic
         // ScrollView between it and options would lose the logical set size.
         let mut root = r::col()
@@ -203,7 +259,7 @@ impl<S: 'static> VirtualList<S> {
             .w_full()
             .h(self.viewport_height)
             .scroll(r::ScrollSpec {
-                stick_bottom: false,
+                stick_bottom: self.follow_end,
             })
             .role(if listbox { "listbox" } else { "list" })
             .label(self.label)
