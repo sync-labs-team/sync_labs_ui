@@ -178,3 +178,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-82-input-otp --theme light`
 - 83 · MessageBubble — candidate (runtime pending, approval pending); `MessageBubble, MessageDelivery` · `v2-83-message-bubble`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-83-message-bubble --theme light`
+- 84 · VirtualList — candidate (runtime pending, approval pending); `VirtualList, VirtualListItem` · `v2-84-virtual-list`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-84-virtual-list --theme light`
