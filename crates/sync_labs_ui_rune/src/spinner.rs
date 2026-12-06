@@ -48,7 +48,9 @@ impl Spinner {
             self.phase * std::f32::consts::TAU
         }
     }
-    pub fn build(self, t: &Theme) -> Node {
+    /// The ring alone, keyed "{key}-arc" and hidden from readers: for a host that names the
+    /// state itself (a list's loading status).
+    pub(crate) fn arc(&self, t: &Theme) -> r::El {
         let q = t.tone();
         let s = self.size;
         let radius = s / 2. - 2.;
@@ -77,6 +79,14 @@ impl Spinner {
                 r::LineCap::Round,
                 colour(q.accent),
             );
+        r::canvas(shape)
+            .key(format!("{}-arc", self.key))
+            .size(s, s)
+            .a11y_hidden()
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let q = t.tone();
+        let arc = self.arc(t);
         Node::from_el(
             r::row()
                 .key(self.key.clone())
@@ -85,12 +95,7 @@ impl Spinner {
                 .busy(true)
                 .center_y()
                 .gap(tok::SPACE.s)
-                .child(
-                    r::canvas(shape)
-                        .key(format!("{}-arc", self.key))
-                        .size(s, s)
-                        .a11y_hidden(),
-                )
+                .child(arc)
                 .child(
                     r::text(self.label)
                         .font(text_style(tok::TYPE.body))

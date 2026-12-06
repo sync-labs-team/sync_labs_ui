@@ -279,7 +279,7 @@ fn virtual_list_empty_names_the_set_and_has_nothing_to_activate() {
         assert_eq!(list.rect.h, 220.);
         let empty = h.find("list-empty").expect("empty status");
         assert_eq!(
-            (empty.role.as_str(), empty.text.as_str()),
+            (empty.role.as_str(), empty.label.as_str()),
             ("status", "Sem itens")
         );
         assert!(h.a11y("list-empty").is_some());
@@ -310,11 +310,11 @@ fn virtual_list_loading_is_host_state_and_keeps_supplied_rows_usable() {
     settle(&mut h);
     let status = h.find("list-empty").expect("loading status");
     assert_eq!(
-        (status.role.as_str(), status.text.as_str()),
+        (status.role.as_str(), status.label.as_str()),
         ("status", "Carregando")
     );
     assert!(!h.inspect("list").unwrap().focusable);
-    // The host delivers a page while still loading more: rows work, no status row inside the set.
+    // The host delivers a page while still loading more: rows work; the empty state leaves.
     h.update(|s, _| s.rows = fixture(30, false).rows);
     settle(&mut h);
     assert!(h.find("list-empty").is_none());
@@ -326,5 +326,143 @@ fn virtual_list_loading_is_host_state_and_keeps_supplied_rows_usable() {
         s.rows.clear();
     });
     settle(&mut h);
-    assert_eq!(h.find("list-empty").unwrap().text, "Sem itens");
+    assert_eq!(h.find("list-empty").unwrap().label, "Sem itens");
+}
+
+#[test]
+fn virtual_list_loading_with_rows_is_busy_and_announced_outside_the_set() {
+    let mut s = fixture(30, false);
+    s.loading = true;
+    let mut h = Harness::new(s, view, (360., 300.), false);
+    settle(&mut h);
+    // The JSON dump (`--tree`) does not serialise busy (docs/rune.md); the OS tree carries it.
+    assert_eq!(
+        h.os_busy("list"),
+        Some(true),
+        "listbox busy for the OS reader"
+    );
+    let status = h
+        .a11y("list-loading")
+        .expect("loading status while rows are shown");
+    assert_eq!(
+        (status["role"].as_str(), status["name"].as_str()),
+        (Some("status"), Some("Carregando"))
+    );
+    assert!(
+        status["states"]
+            .as_array()
+            .is_some_and(|s| s.iter().any(|v| v == "live-polite")),
+        "the loading status must be announced: {status}"
+    );
+    let list = h.a11y("list").unwrap();
+    assert!(
+        list["children"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|n| n["key"] != "list-loading"),
+        "the status is not a child of the ordered set"
+    );
+    press(&mut h, Key::Tab);
+    press(&mut h, Key::PageDown);
+    active(&h, "r00005");
+    h.update(|s, _| s.loading = false);
+    settle(&mut h);
+    assert!(h.a11y("list-loading").is_none());
+    assert_eq!(h.os_busy("list"), Some(false));
+}
+
+#[test]
+fn virtual_list_invalid_selection_keys_that_stay_on_the_cursor_do_not_pick() {
+    let mut s = fixture(50, false);
+    s.selected = "missing".into();
+    let mut h = Harness::new(s, view, (360., 300.), false);
+    settle(&mut h);
+    press(&mut h, Key::Tab);
+    // Focus settled on the listbox: the first row is the cursor, the host still selects nothing.
+    active(&h, "r00000");
+    for k in [Key::PageUp, Key::Home, Key::Up] {
+        press(&mut h, k);
+        active(&h, "r00000");
+    }
+    assert!(
+        h.state().picks.is_empty(),
+        "no move, no host change: {:?}",
+        h.state().picks
+    );
+    assert_eq!(h.state().selected, "missing");
+    press(&mut h, Key::Space); // explicit activation still picks the cursor
+    assert_eq!(h.state().picks, ["r00000"]);
+}
+
+#[test]
+fn virtual_list_draws_one_bordered_surface_with_inset_flush_rows() {
+    use crate::theme::colour;
+    use sync_labs_ui_tokens as tok;
+    for dark in [false, true] {
+        let q = Theme::new(dark, Accent::Blue).tone();
+        let mut h = Harness::new(fixture(20, false), view, (360., 300.), dark);
+        settle(&mut h);
+        let list = h.inspect("list").unwrap();
+        assert_eq!(list.fill, colour(q.card), "dark {dark}");
+        assert_eq!(list.border_color, Some(colour(q.sep)));
+        assert_eq!(list.radius, tok::RADIUS.field);
+        assert!(list.clips);
+        let (first, second) = (
+            h.inspect(&key("r00000")).unwrap(),
+            h.inspect(&key("r00001")).unwrap(),
+        );
+        // Rows are bands of the one surface: square, no card fill, no notches between them.
+        assert_eq!((first.radius, second.radius), (0., 0.));
+        assert_eq!(first.fill, colour(q.fill2), "selected row");
+        assert_eq!(
+            second.fill.a, 0.,
+            "unselected row paints no card of its own"
+        );
+        assert_eq!(
+            second.border_color,
+            Some(colour(q.sep)),
+            "hairline between rows"
+        );
+        assert!((first.rect[1] + first.rect[3] - second.rect[1]).abs() < 0.5);
+        let body = h.find("body-r00001").unwrap().rect;
+        assert!(
+            body.x >= second.rect[0] + tok::SPACE.l - 0.5,
+            "text must not touch the edge: {body:?} in {:?}",
+            second.rect
+        );
+    }
+}
+
+#[test]
+fn virtual_list_empty_and_loading_are_centred_states() {
+    for loading in [false, true] {
+        let mut s = fixture(0, false);
+        s.loading = loading;
+        let mut h = Harness::new(s, view, (360., 300.), false);
+        settle(&mut h);
+        let list = h.find("list").unwrap().rect;
+        let state = h.find("list-empty").unwrap();
+        assert_eq!(
+            state.label,
+            if loading { "Carregando" } else { "Sem itens" }
+        );
+        let glyph = h.find("list-empty-glyph").expect("state glyph").rect;
+        let (cx, cy) = (list.x + list.w / 2., list.y + list.h / 2.);
+        assert!(
+            (glyph.x + glyph.w / 2. - cx).abs() < 1.,
+            "glyph centred: {glyph:?} in {list:?}"
+        );
+        assert!(
+            state.rect.y > list.y + 20. && (state.rect.y + state.rect.h / 2. - cy).abs() < 1.,
+            "state centred in the viewport: {:?} in {list:?}",
+            state.rect
+        );
+        let ax = h.a11y("list-empty").unwrap();
+        assert!(
+            ax["states"]
+                .as_array()
+                .is_some_and(|s| s.iter().any(|v| v == "live-polite"))
+        );
+    }
 }

@@ -1,7 +1,7 @@
 //! Bounded fixed-height host-owned list; Rune performs the virtual mount and scroll.
 use crate::button::{act, ring};
-use crate::theme::colour;
-use crate::{Node, Theme, Tx};
+use crate::theme::{colour, text_style};
+use crate::{Node, Spinner, Theme, Tx};
 use rune as r;
 use std::{borrow::Cow, collections::HashSet, rc::Rc};
 use sync_labs_ui_tokens as tok;
@@ -45,9 +45,11 @@ fn bounded(value: f32, minimum: f32, default: f32) -> f32 {
 /// descendant is exposed only when actually mounted. Manual scroll does not select. Invalid or
 /// absent selection uses the first item as cursor without changing the host model.
 /// Keys: Up/Down, Home/End, PageUp/PageDown (one viewport of whole rows, at least one, clamped
-/// at the ends), Enter/Space activate. An empty list shows a "Sem itens" status ("Carregando"
-/// while the host reports `loading`) and is not a tab stop. `loading` with rows only marks the
-/// set busy; the rows already supplied stay usable.
+/// at the ends), Enter/Space activate; a key that leaves the cursor where it is (Home or PageUp
+/// on the first row) changes nothing. The set is one bordered surface; rows are flush bands with
+/// a hairline between them. An empty list shows a centred "Sem itens" status ("Carregando" while
+/// the host reports `loading`) and is not a tab stop. `loading` with rows marks the set busy and
+/// shows a polite "Carregando" status beside it (outside the set); the rows stay usable.
 ///
 /// ```
 /// use sync_labs_ui_rune::{Accent, Theme, VirtualList, VirtualListItem, text};
@@ -131,7 +133,7 @@ impl<S: 'static> VirtualList<S> {
             .as_ref()
             .and_then(|id| rows.iter().position(|item| &item.id == id))
             .or_else(|| (!rows.is_empty()).then_some(0));
-        let theme = *t;
+        let q = t.tone();
         let prefix = self.key.clone();
         let key_prefix = prefix.clone();
         let mount_rows = rows.clone();
@@ -170,24 +172,25 @@ impl<S: 'static> VirtualList<S> {
                         .w_full()
                         .h(row_height)
                         .center_y()
+                        .px(tok::SPACE.l)
                         .child(body);
+                    if i + 1 < mount_rows.len() {
+                        row = row.border_sides([0., 0., 1., 0.], colour(q.sep));
+                    }
                     if let Some(pick) = &row_pick {
                         let pick = pick.clone();
                         let id = item.id.clone();
                         let owner = prefix.clone();
-                        row =
-                            act(move |s: &mut S, tx| {
-                                pick(s, id.clone(), tx);
-                                tx.focus_ring(&owner, false);
-                            })
-                            .apply(row.focus_selected(selected).radius(tok::RADIUS.row).fill(
-                                colour(if selected {
-                                    theme.tone().fill2
-                                } else {
-                                    theme.tone().card
-                                }),
-                            ))
-                            .focusable(false);
+                        row = act(move |s: &mut S, tx| {
+                            pick(s, id.clone(), tx);
+                            tx.focus_ring(&owner, false);
+                        })
+                        .apply(if selected {
+                            row.focus_selected(true).fill(colour(q.fill2))
+                        } else {
+                            row.hover_fill(colour(q.fill))
+                        })
+                        .focusable(false);
                     }
                     row
                 },
@@ -204,22 +207,99 @@ impl<S: 'static> VirtualList<S> {
             })
             .role(if listbox { "listbox" } else { "list" })
             .label(self.label)
-            .busy(self.loading);
+            .busy(self.loading)
+            .fill(colour(q.card))
+            .border(1., colour(q.sep))
+            // Rune paints the border inside the box without reserving it: rows stay off it.
+            .padding(1.)
+            .radius(tok::RADIUS.field);
         root = if has_rows {
             root.child(list)
         } else {
+            // EmptyState's layout (glyph disc, headline, quiet line) without its card: the
+            // set's own surface is the card.
+            let (title, line) = if self.loading {
+                ("Carregando", "Buscando os itens desta lista.")
+            } else {
+                ("Sem itens", "Nada para mostrar nesta lista.")
+            };
+            let glyph = if self.loading {
+                Spinner::new(format!("{}-empty", self.key), title)
+                    .size(24.)
+                    .arc(t)
+            } else {
+                r::text("—").color(colour(q.text2))
+            };
             root.child(
-                r::text(if self.loading {
-                    "Carregando"
-                } else {
-                    "Sem itens"
-                })
-                .key(format!("{}-empty", self.key))
-                .role("status")
-                .color(colour(theme.tone().text2))
-                .wrap(),
+                r::col()
+                    .w_full()
+                    // The 1pt padding on each side of the fixed viewport.
+                    .h(self.viewport_height - 2.)
+                    .center()
+                    .child(
+                        r::col()
+                            .key(format!("{}-empty", self.key))
+                            .role("status")
+                            .label(title)
+                            .description(line)
+                            .live_region(r::LiveRegion::Polite)
+                            .items_center()
+                            .gap(tok::SPACE.s)
+                            .padding(tok::SPACE.l)
+                            .child(
+                                r::row()
+                                    .key(format!("{}-empty-glyph", self.key))
+                                    .size(52., 52.)
+                                    .radius(tok::RADIUS.pill)
+                                    .fill(colour(q.fill))
+                                    .center()
+                                    .child(glyph)
+                                    .a11y_hidden(),
+                            )
+                            .child(
+                                r::text(title)
+                                    .font(text_style(tok::TYPE.headline))
+                                    .color(colour(q.text))
+                                    .a11y_hidden(),
+                            )
+                            .child(
+                                r::text(line)
+                                    .font(text_style(tok::TYPE.body))
+                                    .color(colour(q.text2))
+                                    .wrap()
+                                    .a11y_hidden(),
+                            ),
+                    ),
             )
         };
+        // Busy reaches the OS tree but not the JSON dump (docs/rune.md), and a busy flag is not
+        // announced: with rows on screen a polite status says it, beside the set, not in it.
+        let loading_status = (self.loading && has_rows).then(|| {
+            r::row()
+                .key(format!("{}-loading", self.key))
+                .role("status")
+                .label("Carregando")
+                .live_region(r::LiveRegion::Polite)
+                .pin(None, None, Some(tok::SPACE.m), Some(tok::SPACE.m))
+                .items_center()
+                .gap(tok::SPACE.xs)
+                .px(tok::SPACE.m)
+                .py(tok::SPACE.xs)
+                .radius(tok::RADIUS.pill)
+                .fill(colour(q.card))
+                .border(1., colour(q.sep))
+                .child(
+                    Spinner::new(format!("{}-loading", self.key), "Carregando")
+                        .size(16.)
+                        .arc(t),
+                )
+                .child(
+                    r::text("Carregando")
+                        .font(text_style(tok::TYPE.caption))
+                        .color(colour(q.text2))
+                        .a11y_hidden(),
+                )
+        });
         if let Some(pick) = pick {
             root = ring(root, t, 2.);
             if let Some(index) = cursor {
@@ -245,9 +325,11 @@ impl<S: 'static> VirtualList<S> {
                     _ if activate => Some(index),
                     _ => return false,
                 };
-                if let Some(index) = destination {
-                    let item = &rows[index];
-                    if activate || select.as_deref() != Some(item.id.as_str()) {
+                if let Some(to) = destination {
+                    let item = &rows[to];
+                    // Only a move or an activation reaches the host: Home/PageUp on the first row
+                    // with an invalid selection must not select the fallback cursor.
+                    if activate || to != index {
                         pick(s, item.id.clone(), &mut Tx::new(tx));
                     }
                     tx.scroll_into_view_in(root_key.clone(), row_key(&root_key, &item.id));
@@ -255,6 +337,11 @@ impl<S: 'static> VirtualList<S> {
                 true
             });
         }
-        Node::from_el(root)
+        // The frame anchors the loading status over the set's corner.
+        let mut frame = r::col().w_full().child(root);
+        if let Some(status) = loading_status {
+            frame = frame.child(status);
+        }
+        Node::from_el(frame)
     }
 }

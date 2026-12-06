@@ -248,6 +248,17 @@ impl<S: 'static> Harness<S> {
         }
         walk(&self.runtime.accessibility_json(), key)
     }
+    /// Crate tests only: the busy flag of the AccessKit node the OS receives for `key`. The JSON
+    /// dump (`a11y`, `--tree`) leaves busy out (docs/rune.md).
+    #[cfg(test)]
+    pub(crate) fn os_busy(&self, key: &str) -> Option<bool> {
+        self.runtime
+            .accessibility_tree()
+            .nodes
+            .iter()
+            .find(|(_, n)| n.author_id() == Some(key))
+            .map(|(_, n)| n.is_busy())
+    }
     #[cfg(test)]
     pub(crate) fn rotation(&self, key: &str) -> f32 {
         self.runtime.presented_pose(key).unwrap().rotation()

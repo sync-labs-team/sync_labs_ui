@@ -89,6 +89,13 @@ impl State {
         s.virtual_list_loading = true;
         s
     }
+    /// A first page on screen while the host fetches more.
+    pub(crate) fn virtual_list_loading_rows() -> Self {
+        let mut s = Self::virtual_list(false, false);
+        s.virtual_list_items.truncate(40);
+        s.virtual_list_loading = true;
+        s
+    }
     pub(crate) fn virtual_table() -> Self {
         let mut s = Self::new(39);
         s.large_rows = Some(
