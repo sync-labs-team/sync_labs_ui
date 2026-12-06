@@ -473,6 +473,7 @@ fn message_bubble<S: AsMut<State> + 'static>(
 fn button_group<S: AsMut<State> + 'static>(
     s: &State,
     t: &ui::Theme,
+    cx: &ui::Ctx,
     which: GroupScene,
     layer: &mut Vec<ui::Node>,
 ) -> ui::Node {
@@ -543,6 +544,9 @@ fn button_group<S: AsMut<State> + 'static>(
             [r.x, r.y + r.h + tok::SPACE.xs],
         )
         .from("b-split-more")
+        // C6: the glass paints its opaque colour when the system drops transparency.
+        .reduced_transparency(cx.reduced_transparency)
+        .reduced_motion(cx.reduced_motion)
         .item(ui::MenuItem::new("copy", "Salvar uma cópia").on_pick(back))
         .item(ui::MenuItem::new("pdf", "Exportar como PDF").on_pick(back))
         .separator()
@@ -675,7 +679,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
         ),
         Scene::ButtonGroup(which) => (
             "86 · ButtonGroup",
-            button_group::<S>(s, &t, which, &mut layer),
+            button_group::<S>(s, &t, cx, which, &mut layer),
         ),
         Scene::InputGroup(which) => ("87 · InputGroup", input_group::<S>(s, &t, which)),
     };
