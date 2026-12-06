@@ -112,11 +112,11 @@ Official source: [lucide-icons/lucide 1.88.0](https://github.com/lucide-icons/lu
 commit `2f44fd7ca3943a86f73de4416ab316c8261eb232`, files `icons/<name>.svg` and `LICENSE`, downloaded once
 and versioned in `crates/sync_labs_ui_rune/assets/icons/lucide/`. Nothing is downloaded at build or run time.
 
-- 48 unmodified SVG files are versioned; `cargo xtask icons` re-wraps each one with the library stroke
+- 51 unmodified SVG files are versioned; `cargo xtask icons` re-wraps each one with the library stroke
   width (`icon.stroke`, 1.8) and embeds it as a `&'static str`. The SHA-256 of every versioned file is in
   `crates/sync_labs_ui_rune/assets/icons/lucide/SHA256SUMS` (checked by `cargo xtask icons --check`).
 - LICENSE SHA-256: b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57
-- Icons used that the Lucide LICENSE lists as derived from Feather (MIT, Cole Bemis): circle, crosshair,
+- Icons used that the Lucide LICENSE lists as derived from Feather (MIT, Cole Bemis): check, chevron-right, circle, crosshair,
   external-link, lock, maximize, minimize, square, trash, triangle, type, x.
 - The icons in `crates/sync_labs_ui_rune/assets/icons/trading/` are drawn for this library and are covered
   by its own MIT OR Apache-2.0 licence.

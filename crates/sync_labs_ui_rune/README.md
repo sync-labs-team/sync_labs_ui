@@ -16,7 +16,7 @@ Use `--theme dark` for the second appearance mode.
 
 ### Icons
 
-`icons` keeps the ten R0 glyphs (`icons::HOJE`...) and adds the generated catalogue `Ic`: 48
+`icons` keeps the ten R0 glyphs (`icons::HOJE`...) and adds the generated catalogue `Ic`: 51
 icons imported from Lucide 1.88.0 and 20 trading icons drawn for this library on the same
 24-point grid, 1.8 stroke, round caps and joins. Use semantic names and tokens, never numbers or
 colours:

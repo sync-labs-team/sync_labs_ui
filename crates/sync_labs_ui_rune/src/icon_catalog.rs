@@ -23,6 +23,9 @@ static SAVE: Icon = Icon::new("save", 24.0, r#"<g fill="none" stroke="currentCol
 static DELETE: Icon = Icon::new("delete", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g>"#).with_label("Delete");
 static RESTORE: Icon = Icon::new("restore", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></g>"#).with_label("Restore");
 static CLOSE: Icon = Icon::new("close", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>"#).with_label("Close");
+static COPY: Icon = Icon::new("copy", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g>"#).with_label("Copy");
+static CHECK: Icon = Icon::new("check", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g>"#).with_label("Check");
+static CHEVRON_RIGHT: Icon = Icon::new("chevron_right", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>"#).with_label("Chevron right");
 static SPLIT_COLUMNS: Icon = Icon::new("split_columns", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></g>"#).with_label("Split into columns");
 static SPLIT_ROWS: Icon = Icon::new("split_rows", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/></g>"#).with_label("Split into rows");
 static DOCK: Icon = Icon::new("dock", 24.0, r#"<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h20"/><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 16h12"/></g>"#).with_label("Dock");
@@ -144,6 +147,12 @@ pub enum Ic {
     Restore,
     /// Close (general, `lucide/x.svg`).
     Close,
+    /// Copy (general, `lucide/copy.svg`).
+    Copy,
+    /// Check (general, `lucide/check.svg`).
+    Check,
+    /// Chevron right (general, `lucide/chevron-right.svg`).
+    ChevronRight,
     /// Split into columns (docking, `lucide/columns-2.svg`).
     SplitColumns,
     /// Split into rows (docking, `lucide/rows-2.svg`).
@@ -240,7 +249,7 @@ pub enum Ic {
 
 impl Ic {
     /// Every icon, in manifest order.
-    pub const ALL: [Ic; 68] = [
+    pub const ALL: [Ic; 71] = [
         Ic::Candles,
         Ic::ChartLine,
         Ic::ChartColumns,
@@ -263,6 +272,9 @@ impl Ic {
         Ic::Delete,
         Ic::Restore,
         Ic::Close,
+        Ic::Copy,
+        Ic::Check,
+        Ic::ChevronRight,
         Ic::SplitColumns,
         Ic::SplitRows,
         Ic::Dock,
@@ -335,6 +347,9 @@ impl Ic {
             Ic::Delete => &DELETE,
             Ic::Restore => &RESTORE,
             Ic::Close => &CLOSE,
+            Ic::Copy => &COPY,
+            Ic::Check => &CHECK,
+            Ic::ChevronRight => &CHEVRON_RIGHT,
             Ic::SplitColumns => &SPLIT_COLUMNS,
             Ic::SplitRows => &SPLIT_ROWS,
             Ic::Dock => &DOCK,
@@ -408,6 +423,9 @@ impl Ic {
             Ic::Delete => IconCategory::General,
             Ic::Restore => IconCategory::General,
             Ic::Close => IconCategory::General,
+            Ic::Copy => IconCategory::General,
+            Ic::Check => IconCategory::General,
+            Ic::ChevronRight => IconCategory::General,
             Ic::SplitColumns => IconCategory::Docking,
             Ic::SplitRows => IconCategory::Docking,
             Ic::Dock => IconCategory::Docking,

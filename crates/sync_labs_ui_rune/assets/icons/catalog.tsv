@@ -21,6 +21,9 @@ save	general	lucide/save	Save
 delete	general	lucide/trash	Delete
 restore	general	lucide/rotate-ccw	Restore
 close	general	lucide/x	Close
+copy	general	lucide/copy	Copy
+check	general	lucide/check	Check
+chevron_right	general	lucide/chevron-right	Chevron right
 split_columns	docking	lucide/columns-2	Split into columns
 split_rows	docking	lucide/rows-2	Split into rows
 dock	docking	lucide/dock	Dock
