@@ -2170,6 +2170,30 @@
       "symbols": [
         "InputGroup"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-88-org-connector --theme light",
+      "family": "data",
+      "id": "88",
+      "implementation": "candidate",
+      "name": "OrgConnector",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/org_connector.rs",
+        "crates/sync_labs_ui_core/src/connector.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-88-org-connector",
+      "scene_declared": true,
+      "scenes": [
+        "v2-88-org-connector",
+        "v2-88-org-connector-working"
+      ],
+      "symbols": [
+        "OrgConnector"
+      ]
     }
   ],
   "version": 2

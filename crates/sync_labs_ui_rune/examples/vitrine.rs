@@ -4102,6 +4102,12 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-65-dialog", |s| {
                 vitrine_v2::new_p2_scene(s, vitrine_v2::p2_new::Section::Dialog)
             }),
+            ("v2-88-org-connector", |s| {
+                vitrine_v2::new_p2_scene(s, vitrine_v2::p2_new::Section::Org(false))
+            }),
+            ("v2-88-org-connector-working", |s| {
+                vitrine_v2::new_p2_scene(s, vitrine_v2::p2_new::Section::Org(true))
+            }),
             ("v2-10-select-combobox", |s| {
                 vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Select)
             }),

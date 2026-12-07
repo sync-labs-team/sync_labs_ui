@@ -3,6 +3,7 @@
 Framework-neutral component behavior in plain Rust, without dependencies.
 
 - `choice`: discrete selection with wrapping and shared indicator geometry.
+- `connector`: the org chart line, an S curve from a box to its child, and the dashes a working line runs.
 - `delayed`: keyed deferred actions, fired once on the caller's clock.
 - `avatar`: stable palette indexing and Unicode initials.
 - `one_open`: exclusive keyed popover state.

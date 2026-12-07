@@ -2,8 +2,8 @@
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 use ui::{
-    Accent, Button, CodeBlock, Ctx, Dialog, LineMark, Markdown, Node, Swatches, Theme, TreeBranch,
-    col, text,
+    Accent, Button, CodeBlock, Ctx, Dialog, LineMark, Markdown, Node, OrgConnector, Swatches,
+    Theme, TreeBranch, col, layers, text,
 };
 
 #[derive(Clone, Copy, Default)]
@@ -14,6 +14,8 @@ pub(crate) enum Section {
     Markdown,
     Dialog,
     Code(Code),
+    /// OrgConnector (ID 88): `true` is the left line working.
+    Org(bool),
 }
 
 /// CodeBlock (ID 85) states; each one is a scene.
@@ -125,6 +127,9 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 .child(title("Code block"))
                 .child(code_scene(code, sample.copied, &t));
         }
+        Section::Org(working) => {
+            base = base.child(title("Org chart")).child(org_scene(working, &t));
+        }
         Section::Dialog => {
             base = base.child(title("Project dialog")).child(
                 Button::row("open-dialog", "Open details")
@@ -220,4 +225,45 @@ fn code_scene(code: Code, copied: bool, t: &Theme) -> Node {
             copy(CodeBlock::new("code", "Sem conteúdo", "").language(Some("rust"))).build(t)
         }
     }
+}
+
+/// Parent and two children, fictional; the connectors run from the middle of the parent's bottom
+/// edge to the middle of each child's top edge, in this area's points.
+fn org_scene(left_working: bool, t: &Theme) -> Node {
+    const BOX: [f32; 2] = [160., 60.];
+    let q = t.tone();
+    let agent = ui::avatar_color(t, "alfa");
+    let boxed = |key: &str, label: &str, x: f32, y: f32| {
+        ui::bridge::node(
+            ui::bridge::el(
+                col()
+                    .key(key)
+                    .w(BOX[0])
+                    .h(BOX[1])
+                    .fill(q.card)
+                    .radius(tok::RADIUS.card)
+                    .border(1., q.sep)
+                    .center()
+                    .child(text(label).style(tok::TYPE.body).color(q.text)),
+            )
+            .absolute(x, y),
+        )
+    };
+    let from = [240., 70.];
+    layers()
+        .w(460.)
+        .h(210.)
+        .child(boxed("org-parent", "Studio", 160., 10.))
+        .child(boxed("org-left", "Agent Alfa", 20., 140.))
+        .child(boxed("org-right", "Agent Beta", 300., 140.))
+        .child(
+            OrgConnector::new(
+                "org-ln-left",
+                from,
+                [100., 140.],
+                left_working.then_some(agent),
+            )
+            .build(t),
+        )
+        .child(OrgConnector::new("org-ln-right", from, [380., 140.], None).build(t))
 }

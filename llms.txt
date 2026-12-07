@@ -186,3 +186,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-86-button-group --theme light`
 - 87 · InputGroup — candidate (runtime pending, approval pending); `InputGroup` · `v2-87-input-group`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-87-input-group --theme light`
+- 88 · OrgConnector — candidate (runtime pending, approval pending); `OrgConnector` · `v2-88-org-connector`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-88-org-connector --theme light`

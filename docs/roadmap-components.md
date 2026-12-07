@@ -5,13 +5,13 @@ O recorte abaixo registra a comparação funcional com catálogos públicos em 0
 ## Inventário e critérios
 
 - [Referência funcional em TSV](component-reference.tsv): 150 entradas/famílias documentadas no recorte (59 Material UI core, 2 Lab, 22 MUI X, 66 shadcn/ui e 1 família separada AI Elements). O recorte não conta variantes de todas as APIs ou edições comerciais.
-- [Backlog deduplicado em TSV](component-backlog.tsv): 40 famílias ou decisões, incluindo composição já possível, melhorias, novas peças, arquitetura e exclusões fundamentadas. Não são 40 componentes novos. Cada linha tem referências, equivalentes atuais, estratégia e aceite observável.
+- [Backlog deduplicado em TSV](component-backlog.tsv): 41 famílias ou decisões, incluindo composição já possível, melhorias, novas peças, arquitetura e exclusões fundamentadas. Não são 40 componentes novos. Cada linha tem referências, equivalentes atuais, estratégia e aceite observável.
 
 E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com primitivas existentes; N = específico de plataforma/não aplicável à API portátil; X = especialização ou produto, dependente de uso concreto. Combinações registram a nuance. A coluna gap_id liga a entrada à decisão deduplicada (ou baseline existente). A coluna de IDs aponta para [o catálogo da biblioteca](../components.json) na revisão de referência; uma lacuna planejada não está entregue até implementar e verificar sua prova.
 
 ## Acompanhamento das decisões
 
-O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 26 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 9 `partial-published` (D01, D02, D04, C01, C02, M02, M03, M05, P01). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 41 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 25 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 11 `partial-published` (D01, D02, D04, C01, C02, C03, C04, M02, M03, M05, P01). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
 
 ### D02 — avanço publicado, ainda parcial
 

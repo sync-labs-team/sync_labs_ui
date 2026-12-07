@@ -228,7 +228,11 @@ mod bottom_nav;
 pub use bottom_nav::BottomNav;
 mod stepper;
 pub use stepper::{StepItem, StepStatus, Stepper};
+mod org_connector;
+pub use org_connector::OrgConnector;
 mod pagination;
+#[cfg(test)]
+mod tests_org;
 pub use pagination::Pagination;
 mod link;
 pub use link::Link;
