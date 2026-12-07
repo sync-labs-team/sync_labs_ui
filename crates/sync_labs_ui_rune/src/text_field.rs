@@ -33,6 +33,8 @@ pub struct TextField {
     // InputGroup's addons, inside the field surface and its focus-within ring.
     lead: Vec<r::El>,
     trail: Vec<r::El>,
+    // InputGroup with a focusable action: the ring follows the input, never the action.
+    ring_on_input: bool,
 }
 impl TextField {
     /// `locked` = `Submit::locked()`.
@@ -54,6 +56,7 @@ impl TextField {
             input_map: None,
             lead: Vec::new(),
             trail: Vec::new(),
+            ring_on_input: false,
         }
     }
     /// 16, `text2`, at the start.
@@ -129,6 +132,14 @@ impl TextField {
         self.trail = trail;
         self
     }
+    /// The field ring shows while the input has the keyboard focus, not while an addon does.
+    // shortcut: Rune's focus-within is path-prefix only, so a pointer click on the input draws
+    // no ring in this mode (caret only); switch back to `focus_within_ring` when Rune can
+    // exclude a child from it.
+    pub(crate) fn ring_on_input(mut self) -> Self {
+        self.ring_on_input = true;
+        self
+    }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let body = text_style(tok::TYPE.body);
@@ -178,9 +189,13 @@ impl TextField {
             .px(tok::SPACE.m)
             .gap(tok::SPACE.s)
             .items_start()
-            // Accepted `:focus-within { outline: 2px solid accent_text; outline-offset: 1px }`.
-            .focus_within_ring(2., 1., colour(q.accent_text))
             .focus_ring_radius(tok::RADIUS.field);
+        // Accepted `:focus-within { outline: 2px solid accent_text; outline-offset: 1px }`.
+        wrap = if self.ring_on_input {
+            wrap.focus_ring_for(format!("{}-input", self.key), 2., 1., colour(q.accent_text))
+        } else {
+            wrap.focus_within_ring(2., 1., colour(q.accent_text))
+        };
         if let Some(i) = self.icon {
             wrap = wrap.child(
                 r::icon(i.rune_icon(), tok::ICON.md)
@@ -208,7 +223,8 @@ impl TextField {
             }
             // Accepted `[data-lock=true] { opacity: .65 }` on the whole wrapper.
             wrap = wrap.layer_opacity(LOCKED_OPACITY);
-        } else if let Some(error) = self.error {
+        }
+        if let Some(error) = self.error {
             let mut group = r::col().w_full().gap(tok::SPACE.xs).child(wrap).child(
                 r::text(error.clone())
                     .key(format!("{}-error", self.key))
@@ -219,7 +235,7 @@ impl TextField {
                     .wrap()
                     .live_region(r::LiveRegion::Polite),
             );
-            if let Some(retry) = self.retry {
+            if let Some(retry) = self.retry.filter(|_| !self.locked) {
                 group = group.child(
                     retry(Button::row(
                         format!("{}-retry", self.key),

@@ -2162,6 +2162,8 @@
         "v2-87-input-group",
         "v2-87-input-group-disabled",
         "v2-87-input-group-error",
+        "v2-87-input-group-error-disabled",
+        "v2-87-input-group-error-pending",
         "v2-87-input-group-multiline",
         "v2-87-input-group-pending"
       ],

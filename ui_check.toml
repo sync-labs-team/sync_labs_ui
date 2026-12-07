@@ -76,6 +76,11 @@ focused_key = "b-price-input"
 owner_key = "b-price"
 
 [[focus_indicator]]
+scene = "v2-87-input-group-error-pending"
+focused_key = "b-price-input"
+owner_key = "b-price"
+
+[[focus_indicator]]
 scene = "v2-87-input-group-multiline"
 focused_key = "b-note-input"
 owner_key = "b-note"

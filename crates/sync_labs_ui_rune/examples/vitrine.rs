@@ -3967,6 +3967,12 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-87-input-group-disabled", |s| {
                 vitrine_v2::controls_scene(s, "v2-87-input-group-disabled")
             }),
+            ("v2-87-input-group-error-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-error-disabled")
+            }),
+            ("v2-87-input-group-error-pending", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-error-pending")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),

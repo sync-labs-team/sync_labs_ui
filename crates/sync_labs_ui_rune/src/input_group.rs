@@ -106,13 +106,15 @@ impl InputGroup {
         self
     }
     /// A host-supplied failure: an alert under the field, `invalid` on the input and the message
-    /// in its description. It never clears the text.
+    /// in its description. It never clears the text. Always shown, also while `pending` or
+    /// `disabled`: the host decides when to clear it.
     pub fn error(mut self, message: impl Into<String>) -> Self {
         let message = message.into();
         self.error = (!message.trim().is_empty()).then_some(message);
         self
     }
-    /// Not editable, not a Tab stop, the action disabled; dimmed as a disabled `Button`.
+    /// Not editable, not a Tab stop, the action disabled; the whole group dimmed once, at the
+    /// disabled `Button` alpha (the action is not dimmed again).
     pub fn disabled(mut self, on: bool) -> Self {
         self.disabled = on;
         self
@@ -134,7 +136,8 @@ impl InputGroup {
         let key = self.key;
         let off = self.disabled;
         let busy = self.pending;
-        let error = if off || busy { None } else { self.error };
+        // The host owns the error: shown in every state, the host decides when to clear it.
+        let error = self.error;
         let addon = |text: &str, which: &str| {
             r::text(text.to_owned())
                 .key(format!("{key}-{which}"))
@@ -160,6 +163,7 @@ impl InputGroup {
             lead.push(addon(p, "prefix"));
         }
         let mut trail = Vec::new();
+        let mut ring_input = false;
         if let Some(s) = &self.suffix {
             trail.push(addon(s, "suffix"));
         }
@@ -192,11 +196,16 @@ impl InputGroup {
                         .a11y_hidden(),
                 ),
             };
-            if off || busy || self.on_action.is_none() {
+            if off || busy {
+                // The whole group is dimmed once (below, and the field's lock): dimming the
+                // action as well would multiply the two.
+                b = b.disabled(true);
+            } else if self.on_action.is_none() {
                 b = b
                     .disabled(true)
                     .layer_opacity(crate::icons::DISABLED_OPACITY);
             } else if let Some(a) = self.on_action {
+                ring_input = true;
                 // Offset 0: inside the field's own focus-within ring, never on top of it.
                 b = a.apply(ring(b, t, 0.));
             }
@@ -208,6 +217,9 @@ impl InputGroup {
             .collect::<Vec<_>>()
             .join(" · ");
         let mut field = self.field.slots(lead, trail);
+        if ring_input {
+            field = field.ring_on_input();
+        }
         if let Some(e) = &error {
             field = field.error(e.clone());
         }

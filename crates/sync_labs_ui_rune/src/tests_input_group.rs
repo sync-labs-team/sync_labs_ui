@@ -223,3 +223,89 @@ fn input_group_keeps_names_and_description_in_every_theme() {
         );
     }
 }
+
+// Effective alpha of an element: its opacity and its layer opacity, ancestors included.
+fn alpha<S: 'static>(h: &Harness<S>, key: &str) -> f32 {
+    let e = h.inspect(key).unwrap();
+    e.opacity * e.layer_opacity
+}
+
+#[test]
+fn input_group_focus_on_the_action_draws_only_the_action_ring() {
+    let mut h = host(|_| {});
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("price-input").unwrap().focused);
+    // Accepted field ring: 2 pt, 1 pt outside the surface.
+    assert_eq!(
+        h.rings_around("price", 2., 3.),
+        1,
+        "field ring on the input"
+    );
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("price-action").unwrap().focused);
+    assert_eq!(
+        h.rings_around("price", 2., 3.),
+        0,
+        "no field ring on the action"
+    );
+    assert!(
+        h.rings_around("price-action", 3., 3.) >= 1,
+        "the action ring stays"
+    );
+}
+
+#[test]
+fn input_group_dims_once_so_the_action_matches_the_text() {
+    let eq = |a: f32, b: f32, what: &str| assert!((a - b).abs() < 0.01, "{what}: {a} vs {b}");
+    let h = host(|s| s.disabled = true);
+    eq(
+        alpha(&h, "price-action"),
+        alpha(&h, "price-prefix"),
+        "disabled",
+    );
+    eq(
+        alpha(&h, "price-action"),
+        crate::icons::DISABLED_OPACITY,
+        "disabled value",
+    );
+    let h = host(|s| s.pending = true);
+    eq(
+        alpha(&h, "price-action"),
+        alpha(&h, "price-prefix"),
+        "pending",
+    );
+    eq(
+        alpha(&h, "price-action"),
+        crate::text_field::LOCKED_OPACITY,
+        "pending value",
+    );
+}
+
+#[test]
+fn input_group_always_shows_the_host_error() {
+    for (name, set) in [
+        (
+            "disabled",
+            (|s: &mut Host| s.disabled = true) as fn(&mut Host),
+        ),
+        ("pending", |s: &mut Host| s.pending = true),
+    ] {
+        let h = host(|s| {
+            set(s);
+            s.error = true;
+        });
+        let input = h.a11y("price-input").unwrap();
+        assert_eq!(h.a11y("price-error").unwrap()["role"], "alert", "{name}");
+        assert!(
+            states(&h, "price-input").contains(&"invalid".to_owned()),
+            "{name}"
+        );
+        assert_eq!(
+            input["description"], "R$ · ,00 · Valor acima do limite",
+            "{name}"
+        );
+        assert_eq!(h.state().edit.text(), "1250", "{name}: text kept");
+    }
+}

@@ -238,6 +238,24 @@ impl<S: 'static> Harness<S> {
                 }
             })
     }
+    /// Outline rings in the paint stream (no fill, a border, `width` wide) around `key`'s box,
+    /// `gap` points outside it. The headless Harness uses unit device scale.
+    #[cfg(test)]
+    pub(crate) fn rings_around(&self, key: &str, width: f32, gap: f32) -> usize {
+        let r = self.inspect(key).expect("ring owner").rect;
+        let want = [r[0] - gap, r[1] - gap, r[2] + 2. * gap, r[3] + 2. * gap];
+        self.runtime
+            .instances
+            .iter()
+            .filter(|i| {
+                i.params[1] == r::render::KIND_RECT
+                    && i.fill == [0.; 4]
+                    && i.border[3] > 0.
+                    && (i.params[0] - width).abs() <= 0.5
+                    && i.rect.iter().zip(want).all(|(a, b)| (a - b).abs() <= 1.)
+            })
+            .count()
+    }
     /// Round-cap stroke endpoints from the actual Rune paint stream at unit scale.
     #[cfg(test)]
     pub(crate) fn round_stroke_segments(&self) -> Vec<[f32; 4]> {

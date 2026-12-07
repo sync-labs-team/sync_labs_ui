@@ -34,6 +34,8 @@ pub enum FieldScene {
     Error,
     Multiline,
     Disabled,
+    ErrorDisabled,
+    ErrorPending,
 }
 
 pub struct State {
@@ -607,7 +609,7 @@ fn button_group<S: AsMut<State> + 'static>(
 
 fn input_group<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, which: FieldScene) -> ui::Node {
     use ui::{Ic, InputGroup};
-    let off = which == FieldScene::Disabled;
+    let off = matches!(which, FieldScene::Disabled | FieldScene::ErrorDisabled);
     let clear = |host: &mut S, _: &mut ui::Tx<'_>| {
         let s = host.as_mut();
         s.field_actions += 1;
@@ -620,8 +622,14 @@ fn input_group<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, which: Field
         .on_action(clear)
         .on_edit(|host: &mut S| &mut host.as_mut().price)
         .disabled(off);
-    if which == FieldScene::Error {
+    if matches!(
+        which,
+        FieldScene::Error | FieldScene::ErrorDisabled | FieldScene::ErrorPending
+    ) {
         price = price.error("Valor acima do limite do exemplo");
+    }
+    if which == FieldScene::ErrorPending {
+        price = price.pending("Conferindo…");
     }
     let mut site = InputGroup::new("b-site", "Endereço do site", &s.site)
         .prefix("https://")
@@ -812,5 +820,11 @@ pub const SCENES: &[SceneSetup] = &[
     }),
     ("v2-87-input-group-disabled", |s| {
         *s = State::new(Scene::InputGroup(FieldScene::Disabled))
+    }),
+    ("v2-87-input-group-error-disabled", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::ErrorDisabled))
+    }),
+    ("v2-87-input-group-error-pending", |s| {
+        *s = State::new(Scene::InputGroup(FieldScene::ErrorPending))
     }),
 ];
