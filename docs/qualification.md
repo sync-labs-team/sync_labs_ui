@@ -12,6 +12,7 @@
 - [Linux local WSL2 — revisão 62000574: gates puros e alvo WASM](qualification/linux-wsl-62000574.md).
 - [Windows — revisão e0f54105: árvore virtual e carga controlada pelo app](qualification/windows-tree-e0f5410.md).
 - [Windows — revisão fc32a85: mensagem, ações explícitas e quatro políticas](qualification/windows-message-fc32a85.md).
+- [Windows — revisão 88219f8: janela nativa de VirtualList, MessageScroller e presets de aparência](qualification/windows-native-88219f8.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
