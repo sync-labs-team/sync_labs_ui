@@ -1,14 +1,14 @@
-# Windows — opção da placa de alto desempenho na RTX 3070 (rascunho)
+# Windows — opção da placa de alto desempenho na RTX 3070 (contorno antigo, substituída)
 
-Rascunho, fora do índice até a revisão independente e o gate.
+**Substituída por [windows-native-b11977c](windows-native-b11977c.md)**, que prova a API nativa do Rune (`App::gpu_power_preference`, pin `a498c07e`): a Intel no padrão e a RTX 3070 com `HighPerformance`, 96/96 coordenadas em cada matriz. Este registro fica como evidência do contorno antigo e fora do índice.
 
-**Esta prova é do contorno antigo.** Ela mediu o commit `5064eb5` (Rune `cb90d9e3a`), em que a vitrine gravava `WGPU_POWER_PREF` com `unsafe set_var`. A branch agora usa a API nativa do Rune (`App::gpu_power_preference`, pin `a498c07e`) e o contorno saiu. **A API nova ainda não tem prova nativa na RTX**: nada abaixo vale para ela até uma nova execução.
+**Esta prova é do contorno antigo.** Ela mediu o commit `5064eb5` (Rune `cb90d9e3a`), em que a vitrine gravava `WGPU_POWER_PREF` com `unsafe set_var`. A bridge agora chama `App::gpu_power_preference` e o contorno saiu sem chegar à main. Nada abaixo vale para a API nova.
 
 Revisão de código testada: `5064eb5cdb1b1a29cd7811afae83880950423167` (branch local `gpu-preferencia`, sem push). Rune: `cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73`. Escopo: a opção `RenderPlan::with_gpu_power(GpuPower::HighPerformance)` ligada na vitrine por `SYNC_UI_QUALIFICATION_GPU=high`, nas cenas dos IDs 84 e 85 e nas dez cenas de preset de aparência, tema escuro, quatro políticas. O padrão (`GpuPower::Default`) não muda: a prova [windows-native-24758a0](windows-native-24758a0.md) mostra a Intel com o motivo `the GPU driving the primary display`.
 
 ## Como a opção chegava ao adaptador (contorno antigo, `5064eb5`)
 
-O Rune fixado não tem builder para a preferência de energia; ele lê `WGPU_POWER_PREF` ao escolher o adaptador e, no Windows com DX12, escolhe por `EnumAdapterByGpuPreference` do DXGI. `bridge::gpu_env(plan)` devolve `("WGPU_POWER_PREF", "high")` só para `HighPerformance`. A vitrine grava a variável no início do `main`, antes de qualquer janela ou thread, e só se nem ela nem `WGPU_ADAPTER_NAME` já existirem. A biblioteca proíbe `unsafe` e `std::env::set_var` é `unsafe` na edição 2024, por isso quem grava é o app.
+O Rune `cb90d9e3a`, fixado na época, não tinha API para a preferência de energia (a `a498c07e` tem; falta 37 do [docs/rune.md](../rune.md)); ele lê `WGPU_POWER_PREF` ao escolher o adaptador e, no Windows com DX12, escolhe por `EnumAdapterByGpuPreference` do DXGI. `bridge::gpu_env(plan)` devolve `("WGPU_POWER_PREF", "high")` só para `HighPerformance`. A vitrine grava a variável no início do `main`, antes de qualquer janela ou thread, e só se nem ela nem `WGPU_ADAPTER_NAME` já existirem. A biblioteca proíbe `unsafe` e `std::env::set_var` é `unsafe` na edição 2024, por isso quem grava é o app.
 
 ## Execução
 
