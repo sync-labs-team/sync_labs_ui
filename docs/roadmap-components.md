@@ -11,7 +11,7 @@ E = equivalente funcional básico; P = parcial; F = lacuna; C = composição com
 
 ## Acompanhamento das decisões
 
-O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 29 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 6 `partial-published` (D02, D04, C01, C02, P01, M02). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
+O mesmo [backlog](component-backlog.tsv) registra `delivery_status`, `evidence` e `remaining_scope` para os 40 IDs, sem alterar a classificação comparativa da revisão de referência. Nesta atualização: 26 `pending` (nenhuma nova entrega registrada), 5 `scope-decision` (decisão de escopo, não uma implementação), 9 `partial-published` (D01, D02, D04, C01, C02, M02, M03, M05, P01). Um futuro `published` exigirá prova do aceite aplicável, revisão e publicação identificáveis. `Pending` não quer dizer que a biblioteca não tenha estruturas reutilizáveis; a coluna de aceite permanece o plano de cada decisão. Nenhum estado é promovido automaticamente no catálogo.
 
 ### D02 — avanço publicado, ainda parcial
 
@@ -36,6 +36,14 @@ A virtualização horizontal de colunas, filtros avançados e edição de múlti
 ### M02 — mensagem com conteúdo e ações do host
 
 [Revisão fc32a85](qualification/windows-message-fc32a85.md), ID83, adiciona agrupamento semântico de mensagem/autor/hora/status e conteúdo arbitrário com ações explícitas. Provas Windows delimitadas: 617 testes, 15 capturas, cinco replays headless e 12 coordenadas nativas. Scroll ancorado/virtualização de mensagens, anexos, composer e demais plataformas permanecem escopo próprio; sem backend ou promessa de paridade de produtos.
+
+### D01 e M03 — lista virtual e rolagem ancorada
+
+D01 (ID84, lista virtual de altura fixa) e M03 (ancoragem de anexar/inserir sobre a lista de altura variável) constam como `partial-published` no [backlog](component-backlog.tsv); evidências, cenas e prova nativa Windows em [windows-native-88219f8.md](qualification/windows-native-88219f8.md). AX nativo do SO, replay, outras plataformas e aprovação visual humana seguem pendentes.
+
+### M05 — bloco de código
+
+ID85, `partial-published` no [backlog](component-backlog.tsv) (4fe5bf9; [tests_code_block.rs](../crates/sync_labs_ui_rune/src/tests_code_block.rs); cenas `v2-85-code-block*`). Pendentes: virtualização acima de 1000 linhas (com D01), rolagem horizontal pelo teclado, Ctrl+C real com linhas finais em branco, anúncio do live region, prova nativa das 4 políticas, AX do SO, outras plataformas e aprovação visual humana.
 
 ## Ondas de evolução
 
