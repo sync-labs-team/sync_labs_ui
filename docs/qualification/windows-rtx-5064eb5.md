@@ -1,8 +1,12 @@
 # Windows — opção da placa de alto desempenho na RTX 3070 (rascunho)
 
-Rascunho, fora do índice até a revisão independente e o gate. Revisão de código testada: `5064eb5cdb1b1a29cd7811afae83880950423167` (branch local `gpu-preferencia`, sem push). Rune: `cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73`. Escopo: a opção `RenderPlan::with_gpu_power(GpuPower::HighPerformance)` ligada na vitrine por `SYNC_UI_QUALIFICATION_GPU=high`, nas cenas dos IDs 84 e 85 e nas dez cenas de preset de aparência, tema escuro, quatro políticas. O padrão (`GpuPower::Default`) não muda: a prova [windows-native-24758a0](windows-native-24758a0.md) mostra a Intel com o motivo `the GPU driving the primary display`.
+Rascunho, fora do índice até a revisão independente e o gate.
 
-## Como a opção chega ao adaptador
+**Esta prova é do contorno antigo.** Ela mediu o commit `5064eb5` (Rune `cb90d9e3a`), em que a vitrine gravava `WGPU_POWER_PREF` com `unsafe set_var`. A branch agora usa a API nativa do Rune (`App::gpu_power_preference`, pin `a498c07e`) e o contorno saiu. **A API nova ainda não tem prova nativa na RTX**: nada abaixo vale para ela até uma nova execução.
+
+Revisão de código testada: `5064eb5cdb1b1a29cd7811afae83880950423167` (branch local `gpu-preferencia`, sem push). Rune: `cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73`. Escopo: a opção `RenderPlan::with_gpu_power(GpuPower::HighPerformance)` ligada na vitrine por `SYNC_UI_QUALIFICATION_GPU=high`, nas cenas dos IDs 84 e 85 e nas dez cenas de preset de aparência, tema escuro, quatro políticas. O padrão (`GpuPower::Default`) não muda: a prova [windows-native-24758a0](windows-native-24758a0.md) mostra a Intel com o motivo `the GPU driving the primary display`.
+
+## Como a opção chegava ao adaptador (contorno antigo, `5064eb5`)
 
 O Rune fixado não tem builder para a preferência de energia; ele lê `WGPU_POWER_PREF` ao escolher o adaptador e, no Windows com DX12, escolhe por `EnumAdapterByGpuPreference` do DXGI. `bridge::gpu_env(plan)` devolve `("WGPU_POWER_PREF", "high")` só para `HighPerformance`. A vitrine grava a variável no início do `main`, antes de qualquer janela ou thread, e só se nem ela nem `WGPU_ADAPTER_NAME` já existirem. A biblioteca proíbe `unsafe` e `std::env::set_var` é `unsafe` na edição 2024, por isso quem grava é o app.
 
@@ -12,29 +16,33 @@ Executável release construído com `cargo build --release --locked --offline -j
 
 ## Resultado
 
-Adaptador informado pelo Rune nas notas do log nativo: **NVIDIA GeForce RTX 3070 Laptop GPU** em todas as 66 execuções GPU, Auto e Hybrid que abriram janela, e o motivo impresso pelo Rune em 67 logs: `Dx12, DiscreteGpu, 0000:01:00.0: WGPU_POWER_PREF`. CPU não cria adaptador (cpu-observed, sem nota de adaptador).
+Adaptador informado pelo Rune nas notas do log nativo: **NVIDIA GeForce RTX 3070 Laptop GPU** em todas as 66 execuções GPU, Auto e Hybrid que abriram janela (22 + 22 + 22). O motivo impresso pelo Rune (`Dx12, DiscreteGpu, 0000:01:00.0: WGPU_POWER_PREF`) aparece em 67 logs: as 66 janelas e o log da execução GPU que falhou. CPU não cria adaptador (cpu-observed, sem nota de adaptador).
 
-| Política pedida | Observação | Coordenadas |
+Medido: 96 coordenadas pedidas, 90 presentes, **89 ok e 1 falha**, **7 faltando** (4 de `v2-theme-sync-labs-high-contrast` e 3 de `v2-theme-standard-high-contrast`).
+
+| Política pedida | Observação | Coordenadas ok |
 |---|---|---:|
-| CPU | cpu-observed | 23/23 |
-| GPU | gpu-observed | 22/23 |
-| Auto | transition-observed | 22/22 |
-| Hybrid | gpu-observed, coexistence-evidence-no-native-tile | 22/22 |
+| CPU | cpu-observed | 23 |
+| GPU | gpu-observed | 22 (mais 1 falha) |
+| Auto | transition-observed | 22 |
+| Hybrid | gpu-observed, coexistence-evidence-no-native-tile | 22 |
 
-| ID | Cenas | Coordenadas |
+Os 89 ok somam 23 + 22 + 22 + 22. Cada política tinha 24 coordenadas pedidas (96 no total).
+
+| ID | Cenas | Coordenadas ok |
 |---|---|---:|
 | 84 (D01 e M03) | v2-84-virtual-list, -passive, -disabled, -empty, -loading, -loading-rows, -messages | 28/28 |
 | 85 (M05) | v2-85-code-block, -plain, -diff, -long, -wrap, -empty, -copied | 28/28 |
 | theme | oito `v2-theme-preset-*` | 32/32 |
-| theme | v2-theme-standard-high-contrast | 3/4 |
+| theme | v2-theme-standard-high-contrast | 1/4: só a CPU passou; a GPU falhou; Auto e Hybrid não rodaram |
 | theme | v2-theme-sync-labs-high-contrast | 0/4, não executada |
 
 Falhas registradas, sem relação com o renderizador:
 
-- `v2-theme-standard-high-contrast`, GPU: o próprio coletor encerrou a janela com `memory-pressure` (memória livre da máquina abaixo de 1024 MiB por causa de outros processos); sem nota de adaptador.
+- `v2-theme-standard-high-contrast`, GPU: o próprio coletor encerrou a janela com `memory-pressure` (memória livre da máquina abaixo de 1024 MiB por causa de outros processos); sem nota de adaptador. Auto e Hybrid desta cena não rodaram depois dessa falha.
 - `v2-theme-sync-labs-high-contrast`: não rodou. O processo da matriz foi encerrado pelo ambiente de execução por falta de memória enquanto esperava memória livre para esta cena.
 
-O agregador `summarize.py` revalidou as 90 coordenadas presentes contra revisão, executável e impressões das fontes, sem divergência.
+O agregador `summarize.py` revalidou as 90 coordenadas presentes (89 ok e 1 falha) contra revisão, executável e impressões das fontes, sem divergência.
 
 Não é prova de consumo de energia, desempenho, troca de GPU em tempo de execução, outros backends (Vulkan), pixel nativo, scanout, acessibilidade do SO, tema claro, outros tamanhos, outras plataformas ou aprovação humana.
 
