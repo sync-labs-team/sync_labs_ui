@@ -591,7 +591,7 @@ mod tests {
             .lines()
             .filter(|line| line.contains("anomalyco/rune"))
             .collect::<Vec<_>>();
-        assert_eq!(lines.len(), 10, "two Rune dependencies and eight patches");
+        assert_eq!(lines.len(), 11, "two Rune dependencies and nine patches");
         let mut revision = None;
         let mut package_names = Vec::new();
         for line in lines {
@@ -619,6 +619,7 @@ mod tests {
             [
                 "accesskit_atspi_common",
                 "accesskit_macos",
+                "accesskit_unix",
                 "accesskit_windows",
                 "naga",
                 "parley_engine",
@@ -629,7 +630,7 @@ mod tests {
                 "winit"
             ]
         );
-        assert_eq!(revision, Some("cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73"));
+        assert_eq!(revision, Some("a498c07e3aeb65e6c87ef7d656567aa9ada9ef72"));
     }
 
     #[test]

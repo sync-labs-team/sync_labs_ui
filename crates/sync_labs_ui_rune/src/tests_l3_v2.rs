@@ -368,7 +368,7 @@ fn sparkline_has_area(on: bool) -> bool {
     let spark = if on { spark.area(true) } else { spark };
     let shape = spark.plot_shape(&t).unwrap();
     shape.ops.iter().any(|op| match op {
-        rune::shape::Op::Fill { points, color } if (color.a - 0.20).abs() < 0.001 => {
+        rune::shape::Op::Fill { points, color, .. } if (color.a - 0.20).abs() < 0.001 => {
             assert!(points.iter().any(|p| (p[1] - 152.).abs() < 0.5));
             true
         }
@@ -447,7 +447,7 @@ fn sparkline_area_flat_series_still_fills() {
         .unwrap();
     // The plot is 160 high with an 8 pad: the bottom edge is y = 152.
     let filled = shape.ops.iter().any(|op| match op {
-        rune::shape::Op::Fill { points, color } if (color.a - 0.20).abs() < 0.001 => {
+        rune::shape::Op::Fill { points, color, .. } if (color.a - 0.20).abs() < 0.001 => {
             points.iter().any(|p| (p[1] - 152.).abs() < 0.5)
         }
         _ => false,

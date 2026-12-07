@@ -12,18 +12,19 @@ homepage = "https://synclabs.team"
 
 [workspace.dependencies]
 serde_json = "1.0.154"
-rune = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-rune-kit = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
 
 [patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
 
 [profile.dev]
 debug = "line-tables-only"

@@ -148,17 +148,18 @@ biblioteca, confira o manifesto da revisão escolhida e copie toda a tabela de p
 ```toml
 [dependencies]
 sync_labs_ui = { git = "https://github.com/sync-labs-team/sync_labs_ui", rev = "<40-hex commit>" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
 
 [patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "cb90d9e3a243fa0f8fe30c0d2792fa10e3351c73" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "a498c07e3aeb65e6c87ef7d656567aa9ada9ef72" }
 ```
 
 Uma revisão abreviada e outra completa podem fazer o Cargo compilar Rune duas vezes. Confira no

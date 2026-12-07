@@ -1,12 +1,12 @@
-//! Line 23 of the catalogue: RollClock (R5 roll-clock 2, "Dígitos em caixinhas"), on the kit's
-//! `RollingText`.
-use crate::theme::{colour, kit, text_style};
+//! Line 23 of the catalogue: RollClock (R5 roll-clock 2, "Dígitos em caixinhas"). Each digit
+//! rolls as the kit's `RollingText` did up to the cb90d9e3a pin: since a498c07e that is a numeric
+//! reel, where a 9 → 0 spins back through 8..1 instead of one glyph rolling up.
+use crate::theme::{colour, text_style};
 use crate::{Node, Theme};
 use rune as r;
-use rune_kit as rk;
 use sync_labs_ui_tokens as tok;
 
-/// The stagger per changed digit, as the kit's `RollingText` adds it (its constant, not a token).
+/// The stagger per changed digit, as the kit's `RollingText` added it (its constant, not a token).
 const STAGGER: f32 = 0.03;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,11 +95,7 @@ impl RollClock {
                 .child(if self.reduced {
                     r::text(c.to_string()).font(font).color(colour(ink))
                 } else {
-                    rk::RollingText::new(format!("{key}-g{at}"), c.to_string())
-                        .font(font)
-                        .color(colour(ink))
-                        .spring(spring)
-                        .build(kit(t))
+                    roll(&format!("{key}-g{at}"), c, font, colour(ink), spring)
                 })
                 .a11y_hidden()
         });
@@ -113,4 +109,39 @@ impl RollClock {
                 .children(cells),
         )
     }
+}
+
+/// One digit as the cb90d9e3a `RollingText` drew it: the glyph keyed by its value, so a new digit
+/// pushes in from below and the old one out the top, inside a slot that softens only the glyphs
+/// in flight (the padding is taken back out of layout). A digit present at mount rides its
+/// parent's entrance, so the clock appears whole.
+fn roll(key: &str, c: char, font: r::TextStyle, ink: r::Color, spring: r::Spring) -> r::El {
+    let push = r::Transition::push(r::Edge::Bottom).springs(r::SpringPair::new(spring, spring));
+    let edge = (font.line_px() * 0.12).max(1.0);
+    let side = (font.size * 0.3).max(2.0);
+    r::row()
+        .key(key)
+        .role("text")
+        .label(c.to_string())
+        .h(font.line_px() + 2.0 * edge)
+        .px(side)
+        .py(edge)
+        .ml(-side)
+        .mr(-side)
+        .mt(-edge)
+        .mb(-edge)
+        .motion(spring)
+        .width_leads()
+        .clip_fade(side, edge, side, edge)
+        .child_exit(push)
+        .child(
+            r::text(c.to_string())
+                .key(format!("{key}.{c}"))
+                .font(font)
+                .color(ink)
+                .motion(spring)
+                .a11y_hidden()
+                .width_leads()
+                .transition(push),
+        )
 }
