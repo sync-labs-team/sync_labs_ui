@@ -182,3 +182,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-84-virtual-list --theme light`
 - 85 · CodeBlock — candidate (runtime pending, approval pending); `CodeBlock, LineMark` · `v2-85-code-block`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-85-code-block --theme light`
+- 86 · ButtonGroup — candidate (runtime pending, approval pending); `ButtonGroup, GroupButton` · `v2-86-button-group`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-86-button-group --theme light`
+- 87 · InputGroup — candidate (runtime pending, approval pending); `InputGroup` · `v2-87-input-group`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-87-input-group --theme light`

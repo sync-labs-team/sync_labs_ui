@@ -2112,6 +2112,62 @@
         "CodeBlock",
         "LineMark"
       ]
+    },
+    {
+      "aliases": [
+        "SplitButton"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-86-button-group --theme light",
+      "family": "input",
+      "id": "86",
+      "implementation": "candidate",
+      "name": "ButtonGroup",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/button_group.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-86-button-group",
+      "scene_declared": true,
+      "scenes": [
+        "v2-86-button-group",
+        "v2-86-button-group-disabled",
+        "v2-86-button-group-split",
+        "v2-86-button-group-vertical"
+      ],
+      "symbols": [
+        "ButtonGroup",
+        "GroupButton"
+      ]
+    },
+    {
+      "aliases": [
+        "InputAdornment"
+      ],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-87-input-group --theme light",
+      "family": "input",
+      "id": "87",
+      "implementation": "candidate",
+      "name": "InputGroup",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/input_group.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-87-input-group",
+      "scene_declared": true,
+      "scenes": [
+        "v2-87-input-group",
+        "v2-87-input-group-disabled",
+        "v2-87-input-group-error",
+        "v2-87-input-group-multiline",
+        "v2-87-input-group-pending"
+      ],
+      "symbols": [
+        "InputGroup"
+      ]
     }
   ],
   "version": 2

@@ -85,3 +85,5 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 83	conversation	MessageBubble	MessageBubble,MessageDelivery		r:message_bubble.rs,e:vitrine_v2/b.rs	v2-83-message-bubble	candidate	pending
 84	data	VirtualList	VirtualList,VirtualListItem		r:virtual_list.rs,e:vitrine_v2/data.rs	v2-84-virtual-list	candidate	pending
 85	conversation	CodeBlock	CodeBlock,LineMark		r:code_block.rs,e:vitrine_v2/p2_new.rs	v2-85-code-block	candidate	pending
+86	input	ButtonGroup	ButtonGroup,GroupButton	SplitButton	r:button_group.rs,e:vitrine_v2/b.rs	v2-86-button-group	candidate	pending
+87	input	InputGroup	InputGroup	InputAdornment	r:input_group.rs,e:vitrine_v2/b.rs	v2-87-input-group	candidate	pending
