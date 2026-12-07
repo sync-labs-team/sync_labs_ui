@@ -511,6 +511,9 @@ fn roll_clock_two_glyphs_mid_commit_and_crossfade_reduced() {
             eq(ys[0], ys[1]);
         } else {
             assert!((ys[0] - ys[1]).abs() > 1., "rolls: {ys:?}");
+            // Direction: the new digit enters from below, the old one leaves through the top.
+            let y_of = |t: &str| mid.iter().find(|g| g.text == t).map(|g| g.rect.y);
+            assert!(y_of("0") > y_of("9"), "new glyph below old: {ys:?}");
         }
         assert_eq!(glyphs(&h, "ck", 2).len(), 0, "':' does not roll");
         h.frame(1.);
