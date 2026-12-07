@@ -54,6 +54,11 @@ pub fn tx(tx: &mut r::Tx) -> Tx<'_> {
 /// rather than treating the builder as evidence of the renderer. Choose the actual target when
 /// constructing the plan, including headless mode when invoking the checker.
 ///
+/// For [`crate::GpuPower::HighPerformance`] this also calls Rune's `App::gpu_power_preference`
+/// (process-wide, applied when Rune next picks an adapter). Rune applies it after
+/// `WGPU_ADAPTER_NAME` and `WGPU_POWER_PREF`, so a user's own variable wins, and a translucent
+/// window may still move to a GPU that composites alpha. [`crate::GpuPower::Default`] makes no call.
+///
 /// ```no_run
 /// use sync_labs_ui_rune::{RenderPolicy, RenderTarget, bridge};
 /// let spec = rune::AppSpec::new("Demo", (320., 200.), || (), |_, _| rune::el());
@@ -62,24 +67,24 @@ pub fn tx(tx: &mut r::Tx) -> Tx<'_> {
 /// ```
 pub fn render_policy<S: 'static>(app: r::App<S>, plan: crate::RenderPlan) -> r::App<S> {
     use crate::RenderStartup;
-    app.cpu_first(match plan.startup() {
+    let app = app.cpu_first(match plan.startup() {
         RenderStartup::CpuFirst => r::CpuFirst::Only,
         RenderStartup::WgpuFirst => r::CpuFirst::Off,
         RenderStartup::Automatic => r::CpuFirst::Auto,
-    })
+    });
+    match gpu_power_preference(plan) {
+        Some(preference) => app.gpu_power_preference(preference),
+        None => app,
+    }
 }
 
-/// The process environment variable that carries `plan`'s GPU power preference to Rune, or
-/// `None` for [`crate::GpuPower::Default`]. The pinned Rune has no builder for this: it reads
-/// `WGPU_POWER_PREF` when it picks the adapter (on Windows through DXGI's
-/// `EnumAdapterByGpuPreference`). Set the pair at the start of `main`, before any thread or
-/// window exists, or in the launcher's child environment; leave an existing `WGPU_POWER_PREF`
-/// or `WGPU_ADAPTER_NAME` alone, since those are the user's choice. This crate forbids
-/// `unsafe`, and `std::env::set_var` is `unsafe` in edition 2024, so the app sets it.
-pub const fn gpu_env(plan: crate::RenderPlan) -> Option<(&'static str, &'static str)> {
+/// The Rune power class `plan` asks for, or `None` for [`crate::GpuPower::Default`], which
+/// leaves Rune's own choice untouched. [`render_policy`] passes `Some` to
+/// `App::gpu_power_preference`.
+const fn gpu_power_preference(plan: crate::RenderPlan) -> Option<r::wgpu::PowerPreference> {
     match plan.gpu_power() {
         crate::GpuPower::Default => None,
-        crate::GpuPower::HighPerformance => Some(("WGPU_POWER_PREF", "high")),
+        crate::GpuPower::HighPerformance => Some(r::wgpu::PowerPreference::HighPerformance),
     }
 }
 
@@ -171,13 +176,13 @@ mod tests {
     }
 
     #[test]
-    fn gpu_env_is_unset_by_default_and_high_on_request() {
+    fn gpu_power_reaches_rune_only_when_requested() {
         use crate::{GpuPower, RenderPolicy, RenderTarget};
         let plan = RenderPolicy::Gpu.plan(RenderTarget::WindowsOpaque);
-        assert_eq!(gpu_env(plan), None);
+        assert_eq!(gpu_power_preference(plan), None);
         assert_eq!(
-            gpu_env(plan.with_gpu_power(GpuPower::HighPerformance)),
-            Some(("WGPU_POWER_PREF", "high"))
+            gpu_power_preference(plan.with_gpu_power(GpuPower::HighPerformance)),
+            Some(r::wgpu::PowerPreference::HighPerformance)
         );
     }
 

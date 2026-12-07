@@ -4606,13 +4606,6 @@ fn main() {
     let _ = INITIAL_VITRINE_WIDTH.set(width);
     if qualification_policy().is_some() {
         let plan = qualification_plan();
-        if let Some((name, value)) = bridge::gpu_env(plan)
-            && std::env::var_os(name).is_none()
-            && std::env::var_os("WGPU_ADAPTER_NAME").is_none()
-        {
-            // SAFETY: start of main, before the app makes any thread or window.
-            unsafe { std::env::set_var(name, value) };
-        }
         let mut spec = app_spec();
         spec.view = qualification_view;
         if r::tooling::is_headless() {

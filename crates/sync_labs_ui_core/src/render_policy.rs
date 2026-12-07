@@ -16,8 +16,11 @@ pub enum RenderPolicy {
     Auto,
 }
 
-/// Which GPU the engine asks for when it starts wgpu. Only a request: the engine may override it
-/// (`WGPU_ADAPTER_NAME`, an existing `WGPU_POWER_PREF`) and the platform decides what is available.
+/// Which GPU class a plan asks for. The core only records the request; it applies nothing.
+/// `sync_labs_ui_rune::bridge::render_policy` forwards [`GpuPower::HighPerformance`] to Rune's
+/// `App::gpu_power_preference` and does nothing for [`GpuPower::Default`]. It is a request: Rune
+/// lets the user's `WGPU_ADAPTER_NAME` and `WGPU_POWER_PREF` win, and the platform decides what
+/// is available. Without that bridge call the value has no effect.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
 pub enum GpuPower {
     /// The engine's own choice (unchanged behaviour). On Windows Rune takes the GPU driving the
@@ -197,7 +200,8 @@ impl RenderPlan {
     pub const fn gpu_power(self) -> GpuPower {
         self.gpu_power
     }
-    /// The same plan asking the engine for `gpu_power` when it starts wgpu.
+    /// The same plan with `gpu_power` recorded. It takes effect only through the shell's
+    /// `bridge::render_policy`; the core does not apply it.
     pub const fn with_gpu_power(mut self, gpu_power: GpuPower) -> Self {
         self.gpu_power = gpu_power;
         self
