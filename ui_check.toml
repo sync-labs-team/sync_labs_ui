@@ -57,3 +57,25 @@ owner_key = "h-filter-edit-query-field"
 scene = "v2-39-data-table-filter-edit-active"
 focused_key = "h-filter-edit-query-field-input"
 owner_key = "h-filter-edit-query-field"
+
+# InputGroup (87) reuses the TextField frame: the keyboard ring is drawn on the keyed outer
+# group (focus_within_ring) while the native input owns semantic focus.
+[[focus_indicator]]
+scene = "v2-87-input-group"
+focused_key = "b-price-input"
+owner_key = "b-price"
+
+[[focus_indicator]]
+scene = "v2-87-input-group-error"
+focused_key = "b-price-input"
+owner_key = "b-price"
+
+[[focus_indicator]]
+scene = "v2-87-input-group-pending"
+focused_key = "b-price-input"
+owner_key = "b-price"
+
+[[focus_indicator]]
+scene = "v2-87-input-group-multiline"
+focused_key = "b-note-input"
+owner_key = "b-note"
