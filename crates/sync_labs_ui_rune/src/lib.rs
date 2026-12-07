@@ -47,6 +47,8 @@ mod tests_button_group;
 #[cfg(test)]
 mod tests_controls;
 #[cfg(test)]
+mod tests_group_composition;
+#[cfg(test)]
 mod tests_l1_v2;
 #[cfg(test)]
 mod tests_message_bubble;
