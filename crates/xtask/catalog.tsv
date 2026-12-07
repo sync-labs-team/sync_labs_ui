@@ -84,3 +84,4 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 82	input	InputOtp	InputOtp,OtpEdit		r:input_otp.rs,e:vitrine_v2/b.rs	v2-82-input-otp	candidate	pending
 83	conversation	MessageBubble	MessageBubble,MessageDelivery		r:message_bubble.rs,e:vitrine_v2/b.rs	v2-83-message-bubble	candidate	pending
 84	data	VirtualList	VirtualList,VirtualListItem		r:virtual_list.rs,e:vitrine_v2/data.rs	v2-84-virtual-list	candidate	pending
+85	conversation	CodeBlock	CodeBlock,LineMark		r:code_block.rs,e:vitrine_v2/p2_new.rs	v2-85-code-block	candidate	pending

@@ -93,6 +93,8 @@ worst pair of the role, truncated to two decimals:
 
 Typography, spacing, shape, shadows, motion and sizes are shared across the themes:
 `FONT`, `TYPE`, `SPACE`, `MARGIN`, `RADIUS`, `SHADOW`, `SPRING`, `TWEEN`, `LOOP` and `SIZE`.
+`FONT` names two families: `family` (Inter) and `mono` (JetBrains Mono 2.304, SIL OFL 1.1, embedded by
+`sync_labs_ui_rune` for code).
 Lengths are logical points and durations are seconds; `Rgba` channels are bytes.
 `ShadowColor` explicitly distinguishes a fixed colour, a palette token and the
 active accent's alpha, so consumers resolve colours without substituting defaults.

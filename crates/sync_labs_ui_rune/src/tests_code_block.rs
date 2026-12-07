@@ -232,6 +232,33 @@ fn syntax_inks_keep_aa_contrast_on_every_line_wash_in_every_theme() {
 }
 
 #[test]
+fn syntax_categories_stay_distinct_in_every_theme() {
+    let cats = [
+        Syntax::Keyword,
+        Syntax::String,
+        Syntax::Number,
+        Syntax::Type,
+    ];
+    for t in Theme::ALL {
+        let inks: Vec<_> = cats.iter().map(|k| syntax_ink(&t, *k)).collect();
+        for (i, a) in inks.iter().enumerate() {
+            for (j, b) in inks.iter().enumerate().skip(i + 1) {
+                assert_ne!(
+                    a, b,
+                    "{t:?} {:?} and {:?} share one colour",
+                    cats[i], cats[j]
+                );
+            }
+        }
+        assert_ne!(
+            syntax_ink(&t, Syntax::Inserted),
+            syntax_ink(&t, Syntax::Deleted),
+            "{t:?}"
+        );
+    }
+}
+
+#[test]
 fn long_lines_scroll_sideways_or_wrap_inside_the_width() {
     let long = format!("let s = \"{}\";", "x".repeat(300));
     let mut h = Harness::new(state(&long, Some("rust")), view, (360., 600.), false);

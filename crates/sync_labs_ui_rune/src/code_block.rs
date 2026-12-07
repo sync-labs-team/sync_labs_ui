@@ -107,7 +107,8 @@ impl CodeBlock {
         self.marks = marks.to_vec();
         self
     }
-    /// Wrap long lines in the width; off (default), long lines scroll sideways.
+    /// Wrap long lines in the width; off (default), long lines scroll sideways with the wheel or
+    /// trackpad only (no keyboard scroll yet): use `wrap(true)` when keyboard users must read it all.
     pub fn wrap(mut self, on: bool) -> Self {
         self.wrap = on;
         self
@@ -443,23 +444,80 @@ pub(crate) fn split_lines(code: &str) -> Vec<Range<usize>> {
     out
 }
 
-/// The theme colour of a token kind: the base's accent text colours (fixed per kind, whatever
-/// accent the app picked) and its text greys, so every preset and mode keeps its contrast.
+/// Syntax inks of the Primer presets, `[preset][dark][keyword, string, number, type, inserted,
+/// deleted]`, in `Preset::ALL` order. They are `prettylights.syntax.*` (keyword, string, constant,
+/// entity, markup-inserted-text, markup-deleted-text) from @primer/primitives 11.10.0 (MIT, the
+/// same source as the presets); the light Dimmed pair is the Default one, as in the presets, and the
+/// light ProtanDeutan keyword is the high-contrast token (the plain one is 4.42:1 on a selected line).
+/// Presets ignore the accent, so these keep the categories apart; each passes 4.5:1 on the code
+/// surface and on every line wash (tests).
+const PRESET_SYNTAX: [[[u32; 6]; 2]; 8] = [
+    // Default
+    [
+        [0xcf222e, 0x0a3069, 0x0550ae, 0x6639ba, 0x116329, 0x82071e],
+        [0xff7b72, 0xa5d6ff, 0x79c0ff, 0xd2a8ff, 0xaff5b4, 0xffdcd7],
+    ],
+    // HighContrast
+    [
+        [0xa0111f, 0x032563, 0x023b95, 0x512598, 0x024c1a, 0x6e011a],
+        [0xff9492, 0xaddcff, 0x91cbff, 0xdbb7ff, 0xacf7b6, 0xffdedb],
+    ],
+    // ProtanDeutan
+    [
+        [0x873800, 0x0a3069, 0x0550ae, 0x6639ba, 0x0550ae, 0x762c00],
+        [0xf0883e, 0xa5d6ff, 0x79c0ff, 0xd2a8ff, 0xcae8ff, 0xffdfb6],
+    ],
+    // ProtanDeutanHighContrast
+    [
+        [0x873800, 0x032563, 0x023b95, 0x512598, 0x023b95, 0x5b2300],
+        [0xfe9a2d, 0xaddcff, 0x91cbff, 0xdbb7ff, 0xcaeaff, 0xffe1b4],
+    ],
+    // Tritan
+    [
+        [0xcf222e, 0x0a3069, 0x0550ae, 0x6639ba, 0x0550ae, 0x82071e],
+        [0xff7b72, 0xa5d6ff, 0x79c0ff, 0xd2a8ff, 0xcae8ff, 0xffdcd7],
+    ],
+    // TritanHighContrast
+    [
+        [0xa0111f, 0x032563, 0x023b95, 0x512598, 0x023b95, 0x6e011a],
+        [0xff9492, 0xaddcff, 0x91cbff, 0xdbb7ff, 0xcaeaff, 0xffdedb],
+    ],
+    // Dimmed
+    [
+        [0xcf222e, 0x0a3069, 0x0550ae, 0x6639ba, 0x116329, 0x82071e],
+        [0xf47067, 0x96d0ff, 0x6cb6ff, 0xdcbdfb, 0xb4f1b4, 0xffd8d3],
+    ],
+    // DimmedHighContrast
+    [
+        [0xa0111f, 0x032563, 0x023b95, 0x512598, 0x024c1a, 0x6e011a],
+        [0xf47067, 0x96d0ff, 0x6cb6ff, 0xdcbdfb, 0xb4f1b4, 0xffd8d3],
+    ],
+];
+
+fn rgb(v: u32) -> tok::Rgba {
+    tok::Rgba((v >> 16) as u8, (v >> 8) as u8, v as u8, 255)
+}
+
+/// The theme colour of a token kind. Presets use their Primer syntax inks; the library's own
+/// bases use the accent text colours (fixed per kind, whatever accent the app picked) and their
+/// text greys, so every theme and mode keeps its contrast.
 pub(crate) fn syntax_ink(t: &Theme, kind: rk::syntax::Syntax) -> tok::Rgba {
+    use rk::syntax::Syntax as S;
     let q = t.tone();
+    let preset = match t.color_theme() {
+        crate::ColorTheme::Preset(p) => Some(&PRESET_SYNTAX[p as usize][t.dark() as usize]),
+        _ => None,
+    };
     let accent = |a: Accent| t.with_accent(a).tone().accent_text;
+    let pick = |i: usize, a: Accent| preset.map_or_else(|| accent(a), |p| rgb(p[i]));
     match kind {
-        rk::syntax::Syntax::Keyword
-        | rk::syntax::Syntax::Heading
-        | rk::syntax::Syntax::Attribute => accent(Accent::Indigo),
-        rk::syntax::Syntax::String | rk::syntax::Syntax::Regex => accent(Accent::Forest),
-        rk::syntax::Syntax::Number => accent(Accent::Ember),
-        rk::syntax::Syntax::Type | rk::syntax::Syntax::Function | rk::syntax::Syntax::Link => {
-            accent(Accent::Blue)
-        }
-        rk::syntax::Syntax::Comment | rk::syntax::Syntax::Punctuation => q.text2,
-        rk::syntax::Syntax::Inserted => q.green_text,
-        rk::syntax::Syntax::Deleted => q.red_text,
+        S::Keyword | S::Heading | S::Attribute => pick(0, Accent::Indigo),
+        S::String | S::Regex => pick(1, Accent::Forest),
+        S::Number => pick(2, Accent::Ember),
+        S::Type | S::Function | S::Link => pick(3, Accent::Blue),
+        S::Comment | S::Punctuation => q.text2,
+        S::Inserted => preset.map_or(q.green_text, |p| rgb(p[4])),
+        S::Deleted => preset.map_or(q.red_text, |p| rgb(p[5])),
         _ => q.text,
     }
 }
@@ -487,7 +545,8 @@ pub(crate) fn line_spans(
         let mut sp = r::Span::new(a - line.start, b - line.start);
         sp.color = Some(match paint {
             rk::syntax::Paint::Kind(k) => colour(syntax_ink(t, *k)),
-            rk::syntax::Paint::Color(c) => *c,
+            // A lexer's fixed colour would escape the theme: draw it as plain text.
+            rk::syntax::Paint::Color(_) => colour(t.tone().text),
         });
         out.push(sp);
     }

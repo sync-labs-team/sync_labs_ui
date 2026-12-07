@@ -180,3 +180,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-83-message-bubble --theme light`
 - 84 · VirtualList — candidate (runtime pending, approval pending); `VirtualList, VirtualListItem` · `v2-84-virtual-list`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-84-virtual-list --theme light`
+- 85 · CodeBlock — candidate (runtime pending, approval pending); `CodeBlock, LineMark` · `v2-85-code-block`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-85-code-block --theme light`

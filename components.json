@@ -2083,6 +2083,35 @@
         "VirtualList",
         "VirtualListItem"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-85-code-block --theme light",
+      "family": "conversation",
+      "id": "85",
+      "implementation": "candidate",
+      "name": "CodeBlock",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/code_block.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/p2_new.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-85-code-block",
+      "scene_declared": true,
+      "scenes": [
+        "v2-85-code-block",
+        "v2-85-code-block-copied",
+        "v2-85-code-block-diff",
+        "v2-85-code-block-empty",
+        "v2-85-code-block-long",
+        "v2-85-code-block-plain",
+        "v2-85-code-block-wrap"
+      ],
+      "symbols": [
+        "CodeBlock",
+        "LineMark"
+      ]
     }
   ],
   "version": 2
