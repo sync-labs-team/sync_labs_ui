@@ -13,6 +13,7 @@
 - [Windows — revisão e0f54105: árvore virtual e carga controlada pelo app](qualification/windows-tree-e0f5410.md).
 - [Windows — revisão fc32a85: mensagem, ações explícitas e quatro políticas](qualification/windows-message-fc32a85.md).
 - [Windows — revisão 88219f8: janela nativa de VirtualList, MessageScroller e presets de aparência](qualification/windows-native-88219f8.md).
+- [Windows — revisão 24758a0: janela nativa do CodeBlock e tema claro de VirtualList, MessageScroller e CodeBlock](qualification/windows-native-24758a0.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
