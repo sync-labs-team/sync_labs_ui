@@ -259,8 +259,8 @@ impl<S: 'static> Harness<S> {
         }
         walk(&self.runtime.accessibility_json(), key)
     }
-    /// Crate tests only: the busy flag of the AccessKit node the OS receives for `key`. The JSON
-    /// dump (`a11y`, `--tree`) leaves busy out (docs/rune.md).
+    /// Crate tests only: the busy flag of the AccessKit node the OS receives for `key` (the JSON
+    /// dump carries it too since the a498c07e pin, gap 35 in docs/rune.md).
     #[cfg(test)]
     pub(crate) fn os_busy(&self, key: &str) -> Option<bool> {
         self.runtime

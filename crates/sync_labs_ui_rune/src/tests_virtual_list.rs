@@ -335,7 +335,7 @@ fn virtual_list_loading_with_rows_is_busy_and_announced_outside_the_set() {
     s.loading = true;
     let mut h = Harness::new(s, view, (360., 300.), false);
     settle(&mut h);
-    // The JSON dump (`--tree`) does not serialise busy (docs/rune.md); the OS tree carries it.
+    // Busy as the OS reader gets it (the JSON dump has it too since gap 35 closed, docs/rune.md).
     assert_eq!(
         h.os_busy("list"),
         Some(true),

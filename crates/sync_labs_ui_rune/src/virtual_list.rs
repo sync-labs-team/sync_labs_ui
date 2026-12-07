@@ -337,8 +337,8 @@ impl<S: 'static> VirtualList<S> {
                     ),
             )
         };
-        // Busy reaches the OS tree but not the JSON dump (docs/rune.md), and a busy flag is not
-        // announced: with rows on screen a polite status says it, beside the set, not in it.
+        // A busy flag is not announced: with rows on screen a polite status says it, beside the
+        // set, not in it.
         let loading_status = (self.loading && has_rows).then(|| {
             r::row()
                 .key(format!("{}-loading", self.key))
