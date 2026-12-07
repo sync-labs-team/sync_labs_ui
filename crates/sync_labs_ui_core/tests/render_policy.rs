@@ -1,6 +1,6 @@
 use sync_labs_ui_core::render_policy::{
-    OpaqueRect, PreferenceStatus, RenderFallback, RenderPolicy, RenderStartup, RenderTarget,
-    RendererObservation, SurfaceError, raster_opaque,
+    GpuPower, OpaqueRect, PreferenceStatus, RenderFallback, RenderPolicy, RenderStartup,
+    RenderTarget, RendererObservation, SurfaceError, raster_opaque,
 };
 
 #[test]
@@ -122,4 +122,24 @@ fn rejects_invalid_and_oversize_without_touching_output() {
         );
         assert_eq!(rgba, [1, 2, 3]);
     }
+}
+
+#[test]
+fn gpu_power_defaults_to_engine_choice_and_is_opt_in() {
+    for policy in [
+        RenderPolicy::Cpu,
+        RenderPolicy::Gpu,
+        RenderPolicy::Hybrid,
+        RenderPolicy::Auto,
+    ] {
+        let plan = policy.plan(RenderTarget::WindowsOpaque);
+        assert_eq!(plan.gpu_power(), GpuPower::Default);
+        let high = plan.with_gpu_power(GpuPower::HighPerformance);
+        assert_eq!(high.gpu_power(), GpuPower::HighPerformance);
+        assert_eq!(
+            (high.policy(), high.startup(), high.fallback()),
+            (plan.policy(), plan.startup(), plan.fallback())
+        );
+    }
+    assert_eq!(GpuPower::default(), GpuPower::Default);
 }

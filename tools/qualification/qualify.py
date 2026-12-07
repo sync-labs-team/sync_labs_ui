@@ -348,7 +348,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     override_names = ('SYNC_UI_QUALIFICATION_MODE','SYNC_UI_QUALIFICATION_HYBRID_HEADLESS','SYNC_UI_QUALIFICATION_SURFACE_OUT','SYNC_UI_QUALIFICATION_SURFACE_UPDATED_OUT',
                       'SYNC_UI_QUALIFICATION_SECONDS','RUNE_CPU_FIRST','RUNE_GPU_BACKEND','WGPU_ADAPTER_NAME','WGPU_BACKEND',
-                      'RUNE_REDUCE_TRANSPARENCY','RUNE_REDUCE_MOTION')
+                      'RUNE_REDUCE_TRANSPARENCY','RUNE_REDUCE_MOTION','WGPU_POWER_PREF','SYNC_UI_QUALIFICATION_GPU')
     override_presence = {name:name in os.environ for name in override_names}
     env = dict(os.environ, RUNE_MARKS='1')
     for name in ('RUNE_CPU_FIRST','SYNC_UI_QUALIFICATION_MODE','SYNC_UI_QUALIFICATION_HYBRID_HEADLESS',

@@ -16,6 +16,18 @@ pub enum RenderPolicy {
     Auto,
 }
 
+/// Which GPU the engine asks for when it starts wgpu. Only a request: the engine may override it
+/// (`WGPU_ADAPTER_NAME`, an existing `WGPU_POWER_PREF`) and the platform decides what is available.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
+pub enum GpuPower {
+    /// The engine's own choice (unchanged behaviour). On Windows Rune takes the GPU driving the
+    /// primary display, which on a hybrid laptop is usually the integrated, low-power one.
+    #[default]
+    Default,
+    /// Ask for the high-performance GPU (usually the discrete card on a hybrid laptop).
+    HighPerformance,
+}
+
 /// The actual host/surface the application intends to use, not a simulated capability probe.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum RenderTarget {
@@ -128,6 +140,7 @@ pub struct RenderPlan {
     target: RenderTarget,
     startup: RenderStartup,
     fallback: RenderFallback,
+    gpu_power: GpuPower,
 }
 
 impl RenderPolicy {
@@ -158,6 +171,7 @@ impl RenderPolicy {
             target,
             startup,
             fallback,
+            gpu_power: GpuPower::Default,
         }
     }
 }
@@ -178,6 +192,15 @@ impl RenderPlan {
     /// Known constraint/fallback behavior for this request.
     pub const fn fallback(self) -> RenderFallback {
         self.fallback
+    }
+    /// Requested GPU power preference; [`GpuPower::Default`] unless set.
+    pub const fn gpu_power(self) -> GpuPower {
+        self.gpu_power
+    }
+    /// The same plan asking the engine for `gpu_power` when it starts wgpu.
+    pub const fn with_gpu_power(mut self, gpu_power: GpuPower) -> Self {
+        self.gpu_power = gpu_power;
+        self
     }
     /// Hybrid is opt-in per CPU-generated pixel surface, not an alias for a wgpu window.
     pub const fn requires_cpu_surface(self) -> bool {

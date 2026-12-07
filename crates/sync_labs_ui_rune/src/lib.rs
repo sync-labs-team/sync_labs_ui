@@ -331,10 +331,10 @@ mod tests_l2_v2;
 
 mod render_policy;
 pub use render_policy::{
-    CpuPixelSurface, DisplayListError, DrawCommand, MAX_CLIP_DEPTH, MAX_SURFACE_DIMENSION,
-    MAX_SURFACE_PIXELS, OpaqueRect, PixelRect, PreferenceStatus, RenderFallback, RenderPlan,
-    RenderPolicy, RenderStartup, RenderTarget, RendererObservation, SurfaceError,
-    WebGpuFailureStage,
+    CpuPixelSurface, DisplayListError, DrawCommand, GpuPower, MAX_CLIP_DEPTH,
+    MAX_SURFACE_DIMENSION, MAX_SURFACE_PIXELS, OpaqueRect, PixelRect, PreferenceStatus,
+    RenderFallback, RenderPlan, RenderPolicy, RenderStartup, RenderTarget, RendererObservation,
+    SurfaceError, WebGpuFailureStage,
 };
 
 #[cfg(test)]

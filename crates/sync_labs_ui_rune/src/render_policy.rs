@@ -6,9 +6,9 @@ pub use sync_labs_ui_core::display_list::{
     DisplayListError, DrawCommand, MAX_CLIP_DEPTH, PixelRect,
 };
 pub use sync_labs_ui_core::render_policy::{
-    MAX_SURFACE_DIMENSION, MAX_SURFACE_PIXELS, OpaqueRect, PreferenceStatus, RenderFallback,
-    RenderPlan, RenderPolicy, RenderStartup, RenderTarget, RendererObservation, SurfaceError,
-    WebGpuFailureStage,
+    GpuPower, MAX_SURFACE_DIMENSION, MAX_SURFACE_PIXELS, OpaqueRect, PreferenceStatus,
+    RenderFallback, RenderPlan, RenderPolicy, RenderStartup, RenderTarget, RendererObservation,
+    SurfaceError, WebGpuFailureStage,
 };
 use sync_labs_ui_core::render_policy::{raster_opaque, surface_byte_len};
 

@@ -69,6 +69,20 @@ pub fn render_policy<S: 'static>(app: r::App<S>, plan: crate::RenderPlan) -> r::
     })
 }
 
+/// The process environment variable that carries `plan`'s GPU power preference to Rune, or
+/// `None` for [`crate::GpuPower::Default`]. The pinned Rune has no builder for this: it reads
+/// `WGPU_POWER_PREF` when it picks the adapter (on Windows through DXGI's
+/// `EnumAdapterByGpuPreference`). Set the pair at the start of `main`, before any thread or
+/// window exists, or in the launcher's child environment; leave an existing `WGPU_POWER_PREF`
+/// or `WGPU_ADAPTER_NAME` alone, since those are the user's choice. This crate forbids
+/// `unsafe`, and `std::env::set_var` is `unsafe` in edition 2024, so the app sets it.
+pub const fn gpu_env(plan: crate::RenderPlan) -> Option<(&'static str, &'static str)> {
+    match plan.gpu_power() {
+        crate::GpuPower::Default => None,
+        crate::GpuPower::HighPerformance => Some(("WGPU_POWER_PREF", "high")),
+    }
+}
+
 /// Query Rune's per-window renderer kind during a live native Windows/Linux view.
 /// Reading the context subscribes the view to renderer-kind changes (such as desktop handover).
 /// The wgpu path can be backed by a hardware or software adapter; this is not scanout evidence.
@@ -154,6 +168,17 @@ mod tests {
                 RendererObservation::Unknown
             );
         }
+    }
+
+    #[test]
+    fn gpu_env_is_unset_by_default_and_high_on_request() {
+        use crate::{GpuPower, RenderPolicy, RenderTarget};
+        let plan = RenderPolicy::Gpu.plan(RenderTarget::WindowsOpaque);
+        assert_eq!(gpu_env(plan), None);
+        assert_eq!(
+            gpu_env(plan.with_gpu_power(GpuPower::HighPerformance)),
+            Some(("WGPU_POWER_PREF", "high"))
+        );
     }
 
     #[test]
