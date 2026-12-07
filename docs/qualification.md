@@ -15,6 +15,7 @@
 - [Windows — revisão 88219f8: janela nativa de VirtualList, MessageScroller e presets de aparência](qualification/windows-native-88219f8.md).
 - [Windows — revisão 24758a0: janela nativa do CodeBlock e tema claro de VirtualList, MessageScroller e CodeBlock](qualification/windows-native-24758a0.md).
 - [Windows — revisão b11977c: preferência de GPU pela API do Rune, padrão na Intel e alto desempenho na RTX 3070](qualification/windows-native-b11977c.md).
+- [Windows — revisão d6ba5cd: janela nativa de ButtonGroup, InputGroup e OrgConnector, escuro e claro](qualification/windows-native-d6ba5cd.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
