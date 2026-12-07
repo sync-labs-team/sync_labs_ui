@@ -75,7 +75,14 @@ impl InputGroup {
     }
     /// One action at the end: an icon button named `label`, or the label as text without `icon`.
     pub fn action(mut self, label: impl Into<String>, icon: Option<Ic>) -> Self {
-        self.action = Some((label.into(), icon));
+        let label = label.into();
+        // A button never goes unnamed, as `ButtonGroup` does for its group.
+        let label = if label.trim().is_empty() {
+            "Ação".to_owned()
+        } else {
+            label
+        };
+        self.action = Some((label, icon));
         self
     }
     /// Pointer, Space or Return on the action.

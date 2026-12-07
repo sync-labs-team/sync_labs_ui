@@ -178,3 +178,26 @@ fn button_group_vertical_and_disabled_group() {
     assert!(h.state().pressed.is_empty());
     assert!(!h.find("g-save").unwrap().focused);
 }
+
+// State = index in `Theme::ALL`; the view is a plain fn, so the theme travels in the state.
+fn themed(i: &usize, _: &Ctx) -> Node {
+    ButtonGroup::new(
+        "g",
+        "Exportar",
+        &[
+            GroupButton::new("save", "Salvar").icon(Ic::Save),
+            GroupButton::new("off", "Arquivar").disabled(true),
+        ],
+    )
+    .build(&Theme::ALL[*i])
+}
+
+#[test]
+fn button_group_keeps_names_in_every_theme() {
+    for i in 0..Theme::ALL.len() {
+        let h = Harness::new(i, themed, (360., 200.), false);
+        assert_eq!(h.a11y("g").unwrap()["name"], "Exportar", "theme {i}");
+        assert_eq!(h.a11y("g-save").unwrap()["name"], "Salvar", "theme {i}");
+        assert_eq!(h.a11y("g-off").unwrap()["name"], "Arquivar", "theme {i}");
+    }
+}

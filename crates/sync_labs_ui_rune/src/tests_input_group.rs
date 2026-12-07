@@ -178,3 +178,48 @@ fn input_group_multiline_keeps_addons_and_rows() {
     assert!(states(&h, "note-action").contains(&"disabled".to_owned()));
     assert_eq!(h.a11y("note-action").unwrap()["name"], "Enviar");
 }
+
+#[test]
+fn input_group_action_without_label_still_has_a_name() {
+    let h = Harness::new(
+        TextEdit::new(""),
+        |s, cx| {
+            InputGroup::new("q", "Busca", s)
+                .action("  ", Some(Ic::Close))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 200.),
+        false,
+    );
+    let name = h.a11y("q-action").unwrap()["name"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(!name.trim().is_empty(), "unnamed action");
+}
+
+// State = index in `Theme::ALL`; the view is a plain fn, so the theme travels in the state.
+fn themed(i: &usize, _: &Ctx) -> Node {
+    let edit = TextEdit::new("1250");
+    InputGroup::new("price", "Preço", &edit)
+        .prefix("R$")
+        .suffix(",00")
+        .action("Limpar preço", Some(Ic::Close))
+        .on_action(|_: &mut usize, _| {})
+        .build(&Theme::ALL[*i])
+}
+
+#[test]
+fn input_group_keeps_names_and_description_in_every_theme() {
+    for i in 0..Theme::ALL.len() {
+        let h = Harness::new(i, themed, (360., 200.), false);
+        let input = h.a11y("price-input").unwrap();
+        assert_eq!(input["name"], "Preço", "theme {i}");
+        assert_eq!(input["description"], "R$ · ,00", "theme {i}");
+        assert_eq!(
+            h.a11y("price-action").unwrap()["name"],
+            "Limpar preço",
+            "theme {i}"
+        );
+    }
+}
