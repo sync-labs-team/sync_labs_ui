@@ -6,6 +6,7 @@ import json
 import os
 import platform
 import re
+import sys
 import subprocess
 import time
 import ctypes
@@ -15,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MODES = ('cpu', 'gpu', 'auto', 'hybrid')
+BAD_VERDICTS = ('failed', 'unproven', 'unexpected-path')
 
 
 def declared_last_id(path):
@@ -320,7 +322,8 @@ def hybrid_fields(folder,head,native_result,owned,hcode):
                 hybrid_headless_artifacts='../headless-hybrid')
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    """Exit 0 only when every selected scene/mode ran with a non-failing native verdict; else 1."""
+    parser = argparse.ArgumentParser(description=__doc__, epilog='exit status: 0 only if every selected scene/mode finished with a native verdict other than failed, unproven or unexpected-path; 1 if any did, or the run stopped early (memory pressure) leaving coordinates missing.')
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True, help='new task-owned directory')
     parser.add_argument('--id', action='append', help='catalog ID (repeat for scenes)')
@@ -372,6 +375,7 @@ def main():
                       tree=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
                       args={k:str(v) for k,v in vars(args).items()})
     (args.out/'provenance.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8')
+    bad=0
     for i,scene in selected:
         scene_root=args.out/f'{i}-{scene}'
         scene_root.mkdir()
@@ -383,7 +387,7 @@ def main():
                            '--tree',str(tree.resolve()),'--settle'],head_env,head/'headless.log',args.timeout)
         valid_png,valid_tree=capture_status(snap,tree,head_code)
         if str(head_code).startswith('memory-pressure'):
-            print('stopped: memory pressure during headless capture',flush=True);return
+            print('stopped: memory pressure during headless capture',flush=True);return 1
         hybrid_head=None
         if 'hybrid' in args.mode:
             hybrid_head=scene_root/'headless-hybrid'
@@ -394,7 +398,7 @@ def main():
             hcode=run(exe,['--scene',scene,'--size',args.size,'--theme',args.theme,'--snap',str(hsnap.resolve()),
                            '--tree',str(htree.resolve()),'--settle'],henv,hybrid_head/'headless.log',args.timeout)
             if str(hcode).startswith('memory-pressure'):
-                print('stopped: memory pressure during hybrid headless capture',flush=True);return
+                print('stopped: memory pressure during hybrid headless capture',flush=True);return 1
         for mode in args.mode:
             folder=scene_root/mode
             folder.mkdir()
@@ -419,11 +423,13 @@ def main():
                 result.update(hybrid_fields(folder,hybrid_head,native_result,owned,hcode))
             (folder/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
             print(json.dumps(result),flush=True)
+            bad+=native_result in BAD_VERDICTS
             if str(code).startswith('memory-pressure'):
-                print('stopped: memory pressure during native probe',flush=True);return
+                print('stopped: memory pressure during native probe',flush=True);return 1
+    if bad: print(f'{bad} failed/unproven coordinate(s)',file=sys.stderr)
+    return 1 if bad else 0
 
 if __name__ == '__main__':
-    import sys
     if len(sys.argv) == 3 and sys.argv[1] == '--ledger':
         rows = ledger()
         with Path(sys.argv[2]).open('x', encoding='utf-8', newline='') as stream:
@@ -431,4 +437,4 @@ if __name__ == '__main__':
             writer.writeheader()
             writer.writerows(rows)
     else:
-        main()
+        sys.exit(main())

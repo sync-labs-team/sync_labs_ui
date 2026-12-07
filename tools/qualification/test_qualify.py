@@ -121,4 +121,32 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(qualify.verdict('gpu', 'gpu.device', 0, True), 'unproven')
         self.assertEqual(qualify.verdict('auto', log(['Gpu','Cpu'], cm+gm+['gpu.window.handed']), 0, True), 'unproven')
 
+class ExitCodeTests(unittest.TestCase):
+    """main() exit code with a synthetic runner: no native window is started."""
+    def run_main(self, native_log, code=0, pid=7):
+        import sys, tempfile
+        from unittest import mock
+        def fake_run(exe, args, env, log_path, timeout):
+            if args == ['--list-scenes']:
+                rows = qualify.catalog(qualify.ROOT/'crates/xtask/catalog.tsv')
+                states = qualify.state_scenes(rows, qualify.ROOT/'crates/sync_labs_ui_rune/examples/vitrine.rs')
+                log_path.write_text('\n'.join(n for v in states.values() for n in v), encoding='utf-8')
+            return 0
+        def fake_native(exe, args, env, folder, timeout, capture_owned, mode):
+            (folder/'native.log').write_text(native_log, encoding='utf-8')
+            return code, {'launched_pid': pid, 'pixels': 'unavailable', 'uia': 'unavailable'}
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = ['qualify.py', '--exe', sys.executable, '--out', str(Path(tmp)/'out'),
+                    '--id', '01', '--mode', 'cpu', '--native']
+            with mock.patch.object(qualify, 'run', fake_run), mock.patch.object(qualify, 'native_run', fake_native), \
+                 mock.patch.object(sys, 'argv', argv), mock.patch('builtins.print'):
+                return qualify.main()
+    def test_exit_code(self):
+        good = ('qualification.pid 7\nqualification.ready\nqualification.view Cpu\n'
+                'qualification.end {"marks":["frame.first.presented","frame.first.cpu"]}\n')
+        self.assertEqual(self.run_main(good), 0)
+        self.assertEqual(self.run_main(good, code=1), 1)  # failed
+        self.assertEqual(self.run_main('qualification.pid 7\n'), 1)  # unproven: observations missing
+        self.assertEqual(self.run_main(good, code='memory-pressure'), 1)  # stopped early
+
 if __name__ == '__main__': unittest.main()
