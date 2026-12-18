@@ -87,6 +87,23 @@ impl State {
 fn caption(t: &ui::Theme, s: impl Into<String>) -> ui::Node {
     ui::text(s).color(t.tone().text).wrap()
 }
+fn outlined_anchor(t: &ui::Theme, label: &str) -> ui::Node {
+    ui::row()
+        .max_w(180.)
+        .min_h(36.)
+        .center()
+        .pad(tok::SPACE.s)
+        .radius(tok::RADIUS.control)
+        .fill(t.tone().card)
+        .border(1., t.tone().accent_text)
+        .child(
+            ui::text(label)
+                .style(tok::TYPE.body_strong)
+                .color(t.tone().accent_text)
+                .wrap()
+                .decorative(),
+        )
+}
 fn button(
     t: &ui::Theme,
     key: &str,
@@ -290,18 +307,27 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
         62 => {
             body = body
                 .child(
-                    ui::Tooltip::new(
-                        "i-tip",
-                        "A dica mostra apenas contexto complementar.",
-                        caption(&t, "Ajuda sobre a seleção"),
-                    )
-                    .anchor_label("Ajuda sobre a seleção")
-                    .open(s.preview.showing())
-                    .on_toggle(|root: &mut super::State, event, _| {
-                        let s = &mut root.feedback;
-                        s.preview.apply(event)
-                    })
-                    .build(&t, &mut layer),
+                    ui::col()
+                        .w_full()
+                        .max_w(640.)
+                        .min_h(130.)
+                        .radius(tok::RADIUS.card)
+                        .fill(t.tone().side)
+                        .center()
+                        .child(
+                            ui::Tooltip::new(
+                                "i-tip",
+                                "Mostra apenas itens fictícios do grupo Alfa.",
+                                outlined_anchor(&t, "Sobre este filtro"),
+                            )
+                            .anchor_label("Sobre este filtro")
+                            .open(s.preview.showing())
+                            .on_toggle(|root: &mut super::State, event, _| {
+                                let s = &mut root.feedback;
+                                s.preview.apply(event)
+                            })
+                            .build(&t, &mut layer),
+                        ),
                 )
                 .child(caption(
                     &t,
@@ -467,6 +493,60 @@ pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
 #[cfg(test)]
 mod demo_tests {
     use super::*;
+    fn scene_runtime(scene: u8, dark: bool) -> r::Runtime<super::super::State> {
+        let mut state = super::super::State::default();
+        state.feedback = State::new(scene);
+        let mut rt = r::Runtime::with_text(
+            state,
+            super::view,
+            (360., 600.),
+            r::Env::new(dark, 1.),
+            r::text::TextSystem::new(&ui::FONTS, ("Inter", "JetBrains Mono")),
+        );
+        rt.frame(0.);
+        rt
+    }
+
+    #[test]
+    fn tooltip_scene_anchor_is_a_named_outlined_button() {
+        for dark in [false, true] {
+            let rt = scene_runtime(62, dark);
+            let anchor = rt
+                .elements()
+                .into_iter()
+                .find(|e| e.key.as_deref() == Some("i-tip-anchor"))
+                .unwrap();
+            assert_eq!(anchor.role, "button");
+            assert_eq!(anchor.label.as_deref(), Some("Sobre este filtro"));
+            let q = ui::Theme::new(dark, ui::Accent::Blue);
+            assert_eq!(
+                anchor.border_color,
+                Some(ui::bridge::color(q.tone().accent_text))
+            );
+        }
+    }
+
+    #[test]
+    fn opened_tooltip_does_not_cover_essential_caption() {
+        let mut rt = scene_runtime(62, false);
+        rt.key(r::KeyEvent::from(r::Key::Tab));
+        rt.frame(0.);
+        let elements = rt.elements();
+        let tip = elements
+            .iter()
+            .find(|e| e.key.as_deref() == Some("i-tip"))
+            .unwrap();
+        let caption = elements
+            .iter()
+            .find(|e| {
+                e.text
+                    .as_deref()
+                    .is_some_and(|v| v.starts_with("A seleção"))
+            })
+            .unwrap();
+        assert!(tip.rect[1] + tip.rect[3] <= caption.rect[1]);
+    }
+
     #[test]
     fn exclusive_transition_preserves_current_section() {
         let mut s = State::new(48);
