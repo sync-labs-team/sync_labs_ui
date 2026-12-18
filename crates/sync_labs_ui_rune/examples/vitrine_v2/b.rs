@@ -13,6 +13,7 @@ pub enum Scene {
     CheckCircle,
     CheckBox,
     ToggleGroup(bool),
+    TransferList(bool),
     InputOtp(bool),
     MessageBubble { failed: bool, disabled: bool },
     ButtonGroup(GroupScene),
@@ -50,6 +51,8 @@ pub struct State {
     confirmations: u32,
     checked: bool,
     toggles: [bool; 3],
+    transfer_right: [bool; 4],
+    transfer_selected: [bool; 4],
     otp: ui::OtpEdit,
     otp_changes: u32,
     group_pressed: Vec<String>,
@@ -76,6 +79,8 @@ impl State {
             confirmations: 0,
             checked: false,
             toggles: [true, false, true],
+            transfer_right: [false, false, false, true],
+            transfer_selected: [true, false, false, true],
             otp: ui::OtpEdit::new(
                 6,
                 if matches!(scene, Scene::InputOtp(true)) {
@@ -670,6 +675,43 @@ fn input_group<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, which: Field
     body.child(caption(t, format!("Ações do campo: {}", s.field_actions)).role(ui::Role::Status))
 }
 
+fn transfer_list<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, disabled: bool) -> ui::Node {
+    let mut lists = [Vec::new(), Vec::new()];
+    for (i, name) in ["Leitura", "Edição", "Administração", "Exportação"]
+        .into_iter()
+        .enumerate()
+    {
+        lists[usize::from(s.transfer_right[i])].push(
+            ui::TransferItem::new(i.to_string(), name)
+                .selected(s.transfer_selected[i])
+                .disabled(i == 2),
+        );
+    }
+    ui::TransferList::new(
+        "transfer",
+        "Permissões",
+        "Disponíveis",
+        "Atribuídas",
+        &lists[0],
+        &lists[1],
+    )
+    .disabled(disabled)
+    .on_select(|s: &mut S, _, id, selected, _| {
+        if let Ok(i) = id.parse::<usize>() {
+            s.as_mut().transfer_selected[i] = selected;
+        }
+    })
+    .on_move(|s: &mut S, from, ids, _| {
+        let model = s.as_mut();
+        for id in ids {
+            if let Ok(i) = id.parse::<usize>() {
+                model.transfer_right[i] = from == ui::TransferSide::Left;
+                model.transfer_selected[i] = false;
+            }
+        }
+    })
+    .build(t)
+}
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let mut layer = Vec::new();
@@ -679,6 +721,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
         Scene::Switch => ("03 · Switch", switch::<S>(s, &t)),
         Scene::CheckCircle => ("04 · CheckCircle", circle::<S>(s, &t)),
         Scene::CheckBox => ("05 · CheckBox", check_box::<S>(s, &t)),
+        Scene::TransferList(disabled) => ("89 · TransferList", transfer_list::<S>(s, &t, disabled)),
         Scene::ToggleGroup(disabled) => ("81 · ToggleGroup", toggle_group::<S>(s, &t, disabled)),
         Scene::InputOtp(error) => ("82 · InputOtp", input_otp::<S>(s, &t, error)),
         Scene::MessageBubble { failed, disabled } => (
@@ -764,6 +807,12 @@ pub const SCENES: &[SceneSetup] = &[
         *s = State::new(Scene::CheckCircle)
     }),
     ("v2-05-check-box", |s| *s = State::new(Scene::CheckBox)),
+    ("v2-89-transfer-list", |s| {
+        *s = State::new(Scene::TransferList(false))
+    }),
+    ("v2-89-transfer-list-disabled", |s| {
+        *s = State::new(Scene::TransferList(true))
+    }),
     ("v2-81-toggle-group", |s| {
         *s = State::new(Scene::ToggleGroup(false))
     }),

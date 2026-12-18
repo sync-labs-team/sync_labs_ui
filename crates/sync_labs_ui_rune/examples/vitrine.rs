@@ -3952,6 +3952,12 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-86-button-group-disabled", |s| {
                 vitrine_v2::controls_scene(s, "v2-86-button-group-disabled")
             }),
+            ("v2-89-transfer-list", |s| {
+                vitrine_v2::controls_scene(s, "v2-89-transfer-list")
+            }),
+            ("v2-89-transfer-list-disabled", |s| {
+                vitrine_v2::controls_scene(s, "v2-89-transfer-list-disabled")
+            }),
             ("v2-87-input-group", |s| {
                 vitrine_v2::controls_scene(s, "v2-87-input-group")
             }),

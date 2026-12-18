@@ -361,3 +361,9 @@ mod tests_column_window_probe;
 
 #[cfg(test)]
 mod tests_code_block;
+
+#[cfg(test)]
+mod tests_transfer_list;
+
+mod transfer_list;
+pub use transfer_list::{TransferItem, TransferList, TransferSide};

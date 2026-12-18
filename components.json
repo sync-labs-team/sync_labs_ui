@@ -2194,6 +2194,31 @@
       "symbols": [
         "OrgConnector"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-89-transfer-list --theme light",
+      "family": "input",
+      "id": "89",
+      "implementation": "candidate",
+      "name": "TransferList",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/transfer_list.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-89-transfer-list",
+      "scene_declared": true,
+      "scenes": [
+        "v2-89-transfer-list",
+        "v2-89-transfer-list-disabled"
+      ],
+      "symbols": [
+        "TransferList",
+        "TransferItem",
+        "TransferSide"
+      ]
     }
   ],
   "version": 2
