@@ -541,7 +541,10 @@ fn quotes(s: &State, t: &Theme) -> Node {
     let items = [
         QuoteItem::new("a", "Demo A", "Grupo 1")
             .primary(Some("12".into()))
-            .change(Some("? +2 unidades".into()), Some(StatusKind::Success))
+            .change(
+                Some("\u{2191} +2 unidades".into()),
+                Some(StatusKind::Success),
+            )
             .origin(
                 Some(s.sources[4].source.into()),
                 Some(s.sources[4].observed.into()),
@@ -549,13 +552,29 @@ fn quotes(s: &State, t: &Theme) -> Node {
             .freshness(s.sources[4].freshness),
         QuoteItem::new("b", "Demo B", "Grupo 2")
             .primary(Some("8".into()))
-            .change(Some("? ?1 unidade".into()), Some(StatusKind::Error))
+            .change(
+                Some("\u{2193} \u{2212}1 unidade".into()),
+                Some(StatusKind::Error),
+            )
+            .origin(
+                Some(s.sources[4].source.into()),
+                Some(s.sources[4].observed.into()),
+            )
             .freshness(Freshness::Current),
         QuoteItem::new("c", "Demo C", "Grupo 1")
             .primary(Some("0".into()))
-            .change(Some("Sem mudan?a".into()), Some(StatusKind::Neutral))
+            .change(Some("Sem mudan\u{e7}a".into()), Some(StatusKind::Neutral))
+            .origin(
+                Some(s.sources[4].source.into()),
+                Some(s.sources[4].observed.into()),
+            )
             .freshness(Freshness::Current),
-        QuoteItem::new("d", "Demo D", "Grupo 3").freshness(Freshness::Missing),
+        QuoteItem::new("d", "Demo D", "Grupo 3")
+            .origin(
+                Some(s.sources[4].source.into()),
+                Some(s.sources[4].observed.into()),
+            )
+            .freshness(Freshness::Missing),
     ];
     col()
         .w_full()

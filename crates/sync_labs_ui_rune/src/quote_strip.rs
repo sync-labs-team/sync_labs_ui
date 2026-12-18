@@ -105,10 +105,30 @@ impl<'a> InstrumentCard<'a> {
         let primary = shown(item.primary.as_deref());
         let secondary = shown(item.secondary.as_deref());
         let change = shown(item.change.as_deref());
+        let (prefix, direction, ink) = match item.direction {
+            Some(StatusKind::Success) => ("\u{2191} ", "Alta", q.green_text),
+            Some(StatusKind::Error) => ("\u{2193} ", "Queda", q.red_text),
+            Some(StatusKind::Warn) => ("! ", "Aviso", q.orange),
+            Some(StatusKind::Neutral) => ("", "Neutra", q.text2),
+            None => ("", "Sem direcao", q.text2),
+        };
+        let signed = match item.direction {
+            Some(StatusKind::Success) => change.trim_start().starts_with(['\u{2191}', '+']),
+            Some(StatusKind::Error) => change
+                .trim_start()
+                .starts_with(['\u{2193}', '-', '\u{2212}']),
+            Some(StatusKind::Warn) => change.trim_start().starts_with('!'),
+            _ => true,
+        };
+        let visual_change = if signed {
+            change.to_owned()
+        } else {
+            format!("{prefix}{change}")
+        };
         let source = shown(item.source.as_deref());
         let observed = shown(item.observed_at.as_deref());
         let label = format!(
-            "{}, {}, Principal: {primary}; Secundario: {secondary}; Variacao: {change}; {}; Fonte: {source}; Observado: {observed}",
+            "{}, {}, Principal: {primary}; Secundario: {secondary}; Variacao: {change}; Direcao: {direction}; {}; Fonte: {source}; Observado: {observed}",
             item.label,
             item.category,
             item.freshness.label()
@@ -163,20 +183,13 @@ impl<'a> InstrumentCard<'a> {
                 ),
             )
             .child(
-                r::text(change)
+                r::text(visual_change)
                     .key(format!("{key}-change"))
                     .role("status")
                     .label("Variacao")
-                    .a11y_value(format!("Variacao ? {change}"))
+                    .a11y_value(format!("Variacao \u{b7} {direction} \u{b7} {change}"))
                     .font(text_style(tok::TYPE.callout_strong))
-                    .color(colour(
-                        match item.direction.unwrap_or(StatusKind::Neutral) {
-                            StatusKind::Neutral => q.text2,
-                            StatusKind::Success => q.green_text,
-                            StatusKind::Warn => q.orange,
-                            StatusKind::Error => q.red_text,
-                        },
-                    ))
+                    .color(colour(ink))
                     .wrap_anywhere()
                     .min_w(0.)
                     .shrink(),

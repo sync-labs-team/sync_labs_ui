@@ -825,3 +825,36 @@ fn quote_card_option_one_left_aligns_values_and_colors_change() {
         ))
     );
 }
+
+#[test]
+fn quote_direction_is_visible_and_spoken_without_requiring_color() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            QuoteStrip::new(
+                "direction",
+                "Quotes",
+                &[
+                    QuoteItem::new("a", "A", "Sample")
+                        .change(Some("1".into()), Some(StatusKind::Error)),
+                    QuoteItem::new("b", "B", "Sample")
+                        .change(Some("\u{2191} +2".into()), Some(StatusKind::Success)),
+                ],
+            )
+            .build(&theme(cx))
+        },
+        (700., 400.),
+        false,
+    );
+    let a = h.inspect("direction-item-a-change").unwrap();
+    assert_eq!(a.text.as_deref(), Some("\u{2193} 1"));
+    assert!(
+        h.a11y("direction-item-a-change").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Queda")
+    );
+    assert!(h.find("direction-item-a").unwrap().label.contains("Queda"));
+    let b = h.inspect("direction-item-b-change").unwrap();
+    assert_eq!(b.text.as_deref(), Some("\u{2191} +2"));
+}
