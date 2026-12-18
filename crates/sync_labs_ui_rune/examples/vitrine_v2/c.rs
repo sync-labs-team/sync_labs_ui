@@ -225,25 +225,66 @@ fn controls<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
 }
 
 fn avatar(t: &Theme) -> Node {
-    col().gap(tok::SPACE.m).children(
+    col().gap(tok::SPACE.s).w_full().max_w(620.).children(
         [
-            ("person", "Pessoa", "Áurea", AvatarKind::Person, false),
-            ("agent", "Agente", "Agente Alfa", AvatarKind::Agent, false),
-            ("self", "Você", "Renata", AvatarKind::Person, true),
-            ("blank", "Sem nome", "", AvatarKind::Person, false),
-            ("unicode", "Unicode", "李", AvatarKind::Agent, false),
+            ("person", "Pessoa", "Áurea", AvatarKind::Person, false, true),
+            (
+                "agent",
+                "Agente",
+                "Agente Alfa",
+                AvatarKind::Agent,
+                false,
+                true,
+            ),
+            ("self", "Pessoa", "Renata", AvatarKind::Person, true, true),
+            (
+                "blank",
+                "Não identificado",
+                "",
+                AvatarKind::Person,
+                false,
+                false,
+            ),
+            ("unicode", "Agente", "李", AvatarKind::Agent, false, false),
         ]
         .into_iter()
-        .map(|(id, kind, name, shape, me)| {
-            let mut a = Avatar::new(id, name, shape, 36.).key(format!("c-avatar-{id}"));
+        .map(|(id, kind, name, shape, me, active)| {
+            let mut a = Avatar::new(id, name, shape, 36.)
+                .active(active)
+                .key(format!("c-avatar-{id}"));
             if me {
                 a = a.me();
             }
+            let detail = match (me, active) {
+                (true, true) => format!("Ativo · Você · {kind}"),
+                (_, true) => format!("Ativo · {kind}"),
+                _ => kind.to_owned(),
+            };
             row()
+                .w_full()
+                .pad(tok::SPACE.s)
+                .radius(tok::RADIUS.tile)
+                .fill(t.tone().card)
+                .border(1., t.tone().sep)
                 .gap(tok::SPACE.s)
                 .align(ui::Align::Center)
                 .child(a.build(t))
-                .child(label(t, if name.is_empty() { "Sem nome" } else { name }))
+                .child(
+                    col()
+                        .grow(1.)
+                        .min_w(0.)
+                        .shrink()
+                        .gap(2.)
+                        .child(
+                            label(t, if name.is_empty() { "Sem nome" } else { name }).style(
+                                tok::Text {
+                                    weight: 650,
+                                    ..tok::TYPE.body
+                                },
+                            ),
+                        )
+                        .child(caption(t, detail)),
+                )
                 .child(ui::kind_tag(t, format!("c-kind-{id}"), kind))
         }),
     )

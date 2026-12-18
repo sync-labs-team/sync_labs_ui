@@ -896,18 +896,44 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                 ui::AvatarMember::new("c", "Caio", ui::AvatarKind::Agent),
                 ui::AvatarMember::new("d", "Dora", ui::AvatarKind::Person),
             ];
+            let limit = [3, 5, 1][s.variant];
             body = body
+                .max_w(620.)
+                .gap(tok::SPACE.s)
                 .child(
-                    ui::AvatarGroup::new("h-avatars", &members)
-                        .max_visible([1, 3, 5][s.variant])
-                        .expanded(s.members)
-                        .on_members(|root: &mut super::State, _| {
-                            let s = &mut root.data;
-                            s.members = !s.members
-                        })
-                        .build(&t),
+                    ui::col()
+                        .w_full()
+                        .pad(tok::SPACE.m)
+                        .radius(tok::RADIUS.tile)
+                        .fill(t.tone().tile)
+                        .gap(tok::SPACE.s)
+                        .child(caption(&t, "Equipe fictícia"))
+                        .child(
+                            ui::AvatarGroup::new("h-avatars", &members)
+                                .max_visible(limit)
+                                .expanded(s.members)
+                                .on_members(|root: &mut super::State, _| {
+                                    let s = &mut root.data;
+                                    s.members = !s.members
+                                })
+                                .build(&t),
+                        )
+                        .child(caption(
+                            &t,
+                            format!(
+                                "{} membros · {} visíveis",
+                                members.len(),
+                                limit.min(members.len())
+                            ),
+                        )),
                 )
-                .child(next(&t, "h-avatar-count", "Alternar limite", 3))
+                .child(
+                    next(&t, "h-avatar-count", "Alternar limite", 3)
+                        .max_w(180.)
+                        .fill(t.tone().card)
+                        .border(1., t.tone().sep)
+                        .radius(tok::RADIUS.control),
+                )
                 .child(ui::AvatarGroup::new("h-avatars-empty", &[]).build(&t));
         }
         52 => {

@@ -223,6 +223,11 @@ fn v2_47_52_avatar_group_and_divider() {
         false,
     );
     assert_eq!(h.find("avatars-more").unwrap().text, "+1");
+    let avatar = h.inspect("avatars-avatar-a").unwrap();
+    assert!((avatar.rect[2] - 38.).abs() < 0.5);
+    let more = h.inspect("avatars-more").unwrap();
+    assert!(more.radius >= 14.);
+    assert!(more.rect[0] >= avatar.rect[0] + avatar.rect[2] + 4.5);
     assert!(
         h.a11y("avatars").unwrap()["value"]
             .as_str()

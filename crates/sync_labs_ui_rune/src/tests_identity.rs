@@ -68,6 +68,7 @@ fn avatar_view(_: &(), cx: &mut r::Cx<()>) -> r::El {
                     .child(
                         Avatar::new("me", "Você", AvatarKind::Person, 36.)
                             .me()
+                            .active(true)
                             .build(&t)
                             .key("me"),
                     )
@@ -100,16 +101,9 @@ fn avatar_shapes_colors_and_initial() {
                 eq(av.rect[3], s);
                 assert_eq!(av.role, "img", "{prefix}-{s} role");
                 assert_eq!(av.label.as_deref(), Some(name), "{prefix}-{s} label");
-                if prefix == "p" {
-                    eq(av.radius, s / 2.);
-                    ceq(av.fill, tone.avatar[index("p1", 5)], "person fill");
-                } else {
-                    assert!(
-                        av.fill.a < 0.001,
-                        "agent paints by shape, fill {:?}",
-                        av.fill
-                    );
-                }
+                eq(av.radius, s / 2.);
+                let id = if prefix == "p" { "p1" } else { "a1" };
+                ceq(av.fill, tone.avatar[index(id, 5)], "avatar fill");
                 let ini = text_child(&all, i);
                 assert_eq!(ini.text.as_deref(), Some("A"));
                 let st = ini.text_style.as_ref().unwrap();
@@ -124,9 +118,23 @@ fn avatar_shapes_colors_and_initial() {
         }
         let (_, me) = by_key(&all, "me");
         ceq(me.fill, tone.me, "me fill");
+        let (me_idx, _) = by_key(&all, "me");
+        let status = all
+            .iter()
+            .find(|e| e.parent == Some(me_idx) && e.text.is_none())
+            .unwrap();
+        eq(status.rect[2], 10.);
+        eq(status.rect[3], 10.);
+        ceq(status.fill, tone.live, "active status");
         let (i, vazio) = by_key(&all, "vazio");
         assert_eq!(text_child(&all, i).text.as_deref(), Some("—"));
         assert_eq!(vazio.label.as_deref(), Some("Sem nome"));
+        ceq(vazio.fill, tone.fill2, "blank avatar fill");
+        ceq(
+            text_child(&all, i).text_color.unwrap(),
+            tone.text,
+            "blank initial",
+        );
         let (_, rot) = by_key(&all, "rot");
         assert_eq!(rot.label.as_deref(), Some("Ana · Pessoa"));
     }
@@ -168,6 +176,7 @@ fn v2_avatar_explicit_key_and_blank_label_are_readable() {
                 .key("agent-avatar")
                 .label("  ")
                 .me()
+                .active(true)
                 .build(&theme(cx))
         },
         (200., 100.),
@@ -179,7 +188,7 @@ fn v2_avatar_explicit_key_and_blank_label_are_readable() {
     assert!(!found.focused);
     let a = h.a11y("agent-avatar").unwrap();
     assert_eq!(a["name"], "áurea");
-    assert_eq!(a["description"], "Agente · Você");
+    assert_eq!(a["description"], "Agente · Você · Ativo");
 }
 
 #[test]
@@ -248,19 +257,9 @@ fn tag_view(_: &(), cx: &mut r::Cx<()>) -> r::El {
     bridge::el(col().child(row().child(kind_tag(&theme(&bridge::ctx(cx)), "tag", "Agente"))))
 }
 
-/// a.1b: option 3 cuts the agent's top-right corner and adds a type pill.
+/// The type remains visible as a pill after both avatar kinds become circular.
 #[test]
-fn agent_corner_is_cut_and_tag_measures() {
-    for &s in &tok::SIZE.avatar {
-        let want = [[0., 0.], [0.78 * s, 0.], [s, 0.22 * s], [s, s], [0., s]];
-        let got = crate::avatar::agent_points(s);
-        for (g, w) in got.iter().zip(want) {
-            assert!(
-                (g[0] - w[0]).abs() <= 0.01 && (g[1] - w[1]).abs() <= 0.01,
-                "size {s}: {got:?}"
-            );
-        }
-    }
+fn avatar_kind_tag_measures() {
     let tone = Theme::new(false, Accent::Blue).tone();
     let all = elements((), tag_view, false);
     let (i, tag) = by_key(&all, "tag");

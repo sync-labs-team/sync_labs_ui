@@ -1,5 +1,5 @@
 use crate::button::{Act, act, ring};
-use crate::theme::colour;
+use crate::theme::{colour, text_style};
 use crate::{Avatar, AvatarKind, Node, Theme, Tx};
 use rune as r;
 use std::collections::HashSet;
@@ -78,13 +78,14 @@ impl AvatarGroup {
             .center_y()
             .gap(0.);
         for (i, m) in members.iter().take(max).enumerate() {
-            let mut avatar = Avatar::new(&m.id, &m.name, m.kind, 32.)
+            let mut avatar = Avatar::new(&m.id, &m.name, m.kind, 38.)
                 .key(format!("{}-avatar-{}", self.key, m.id))
                 .build(t)
                 .el
+                .border(2., colour(q.card))
                 .a11y_hidden();
             if i > 0 {
-                avatar = avatar.ml(-8.);
+                avatar = avatar.ml(-7.);
             }
             stack = stack.child(avatar);
         }
@@ -92,7 +93,17 @@ impl AvatarGroup {
             stack = stack.child(
                 r::text(format!("+{}", total - max))
                     .key(format!("{}-more", self.key))
-                    .color(colour(q.text2))
+                    .ml(5.)
+                    .px(10.)
+                    .py(4.)
+                    .radius(tok::RADIUS.pill)
+                    .fill(colour(q.card))
+                    .border(1., colour(q.sep))
+                    .font(text_style(tok::Text {
+                        weight: 700,
+                        ..tok::TYPE.body
+                    }))
+                    .color(colour(q.accent_text))
                     .a11y_hidden(),
             );
         }
@@ -115,11 +126,12 @@ impl AvatarGroup {
                         .label("Ver membros")
                         .expanded(self.expanded)
                         .min_h(32.)
-                        .child(
-                            r::text("Ver membros")
-                                .color(colour(q.accent_text))
-                                .a11y_hidden(),
-                        ),
+                        .w_full()
+                        .center()
+                        .radius(tok::RADIUS.control)
+                        .fill(colour(q.card))
+                        .border(1., colour(q.sep))
+                        .child(r::text("Ver membros").color(colour(q.text)).a11y_hidden()),
                     t,
                     -2.,
                 )),
