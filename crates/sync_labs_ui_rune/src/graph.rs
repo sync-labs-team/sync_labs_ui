@@ -147,10 +147,10 @@ impl<S: 'static> GraphView<S> {
                 .key(format!("{}-node-{}", self.key, n.id))
                 .absolute(p[0] - 32., p[1] - 16.)
                 .size(64., 32.)
-                .radius(tok::RADIUS.control)
+                .radius(tok::RADIUS.field)
                 .center()
                 .fill(colour(if active { q.accent } else { q.card }))
-                .border(1., colour(q.sep))
+                .border(2., colour(q.accent_text))
                 .child(
                     r::text(n.label.clone())
                         .color(colour(if active { q.on_accent } else { q.text }))
@@ -240,7 +240,9 @@ impl<S: 'static> GraphView<S> {
             )
             .child(graph)
             .child(r::text("Nós").color(colour(q.text2)));
-        let mut list = r::col()
+        let mut list = r::row()
+            .w_full()
+            .flex_wrap()
             .role("list")
             .label("Nós do grafo")
             .gap(tok::SPACE.xs);
@@ -251,10 +253,23 @@ impl<S: 'static> GraphView<S> {
                 .role("listitem")
                 .label(n.label.clone())
                 .min_h(32.)
-                .w_full()
+                .w(120.)
+                .grow(1.)
+                .shrink()
+                .min_w(0.)
                 .radius(tok::RADIUS.control)
+                .center()
                 .padding(tok::SPACE.xs)
-                .child(r::text(n.label).color(colour(q.text)).wrap());
+                .fill(colour(q.card))
+                .border(1., colour(if active { q.accent_text } else { q.sep }))
+                .child(
+                    r::text(n.label)
+                        .color(colour(q.text))
+                        .wrap_anywhere()
+                        .min_w(0.)
+                        .shrink()
+                        .a11y_hidden(),
+                );
             if active {
                 el = el.fill(colour(q.fill2)).a11y_value("Selecionado");
             }

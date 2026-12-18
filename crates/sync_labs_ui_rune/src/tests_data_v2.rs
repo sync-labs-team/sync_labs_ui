@@ -909,3 +909,41 @@ fn sensor_table_single_wide_pin_suspends_to_preserve_its_own_content() {
     h.frame(0.);
     assert!(h.find("wide-head-sensor").unwrap().rect.x < rect.x - 100.);
 }
+
+#[test]
+fn graph_view_has_accent_nodes_and_contoured_pick_list() {
+    for dark in [false, true] {
+        let mut h = Harness::new(
+            None::<String>,
+            |s, cx| {
+                GraphView::new(
+                    "graph",
+                    &[
+                        GraphNode::new("a", "Node A", 60., 60.),
+                        GraphNode::new("b", "Node B", 180., 100.),
+                    ],
+                    &[GraphEdge::new("a", "b")],
+                )
+                .selected(s.as_deref())
+                .on_pick(|s: &mut Option<String>, id, _| *s = Some(id))
+                .build(&theme(cx))
+            },
+            (360., 600.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        let node = h.inspect("graph-node-a").unwrap();
+        assert_eq!(
+            node.border_color,
+            Some(crate::theme::colour(t.tone().accent_text))
+        );
+        assert_eq!(node.radius, sync_labs_ui_tokens::RADIUS.field);
+        let row = h.inspect("graph-list-a").unwrap();
+        assert_eq!(row.border_color, Some(crate::theme::colour(t.tone().sep)));
+        assert_eq!(row.fill, crate::theme::colour(t.tone().card));
+        assert_eq!(row.rect[1], h.inspect("graph-list-b").unwrap().rect[1]);
+        h.press("graph-list-b");
+        assert_eq!(h.state().as_deref(), Some("b"));
+        assert_eq!(h.a11y("graph-list-b").unwrap()["value"], "Selecionado");
+    }
+}
