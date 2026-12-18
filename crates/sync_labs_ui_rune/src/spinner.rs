@@ -14,6 +14,7 @@ pub struct Spinner {
     size: f32,
     phase: f32,
     reduced: bool,
+    stacked: bool,
 }
 impl Spinner {
     pub fn new(key: impl Into<String>, label: impl Into<String>) -> Self {
@@ -23,6 +24,7 @@ impl Spinner {
             size: 24.,
             phase: 0.,
             reduced: false,
+            stacked: false,
         }
     }
     pub fn size(mut self, size: f32) -> Self {
@@ -39,6 +41,11 @@ impl Spinner {
     }
     pub fn reduced_motion(mut self, on: bool) -> Self {
         self.reduced = on;
+        self
+    }
+    /// Place the loading arc above its centered label. The default is inline.
+    pub fn stacked(mut self, on: bool) -> Self {
+        self.stacked = on;
         self
     }
     fn resolved_angle(&self) -> f32 {
@@ -87,19 +94,36 @@ impl Spinner {
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let arc = self.arc(t);
+        let layout = if self.stacked {
+            r::col().center()
+        } else {
+            r::row().center_y()
+        };
         Node::from_el(
-            r::row()
+            layout
                 .key(self.key.clone())
                 .role("status")
                 .label(self.label.clone())
                 .busy(true)
-                .center_y()
-                .gap(tok::SPACE.s)
+                .gap(if self.stacked {
+                    tok::SPACE.m
+                } else {
+                    tok::SPACE.s
+                })
                 .child(arc)
                 .child(
                     r::text(self.label)
-                        .font(text_style(tok::TYPE.body))
-                        .color(colour(q.text2))
+                        .font(text_style(if self.stacked {
+                            tok::TYPE.body_strong
+                        } else {
+                            tok::TYPE.body
+                        }))
+                        .color(colour(if self.stacked { q.text } else { q.text2 }))
+                        .align(if self.stacked {
+                            r::Align::Center
+                        } else {
+                            r::Align::Start
+                        })
                         .wrap()
                         .a11y_hidden(),
                 ),

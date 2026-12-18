@@ -288,21 +288,51 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
             ));
         }
         61 => {
+            let mut stage = ui::col()
+                .w_full()
+                .min_h(160.)
+                .radius(tok::RADIUS.card)
+                .fill(t.tone().side)
+                .center()
+                .gap(tok::SPACE.m);
             if s.loading {
-                body = body.child(
-                    ui::Spinner::new("i-spinner", "Carregando dados fictícios")
-                        .size(32.)
-                        .phase(s.phase)
-                        .reduced_motion(cx.reduced_motion)
-                        .build(&t),
-                );
+                stage = stage
+                    .child(
+                        ui::Spinner::new("i-spinner", "Carregando dados fictícios")
+                            .size(46.)
+                            .phase(s.phase)
+                            .reduced_motion(cx.reduced_motion)
+                            .stacked(true)
+                            .build(&t),
+                    )
+                    .child(caption(&t, "Sem percentual conhecido.").color(t.tone().text2));
             } else {
-                body = body.child(caption(&t, "Carregamento encerrado"));
+                stage = stage.child(caption(&t, "Carregamento encerrado"));
             }
-            body = body.child(button(&t, "i-spin-toggle", "Alternar", |s, tx| {
-                s.loading = !s.loading;
-                tx.wake_after(0.);
-            }));
+            body = body.max_w(640.).child(stage).child(
+                ui::row()
+                    .gap(tok::SPACE.s)
+                    .child(
+                        ui::Button::row("i-spin-start", "Carregar")
+                            .disabled(s.loading)
+                            .on_press(|root: &mut super::State, tx| {
+                                root.feedback.loading = true;
+                                tx.wake_after(0.);
+                            })
+                            .build(&t)
+                            .w(100.)
+                            .center()
+                            .border(1., t.tone().sep)
+                            .fill(t.tone().card),
+                    )
+                    .child(
+                        ui::Button::primary_row("i-spin-toggle", "Encerrar")
+                            .disabled(!s.loading)
+                            .on_press(|root: &mut super::State, _| root.feedback.loading = false)
+                            .build(&t)
+                            .w(100.),
+                    ),
+            );
         }
         62 => {
             body = body
@@ -600,6 +630,23 @@ mod demo_tests {
                     .any(|e| e.key.as_deref() == Some("i-peek"))
             );
         }
+    }
+
+    #[test]
+    fn spinner_scene_centers_label_below_large_arc() {
+        let rt = scene_runtime(61, false);
+        let elements = rt.elements();
+        let arc = elements
+            .iter()
+            .find(|e| e.key.as_deref() == Some("i-spinner-arc"))
+            .unwrap();
+        let label = elements
+            .iter()
+            .find(|e| e.text.as_deref() == Some("Carregando dados fictícios"))
+            .unwrap();
+        assert!(arc.rect[1] + arc.rect[3] <= label.rect[1]);
+        assert_eq!(arc.rect[2], 46.);
+        assert!((arc.rect[0] + arc.rect[2] / 2. - label.rect[0] - label.rect[2] / 2.).abs() < 1.);
     }
 
     #[test]
