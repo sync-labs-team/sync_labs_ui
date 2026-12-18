@@ -194,3 +194,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-90-image-list --theme light`
 - 91 · Carousel — candidate (runtime pending, approval pending); `Carousel, CarouselSlide` · `v2-91-carousel`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-91-carousel --theme light`
+- 92 · Masonry — candidate (runtime pending, approval pending); `Masonry, MasonryItem` · `v2-92-masonry`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-92-masonry --theme light`

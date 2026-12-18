@@ -32,6 +32,7 @@ pub enum Scene {
     FitGridNarrow,
     ImageList,
     Carousel,
+    Masonry,
 }
 
 pub struct State {
@@ -62,6 +63,7 @@ pub struct State {
     action: &'static str,
     gallery: Vec<ui::CpuPixelSurface>,
     gallery_selected: String,
+    masonry_width: f32,
 }
 
 impl AsMut<State> for State {
@@ -109,6 +111,7 @@ impl Default for State {
             action: "Nenhuma ação",
             gallery: Vec::new(),
             gallery_selected: "0".into(),
+            masonry_width: 300.,
         }
     }
 }
@@ -163,6 +166,7 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-37-fit-grid-narrow", |s| start(s, Scene::FitGridNarrow)),
     ("v2-90-image-list", |s| start(s, Scene::ImageList)),
     ("v2-91-carousel", |s| start(s, Scene::Carousel)),
+    ("v2-92-masonry", |s| start(s, Scene::Masonry)),
 ];
 
 fn theme(s: &State, cx: &Ctx) -> Theme {
@@ -707,6 +711,43 @@ fn carousel<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
         .build(t)
 }
 
+fn masonry<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let items = [
+        ("Pesquisa", 120.),
+        ("Identidade", 190.),
+        ("Rascunho", 140.),
+        ("Revisão", 165.),
+        ("Entrega", 110.),
+        ("Arquivo", 160.),
+    ];
+    col()
+        .w_full()
+        .max_w(650.)
+        .on_layout(|s: &mut S, rect| s.as_mut().masonry_width = rect.w)
+        .gap(tok::SPACE.s)
+        .child(label(t, s.action).role(ui::Role::Status))
+        .child(
+            ui::Masonry::new("masonry", "Projetos", s.masonry_width, 150.)
+                .items(items.into_iter().enumerate().map(|(i, (name, height))| {
+                    ui::MasonryItem::new(
+                        i.to_string(),
+                        name,
+                        height,
+                        Surface::flat_card(
+                            format!("masonry-card-{i}"),
+                            Button::row(format!("masonry-action-{i}"), name)
+                                .on_press(move |host: &mut S, _| host.as_mut().action = name)
+                                .build(t),
+                        )
+                        .build(t)
+                        .w_full()
+                        .h(height),
+                    )
+                }))
+                .build(),
+        )
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -736,6 +777,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         Scene::FitGrid | Scene::FitGridNarrow => ("FitGrid", fit(s, &t)),
         Scene::ImageList => ("ImageList", image_list(s, &t)),
         Scene::Carousel => ("Carousel", carousel::<S>(s, &t)),
+        Scene::Masonry => ("Masonry", masonry::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -767,7 +809,15 @@ mod tests {
 
     #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 17);
+        assert_eq!(SCENES.len(), 18);
+        let mut masonry = scene(Scene::Masonry);
+        masonry.frame(1.);
+        assert!(masonry.state().masonry_width > 300.);
+        assert!(
+            masonry.find("masonry-1").unwrap().rect.x > masonry.find("masonry-0").unwrap().rect.x
+        );
+        masonry.press("masonry-action-1");
+        assert_eq!(masonry.state().action, "Identidade");
         let mut carousel = scene(Scene::Carousel);
         carousel.press("carousel-prev");
         assert_eq!(carousel.state().gallery_selected, "3");

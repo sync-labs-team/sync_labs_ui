@@ -377,3 +377,8 @@ mod carousel;
 #[cfg(test)]
 mod tests_carousel;
 pub use carousel::{Carousel, CarouselSlide};
+
+mod masonry;
+#[cfg(test)]
+mod tests_masonry;
+pub use masonry::{Masonry, MasonryItem};

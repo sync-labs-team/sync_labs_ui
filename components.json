@@ -2265,6 +2265,29 @@
         "Carousel",
         "CarouselSlide"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-92-masonry --theme light",
+      "family": "data",
+      "id": "92",
+      "implementation": "candidate",
+      "name": "Masonry",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/masonry.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-92-masonry",
+      "scene_declared": true,
+      "scenes": [
+        "v2-92-masonry"
+      ],
+      "symbols": [
+        "Masonry",
+        "MasonryItem"
+      ]
     }
   ],
   "version": 2
