@@ -692,7 +692,7 @@ fn block_radius() {
 }
 
 #[test]
-fn quote_strip_preserves_tile_paint_and_radius() {
+fn quote_strip_uses_option_one_card_paint_and_radius() {
     for dark in [false, true] {
         let h = ready(
             (),
@@ -707,8 +707,8 @@ fn quote_strip_preserves_tile_paint_and_radius() {
             dark,
         );
         let item = h.inspect("quotes-item-a").unwrap();
-        assert_eq!(item.fill, colour(tone(dark).tile));
-        near(item.radius, tok::RADIUS.tile);
+        assert_eq!(item.fill, colour(tone(dark).card));
+        near(item.radius, tok::RADIUS.card);
         assert_eq!(item.border_color, Some(colour(tone(dark).sep)));
         assert!(h.shadows("quotes-item-a").is_empty());
     }

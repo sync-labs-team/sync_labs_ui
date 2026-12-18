@@ -232,7 +232,7 @@ impl State {
             paused: false,
             events: initial_events(),
             next_event: 4,
-            quote: None,
+            quote: (scene == 80).then(|| "a".into()),
             message: String::new(),
         }
     }
@@ -539,22 +539,23 @@ fn tape_view(s: &State, t: &Theme) -> Node {
 }
 fn quotes(s: &State, t: &Theme) -> Node {
     let items = [
-        QuoteItem::new("a", "Demo A", "Sample")
-            .primary(Some("0".into()))
-            .secondary(Some("12".into()))
-            .change(Some("0".into()), Some(StatusKind::Neutral))
+        QuoteItem::new("a", "Demo A", "Grupo 1")
+            .primary(Some("12".into()))
+            .change(Some("? +2 unidades".into()), Some(StatusKind::Success))
             .origin(
                 Some(s.sources[4].source.into()),
                 Some(s.sources[4].observed.into()),
             )
             .freshness(s.sources[4].freshness),
-        QuoteItem::new("b", "Demo B with long label", "Sample")
-            .primary(Some("18".into()))
-            .freshness(Freshness::Stale),
-        QuoteItem::new("c", "Demo C", "Sample").freshness(Freshness::Missing),
-        QuoteItem::new("d", "Demo D", "Sample")
-            .primary(Some("5".into()))
-            .freshness(Freshness::Offline),
+        QuoteItem::new("b", "Demo B", "Grupo 2")
+            .primary(Some("8".into()))
+            .change(Some("? ?1 unidade".into()), Some(StatusKind::Error))
+            .freshness(Freshness::Current),
+        QuoteItem::new("c", "Demo C", "Grupo 1")
+            .primary(Some("0".into()))
+            .change(Some("Sem mudan?a".into()), Some(StatusKind::Neutral))
+            .freshness(Freshness::Current),
+        QuoteItem::new("d", "Demo D", "Grupo 3").freshness(Freshness::Missing),
     ];
     col()
         .w_full()

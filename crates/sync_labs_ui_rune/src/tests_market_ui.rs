@@ -792,3 +792,36 @@ fn event_tape_narrow_viewport_preserves_scrollable_columns() {
     h.frame(0.25);
     assert!(h.inspect("narrow-table-cell-a-status").unwrap().rect[0] < before);
 }
+
+#[test]
+fn quote_card_option_one_left_aligns_values_and_colors_change() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            InstrumentCard::new(
+                "quote-style",
+                &QuoteItem::new("a", "Demo A", "Group")
+                    .primary(Some("12".into()))
+                    .secondary(Some("8".into()))
+                    .change(Some("↑ +2".into()), Some(StatusKind::Success)),
+            )
+            .selected(true)
+            .on_pick(|_: &mut (), _, _| {})
+            .build(&theme(cx))
+        },
+        (360., 400.),
+        false,
+    );
+    let primary = h.inspect("quote-style-primary").unwrap();
+    let secondary = h.inspect("quote-style-secondary").unwrap();
+    let change = h.inspect("quote-style-change").unwrap();
+    assert_eq!(primary.rect[0], secondary.rect[0]);
+    assert!(primary.rect[0] < 50.);
+    assert_eq!(change.text.as_deref(), Some("↑ +2"));
+    assert_eq!(
+        change.text_color,
+        Some(crate::theme::colour(
+            Theme::new(false, Accent::Blue).tone().green_text
+        ))
+    );
+}

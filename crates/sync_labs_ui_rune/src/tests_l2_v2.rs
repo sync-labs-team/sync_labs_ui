@@ -808,15 +808,15 @@ fn event_tape_pill_keeps_option1_paint() {
 }
 
 #[test]
-fn quote_strip_change_pill_keeps_option1_paint() {
+fn quote_strip_change_uses_semantic_text_ink() {
     for dark in [false, true] {
         let h = fixture("quote-strip", (800., 600.), dark);
         let q = Theme::new(dark, Accent::Blue).tone();
-        assert_option1_pill(&h, "quotes-item-a-change", q.red, q.on_status);
-        assert_eq!(
-            h.inspect("quotes-item-a-change-value").unwrap().text_color,
-            Some(colour(q.on_status))
-        );
+        let change = h.inspect("quotes-item-a-change").unwrap();
+        assert_eq!(change.fill, rune::Color::TRANSPARENT);
+        assert_eq!(change.text_color, Some(colour(q.red_text)));
+        assert_eq!(change.text.as_deref(), Some("-1"));
+        assert_eq!(change.role, "status");
     }
 }
 

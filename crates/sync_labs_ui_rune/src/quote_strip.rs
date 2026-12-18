@@ -1,6 +1,6 @@
 use crate::button::{act, ring};
 use crate::theme::{colour, text_style};
-use crate::{Freshness, Node, StatusKind, StatusPill, Surface, Theme, Tx};
+use crate::{Freshness, Node, StatusKind, StatusPill, Theme, Tx};
 use rune as r;
 use std::{collections::HashSet, rc::Rc};
 use sync_labs_ui_tokens as tok;
@@ -117,24 +117,35 @@ impl<'a> InstrumentCard<'a> {
             .w_full()
             .gap(tok::SPACE.xs)
             .child(
-                r::text(item.label.clone())
-                    .font(text_style(tok::TYPE.callout_strong))
-                    .color(colour(q.text))
-                    .wrap(),
+                r::row()
+                    .w_full()
+                    .justify_between()
+                    .center_y()
+                    .gap(tok::SPACE.xs)
+                    .child(
+                        r::text(item.label.clone())
+                            .font(text_style(tok::TYPE.callout_strong))
+                            .color(colour(q.text))
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .shrink(),
+                    )
+                    .child(
+                        r::text(item.category.clone())
+                            .font(text_style(tok::TYPE.caption))
+                            .color(colour(q.text2))
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .shrink(),
+                    ),
             )
             .child(
-                r::text(item.category.clone())
-                    .font(text_style(tok::TYPE.caption))
-                    .color(colour(q.text2))
-                    .wrap(),
-            )
-            .child(
-                r::row().w_full().justify_end().child(
+                r::row().w_full().child(
                     r::text(primary)
                         .key(format!("{key}-primary"))
                         .font(text_style(tok::Text {
                             tnum: true,
-                            ..tok::TYPE.headline
+                            ..tok::TYPE.sheet_title
                         }))
                         .color(colour(q.text))
                         .wrap()
@@ -142,7 +153,7 @@ impl<'a> InstrumentCard<'a> {
                 ),
             )
             .child(
-                r::row().w_full().justify_end().child(
+                r::row().w_full().child(
                     r::text(secondary)
                         .key(format!("{key}-secondary"))
                         .font(text_style(tok::TYPE.callout))
@@ -152,14 +163,23 @@ impl<'a> InstrumentCard<'a> {
                 ),
             )
             .child(
-                StatusPill::new(
-                    format!("{key}-change"),
-                    "Variacao",
-                    item.direction.unwrap_or(StatusKind::Neutral),
-                )
-                .value(item.change.as_deref())
-                .build(t)
-                .el,
+                r::text(change)
+                    .key(format!("{key}-change"))
+                    .role("status")
+                    .label("Variacao")
+                    .a11y_value(format!("Variacao ? {change}"))
+                    .font(text_style(tok::TYPE.callout_strong))
+                    .color(colour(
+                        match item.direction.unwrap_or(StatusKind::Neutral) {
+                            StatusKind::Neutral => q.text2,
+                            StatusKind::Success => q.green_text,
+                            StatusKind::Warn => q.orange,
+                            StatusKind::Error => q.red_text,
+                        },
+                    ))
+                    .wrap_anywhere()
+                    .min_w(0.)
+                    .shrink(),
             )
             .child(
                 StatusPill::new(format!("{key}-freshness"), "Origem", item.freshness.kind())
@@ -173,10 +193,12 @@ impl<'a> InstrumentCard<'a> {
                 .color(colour(q.text2))
                 .wrap(),
         );
-        let mut card = Surface::legacy_tile(key.clone(), Node::from_el(content))
-            .build(t)
-            .el
+        let mut card = r::col()
             .key(key)
+            .padding(tok::SPACE.m)
+            .radius(tok::RADIUS.card)
+            .fill(colour(q.card))
+            .child(content)
             .role("group")
             .label(label)
             .a11y_value(primary.to_owned())
@@ -259,7 +281,7 @@ impl<'a> QuoteStrip<'a> {
             if let Some(f) = &self.pick {
                 card = f(card)
             }
-            items = items.child(card.build(t).el.w(176.).min_w(144.).grow(1.).shrink());
+            items = items.child(card.build(t).el.w(180.).min_w(144.).grow(1.).shrink());
         }
         if seen.is_empty() {
             root = root.child(r::text("Sem itens").role("status").color(colour(q.text2)))
