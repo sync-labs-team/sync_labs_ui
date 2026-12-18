@@ -3,6 +3,7 @@ use crate::theme::{colour, text_style};
 use crate::{Node, Surface, Theme, Tx};
 use rune as r;
 use std::{collections::HashSet, rc::Rc};
+use sync_labs_ui_core::fit::bounded_min;
 use sync_labs_ui_tokens as tok;
 /// For an actionable card, supply passive body content; the card is the one accessible action.
 /// Supply description(...) for meaningful details in an actionable card's inert visual body.
@@ -60,6 +61,8 @@ pub struct GroupedCardList {
     groups: Vec<Group>,
     selected: Option<String>,
     pick: Option<Pick>,
+    grid: bool,
+    available_width: Option<f32>,
 }
 impl GroupedCardList {
     pub fn new(key: impl Into<String>, groups: Vec<Group>) -> Self {
@@ -68,7 +71,21 @@ impl GroupedCardList {
             groups,
             selected: None,
             pick: None,
+            grid: false,
+            available_width: None,
         }
+    }
+    /// Opt into pairs of cards, wrapped when two 145-point cards do not fit.
+    /// The default remains a single column without a card-width minimum.
+    pub fn grid(mut self, on: bool) -> Self {
+        self.grid = on;
+        self
+    }
+    /// In grid mode, supply the container width if it can be narrower than 145 points.
+    /// This bounds the minimum without waiting for a layout frame.
+    pub fn available_width(mut self, width: f32) -> Self {
+        self.available_width = Some(width);
+        self
     }
     pub fn selected(mut self, id: Option<&str>) -> Self {
         self.selected = id.map(str::to_owned);
@@ -87,6 +104,7 @@ impl GroupedCardList {
     }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
+        let min = self.available_width.map_or(145., |w| bounded_min(w, 145.));
         let mut seen = HashSet::new();
         let mut groups = HashSet::new();
         let mut root = r::col()
@@ -99,25 +117,29 @@ impl GroupedCardList {
             if group.id.is_empty() || !groups.insert(group.id.clone()) {
                 continue;
             }
+            let items: Vec<_> = group
+                .items
+                .into_iter()
+                .filter(|item| !item.id.is_empty() && seen.insert(item.id.clone()))
+                .collect();
+            let count = items.len();
             let mut g = r::col()
                 .key(format!("{}-group-{}", self.key, group.id))
                 .role("group")
                 .label(group.label.clone())
+                .a11y_value(format!("{count} cartões"))
                 .w_full()
                 .gap(tok::SPACE.s)
                 .child(
-                    r::text(group.label)
+                    r::text(format!("{} · {count}", group.label))
+                        .key(format!("{}-group-{}-heading", self.key, group.id))
                         .font(text_style(tok::TYPE.section))
                         .color(colour(q.text))
-                        .wrap()
+                        .wrap_anywhere()
                         .a11y_hidden(),
                 );
-            let mut count = 0;
-            for item in group.items {
-                if item.id.is_empty() || !seen.insert(item.id.clone()) {
-                    continue;
-                }
-                count += 1;
+            let mut cards = Vec::with_capacity(count);
+            for item in items {
                 let selected = self.selected.as_deref() == Some(item.id.as_str());
                 let actionable = !item.passive && self.pick.is_some();
                 let mut body = item.node.el.w_full().min_w(0.).shrink().wrap();
@@ -130,8 +152,12 @@ impl GroupedCardList {
                 )
                 .build(t)
                 .el
-                .label(item.label.clone())
-                .w_full();
+                .label(item.label.clone());
+                node = if self.grid {
+                    node.grow(1.).min_w(min).shrink()
+                } else {
+                    node.w_full()
+                };
                 if let Some(description) = item.description {
                     node = node.description(description);
                 }
@@ -149,7 +175,19 @@ impl GroupedCardList {
                 } else {
                     node = node.role("listitem").focus_selected(selected);
                 }
-                g = g.child(node);
+                cards.push(node);
+            }
+            if self.grid {
+                let mut cards = cards.into_iter();
+                while let Some(first) = cards.next() {
+                    let mut row = r::row().w_full().flex_wrap().gap(tok::SPACE.s).child(first);
+                    if let Some(second) = cards.next() {
+                        row = row.child(second);
+                    }
+                    g = g.child(row);
+                }
+            } else {
+                g = g.children(cards);
             }
             if count == 0 {
                 g = g.child(

@@ -697,13 +697,29 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                                 ui::CardListItem::new(
                                     "a",
                                     "Cartão A",
-                                    caption(&t, "Cartão A · detalhe fictício"),
+                                    ui::col()
+                                        .gap(tok::SPACE.xs)
+                                        .child(
+                                            ui::text("Cartão A")
+                                                .style(tok::TYPE.body_strong)
+                                                .color(t.tone().text)
+                                                .wrap(),
+                                        )
+                                        .child(caption(&t, "Revisão pendente")),
                                 )
                                 .description("Detalhe fictício: revisão pendente"),
                                 ui::CardListItem::new(
                                     "b",
                                     "Cartão B",
-                                    caption(&t, "Cartão B · somente leitura"),
+                                    ui::col()
+                                        .gap(tok::SPACE.xs)
+                                        .child(
+                                            ui::text("Cartão B")
+                                                .style(tok::TYPE.body_strong)
+                                                .color(t.tone().text)
+                                                .wrap(),
+                                        )
+                                        .child(caption(&t, "Somente leitura")),
                                 )
                                 .passive(true),
                             ],
@@ -711,6 +727,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                         ui::Group::new("beta", "Grupo Beta", vec![]),
                     ],
                 )
+                .grid(true)
                 .selected(Some(&s.group))
                 .on_pick(|root: &mut super::State, id, _| {
                     let s = &mut root.data;

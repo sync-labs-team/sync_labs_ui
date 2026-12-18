@@ -1168,3 +1168,66 @@ fn tint_overrides_selected_ink_with_or_without_dots() {
         }
     }
 }
+
+#[test]
+fn grouped_card_list_counts_rendered_cards_and_wraps_pairs() {
+    for (width, grid) in [
+        (100., false),
+        (640., false),
+        (100., true),
+        (220., true),
+        (640., true),
+    ] {
+        let h = Harness::new(
+            (width, grid),
+            |(width, grid), cx| {
+                let cards = GroupedCardList::new(
+                    "cards",
+                    vec![
+                        Group::new(
+                            "a",
+                            "Alpha",
+                            vec![
+                                CardListItem::new("one", "One", text("One")),
+                                CardListItem::new("two", "Two", text("Two")),
+                                CardListItem::new("three", "Three", text("Three")),
+                                CardListItem::new("one", "Duplicate", text("Ignored")),
+                            ],
+                        ),
+                        Group::new(
+                            "b",
+                            "Beta",
+                            vec![CardListItem::new("two", "Duplicate", text("Ignored"))],
+                        ),
+                    ],
+                );
+                let cards = cards.grid(*grid);
+                let cards = if *grid && *width < 145. {
+                    cards.available_width(*width)
+                } else {
+                    cards
+                };
+                cards.build(&theme(cx))
+            },
+            (width, 700.),
+            false,
+        );
+        assert_eq!(h.find("cards-group-a-heading").unwrap().text, "Alpha · 3");
+        assert_eq!(h.find("cards-group-b-heading").unwrap().text, "Beta · 0");
+        assert!(h.find("cards-empty-b").is_some());
+        let a = h.find("cards-item-one").unwrap().rect;
+        let b = h.find("cards-item-two").unwrap().rect;
+        let c = h.find("cards-item-three").unwrap().rect;
+        for item in [a, b, c] {
+            assert!(item.x + item.w <= width + 0.5);
+        }
+        if grid && width > 500. {
+            assert!((a.y - b.y).abs() < 0.5);
+            assert!(b.x >= a.x + a.w);
+        } else {
+            assert!(b.y >= a.y + a.h);
+        }
+        assert!(c.y >= b.y + b.h);
+        assert!((c.w - width).abs() < 0.5);
+    }
+}
