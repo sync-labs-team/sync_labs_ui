@@ -66,6 +66,45 @@ fn tree_branch_selects_and_toggles_by_key() {
 }
 
 #[test]
+fn tree_branch_leaf_marker_is_centered_and_passive() {
+    let mut h = Harness::new(
+        false,
+        |selected, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            tree_group(
+                "tree",
+                "Workspace",
+                [
+                    TreeBranch::new("group", "Group")
+                        .depth(1)
+                        .expanded(Some(false))
+                        .build(&t),
+                    TreeBranch::new("leaf", "Leaf")
+                        .depth(1)
+                        .selected(*selected)
+                        .on_pick(|s: &mut bool, _| *s = true)
+                        .build(&t),
+                ],
+            )
+        },
+        (360., 180.),
+        false,
+    );
+    let marker = h
+        .find("leaf-leaf-marker")
+        .expect("leaf has a visible marker")
+        .rect;
+    let toggle = h.find("group-toggle").unwrap().rect;
+    assert_eq!((marker.w, marker.h), (4., 4.));
+    assert!((marker.x + marker.w / 2. - toggle.x - toggle.w / 2.).abs() < 0.5);
+    assert!(h.find("group-leaf-marker").is_none());
+    assert!(h.a11y("leaf-leaf-marker").is_none());
+    assert_eq!(h.a11y("leaf").unwrap()["role"], "tree-item");
+    h.press("leaf");
+    assert!(*h.state());
+}
+
+#[test]
 fn markdown_passive_document() {
     let h = Harness::new(
         (),

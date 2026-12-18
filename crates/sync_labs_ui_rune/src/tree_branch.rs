@@ -143,7 +143,16 @@ impl TreeBranch {
             }
             row = row.child(toggle);
         } else {
-            row = row.child(r::el().size(28., 28.).a11y_hidden());
+            row = row.child(
+                r::row().size(28., 28.).center().a11y_hidden().child(
+                    r::el()
+                        .key(format!("{}-leaf-marker", self.key))
+                        .size(4., 4.)
+                        .radius(2.)
+                        .fill(colour(q.text2))
+                        .a11y_hidden(),
+                ),
+            );
         }
         let label = r::text(self.label)
             .font(text_style(tok::TYPE.body))
