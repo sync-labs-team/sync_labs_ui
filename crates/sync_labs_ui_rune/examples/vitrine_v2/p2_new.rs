@@ -132,25 +132,72 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
         }
         Section::Dialog => {
             base = base.child(title("Project dialog")).child(
-                Button::row("open-dialog", "Open details")
+                Button::primary_row("open-dialog", "Review preference")
                     .on_press(|s: &mut super::State, _| s.p2_new.dialog = true)
-                    .build(&t),
+                    .build(&t)
+                    .max_w(220.),
             );
             if sample.dialog {
-                Dialog::new("detail-dialog", "Project details")
+                Dialog::new("detail-dialog", "Confirm sample preference")
                     .opener("open-dialog")
+                    .max_height(322.)
+                    .initial_focus("cancel-dialog")
                     .body(
-                        text("Sample workspace. Changes are not persisted.")
-                            .wrap()
-                            .color(q.text),
+                        col()
+                            .w_full()
+                            .gap(tok::SPACE.s)
+                            .child(
+                                text("Changes apply only to this sample and are not persisted.")
+                                    .wrap()
+                                    .color(q.text),
+                            )
+                            .child(
+                                col()
+                                    .w_full()
+                                    .radius(tok::RADIUS.card)
+                                    .fill(q.fill)
+                                    .pad(tok::SPACE.m)
+                                    .gap(tok::SPACE.s)
+                                    .child(
+                                        text("Example value")
+                                            .style(tok::TYPE.body_strong)
+                                            .color(q.text),
+                                    )
+                                    .child(text("Compact mode").color(q.text)),
+                            )
+                            .child(
+                                text("Cancel to retain the current preference.")
+                                    .style(tok::TYPE.caption)
+                                    .color(q.text2)
+                                    .wrap(),
+                            ),
                     )
                     .footer(
-                        Button::row("done-dialog", "Done")
-                            .on_press(|s: &mut super::State, tx| {
-                                s.p2_new.dialog = false;
-                                tx.focus("open-dialog");
-                            })
-                            .build(&t),
+                        col().w_full().align(ui::Align::End).child(
+                            ui::row()
+                                .gap(tok::SPACE.s)
+                                .wrap_children()
+                                .child(
+                                    Button::row("cancel-dialog", "Cancel")
+                                        .on_press(|s: &mut super::State, tx| {
+                                            s.p2_new.dialog = false;
+                                            tx.focus("open-dialog");
+                                        })
+                                        .build(&t)
+                                        .w(84.)
+                                        .fill(q.card)
+                                        .border(1., q.sep),
+                                )
+                                .child(
+                                    Button::primary_row("done-dialog", "Confirm")
+                                        .on_press(|s: &mut super::State, tx| {
+                                            s.p2_new.dialog = false;
+                                            tx.focus("open-dialog");
+                                        })
+                                        .build(&t)
+                                        .w(94.),
+                                ),
+                        ),
                     )
                     .reduced_motion(cx.reduced_motion)
                     .on_close(|s: &mut super::State, _| s.p2_new.dialog = false)
@@ -266,4 +313,31 @@ fn org_scene(left_working: bool, t: &Theme) -> Node {
             .build(t),
         )
         .child(OrgConnector::new("org-ln-right", from, [380., 140.], None).build(t))
+}
+
+#[cfg(test)]
+mod dialog_scene_tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+
+    #[test]
+    fn dialog_scene_is_compact_with_explicit_actions() {
+        let mut state = super::super::State::default();
+        state.p2_new.section = Section::Dialog;
+        let mut h = Harness::new(state, view, (1280., 800.), false);
+        let panel = h.find("detail-dialog").unwrap().rect;
+        assert!(panel.h <= 322.5, "compact dialog height: {}", panel.h);
+        assert!((panel.y + panel.h / 2. - 400.).abs() < 0.5);
+        assert!(h.find("cancel-dialog").is_some());
+        assert!(h.find("done-dialog").is_some());
+        h.key(Key::Escape);
+        h.frame(1.);
+        assert!(h.find("detail-dialog").is_none());
+        assert!(h.find("open-dialog").unwrap().focused);
+        h.press("open-dialog");
+        h.frame(1.);
+        h.press("done-dialog");
+        h.frame(1.);
+        assert!(h.find("detail-dialog").is_none());
+    }
 }

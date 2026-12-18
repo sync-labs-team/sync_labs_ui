@@ -185,6 +185,41 @@ fn dialog_returns_focus_without_confirming() {
 }
 
 #[test]
+fn dialog_height_cap_keeps_footer_visible_and_body_scrollable() {
+    for size in [(1280., 800.), (320., 230.)] {
+        let mut h = Harness::new(
+            (),
+            |_, cx| {
+                let t = Theme::new(cx.system_dark, Accent::Blue);
+                let mut layer = vec![];
+                Dialog::new("dialog", "Details")
+                    .max_height(322.)
+                    .body(col().gap(12.).children((0..12).map(|i| {
+                        text(format!("Section {i}"))
+                            .key(format!("section-{i}"))
+                            .h(64.)
+                    })))
+                    .footer(Button::row("done", "Done").build(&t))
+                    .on_close(|_: &mut (), _| {})
+                    .build(&t, &mut layer);
+                root(col(), layer)
+            },
+            size,
+            true,
+        );
+        let panel = h.find("dialog").unwrap().rect;
+        let foot = h.find("dialog-foot").unwrap().rect;
+        assert!(panel.h <= 322.5 && panel.y >= 0. && panel.y + panel.h <= size.1 + 0.5);
+        assert!(foot.y + foot.h <= panel.y + panel.h + 0.5);
+        let first_y = h.find("section-0").unwrap().rect.y;
+        h.wheel("dialog-body", -300.);
+        h.frame(1.);
+        assert!(h.find("section-0").unwrap().rect.y < first_y);
+        assert_eq!(h.find("dialog-foot").unwrap().rect, foot);
+    }
+}
+
+#[test]
 fn tree_group_has_levels_and_roving_selection() {
     let mut h = Harness::new(
         1usize,

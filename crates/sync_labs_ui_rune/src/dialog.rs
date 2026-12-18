@@ -23,6 +23,7 @@ pub struct Dialog {
     body: Option<Node>,
     footer: Option<Node>,
     reduced: bool,
+    max_height: f32,
     close: Option<Close<r::El>>,
 }
 impl Dialog {
@@ -35,6 +36,7 @@ impl Dialog {
             body: None,
             footer: None,
             reduced: false,
+            max_height: 680.,
             close: None,
         }
     }
@@ -53,6 +55,14 @@ impl Dialog {
     }
     pub fn footer(mut self, node: Node) -> Self {
         self.footer = Some(node);
+        self
+    }
+    /// Cap the modal height in logical points. Finite values are bounded to 160–680;
+    /// non-finite values keep the default. Smaller windows still shrink the panel.
+    pub fn max_height(mut self, height: f32) -> Self {
+        if height.is_finite() {
+            self.max_height = height.clamp(160., 680.);
+        }
         self
     }
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
@@ -93,7 +103,7 @@ impl Dialog {
             .w_frac(1.)
             .max_w(tok::SIZE.dialog)
             .h_frac(0.88)
-            .max_h(680.)
+            .max_h(self.max_height)
             .shrink()
             .min_h(0.)
             .radius(18.)
@@ -126,7 +136,10 @@ impl Dialog {
                 tok::SIZE.round_button,
                 14.,
                 q,
-            );
+            )
+            .radius(tok::RADIUS.control)
+            .fill(colour(q.card))
+            .border(1., colour(q.sep));
             let (p, b) = close(
                 panel,
                 button,
