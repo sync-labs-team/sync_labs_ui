@@ -31,6 +31,7 @@ pub enum Scene {
     FitGrid,
     FitGridNarrow,
     ImageList,
+    Carousel,
 }
 
 pub struct State {
@@ -60,6 +61,7 @@ pub struct State {
     sidebar_grouped: bool,
     action: &'static str,
     gallery: Vec<ui::CpuPixelSurface>,
+    gallery_selected: String,
 }
 
 impl AsMut<State> for State {
@@ -106,6 +108,7 @@ impl Default for State {
             sidebar_grouped: false,
             action: "Nenhuma ação",
             gallery: Vec::new(),
+            gallery_selected: "0".into(),
         }
     }
 }
@@ -134,7 +137,7 @@ pub fn start(state: &mut State, scene: Scene) {
             state.fail_title = false;
         }
         Scene::SidebarGrouped => state.sidebar_grouped = true,
-        Scene::ImageList => state.gallery = gallery_images(),
+        Scene::ImageList | Scene::Carousel => state.gallery = gallery_images(),
         _ => {}
     }
 }
@@ -159,6 +162,7 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-37-fit-grid", |s| start(s, Scene::FitGrid)),
     ("v2-37-fit-grid-narrow", |s| start(s, Scene::FitGridNarrow)),
     ("v2-90-image-list", |s| start(s, Scene::ImageList)),
+    ("v2-91-carousel", |s| start(s, Scene::Carousel)),
 ];
 
 fn theme(s: &State, cx: &Ctx) -> Theme {
@@ -672,6 +676,37 @@ fn image_list(s: &State, t: &Theme) -> Node {
         .build(t)
 }
 
+fn carousel<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let names = ["Costa", "Aurora", "Jardim", "Deserto"];
+    ui::Carousel::new("carousel", "Galeria", Some(&s.gallery_selected))
+        .slides(
+            s.gallery
+                .iter()
+                .zip(names)
+                .enumerate()
+                .map(|(i, (image, label))| {
+                    ui::CarouselSlide::new(
+                        i.to_string(),
+                        label,
+                        col()
+                            .gap(tok::SPACE.s)
+                            .w_full()
+                            .max_w(440.)
+                            .child(
+                                image
+                                    .node(format!("carousel-image-{i}"), label)
+                                    .w_full()
+                                    .h(180.)
+                                    .clip(tok::RADIUS.card),
+                            )
+                            .child(heading(t, label)),
+                    )
+                }),
+        )
+        .on_select(|s: &mut S, id, _| s.as_mut().gallery_selected = id.into())
+        .build(t)
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -700,6 +735,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         ),
         Scene::FitGrid | Scene::FitGridNarrow => ("FitGrid", fit(s, &t)),
         Scene::ImageList => ("ImageList", image_list(s, &t)),
+        Scene::Carousel => ("Carousel", carousel::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -731,7 +767,11 @@ mod tests {
 
     #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 16);
+        assert_eq!(SCENES.len(), 17);
+        let mut carousel = scene(Scene::Carousel);
+        carousel.press("carousel-prev");
+        assert_eq!(carousel.state().gallery_selected, "3");
+        assert_eq!(carousel.find("carousel-slide").unwrap().label, "Deserto");
         let gallery = scene(Scene::ImageList);
         assert_eq!(gallery.state().gallery.len(), 4);
         assert_eq!(gallery.find("gallery-0").unwrap().label, "Costa");

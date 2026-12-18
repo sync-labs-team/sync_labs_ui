@@ -372,3 +372,8 @@ mod image_list;
 #[cfg(test)]
 mod tests_image_list;
 pub use image_list::{ImageItem, ImageList};
+
+mod carousel;
+#[cfg(test)]
+mod tests_carousel;
+pub use carousel::{Carousel, CarouselSlide};

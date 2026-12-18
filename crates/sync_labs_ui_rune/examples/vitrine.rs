@@ -4027,6 +4027,9 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-90-image-list", |s| {
                 vitrine_v2::composition_scene(s, "v2-90-image-list")
             }),
+            ("v2-91-carousel", |s| {
+                vitrine_v2::composition_scene(s, "v2-91-carousel")
+            }),
             ("v2-25-context-menu", |s| {
                 vitrine_v2::existing_scene(s, "v2-25-context-menu")
             }),

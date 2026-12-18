@@ -192,3 +192,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-89-transfer-list --theme light`
 - 90 · ImageList — candidate (runtime pending, approval pending); `ImageList, ImageItem` · `v2-90-image-list`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-90-image-list --theme light`
+- 91 · Carousel — candidate (runtime pending, approval pending); `Carousel, CarouselSlide` · `v2-91-carousel`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-91-carousel --theme light`

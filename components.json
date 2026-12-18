@@ -2242,6 +2242,29 @@
         "ImageList",
         "ImageItem"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-91-carousel --theme light",
+      "family": "data",
+      "id": "91",
+      "implementation": "candidate",
+      "name": "Carousel",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/carousel.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-91-carousel",
+      "scene_declared": true,
+      "scenes": [
+        "v2-91-carousel"
+      ],
+      "symbols": [
+        "Carousel",
+        "CarouselSlide"
+      ]
     }
   ],
   "version": 2
