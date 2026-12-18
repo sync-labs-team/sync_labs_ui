@@ -92,6 +92,7 @@ fn v2_30_stepper_does_not_pick_pending_or_disabled() {
         (360., 400.),
         false,
     );
+    assert!(h.find("steps-a").unwrap().rect.y < h.find("steps-b").unwrap().rect.y);
     h.press("steps-c");
     h.press("steps-d");
     assert_eq!(*h.state(), 1);
@@ -435,4 +436,69 @@ fn v2_disabled_controls_keep_readable_token_paint_without_actions() {
             );
         }
     }
+}
+
+#[test]
+fn v2_30_horizontal_steps_fit_and_preserve_host_owned_actions() {
+    let view = |s: &usize, cx: &Ctx| {
+        Stepper::new(
+            "steps",
+            "Etapas",
+            &[
+                StepItem::new("a", "Contexto", StepStatus::Completed),
+                StepItem::new("b", "Filtros", StepStatus::Completed),
+                StepItem::new("c", "Revisão", StepStatus::Pending),
+                StepItem::new("d", "Resumo", StepStatus::Error).disabled(true),
+            ],
+            *s,
+        )
+        .horizontal(true)
+        .on_pick(|s: &mut usize, i, _| *s = i)
+        .build(&theme(cx))
+    };
+    for (width, columns) in [(600., 4), (360., 2), (300., 2)] {
+        let h = Harness::new(1usize, view, (width, 400.), false);
+        let first = h.find("steps-a").unwrap().rect;
+        for (i, key) in ["steps-a", "steps-b", "steps-c", "steps-d"]
+            .iter()
+            .enumerate()
+        {
+            let rect = h.find(key).unwrap().rect;
+            assert!((rect.w - first.w).abs() < 1.);
+            assert!(rect.x >= 0. && rect.x + rect.w <= width + 0.5);
+            assert!(rect.h >= 74.);
+            if i < columns {
+                assert!((rect.y - first.y).abs() < 1.);
+            } else {
+                assert!(rect.y >= first.y + first.h);
+                if i % columns == 0 {
+                    assert!((rect.x - first.x).abs() < 1.);
+                }
+            }
+        }
+    }
+    let mut h = Harness::new(1usize, view, (600., 400.), false);
+    let first = h.find("steps-a").unwrap().rect;
+    let mut previous = first;
+    for key in ["steps-b", "steps-c", "steps-d"] {
+        let rect = h.find(key).unwrap().rect;
+        assert!((rect.y - first.y).abs() < 1.);
+        assert!(rect.x >= previous.x + previous.w && rect.x + rect.w <= 600.5);
+        assert!(rect.w >= 24. && rect.h >= 74.);
+        previous = rect;
+    }
+    assert_eq!(h.a11y("steps").unwrap()["role"], "navigation");
+    assert_eq!(h.a11y("steps-b").unwrap()["current"], "step");
+    assert_eq!(h.a11y("steps-a").unwrap()["value"], "Concluída");
+    assert_eq!(h.a11y("steps-c").unwrap()["value"], "Pendente");
+    assert_eq!(h.a11y("steps-d").unwrap()["value"], "Erro");
+    h.press("steps-c");
+    h.press("steps-d");
+    assert_eq!(*h.state(), 1);
+    h.key(Key::Tab);
+    h.frame(0.);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(*h.state(), 0);
+    assert_eq!(h.a11y("steps-a").unwrap()["current"], "step");
 }

@@ -166,7 +166,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                 .take_while(|&&valid| valid)
                 .count()
                 .min(3);
-            let steps: Vec<_> = ["Contexto", "Dados de exemplo", "Validação", "Revisão final"]
+            let steps: Vec<_> = ["Contexto", "Filtros", "Revisão", "Resumo"]
                 .into_iter()
                 .enumerate()
                 .map(|(i, l)| {
@@ -184,9 +184,12 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     .disabled(i > reachable)
                 })
                 .collect();
+            let next_disabled = !s.validated[s.step] || s.step >= 3;
             body = body
+                .max_w(620.)
                 .child(
                     ui::Stepper::new("g-steps", "Etapas", &steps, s.step)
+                        .horizontal(true)
                         .on_pick(|root: &mut super::State, i, _| {
                             let s = &mut root.navigation;
                             s.step = i;
@@ -203,17 +206,35 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     },
                     |s, _| s.validated[s.step] = !s.validated[s.step],
                 ))
-                .child(
-                    ui::Button::row("g-next", "Avançar")
-                        .disabled(!s.validated[s.step] || s.step >= 3)
-                        .on_press(|root: &mut super::State, _| {
+                .child(ui::bridge::node(
+                    r::row()
+                        .key("g-next")
+                        .role("button")
+                        .label("Avançar")
+                        .w_fit()
+                        .min_h(34.)
+                        .padding(tok::SPACE.m)
+                        .center()
+                        .radius(tok::RADIUS.control)
+                        .fill(ui::bridge::color(t.tone().accent))
+                        .focusable(true)
+                        .focus_ring(3., 2., ui::bridge::color(t.tone().accent_text))
+                        .press_on_return()
+                        .on_press(|root: &mut super::State| {
                             let s = &mut root.navigation;
                             if s.validated[s.step] && s.step < 3 {
                                 s.step += 1;
                             }
                         })
-                        .build(&t),
-                );
+                        .disabled(next_disabled)
+                        .layer_opacity(if next_disabled { 0.55 } else { 1. })
+                        .child(
+                            r::text("Avançar")
+                                .font(ui::bridge::text_style(tok::TYPE.ui_strong))
+                                .color(ui::bridge::color(t.tone().on_accent))
+                                .a11y_hidden(),
+                        ),
+                ));
         }
         31 => {
             body = body

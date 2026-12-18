@@ -54,6 +54,7 @@ pub struct Stepper {
     label: String,
     steps: Vec<StepItem>,
     current: usize,
+    horizontal: bool,
     pick: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
 }
 impl Stepper {
@@ -68,8 +69,15 @@ impl Stepper {
             label: label.into(),
             steps: steps.to_vec(),
             current,
+            horizontal: false,
             pick: None,
         }
+    }
+    /// Display equal-width cards across the available width, wrapping in narrow panels.
+    /// The default remains a vertical list.
+    pub fn horizontal(mut self, on: bool) -> Self {
+        self.horizontal = on;
+        self
     }
     pub fn on_pick<S: 'static>(mut self, f: impl Fn(&mut S, usize, &mut Tx<'_>) + 'static) -> Self {
         self.pick = Some(navigation::pick(f));
@@ -78,12 +86,16 @@ impl Stepper {
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let mut seen = HashSet::new();
-        let mut root = r::col()
-            .key(self.key.clone())
-            .role("navigation")
-            .label(self.label)
-            .w_full()
-            .gap(tok::SPACE.s);
+        let mut root = if self.horizontal {
+            r::row().flex_wrap().items_stretch()
+        } else {
+            r::col()
+        }
+        .key(self.key.clone())
+        .role("navigation")
+        .label(self.label)
+        .w_full()
+        .gap(tok::SPACE.s);
         for (i, step) in self.steps.into_iter().enumerate() {
             if step.id.is_empty() || !seen.insert(step.id.clone()) {
                 continue;
@@ -97,54 +109,90 @@ impl Stepper {
                 step.status
             };
             let disabled = step.disabled || status == StepStatus::Pending;
-            let mut el = r::row()
-                .key(format!("{}-{}", self.key, step.id))
-                .role("button")
-                .label(step.label.clone())
-                .a11y_value(status.text())
-                .min_h(44.)
-                .w_full()
-                .padding(tok::SPACE.m)
-                .gap(tok::SPACE.m)
-                .radius(tok::RADIUS.card)
-                .fill(colour(if active { q.fill2 } else { q.card }))
-                .center_y();
+            let mut el = if self.horizontal {
+                r::col()
+                    .grow(1.)
+                    .min_w(120.)
+                    .min_h(74.)
+                    .padding(tok::SPACE.s)
+                    .gap(tok::SPACE.xs)
+                    .items_start()
+                    .border(1., colour(if active { q.accent_text } else { q.sep }))
+                    .fill(colour(q.card))
+            } else {
+                r::row()
+                    .min_h(44.)
+                    .w_full()
+                    .padding(tok::SPACE.m)
+                    .gap(tok::SPACE.m)
+                    .fill(colour(if active { q.fill2 } else { q.card }))
+                    .center_y()
+            }
+            .key(format!("{}-{}", self.key, step.id))
+            .role("button")
+            .label(step.label.clone())
+            .a11y_value(status.text())
+            .radius(tok::RADIUS.card);
             if active {
                 el = el.current(r::Current::Step);
             }
-            el = el
+            let completed = self.horizontal && status == StepStatus::Completed;
+            let mut number = r::row()
+                .size(28., 28.)
+                .radius(tok::RADIUS.pill)
+                .fill(colour(if active { q.accent } else { q.fill }))
+                .center();
+            if self.horizontal && !active {
+                number = if completed {
+                    number.fill(colour(q.live))
+                } else {
+                    number.fill(colour(q.card)).border(1., colour(q.text2))
+                };
+            }
+            let number = number
                 .child(
-                    r::row()
-                        .size(28., 28.)
-                        .radius(tok::RADIUS.pill)
-                        .fill(colour(if active { q.accent } else { q.fill }))
-                        .center()
-                        .child(r::text((i + 1).to_string()).color(colour(if active {
-                            q.on_accent
-                        } else if disabled {
-                            q.text2
-                        } else {
-                            q.text
-                        })))
-                        .a11y_hidden(),
+                    r::text(if completed {
+                        "✓".into()
+                    } else {
+                        (i + 1).to_string()
+                    })
+                    .color(colour(if active {
+                        q.on_accent
+                    } else if completed {
+                        q.on_status
+                    } else if disabled {
+                        q.text2
+                    } else {
+                        q.text
+                    })),
                 )
-                .child(
-                    r::col()
-                        .grow(1.)
-                        .shrink()
-                        .child(
-                            navigation::label(step.label, t, active && t.dark(), disabled).wrap(),
+                .a11y_hidden();
+            let label = if self.horizontal {
+                r::col().w_full().min_w(0.)
+            } else {
+                r::col().grow(1.).shrink()
+            };
+            el = el.child(number).child(
+                label
+                    .child(
+                        navigation::label(
+                            step.label,
+                            t,
+                            !self.horizontal && active && t.dark(),
+                            disabled,
                         )
-                        .child(
-                            r::text(status.text())
-                                .color(colour(if status == StepStatus::Error {
-                                    q.red_text
-                                } else {
-                                    q.text2
-                                }))
-                                .a11y_hidden(),
-                        ),
-                );
+                        .wrap(),
+                    )
+                    .child(
+                        r::text(status.text())
+                            .color(colour(if status == StepStatus::Error {
+                                q.red_text
+                            } else {
+                                q.text2
+                            }))
+                            .a11y_hidden(),
+                    ),
+            );
             root = root.child(navigation::wire(el, t, disabled, self.pick.as_ref(), i));
         }
         Node::from_el(root)

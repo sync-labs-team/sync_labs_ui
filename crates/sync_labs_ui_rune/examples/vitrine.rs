@@ -4740,6 +4740,58 @@ mod tests {
     }
 
     #[test]
+    fn stepper_scene_advance_distinguishes_blocked_action() {
+        fn node<'a>(tree: &'a serde_json::Value, key: &str) -> Option<&'a serde_json::Value> {
+            if tree["key"] == key {
+                return Some(tree);
+            }
+            tree["children"]
+                .as_array()?
+                .iter()
+                .find_map(|child| node(child, key))
+        }
+        for dark in [false, true] {
+            let mut rt = scene("v2-30-stepper", dark);
+            let q = Theme::new(dark, Accent::Blue).tone();
+            assert!(element(&rt, "g-steps").rect[2] <= 620.5);
+            let blocked = element(&rt, "g-next");
+            assert_eq!(blocked.role, "button");
+            assert_eq!(blocked.label.as_deref(), Some("Avançar"));
+            assert_eq!(blocked.layer_opacity, 0.55);
+            let tree = rt.accessibility_json();
+            let next = node(&tree, "g-next").unwrap();
+            assert!(
+                next["states"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|state| state == "disabled")
+            );
+            assert!(!next["actions"].as_array().is_some_and(|actions| {
+                actions
+                    .iter()
+                    .any(|action| action == "click" || action == "focus")
+            }));
+            press(&mut rt, "g-next");
+            assert_eq!(
+                node(&rt.accessibility_json(), "g-steps-0").unwrap()["current"],
+                "step"
+            );
+            assert_eq!(element(&rt, "g-next").layer_opacity, 0.55);
+            press(&mut rt, "g-validate");
+            let ready = element(&rt, "g-next");
+            assert_eq!(ready.layer_opacity, 1.);
+            assert_eq!(ready.fill, colour(q.accent));
+            press(&mut rt, "g-next");
+            assert_eq!(
+                node(&rt.accessibility_json(), "g-steps-1").unwrap()["current"],
+                "step"
+            );
+            assert_eq!(element(&rt, "g-next").layer_opacity, 0.55);
+        }
+    }
+
+    #[test]
     fn grouped_combobox_named_scenes_drive_real_host_selection_and_results() {
         let team = "grouped-option-10-team-atlas";
         let personal = "grouped-option-14-personal-atlas";
