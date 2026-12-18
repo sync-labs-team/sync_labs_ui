@@ -58,7 +58,7 @@ impl Dialog {
         self
     }
     /// Cap the modal height in logical points. Finite values are bounded to 160–680;
-    /// non-finite values keep the default. Smaller windows still shrink the panel.
+    /// non-finite values retain the previous cap (680 by default). Smaller windows still shrink the panel.
     pub fn max_height(mut self, height: f32) -> Self {
         if height.is_finite() {
             self.max_height = height.clamp(160., 680.);

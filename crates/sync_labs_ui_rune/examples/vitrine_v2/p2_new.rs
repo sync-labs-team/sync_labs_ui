@@ -36,6 +36,7 @@ pub(crate) struct SampleState {
     expanded: bool,
     selected: usize,
     dialog: bool,
+    preference_compact: bool,
     copied: bool,
 }
 impl Default for SampleState {
@@ -46,6 +47,7 @@ impl Default for SampleState {
             expanded: true,
             selected: 1,
             dialog: true,
+            preference_compact: false,
             copied: false,
         }
     }
@@ -131,12 +133,24 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
             base = base.child(title("Org chart")).child(org_scene(working, &t));
         }
         Section::Dialog => {
-            base = base.child(title("Project dialog")).child(
-                Button::primary_row("open-dialog", "Review preference")
-                    .on_press(|s: &mut super::State, _| s.p2_new.dialog = true)
-                    .build(&t)
-                    .max_w(220.),
-            );
+            base = base
+                .child(title("Project dialog"))
+                .child(
+                    Button::primary_row("open-dialog", "Review preference")
+                        .on_press(|s: &mut super::State, _| s.p2_new.dialog = true)
+                        .build(&t)
+                        .max_w(220.),
+                )
+                .child(
+                    text(if sample.preference_compact {
+                        "Current preference: Compact"
+                    } else {
+                        "Current preference: Standard"
+                    })
+                    .key("dialog-preference")
+                    .color(q.text2)
+                    .wrap(),
+                );
             if sample.dialog {
                 Dialog::new("detail-dialog", "Confirm sample preference")
                     .opener("open-dialog")
@@ -192,6 +206,7 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                                     Button::primary_row("done-dialog", "Confirm")
                                         .on_press(|s: &mut super::State, tx| {
                                             s.p2_new.dialog = false;
+                                            s.p2_new.preference_compact = true;
                                             tx.focus("open-dialog");
                                         })
                                         .build(&t)
@@ -334,10 +349,27 @@ mod dialog_scene_tests {
         h.frame(1.);
         assert!(h.find("detail-dialog").is_none());
         assert!(h.find("open-dialog").unwrap().focused);
+        assert_eq!(
+            h.find("dialog-preference").unwrap().text,
+            "Current preference: Standard"
+        );
+        h.press("open-dialog");
+        h.frame(1.);
+        h.press("cancel-dialog");
+        h.frame(1.);
+        assert_eq!(
+            h.find("dialog-preference").unwrap().text,
+            "Current preference: Standard"
+        );
         h.press("open-dialog");
         h.frame(1.);
         h.press("done-dialog");
         h.frame(1.);
         assert!(h.find("detail-dialog").is_none());
+        assert_eq!(
+            h.find("dialog-preference").unwrap().text,
+            "Current preference: Compact"
+        );
+        assert!(h.find("open-dialog").unwrap().focused);
     }
 }
