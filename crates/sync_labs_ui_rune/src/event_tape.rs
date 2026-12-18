@@ -284,6 +284,7 @@ impl<'a> EventTape<'a> {
             vec![]
         };
         let mut table = DataTable::new(format!("{key}-table"), &columns, &rows)
+            .event_table()
             .label(self.label)
             .presentation(&self.presentation)
             .presentation_controls(self.edit.is_some())

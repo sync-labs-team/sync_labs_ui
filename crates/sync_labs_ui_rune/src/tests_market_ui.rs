@@ -717,3 +717,78 @@ fn series_logarithmic_domain_preserves_raw_values_and_identity() {
     h.press("measurement-point-3");
     assert_eq!(h.state().2.as_deref(), Some("3"));
 }
+
+#[test]
+fn event_tape_option_one_table_fills_available_width() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            EventTape::new(
+                "event-style",
+                "Events",
+                &[EventItem::new("a", "09:30", "Sample", vec!["12".into()])],
+            )
+            .on_pick(|_: &mut (), _, _| {})
+            .build(&theme(cx))
+        },
+        (900., 600.),
+        false,
+    );
+    let table = h.inspect("event-style-table-table").unwrap();
+    let header = h.inspect("event-style-table-header").unwrap();
+    let viewport = h.inspect("event-style-table-viewport").unwrap();
+    assert_eq!(
+        viewport.border_color,
+        Some(crate::theme::colour(
+            Theme::new(false, Accent::Blue).tone().sep
+        ))
+    );
+    assert_eq!(table.rect[2], header.rect[2]);
+    let row = h.inspect("event-style-table-row-a").unwrap();
+    assert!(table.rect[2] >= 890.);
+    assert_eq!(table.rect[2], row.rect[2]);
+    for column in ["time", "kind", "value-0", "status"] {
+        let head = h
+            .inspect(&format!("event-style-table-head-{column}"))
+            .unwrap();
+        let cell = h
+            .inspect(&format!("event-style-table-cell-a-{column}"))
+            .unwrap();
+        assert_eq!(head.rect[0], cell.rect[0]);
+        assert_eq!(head.rect[2], cell.rect[2]);
+    }
+    let event = h.inspect("event-style-table-cell-a-kind").unwrap();
+    assert_eq!(
+        event.text_color,
+        Some(crate::theme::colour(
+            Theme::new(false, Accent::Blue).tone().accent_text
+        ))
+    );
+}
+
+#[test]
+fn event_tape_narrow_viewport_preserves_scrollable_columns() {
+    let mut h = Harness::new(
+        (),
+        |_, cx| {
+            EventTape::new(
+                "narrow",
+                "Events",
+                &[EventItem::new("a", "09:30", "Sample", vec!["12".into()])],
+            )
+            .on_pick(|_: &mut (), _, _| {})
+            .build(&theme(cx))
+        },
+        (320., 500.),
+        false,
+    );
+    let table = h.inspect("narrow-table-table").unwrap();
+    let viewport = h.inspect("narrow-table-viewport").unwrap();
+    assert!(table.rect[2] >= 430.);
+    assert!(viewport.rect[2] <= 320.);
+    assert!(viewport.scroll_axes[0]);
+    let before = h.inspect("narrow-table-cell-a-status").unwrap().rect[0];
+    h.wheel_at(100., viewport.rect[1] + 20., -180., 0.);
+    h.frame(0.25);
+    assert!(h.inspect("narrow-table-cell-a-status").unwrap().rect[0] < before);
+}

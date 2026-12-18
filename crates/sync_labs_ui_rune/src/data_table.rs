@@ -123,6 +123,7 @@ struct RowPaint {
     pinned: Option<String>,
     sticky: bool,
     banded: bool,
+    event_table: bool,
     theme: Theme,
     pick: Option<Pick>,
     decor: Option<fn(r::El, &Theme) -> r::El>,
@@ -182,6 +183,9 @@ impl RowPaint {
             .center_y()
             .fill(colour(row_fill))
             .border_sides([1., 0., 0., 0.], colour(q.sep));
+        if self.event_table {
+            el = el.w_full().min_w(self.width);
+        }
         if let Some(decor) = self.decor {
             el = decor(el, t);
         }
@@ -197,7 +201,13 @@ impl RowPaint {
                     false,
                     v.align == CellAlign::End,
                 ))
-                .color(colour(q.text))
+                .color(colour(
+                    if self.event_table && v.id == "kind" && self.pick.is_some() {
+                        q.accent_text
+                    } else {
+                        q.text
+                    },
+                ))
                 .w(v.width)
                 .px(tok::SPACE.s)
                 .wrap()
@@ -206,6 +216,9 @@ impl RowPaint {
                 } else {
                     r::Align::Start
                 });
+            if self.event_table {
+                cell = cell.grow(1.).min_w(v.width);
+            }
             if self.editable.contains(&v.id) {
                 let address = CellAddress::new(row.id.clone(), v.id.clone());
                 let name = format!("{} · {}", row_name, self.labels[*ci]);
@@ -370,6 +383,7 @@ pub struct DataTable {
     layout_edit: Option<LayoutEdit>,
     controls: bool,
     banded: bool,
+    event_table: bool,
     row_decor: Option<fn(r::El, &Theme) -> r::El>,
     virtual_rows: Option<VirtualRows>,
     filter: Option<TableFilter>,
@@ -402,6 +416,7 @@ impl DataTable {
             layout_edit: None,
             controls: false,
             banded: false,
+            event_table: false,
             row_decor: None,
             virtual_rows: None,
             filter: None,
@@ -440,6 +455,10 @@ impl DataTable {
     /// use side fill, and `.table-scroll` has a separator ring.
     pub fn banded(mut self) -> Self {
         self.banded = true;
+        self
+    }
+    pub(crate) fn event_table(mut self) -> Self {
+        self.event_table = true;
         self
     }
     pub fn label(mut self, v: impl Into<String>) -> Self {
@@ -744,7 +763,11 @@ impl DataTable {
             .key(format!("{}-header", self.key))
             .w(width.max(48.))
             .min_h(height)
-            .fill(colour(q.tile));
+            .fill(colour(if self.event_table { q.side } else { q.tile }));
+        if self.event_table {
+            table = table.w_full();
+            header = header.w_full().min_w(width.max(48.));
+        }
         for (at, &(i, v)) in visible.iter().enumerate() {
             let column = &self.columns[i];
             let ordering = self
@@ -770,11 +793,14 @@ impl DataTable {
                 .child(
                     r::text(label)
                         .font(table_font(size, p.font, true, false))
-                        .color(colour(q.text))
+                        .color(colour(if self.event_table { q.text2 } else { q.text }))
                         .w_full()
                         .wrap()
                         .a11y_hidden(),
                 );
+            if self.event_table {
+                cell = cell.grow(1.).min_w(v.width);
+            }
             if let Some(f) = &self.sort_pick {
                 cell = f(
                     column.id.clone(),
@@ -824,6 +850,7 @@ impl DataTable {
             pinned: pinned.map(str::to_owned),
             sticky,
             banded: self.banded,
+            event_table: self.event_table,
             theme: *t,
             pick: self.pick,
             decor: self.row_decor,
@@ -871,10 +898,15 @@ impl DataTable {
         }
         table = table.row_count(row_count + 1).column_count(visible.len());
         let mut viewport = r::row().w_full().scroll_x();
-        if self.banded || layout.is_some() || self.virtual_rows.is_some() {
+        if self.banded || self.event_table || layout.is_some() || self.virtual_rows.is_some() {
             viewport = viewport.key(format!("{}-viewport", self.key));
         }
-        if self.banded {
+        if self.event_table {
+            viewport = viewport
+                .radius(tok::RADIUS.field)
+                .clip_rounded(tok::RADIUS.field)
+                .border(1., colour(q.sep));
+        } else if self.banded {
             viewport = viewport
                 // data-table-3.html: `.table-scroll{border-radius:10px}`.
                 .radius(tok::RADIUS.field)
