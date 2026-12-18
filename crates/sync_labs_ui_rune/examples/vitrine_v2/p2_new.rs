@@ -121,8 +121,38 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 ));
         }
         Section::Markdown => {
-            base = base.child(title("Project notes"))
-                .child(Markdown::new("notes", "# Review\n\n**Fictional project** — draft only.\n\n- Prepare the layout\n- Verify the labels\n\n`sample.txt`\n\n[Reference](https://example.invalid)\n\nA longer paragraph wraps inside a small viewport.").build(&t));
+            let source = r#"# Planejar uma tarefa
+
+Esta é uma descrição **fictícia** da organização Alfa.
+
+## Etapas
+
+1. Revisar o material local.
+2. Conferir o exemplo.
+3. Registrar dúvidas.
+
+> Uma boa tarefa tem nome, estado e critério observável.
+
+## Exemplo de código (texto)
+
+```text
+let item = "DEMO";
+let status = "local";
+```
+
+| Item | Estado |
+| --- | --- |
+| Alfa | Em revisão |
+| Beta | Pendente |
+"#;
+            base = base.child(title("Texto de leitura")).child(
+                col()
+                    .w_full()
+                    .grow(1.)
+                    .shrink()
+                    .scroll_y()
+                    .child(Markdown::new("notes", source).build(&t).max_w(720.)),
+            );
         }
         Section::Code(code) => {
             base = base
@@ -371,5 +401,34 @@ mod dialog_scene_tests {
             "Current preference: Compact"
         );
         assert!(h.find("open-dialog").unwrap().focused);
+    }
+}
+
+#[cfg(test)]
+mod markdown_tests {
+    use super::*;
+    use ui::testing::Harness;
+
+    #[test]
+    fn markdown_scene_renders_numbered_steps_quote_code_and_table() {
+        let mut s = super::super::State::default();
+        s.p2_new.section = Section::Markdown;
+        let h = Harness::new(s, view, (360., 800.), false);
+        let items = h.all();
+        let words: String = items.iter().map(|e| e.text.as_str()).collect();
+        for expected in [
+            "Revisar o material local.",
+            "Uma boa tarefa tem nome",
+            "let item",
+            "Estado",
+            "Pendente",
+        ] {
+            assert!(words.contains(expected), "missing {expected}");
+        }
+        assert!(items.iter().any(|e| e.role == "blockquote"));
+        assert!(items.iter().any(|e| e.role == "table"));
+        assert!(items.iter().any(|e| e.text == "1."));
+        assert_eq!(h.find("notes").unwrap().role, "group");
+        assert!(!items.iter().any(|e| e.role == "button" || e.role == "link"));
     }
 }

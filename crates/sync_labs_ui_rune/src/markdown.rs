@@ -1,5 +1,5 @@
 //! Passive Markdown for UI descriptions and comments. The pinned kit renders text, never HTML.
-use crate::theme::kit;
+use crate::theme::{colour, kit};
 use crate::{Node, Theme};
 use rune_kit as rk;
 
@@ -21,8 +21,16 @@ impl Markdown {
         }
     }
     pub fn build(self, t: &Theme) -> Node {
+        let q = t.tone();
+        let style = rk::markdown::MarkdownStyle::from_kit(kit(t)).quote(
+            colour(q.accent_text),
+            3.,
+            12.,
+            colour(q.text2),
+        );
         Node::from_el(
             rk::markdown::Markdown::new(self.source)
+                .style(style)
                 .autolink(false)
                 .link_menu(false)
                 .tasks_read_only()
