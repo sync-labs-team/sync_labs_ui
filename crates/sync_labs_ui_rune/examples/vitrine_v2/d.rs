@@ -33,6 +33,11 @@ impl State {
     pub fn new(scene: u8) -> Self {
         Self {
             scene,
+            tween: (scene == 54).then(|| {
+                let mut tween = Tween::new(0.);
+                tween.retarget(42., 0., f64::from(tok::TWEEN.count));
+                tween
+            }),
             banner: true,
             error: true,
             menu: (scene == 25).then_some([60., 196.]),
@@ -299,13 +304,21 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                 .map(|v| (v.target() as i64, v.value(s.now, false).round() as i64))
                 .unwrap_or((42, 42));
             content = content
+                .child(label(&t, "Itens de trabalho fictícios").color(q.text2))
                 .child(
                     ui::CountUp::signed("d-number", to)
                         .shown_signed(shown)
                         .label("Total")
                         .reduced_motion(cx.reduced_motion)
-                        .build(&t),
+                        .build(&t)
+                        .color(if to < 0 { q.red_text } else { q.green_text }),
                 )
+                .child(
+                    label(&t, format!("Destino: {to}"))
+                        .color(q.text2)
+                        .key("d-count-target"),
+                )
+                .child(label(&t, "Limite inteiro sem sinal").color(q.text2))
                 .child(
                     ui::CountUp::new("d-large", u64::MAX)
                         .label("Total maximo")
@@ -678,5 +691,23 @@ mod narrow_tests {
         assert!(card.x >= left.x && card.x + card.w <= left.x + left.w);
         assert!(text.x >= card.x && text.x + text.w <= card.x + card.w + 0.5);
         assert!(text.y + text.h <= card.y + card.h + 0.5);
+    }
+}
+
+#[cfg(test)]
+mod count_scene_tests {
+    use super::*;
+    use ui::testing::Harness;
+
+    #[test]
+    fn count_up_scene_shows_destination() {
+        for dark in [false, true] {
+            let mut h =
+                Harness::new(State::new(54), view::<State>, (360., 700.), dark).with_poll(poll);
+            assert_eq!(h.find("d-count-target").unwrap().text, "Destino: 42");
+            h.press("d-count-change");
+            h.frame(1.);
+            assert_eq!(h.find("d-count-target").unwrap().text, "Destino: -42");
+        }
     }
 }
