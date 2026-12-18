@@ -1152,3 +1152,79 @@ fn speed_dial_composition_has_host_actions_and_escape_focus_return() {
     h.frame(0.);
     assert!(h.find("after").unwrap().focused);
 }
+
+#[test]
+fn aspect_ratio_preserves_responsive_width_and_content() {
+    for width in [160., 320., 640.] {
+        let h = Harness::new(
+            (),
+            |_, _| {
+                col().w_full().child(
+                    col()
+                        .w_full()
+                        .max_w(480.)
+                        .aspect_ratio(2.)
+                        .key("ratio")
+                        .center()
+                        .child(col().w(40.).h(32.).key("content")),
+                )
+            },
+            (width, 500.),
+            false,
+        );
+        let rect = h.find("ratio").unwrap().rect;
+        eq(rect.w, width.min(480.));
+        eq(rect.h, rect.w / 2.);
+        let child = h.find("content").unwrap().rect;
+        assert!(child.x >= rect.x && child.y >= rect.y);
+        assert!(child.x + child.w <= rect.x + rect.w);
+        assert!(child.y + child.h <= rect.y + rect.h);
+    }
+}
+
+#[test]
+fn aspect_ratio_ignores_invalid_values_and_explicit_dimensions_win() {
+    let h = Harness::new(
+        (),
+        |_, _| {
+            col()
+                .child(col().w(100.).h(30.).aspect_ratio(2.).key("both"))
+                .child(
+                    col()
+                        .w(100.)
+                        .aspect_ratio(f32::NAN)
+                        .child(col().h(20.))
+                        .key("nan"),
+                )
+                .child(
+                    col()
+                        .w(100.)
+                        .aspect_ratio(f32::INFINITY)
+                        .child(col().h(20.))
+                        .key("inf"),
+                )
+                .child(
+                    col()
+                        .w(100.)
+                        .aspect_ratio(0.)
+                        .child(col().h(20.))
+                        .key("zero"),
+                )
+                .child(
+                    col()
+                        .w(100.)
+                        .aspect_ratio(-1.)
+                        .child(col().h(20.))
+                        .key("negative"),
+                )
+        },
+        (320., 500.),
+        false,
+    );
+    eq(h.find("both").unwrap().rect.h, 30.);
+    for key in ["nan", "inf", "zero", "negative"] {
+        let rect = h.find(key).unwrap().rect;
+        eq(rect.w, 100.);
+        eq(rect.h, 20.);
+    }
+}

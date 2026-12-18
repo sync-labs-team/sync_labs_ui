@@ -30,6 +30,17 @@ impl Node {
     pub fn h(self, v: f32) -> Self {
         self.map(|el| el.h(v))
     }
+    /// Preferred width over height when one dimension is determined by the layout.
+    /// Explicit width and height take priority; non-finite or non-positive ratios clear it.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{col, text};
+    /// let _ = col().w_full().max_w(480.).aspect_ratio(16. / 9.)
+    ///     .center().child(text("Preview"));
+    /// ```
+    pub fn aspect_ratio(self, ratio: f32) -> Self {
+        self.map(|el| el.aspect_ratio(ratio))
+    }
     pub fn w_full(self) -> Self {
         self.map(r::El::w_full)
     }
