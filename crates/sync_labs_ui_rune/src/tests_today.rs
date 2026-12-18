@@ -584,3 +584,26 @@ fn roll_clock_two_glyphs_mid_commit_and_crossfade_reduced() {
         assert_eq!(glyphs(&h, "ck", 1)[0].text, "1");
     }
 }
+
+#[test]
+fn count_up_long_values_fit_narrow_view_without_losing_digits() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            col()
+                .w(220.)
+                .child(CountUp::new("max", u64::MAX).build(&theme(cx)))
+        },
+        (220., 300.),
+        false,
+    );
+    let value = h.inspect("max").unwrap();
+    assert_eq!(value.text.as_deref(), Some("18446744073709551615"));
+    assert!(
+        value.text_size.unwrap()[0] <= value.rect[2] + 0.5,
+        "text {:?}, bounds {:?}",
+        value.text_size,
+        value.rect
+    );
+    assert!(!value.text_cut);
+}

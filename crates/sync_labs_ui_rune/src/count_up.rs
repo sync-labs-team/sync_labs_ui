@@ -72,6 +72,9 @@ impl CountUp {
                 .key(self.key)
                 .font(text_style(tok::TYPE.number))
                 .color(colour(t.tone().text))
+                .wrap_anywhere()
+                .min_w(0.)
+                .shrink()
                 .label(said)
                 .a11y_value(self.value.to_string()),
         )
