@@ -88,7 +88,15 @@ impl Button {
     pub fn row(key: impl Into<String>, label: impl Into<String>) -> Button {
         Button::new(key.into(), Kind::Row, None, label.into())
     }
-    pub(crate) fn primary_row(key: impl Into<String>, label: impl Into<String>) -> Button {
+    /// A filled accent action with a visible text label.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{Button, Theme, Accent};
+    /// let _ = Button::primary_row("send", "Send")
+    ///     .on_press(|sent: &mut bool, _| *sent = true)
+    ///     .build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn primary_row(key: impl Into<String>, label: impl Into<String>) -> Button {
         Button::new(key.into(), Kind::PrimaryRow, None, label.into())
     }
     /// A highlighted task row, with a card fill and accent start border.

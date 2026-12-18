@@ -49,6 +49,8 @@ pub struct State {
     priority: Option<usize>,
     edit: TextEdit,
     subject: TextEdit,
+    subject_submit: Submit,
+    subject_due: Option<f64>,
     submit: Submit,
     submit_due: Option<f64>,
     fail_send: bool,
@@ -99,6 +101,8 @@ impl Default for State {
             priority: None,
             edit: TextEdit::new("Olá, equipe"),
             subject: TextEdit::new("Atualização"),
+            subject_submit: Submit::default(),
+            subject_due: None,
             submit: Submit::default(),
             submit_due: None,
             fail_send: true,
@@ -434,11 +438,19 @@ fn send<S: AsMut<State> + 'static>(host: &mut S, tx: &mut Tx<'_>) {
         tx.wake_at(due);
     }
 }
+fn send_subject<S: AsMut<State> + 'static>(host: &mut S, tx: &mut Tx<'_>) {
+    let s = host.as_mut();
+    s.subject_submit.text = s.subject.text().into();
+    if s.subject_submit.submit().is_some() {
+        let due = tx.clock() + 0.4;
+        s.subject_due = Some(due);
+        tx.wake_at(due);
+    }
+}
 fn field<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
     let mut field = TextField::new("c-message", &s.edit, s.submit.locked())
-        .label("Mensagem")
-        .placeholder("Escreva uma mensagem")
-        .icon(&icons::MAIS)
+        .label("Comentário")
+        .placeholder("Escreva um comentário fictício")
         .multiline()
         .rows(2, 6)
         .sending("Enviando…")
@@ -449,20 +461,58 @@ fn field<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
             .error("Falha simulada. O texto foi preservado.")
             .on_retry(send::<S>);
     }
-    let mut result = col().gap(tok::SPACE.s);
+    let mut result = col().w_full().max_w(640.).gap(tok::SPACE.s);
     if s.scene == Scene::TextField {
-        result = result.child(
-            TextField::new("c-subject", &s.subject, false)
-                .label("Assunto")
-                .placeholder("Assunto da mensagem")
-                .on_edit(|s: &mut S| &mut s.as_mut().subject)
-                .build(t),
-        );
+        result = result
+            .child(label(t, "Tarefa").style(tok::TYPE.callout_strong))
+            .child(
+                row()
+                    .w_full()
+                    .align(ui::Align::Center)
+                    .gap(tok::SPACE.s)
+                    .child(
+                        TextField::new("c-subject", &s.subject, s.subject_submit.locked())
+                            .label("Tarefa")
+                            .placeholder("Nova tarefa de exemplo")
+                            .sending("Enviando…")
+                            .on_edit(|s: &mut S| &mut s.as_mut().subject)
+                            .on_submit(send_subject::<S>)
+                            .build(t)
+                            .grow(1.)
+                            .shrink()
+                            .min_w(0.),
+                    )
+                    .child(
+                        Button::primary_row("c-subject-send", "Enviar")
+                            .disabled(
+                                s.subject_submit.locked() || s.subject.text().trim().is_empty(),
+                            )
+                            .on_press(send_subject::<S>)
+                            .build(t)
+                            .w(88.),
+                    ),
+            );
     }
-    result.child(field.build(t)).child(caption(
-        t,
-        "Enter envia; Shift+Enter cria uma linha. Resposta local fictícia.",
-    ))
+    result
+        .child(label(t, "Comentário").style(tok::TYPE.callout_strong))
+        .child(
+            row()
+                .w_full()
+                .align(ui::Align::Center)
+                .gap(tok::SPACE.s)
+                .child(field.build(t).grow(1.).shrink().min_w(0.))
+                .child(
+                    Button::primary_row("c-message-send", "Enviar")
+                        .disabled(s.submit.locked() || s.edit.text().trim().is_empty())
+                        .on_press(send::<S>)
+                        .build(t)
+                        .w(88.),
+                ),
+        )
+        .child(caption(
+            t,
+            "Enter envia; Shift+Enter cria uma linha. Resposta local fictícia.",
+        ))
 }
 fn draft_edit<S: AsMut<State> + 'static>(
     s: &State,
@@ -528,6 +578,14 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx<'_>) -> bool {
             if s.submit.text.is_empty() {
                 s.edit.clear();
             }
+        }
+        changed = true;
+    }
+    if s.subject_due.is_some_and(|due| now >= due) {
+        s.subject_due = None;
+        s.subject_submit.done();
+        if s.subject_submit.text.is_empty() {
+            s.subject.clear();
         }
         changed = true;
     }
@@ -964,6 +1022,28 @@ mod tests {
         h.frame(0.5);
         assert!(!h.state().drafts.drafts["title"].retry_needed());
         assert_eq!(h.state().description.text(), "Descrição de exemplo");
+    }
+    #[test]
+    fn text_field_scene_has_independent_send_buttons() {
+        let mut h = scene(Scene::TextField);
+        for key in ["c-subject-send", "c-message-send"] {
+            let button = h.find(key).expect("send button");
+            assert_eq!(button.label, "Enviar");
+            assert_eq!(button.role, "button");
+        }
+        assert_eq!(h.find("c-subject-input").unwrap().label, "Tarefa");
+        assert_eq!(h.find("c-message-input").unwrap().label, "Coment\u{e1}rio");
+        let previous_comment = h.state().edit.text().to_owned();
+        h.press("c-subject-send");
+        assert!(h.find("c-subject-sending").is_some());
+        h.frame(0.5);
+        assert!(h.state().subject.text().is_empty());
+        assert_eq!(h.state().edit.text(), previous_comment);
+        h.press("c-message-send");
+        assert!(h.state().submit.locked());
+        h.frame(0.5);
+        assert!(h.state().submit.retry_needed());
+        assert_eq!(h.state().edit.text(), previous_comment);
     }
     #[test]
     fn v2_c_scene_sidebar_topbar_fit() {
