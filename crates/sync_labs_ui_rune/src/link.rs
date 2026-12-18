@@ -13,6 +13,7 @@ pub struct Link {
     key: String,
     label: String,
     disabled: bool,
+    inline: bool,
     activate: Option<Act>,
 }
 impl Link {
@@ -21,6 +22,7 @@ impl Link {
             key: key.into(),
             label: label.into(),
             disabled: false,
+            inline: false,
             activate: None,
         }
     }
@@ -30,6 +32,10 @@ impl Link {
     }
     pub fn on_activate<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
         self.activate = Some(act(f));
+        self
+    }
+    pub(crate) fn inline(mut self) -> Self {
+        self.inline = true;
         self
     }
     pub(crate) fn with_act(mut self, a: Option<Act>) -> Self {
@@ -43,8 +49,13 @@ impl Link {
         } else {
             q.accent_text
         };
+        let spans = if self.disabled {
+            vec![]
+        } else {
+            vec![r::Span::new(0, self.label.len()).underline(colour(ink))]
+        };
         let mut el = r::row()
-            .key(self.key)
+            .key(self.key.clone())
             .role("link")
             .label(self.label.clone())
             .min_w(32.)
@@ -53,16 +64,26 @@ impl Link {
             .radius(tok::RADIUS.check)
             .center_y()
             .child(
-                r::rich(
-                    self.label.clone(),
-                    vec![r::Span::new(0, self.label.len()).underline(colour(ink))],
-                )
-                .font(text_style(tok::TYPE.body))
-                .color(colour(ink))
-                .wrap()
-                .shrink()
-                .a11y_hidden(),
+                r::rich(self.label.clone(), spans)
+                    .font(text_style(if self.inline {
+                        tok::TYPE.body
+                    } else {
+                        tok::TYPE.body_strong
+                    }))
+                    .color(colour(ink))
+                    .wrap()
+                    .shrink()
+                    .a11y_hidden(),
             );
+        if !self.inline && !self.disabled {
+            el = el.gap(tok::SPACE.xs).child(
+                r::text("›")
+                    .key(format!("{}-chevron", self.key))
+                    .font(text_style(tok::TYPE.body_strong))
+                    .color(colour(ink))
+                    .a11y_hidden(),
+            );
+        }
         if self.disabled {
             el = el.disabled(true);
         } else if let Some(a) = self.activate {

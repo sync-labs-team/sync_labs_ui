@@ -502,3 +502,30 @@ fn v2_30_horizontal_steps_fit_and_preserve_host_owned_actions() {
     assert_eq!(*h.state(), 0);
     assert_eq!(h.a11y("steps-a").unwrap()["current"], "step");
 }
+
+#[test]
+fn standalone_link_shows_disclosure_without_changing_breadcrumb() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            col()
+                .child(
+                    Link::new("local-link", "Local")
+                        .on_activate(|_: &mut (), _| {})
+                        .build(&t),
+                )
+                .child(Link::new("off-link", "Off").disabled(true).build(&t))
+                .child(
+                    Breadcrumbs::new("trail", &[Crumb::new("a", "A"), Crumb::new("b", "B")])
+                        .build(&t),
+                )
+        },
+        (360., 240.),
+        false,
+    );
+    assert!(h.find("local-link-chevron").is_some());
+    assert!(h.a11y("local-link-chevron").is_none());
+    assert!(h.find("off-link-chevron").is_none());
+    assert!(h.find("trail-crumb-a-chevron").is_none());
+}

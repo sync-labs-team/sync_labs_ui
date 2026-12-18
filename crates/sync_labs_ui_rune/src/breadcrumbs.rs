@@ -108,6 +108,7 @@ impl Breadcrumbs {
             .center_y();
         let link = |c: &Crumb| {
             Link::new(format!("{}-crumb-{}", self.key, c.id), c.label.clone())
+                .inline()
                 .with_act(self.pick.as_ref().map(|f| f(c.id.clone())))
                 .build(t)
                 .el
