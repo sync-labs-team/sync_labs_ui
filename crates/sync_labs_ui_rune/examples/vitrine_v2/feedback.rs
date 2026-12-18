@@ -367,25 +367,36 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
         }
         68 => {
             let info = ui::col()
-                .gap(12.)
+                .gap(tok::SPACE.s)
                 .child(caption(&t, "Projeto Alfa · Ativo"))
                 .child(caption(&t, "Descrição fictícia sem dados externos"))
-                .child(button(
-                    &t,
-                    "i-peek-details",
-                    "Ver detalhes locais",
-                    |s, _| s.message = "Detalhes selecionados".into(),
-                ));
+                .child(
+                    ui::Button::primary_row("i-peek-details", "Ver detalhes locais")
+                        .on_press(|root: &mut super::State, _| {
+                            root.feedback.message = "Detalhes selecionados".into();
+                        })
+                        .build(&t),
+                );
             body = body.child(
-                ui::HoverCard::new("i-peek", caption(&t, "Projeto Alfa"), info)
-                    .anchor_label("Projeto Alfa")
-                    .label("Prévia de projeto")
-                    .show(s.preview.showing())
-                    .on_toggle(|root: &mut super::State, event, _| {
-                        let s = &mut root.feedback;
-                        s.preview.apply(event)
-                    })
-                    .build(&t, &mut layer),
+                ui::col()
+                    .w_full()
+                    .max_w(640.)
+                    .min_h(220.)
+                    .pad(tok::SPACE.l)
+                    .align(ui::Align::Start)
+                    .radius(tok::RADIUS.card)
+                    .fill(t.tone().side)
+                    .child(
+                        ui::HoverCard::new("i-peek", outlined_anchor(&t, "Projeto Alfa"), info)
+                            .anchor_label("Projeto Alfa")
+                            .label("Prévia de projeto")
+                            .show(s.preview.showing())
+                            .on_toggle(|root: &mut super::State, event, _| {
+                                let s = &mut root.feedback;
+                                s.preview.apply(event)
+                            })
+                            .build(&t, &mut layer),
+                    ),
             );
         }
         69 => {
@@ -545,6 +556,50 @@ mod demo_tests {
             })
             .unwrap();
         assert!(tip.rect[1] + tip.rect[3] <= caption.rect[1]);
+    }
+
+    #[test]
+    fn hover_card_scene_anchor_is_outlined_and_keyboard_opens() {
+        for dark in [false, true] {
+            let mut rt = scene_runtime(68, dark);
+            let anchor = rt
+                .elements()
+                .into_iter()
+                .find(|e| e.key.as_deref() == Some("i-peek-anchor"))
+                .unwrap();
+            assert_eq!(anchor.role, "button");
+            assert_eq!(anchor.label.as_deref(), Some("Projeto Alfa"));
+            let q = ui::Theme::new(dark, ui::Accent::Blue);
+            assert_eq!(
+                anchor.border_color,
+                Some(ui::bridge::color(q.tone().accent_text))
+            );
+            assert!(
+                !rt.elements()
+                    .iter()
+                    .any(|e| e.key.as_deref() == Some("i-peek"))
+            );
+            rt.key(r::KeyEvent::from(r::Key::Tab));
+            rt.frame(0.);
+            assert!(
+                rt.elements()
+                    .iter()
+                    .any(|e| e.key.as_deref() == Some("i-peek-details"))
+            );
+            assert!(rt.state.feedback.preview.showing());
+            rt.key(r::KeyEvent::from(r::Key::Tab));
+            rt.frame(0.);
+            rt.key(r::KeyEvent::from(r::Key::Tab));
+            rt.frame(0.);
+            rt.key(r::KeyEvent::from(r::Key::Escape));
+            rt.frame(0.5);
+            assert!(!rt.state.feedback.preview.showing());
+            assert!(
+                !rt.elements()
+                    .iter()
+                    .any(|e| e.key.as_deref() == Some("i-peek"))
+            );
+        }
     }
 
     #[test]
