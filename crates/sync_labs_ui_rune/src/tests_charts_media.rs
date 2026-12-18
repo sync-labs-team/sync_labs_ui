@@ -596,3 +596,29 @@ fn signed_heatmap_paints_diverging_sensor_scale_ignoring_extra_cells() {
         assert!(h.find("sensor-cell-0-4").is_none());
     }
 }
+
+#[test]
+fn upload_option_one_zone_and_choose_have_distinct_surfaces() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            (),
+            |_, cx| {
+                Upload::new("upload-style", "Files", &[])
+                    .on_choose(|_: &mut (), _| {})
+                    .build(&theme(cx))
+            },
+            (360., 300.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        let zone = h.inspect("upload-style-zone").unwrap();
+        let choose = h.inspect("upload-style-choose").unwrap();
+        assert!(zone.rect[3] >= 130.);
+        assert_eq!(
+            zone.border_color,
+            Some(crate::theme::colour(t.tone().text2))
+        );
+        assert_eq!(zone.fill, crate::theme::colour(t.tone().side));
+        assert_eq!(choose.fill, crate::theme::colour(t.tone().accent));
+    }
+}

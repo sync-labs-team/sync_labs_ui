@@ -1,4 +1,5 @@
-use crate::theme::{colour, text_style};
+use crate::button::{Act, act, ring};
+use crate::theme::{colour, spring, text_style};
 use crate::{BarSize, Button, DropZone, Node, ProgressBar, Theme, Tx};
 use rune as r;
 use std::{collections::HashSet, path::PathBuf, rc::Rc};
@@ -67,7 +68,7 @@ pub struct Upload<'a> {
     disabled: bool,
     reduced: bool,
     hover: bool,
-    choose: Option<Box<dyn FnOnce(Button) -> Button>>,
+    choose: Option<Act>,
     drop: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     cancel: Option<Rc<dyn Fn(Button, String) -> Button>>,
     retry: Option<Rc<dyn Fn(Button, String) -> Button>>,
@@ -102,7 +103,7 @@ impl<'a> Upload<'a> {
         self
     }
     pub fn on_choose<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
-        self.choose = Some(Box::new(move |button| button.on_press(f)));
+        self.choose = Some(act(f));
         self
     }
     pub fn on_drop<S: 'static>(
@@ -160,33 +161,62 @@ impl<'a> Upload<'a> {
             (false, true) => "Arraste arquivos para esta área",
             (false, false) => "Seleção indisponível",
         };
-        let mut choose = Button::row(format!("{key}-choose"), "Escolher arquivos")
-            .disabled(self.disabled || self.choose.is_none());
-        if let Some(f) = self.choose {
-            choose = f(choose)
+        let mut choose = r::row()
+            .key(format!("{key}-choose"))
+            .role("button")
+            .label("Escolher arquivos")
+            .min_h(34.)
+            .min_w(0.)
+            .shrink()
+            .padding(tok::SPACE.s)
+            .center()
+            .radius(tok::RADIUS.control)
+            .fill(colour(q.accent))
+            .hover(r::Color::BLACK.alpha(0.15))
+            .child(
+                r::text("Escolher arquivos")
+                    .font(text_style(tok::TYPE.ui_strong))
+                    .color(colour(q.on_accent))
+                    .wrap_anywhere()
+                    .shrink()
+                    .a11y_hidden(),
+            );
+        if can_choose {
+            if let Some(f) = self.choose {
+                let calm = spring(tok::SPRING.press);
+                choose = f.apply(
+                    ring(choose, t, 2.)
+                        .press_scale(0.95)
+                        .press_motion(calm, calm),
+                );
+            }
+        } else {
+            choose = choose.disabled(true).layer_opacity(0.55);
         }
         let mut zone = r::col()
             .key(format!("{key}-zone"))
             .role("group")
             .label(prompt)
-            .min_h(100.)
+            .min_h(130.)
             .w_full()
             .padding(tok::SPACE.m)
             .gap(tok::SPACE.s)
             .items_center()
+            .justify_center()
             .radius(tok::RADIUS.card)
             .border(
-                1.,
+                2.,
                 colour(if self.hover && can_drop {
                     q.accent_text
                 } else {
-                    q.sep
+                    q.text2
                 }),
             )
+            .border_dash(6., 4.)
             .fill(colour(if self.hover && can_drop {
                 q.fill2
             } else {
-                q.fill
+                q.side
             }))
             .child(
                 r::text(prompt)
@@ -197,7 +227,7 @@ impl<'a> Upload<'a> {
                     .min_w(0.)
                     .shrink(),
             )
-            .child(choose.build(t).el);
+            .child(choose);
         if !self.disabled
             && let Some(bind) = self.drop
         {

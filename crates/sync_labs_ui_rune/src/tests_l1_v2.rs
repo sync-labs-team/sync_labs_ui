@@ -895,7 +895,7 @@ fn field_form_preserves_neutral_submit() {
 }
 
 #[test]
-fn upload_preserves_neutral_rows() {
+fn upload_preserves_neutral_secondary_rows() {
     for dark in [false, true] {
         let h = ready(
             (),
@@ -920,14 +920,7 @@ fn upload_preserves_neutral_rows() {
             },
             dark,
         );
-        assert_neutral_rows(
-            &h,
-            &[
-                "upload-choose",
-                "upload-file-1-cancel",
-                "upload-file-2-retry",
-            ],
-        );
+        assert_neutral_rows(&h, &["upload-file-1-cancel", "upload-file-2-retry"]);
     }
 }
 
