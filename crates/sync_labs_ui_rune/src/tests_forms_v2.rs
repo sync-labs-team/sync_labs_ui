@@ -678,3 +678,31 @@ fn number_typed_draft_then_plus_steps_from_typed() {
         "the step started from the old value and dropped the typed one"
     );
 }
+
+#[test]
+fn radio_options_are_contoured_rows() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            Some(0usize),
+            |s, cx| {
+                RadioGroup::new("radio", "Choice", &["A", "B", "C"])
+                    .selected(*s)
+                    .disabled_indices(&[2])
+                    .on_pick(|s: &mut Option<usize>, i, _| *s = Some(i))
+                    .build(&Theme::new(cx.system_dark, Accent::Blue))
+            },
+            (320., 240.),
+            dark,
+        );
+        let q = Theme::new(dark, Accent::Blue);
+        for (i, border) in [q.tone().accent_text, q.tone().sep, q.tone().sep]
+            .into_iter()
+            .enumerate()
+        {
+            let row = h.inspect(&format!("radio-option-{i}")).unwrap();
+            assert_eq!(row.border_color, Some(crate::theme::colour(border)));
+            assert_eq!(row.fill, crate::theme::colour(q.tone().card));
+            assert!(row.rect[3] >= 40.);
+        }
+    }
+}

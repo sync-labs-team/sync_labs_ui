@@ -81,25 +81,32 @@ impl RadioGroup {
                 .w_full()
                 .center_y()
                 .gap(tok::SPACE.s)
-                .padding(tok::SPACE.xs)
-                .radius(tok::RADIUS.row)
+                .min_h(40.)
+                .padding(tok::SPACE.s)
+                .radius(tok::RADIUS.field)
+                .fill(colour(q.card))
+                .border(1., colour(if on { q.accent_text } else { q.sep }))
                 .child(
                     r::row()
-                        .size(20., 20.)
+                        .size(18., 18.)
                         .radius(tok::RADIUS.pill)
-                        .border(1., colour(if on { q.accent_text } else { q.text2 }))
+                        .border(2., colour(if on { q.accent_text } else { q.text2 }))
                         .center()
                         .child(
                             r::el()
-                                .size(10., 10.)
+                                .size(9., 9.)
                                 .radius(tok::RADIUS.pill)
-                                .fill(colour(if on { q.accent } else { q.page })),
+                                .fill(colour(if on { q.accent_text } else { q.card })),
                         )
                         .a11y_hidden(),
                 )
                 .child(
                     r::text(label)
-                        .font(text_style(tok::TYPE.body))
+                        .font(text_style(if on {
+                            tok::TYPE.body_strong
+                        } else {
+                            tok::TYPE.body
+                        }))
                         .color(colour(q.text))
                         .wrap()
                         .a11y_hidden(),

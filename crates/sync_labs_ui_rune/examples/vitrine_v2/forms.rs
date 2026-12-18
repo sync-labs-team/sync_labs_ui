@@ -490,7 +490,8 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 .selected(a.radio)
                 .disabled_indices(&[2])
                 .on_pick(|s: &mut super::State, i, _| s.forms.radio = Some(i))
-                .build(&t),
+                .build(&t)
+                .max_w(640.),
         ),
         Section::Slider => base.child(title("Slider")).child(
             Slider::new("slider", "Width", 0., 100., 5., a.slider)
