@@ -33,6 +33,8 @@ pub enum Scene {
     ImageList,
     Carousel,
     Masonry,
+    SplitPane,
+    SplitPaneVertical,
 }
 
 pub struct State {
@@ -64,6 +66,8 @@ pub struct State {
     gallery: Vec<ui::CpuPixelSurface>,
     gallery_selected: String,
     masonry_width: f32,
+    split_extent: f32,
+    split_first: f32,
 }
 
 impl AsMut<State> for State {
@@ -112,6 +116,8 @@ impl Default for State {
             gallery: Vec::new(),
             gallery_selected: "0".into(),
             masonry_width: 300.,
+            split_extent: 300.,
+            split_first: 140.,
         }
     }
 }
@@ -167,6 +173,10 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-90-image-list", |s| start(s, Scene::ImageList)),
     ("v2-91-carousel", |s| start(s, Scene::Carousel)),
     ("v2-92-masonry", |s| start(s, Scene::Masonry)),
+    ("v2-93-split-pane", |s| start(s, Scene::SplitPane)),
+    ("v2-93-split-pane-vertical", |s| {
+        start(s, Scene::SplitPaneVertical)
+    }),
 ];
 
 fn theme(s: &State, cx: &Ctx) -> Theme {
@@ -748,6 +758,39 @@ fn masonry<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
         )
 }
 
+fn split_pane<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let horizontal = s.scene == Scene::SplitPane;
+    let pane = |name, title| {
+        Surface::flat_card(name, heading(t, title))
+            .build(t)
+            .w_full()
+            .h_full()
+    };
+    let split = ui::SplitPane::new(
+        "split",
+        "Redimensionar painéis",
+        if horizontal {
+            ui::SplitAxis::Horizontal
+        } else {
+            ui::SplitAxis::Vertical
+        },
+        if horizontal { s.split_extent } else { 340. },
+        s.split_first,
+        [
+            pane("split-card-first", "Primeiro"),
+            pane("split-card-second", "Segundo"),
+        ],
+    )
+    .minimums(100., 100.)
+    .on_resize(|s: &mut S, value, _| s.as_mut().split_first = value)
+    .build(t);
+    col()
+        .w_full()
+        .max_w(650.)
+        .on_layout(|s: &mut S, rect| s.as_mut().split_extent = rect.w)
+        .child(if horizontal { split.h(240.) } else { split })
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -778,6 +821,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         Scene::ImageList => ("ImageList", image_list(s, &t)),
         Scene::Carousel => ("Carousel", carousel::<S>(s, &t)),
         Scene::Masonry => ("Masonry", masonry::<S>(s, &t)),
+        Scene::SplitPane | Scene::SplitPaneVertical => ("SplitPane", split_pane::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -809,7 +853,19 @@ mod tests {
 
     #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 18);
+        assert_eq!(SCENES.len(), 20);
+        let mut split = scene(Scene::SplitPane);
+        split.frame(1.);
+        assert!(split.state().split_extent > 300.);
+        split.update(|_, tx| tx.focus("split-handle"));
+        split.key(Key::Right);
+        split.frame(0.);
+        assert!(split.state().split_first > 140.);
+        let vertical = scene(Scene::SplitPaneVertical);
+        assert!(
+            vertical.find("split-second").unwrap().rect.y
+                > vertical.find("split-first").unwrap().rect.y
+        );
         let mut masonry = scene(Scene::Masonry);
         masonry.frame(1.);
         assert!(masonry.state().masonry_width > 300.);

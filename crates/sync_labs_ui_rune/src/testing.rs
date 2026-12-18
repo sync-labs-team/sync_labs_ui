@@ -266,6 +266,18 @@ impl<S: 'static> Harness<S> {
             .map(|i| i.radii)
             .collect()
     }
+    /// Crate tests only: send a numeric screen-reader value action through the Rune runtime.
+    #[cfg(test)]
+    pub(crate) fn set_a11y_value(&mut self, key: &str, value: f64) -> bool {
+        self.call(|rt| {
+            rt.accessibility_action(
+                key,
+                r::accesskit::Action::SetValue,
+                Some(r::accesskit::ActionData::NumericValue(value)),
+            )
+        })
+    }
+
     /// Crate tests only: the accessibility node with this author key (hasPopup, controls, states).
     #[cfg(test)]
     pub(crate) fn a11y(&self, key: &str) -> Option<serde_json::Value> {

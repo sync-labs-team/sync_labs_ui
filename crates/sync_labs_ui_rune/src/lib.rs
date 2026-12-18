@@ -382,3 +382,8 @@ mod masonry;
 #[cfg(test)]
 mod tests_masonry;
 pub use masonry::{Masonry, MasonryItem};
+
+mod split_pane;
+#[cfg(test)]
+mod tests_split_pane;
+pub use split_pane::{SplitAxis, SplitPane};

@@ -92,3 +92,4 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 90	data	ImageList	ImageList,ImageItem		r:image_list.rs,e:vitrine_v2/c.rs	v2-90-image-list	candidate	pending
 91	data	Carousel	Carousel,CarouselSlide		r:carousel.rs,e:vitrine_v2/c.rs	v2-91-carousel	candidate	pending
 92	data	Masonry	Masonry,MasonryItem		r:masonry.rs,e:vitrine_v2/c.rs	v2-92-masonry	candidate	pending
+93	data	SplitPane	SplitPane,SplitAxis		r:split_pane.rs,e:vitrine_v2/c.rs	v2-93-split-pane	candidate	pending

@@ -196,3 +196,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-91-carousel --theme light`
 - 92 · Masonry — candidate (runtime pending, approval pending); `Masonry, MasonryItem` · `v2-92-masonry`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-92-masonry --theme light`
+- 93 · SplitPane — candidate (runtime pending, approval pending); `SplitPane, SplitAxis` · `v2-93-split-pane`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-93-split-pane --theme light`

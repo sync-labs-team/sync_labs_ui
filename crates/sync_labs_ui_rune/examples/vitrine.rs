@@ -4033,6 +4033,12 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-92-masonry", |s| {
                 vitrine_v2::composition_scene(s, "v2-92-masonry")
             }),
+            ("v2-93-split-pane", |s| {
+                vitrine_v2::composition_scene(s, "v2-93-split-pane")
+            }),
+            ("v2-93-split-pane-vertical", |s| {
+                vitrine_v2::composition_scene(s, "v2-93-split-pane-vertical")
+            }),
             ("v2-25-context-menu", |s| {
                 vitrine_v2::existing_scene(s, "v2-25-context-menu")
             }),

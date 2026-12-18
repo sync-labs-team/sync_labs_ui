@@ -2288,6 +2288,30 @@
         "Masonry",
         "MasonryItem"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-93-split-pane --theme light",
+      "family": "data",
+      "id": "93",
+      "implementation": "candidate",
+      "name": "SplitPane",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/split_pane.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-93-split-pane",
+      "scene_declared": true,
+      "scenes": [
+        "v2-93-split-pane",
+        "v2-93-split-pane-vertical"
+      ],
+      "symbols": [
+        "SplitPane",
+        "SplitAxis"
+      ]
     }
   ],
   "version": 2
