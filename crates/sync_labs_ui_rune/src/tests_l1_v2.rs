@@ -861,7 +861,7 @@ fn tags_preserve_neutral_rows() {
 }
 
 #[test]
-fn time_picker_preserves_neutral_rows() {
+fn time_picker_drafts_have_colon_and_primary_apply() {
     for dark in [false, true] {
         let h = ready(
             (TextEdit::new("12"), TextEdit::new("30")),
@@ -879,7 +879,23 @@ fn time_picker_preserves_neutral_rows() {
             },
             dark,
         );
-        assert_neutral_rows(&h, &["time-minus", "time-plus", "time-apply"]);
+        for key in ["time-minus", "time-plus"] {
+            let button = h.inspect(key).unwrap();
+            assert_eq!(button.fill, colour(tone(dark).card));
+            assert_eq!(button.border_color, Some(colour(tone(dark).sep)));
+        }
+        let h_rect = h.inspect("time-hour-draft").unwrap().rect;
+        let m_rect = h.inspect("time-minute-draft").unwrap().rect;
+        let colon = h
+            .inspect("time-separator")
+            .expect("visible HH:MM separator");
+        assert_eq!(colon.text.as_deref(), Some(":"));
+        assert!(colon.rect[0] >= h_rect[0] + h_rect[2]);
+        assert!(colon.rect[0] + colon.rect[2] <= m_rect[0]);
+        assert_eq!(
+            h.inspect("time-apply").unwrap().fill,
+            colour(tone(dark).accent)
+        );
     }
 }
 

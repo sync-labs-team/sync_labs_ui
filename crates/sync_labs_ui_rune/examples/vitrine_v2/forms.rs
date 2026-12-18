@@ -458,7 +458,8 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                     s.forms.hour.set_text(&format!("{:02}", v.hour()));
                     s.forms.minute.set_text(&format!("{:02}", v.minute()));
                 })
-                .build(&t),
+                .build(&t)
+                .max_w(640.),
         ),
         Section::Suggestion => base.child(title("Search suggestions")).child(
             SuggestionSearch::new("search", "Search", &a.query, &OPTIONS)

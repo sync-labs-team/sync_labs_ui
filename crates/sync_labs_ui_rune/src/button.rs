@@ -32,6 +32,7 @@ enum Kind {
     Icon,
     Row,
     TaskRow,
+    PrimaryRow,
 }
 
 /// A named action with state and press callback owned by the application.
@@ -86,6 +87,9 @@ impl Button {
     /// A full-width row (menu, list).
     pub fn row(key: impl Into<String>, label: impl Into<String>) -> Button {
         Button::new(key.into(), Kind::Row, None, label.into())
+    }
+    pub(crate) fn primary_row(key: impl Into<String>, label: impl Into<String>) -> Button {
+        Button::new(key.into(), Kind::PrimaryRow, None, label.into())
     }
     /// A highlighted task row, with a card fill and accent start border.
     pub fn task_row(key: impl Into<String>, label: impl Into<String>) -> Button {
@@ -161,7 +165,8 @@ impl Button {
                 }
                 el
             }
-            Kind::Row | Kind::TaskRow => {
+            Kind::Row | Kind::TaskRow | Kind::PrimaryRow => {
+                let primary = matches!(self.kind, Kind::PrimaryRow);
                 let mut el = r::row()
                     .min_h(size)
                     .padding(tok::SPACE.s)
@@ -174,6 +179,13 @@ impl Button {
                 } else {
                     el.w_full()
                 };
+                if primary {
+                    el = el
+                        .center()
+                        .radius(tok::RADIUS.control)
+                        .fill(colour(q.accent))
+                        .hover(r::Color::BLACK.alpha(0.15));
+                }
                 if matches!(self.kind, Kind::TaskRow) {
                     el = el
                         .radius(tok::RADIUS.check)
@@ -185,8 +197,12 @@ impl Button {
                     el = el.child(glyph(i, tok::ICON.md, q.text));
                 }
                 let label = r::text(self.label.clone())
-                    .font(text_style(tok::TYPE.body))
-                    .color(colour(q.text))
+                    .font(text_style(if primary {
+                        tok::TYPE.body_strong
+                    } else {
+                        tok::TYPE.body
+                    }))
+                    .color(colour(if primary { q.on_accent } else { q.text }))
                     .a11y_hidden();
                 let label = if self.fit_row {
                     label.wrap_anywhere().shrink().min_w(0.)

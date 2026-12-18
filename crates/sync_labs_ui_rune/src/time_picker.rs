@@ -1,5 +1,5 @@
 use crate::button::{act, ring};
-use crate::theme::colour;
+use crate::theme::{colour, text_style};
 use crate::{Button, Node, TextEdit, TextField, Theme, Tx};
 use rune as r;
 use std::rc::Rc;
@@ -186,7 +186,7 @@ impl<'a> TimePicker<'a> {
                     h = h.error("Invalid hour or minute");
                     m = m.error("Use HH:MM");
                 }
-                let apply = Button::row(format!("{key}-apply"), "Apply").disabled(!valid);
+                let apply = Button::primary_row(format!("{key}-apply"), "Apply").disabled(!valid);
                 let (h, m, apply) = bind(h, m, apply);
                 let mut step = r::row().w_full().gap(tok::SPACE.s);
                 for (delta, suffix, label) in [
@@ -201,22 +201,60 @@ impl<'a> TimePicker<'a> {
                             .build(t)
                             .el
                             .label(label)
-                            .w(48.);
+                            .w(48.)
+                            .center()
+                            .radius(tok::RADIUS.control)
+                            .fill(colour(q.card))
+                            .border(1., colour(q.sep));
                     if enabled && let Some(p) = &self.draft_pick {
                         el = p(el, next)
                     }
                     step = step.child(el);
                 }
+                let draft = |field: TextField, label: &str| {
+                    r::col()
+                        .grow(1.)
+                        .shrink()
+                        .min_w(0.)
+                        .gap(tok::SPACE.xs)
+                        .child(
+                            r::text(label)
+                                .font(text_style(tok::TYPE.callout_strong))
+                                .color(colour(q.text2))
+                                .a11y_hidden(),
+                        )
+                        .child(
+                            field
+                                .map_input(|el| {
+                                    el.align(r::Align::Center)
+                                        .font(text_style(tok::TYPE.clock_l))
+                                        .h(tok::TYPE.clock_l.line)
+                                })
+                                .build(t)
+                                .el,
+                        )
+                };
                 choices = choices
                     .child(
                         r::row()
                             .w_full()
+                            .padding(tok::SPACE.l)
+                            .radius(tok::RADIUS.card)
+                            .fill(colour(q.side))
+                            .items_start()
                             .gap(tok::SPACE.s)
-                            .child(h.build(t).el.grow(1.).shrink())
-                            .child(m.build(t).el.grow(1.).shrink()),
+                            .child(draft(h, "Hour"))
+                            .child(
+                                r::text(":")
+                                    .key(format!("{key}-separator"))
+                                    .font(text_style(tok::TYPE.clock_l))
+                                    .color(colour(q.text))
+                                    .mt(tok::TYPE.callout.line + tok::SPACE.xs + tok::SPACE.s)
+                                    .a11y_hidden(),
+                            )
+                            .child(draft(m, "Minute")),
                     )
-                    .child(step)
-                    .child(apply.build(t).el);
+                    .child(step.child(apply.build(t).el.w(120.)));
             }
             for (hour, limit, label, suffix) in
                 [(true, 24, "Hour", "hour"), (false, 60, "Minute", "minute")]
