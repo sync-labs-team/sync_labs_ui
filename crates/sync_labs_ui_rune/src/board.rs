@@ -147,6 +147,7 @@ impl<S: 'static> Board<S> {
         let active = self.interaction.grab.as_ref().filter(|g| g.moved);
         for column in self.columns {
             let cid = column.id;
+            let count = column.cards.len();
             let mut zone = DropZone::new(format!("{key}-zone-{cid}"))
                 .label(column.label.clone())
                 .reduced_motion(self.reduced);
@@ -316,7 +317,12 @@ impl<S: 'static> Board<S> {
                 .pad(tok::SPACE.s)
                 .fill(q.tile)
                 .radius(tok::RADIUS.card)
-                .child(text(column.label).color(q.text).wrap())
+                .child(
+                    text(format!("{} · {count}", column.label))
+                        .key(format!("{key}-column-{cid}-heading"))
+                        .color(q.text)
+                        .wrap(),
+                )
                 .child(zone.build::<S>(t));
             if let Some(get) = &self.access {
                 let get = get.clone();

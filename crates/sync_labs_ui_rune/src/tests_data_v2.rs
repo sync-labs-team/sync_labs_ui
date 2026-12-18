@@ -947,3 +947,39 @@ fn graph_view_has_accent_nodes_and_contoured_pick_list() {
         assert_eq!(h.a11y("graph-list-b").unwrap()["value"], "Selecionado");
     }
 }
+
+#[test]
+fn board_headers_count_cards_after_identity_filtering() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            Board::<()>::new(
+                "board",
+                vec![
+                    BoardColumn::new(
+                        "a",
+                        "Pending",
+                        vec![
+                            BoardCard::new("one", "One", text("One")),
+                            BoardCard::new("one", "Duplicate", text("Ignored")),
+                            BoardCard::new("two", "Two", text("Two")),
+                        ],
+                    ),
+                    BoardColumn::new(
+                        "b",
+                        "Ready",
+                        vec![BoardCard::new("one", "Duplicate", text("Ignored"))],
+                    ),
+                ],
+            )
+            .build(&theme(cx))
+        },
+        (640., 500.),
+        false,
+    );
+    assert_eq!(
+        h.find("board-column-a-heading").unwrap().text,
+        "Pending · 2"
+    );
+    assert_eq!(h.find("board-column-b-heading").unwrap().text, "Ready · 0");
+}
