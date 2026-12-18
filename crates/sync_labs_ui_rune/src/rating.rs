@@ -60,6 +60,9 @@ impl Rating {
             .focus_group()
             .w_full()
             .flex_wrap()
+            .padding(tok::SPACE.m)
+            .radius(tok::RADIUS.card)
+            .fill(colour(q.side))
             .gap(tok::SPACE.s);
         for v in 1..=self.max {
             let on = selected == Some(v);
@@ -70,10 +73,14 @@ impl Rating {
                 .label(format!("{v} of {}", self.max))
                 .checked(on)
                 .focus_selected(on)
-                .size(36., 36.)
+                .size(38., 38.)
                 .center()
                 .radius(tok::RADIUS.control)
-                .border(if on { 2. } else { 0. }, colour(q.accent_text))
+                .fill(colour(q.card))
+                .border(
+                    if on { 2. } else { 1. },
+                    colour(if on { q.accent_text } else { q.sep }),
+                )
                 .child(
                     r::text(if fill { "★" } else { "☆" })
                         .font(text_style(tok::TYPE.large_title))
@@ -81,7 +88,7 @@ impl Rating {
                         .a11y_hidden(),
                 );
             if self.disabled || self.pick.is_none() {
-                el = el.disabled(true)
+                el = el.disabled(true).layer_opacity(0.55)
             } else if let Some(f) = &self.pick {
                 el = f(ring(el, t, 2.), Some(v))
             }
@@ -100,7 +107,11 @@ impl Rating {
             let mut clear = Button::row(format!("{}-clear", self.key), "Clear rating")
                 .disabled(self.disabled || self.pick.is_none() || selected.is_none())
                 .build(t)
-                .el;
+                .el
+                .max_w(140.)
+                .center()
+                .fill(colour(q.card))
+                .border(1., colour(q.sep));
             if !self.disabled
                 && selected.is_some()
                 && let Some(f) = &self.pick

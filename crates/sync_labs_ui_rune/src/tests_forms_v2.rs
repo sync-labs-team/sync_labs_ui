@@ -733,3 +733,34 @@ fn field_select_exposes_validation_on_actual_combobox() {
     assert!(states.iter().any(|v| v == "invalid"));
     assert_eq!(trigger["description"], "Choose a category");
 }
+
+#[test]
+fn rating_stars_have_individual_card_boundaries() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            Some(3u8),
+            |s, cx| {
+                Rating::new("rating", "Score", *s, 5)
+                    .on_pick(|s: &mut Option<u8>, v, _| *s = v)
+                    .build(&Theme::new(cx.system_dark, Accent::Blue))
+            },
+            (360., 250.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        for i in 0..5 {
+            let star = h.inspect(&format!("rating-option-{i}")).unwrap();
+            assert_eq!(star.fill, crate::theme::colour(t.tone().card));
+            assert_eq!(
+                star.border_color,
+                Some(crate::theme::colour(if i == 2 {
+                    t.tone().accent_text
+                } else {
+                    t.tone().sep
+                }))
+            );
+            assert_eq!(star.rect[2], 38.);
+            assert_eq!(star.rect[3], 38.);
+        }
+    }
+}

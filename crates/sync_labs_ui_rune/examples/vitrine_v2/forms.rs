@@ -144,6 +144,7 @@ pub(crate) struct SampleState {
     tags: Vec<Tag>,
     tag_edit: TextEdit,
     rating: Option<u8>,
+    rating_locked: bool,
 }
 impl Default for SampleState {
     fn default() -> Self {
@@ -191,7 +192,8 @@ impl Default for SampleState {
                 },
             ],
             tag_edit: TextEdit::new(""),
-            rating: Some(3),
+            rating: None,
+            rating_locked: false,
         }
     }
 }
@@ -595,9 +597,34 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 .max_w(640.),
         ),
         Section::Rating => base.child(title("Rating")).child(
-            Rating::new("rating", "Quality", a.rating, 5)
-                .on_pick(|s: &mut super::State, v, _| s.forms.rating = v)
-                .build(&t),
+            col()
+                .w_full()
+                .max_w(640.)
+                .gap(tok::SPACE.s)
+                .child(
+                    Rating::new("rating", "Avaliação fictícia", a.rating, 5)
+                        .disabled(a.rating_locked)
+                        .on_pick(|s: &mut super::State, v, _| s.forms.rating = v)
+                        .build(&t),
+                )
+                .child(
+                    row()
+                        .align(Align::Center)
+                        .gap(tok::SPACE.s)
+                        .child(
+                            CheckBox::new("rating-lock", a.rating_locked, "Somente leitura")
+                                .on_toggle(|s: &mut super::State, _| {
+                                    s.forms.rating_locked = !s.forms.rating_locked
+                                })
+                                .build(&t),
+                        )
+                        .child(text("Somente leitura").color(q.text).decorative()),
+                )
+                .child(status(
+                    a.rating
+                        .map(|v| format!("{v} de 5"))
+                        .unwrap_or_else(|| "Nenhuma avaliação fictícia".into()),
+                )),
         ),
     }
 }
@@ -606,6 +633,23 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
 mod tests {
     use super::*;
     use ui::testing::Harness;
+
+    #[test]
+    fn rating_scene_starts_empty_and_can_lock_selection() {
+        let mut state = super::super::State::default();
+        state.forms.section = Section::Rating;
+        let mut h = Harness::new(state, super::view, (360., 800.), false);
+        assert_eq!(h.state().forms.rating, None);
+        h.press("rating-option-2");
+        assert_eq!(h.state().forms.rating, Some(3));
+        h.press("rating-lock");
+        h.press("rating-option-0");
+        h.press("rating-clear");
+        assert_eq!(h.state().forms.rating, Some(3));
+        h.press("rating-lock");
+        h.press("rating-clear");
+        assert_eq!(h.state().forms.rating, None);
+    }
 
     #[test]
     fn field_form_scene_validates_after_submit_and_clears() {
