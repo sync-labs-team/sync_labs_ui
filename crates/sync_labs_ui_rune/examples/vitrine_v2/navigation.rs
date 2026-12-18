@@ -393,6 +393,7 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     ui::Tree::new("g-tree", "Projetos fictícios", &nodes)
                         .expanded(&s.expanded)
                         .selected(Some(&s.tree_id))
+                        .kind_badges(true)
                         .on_toggle(|root: &mut super::State, id, on, _| {
                             let s = &mut root.navigation;
                             if on {
@@ -445,5 +446,37 @@ pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
 impl Default for State {
     fn default() -> Self {
         Self::new(28)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ui::testing::Harness;
+
+    #[test]
+    fn tree_scene_shows_right_aligned_node_kinds() {
+        let mut state = super::super::State::default();
+        state.navigation = State::new(34);
+        let mut h = Harness::new(
+            state,
+            |s, cx| screen(&s.navigation, cx),
+            (360., 800.),
+            false,
+        );
+        let group = h
+            .find("g-tree-row-8-projects-kind")
+            .expect("group kind label");
+        let leaf = h.find("g-tree-row-5-alpha-kind").expect("leaf kind label");
+        assert_eq!(group.text, "Grupo");
+        assert_eq!(leaf.text, "Item");
+        assert!((group.rect.x + group.rect.w - leaf.rect.x - leaf.rect.w).abs() < 0.5);
+        assert!(h.find("g-tree-row-5-alpha-leaf-marker").is_some());
+        h.press("g-tree-row-4-beta-toggle");
+        h.frame(1.);
+        assert!(h.state().navigation.expanded.contains(&"beta".to_owned()));
+        assert_eq!(h.find("g-tree-row-4-note-kind").unwrap().text, "Item");
+        h.press("g-tree-row-4-note");
+        assert_eq!(h.state().navigation.tree_id, "note");
     }
 }

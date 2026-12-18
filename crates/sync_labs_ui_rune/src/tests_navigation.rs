@@ -238,6 +238,43 @@ fn v2_34_tree_expansion_and_leaf_identity() {
 }
 
 #[test]
+fn tree_kind_labels_opt_in_and_preserve_lazy_status() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let items = [
+                TreeNode::new("root", "Root").children(vec![TreeNode::new("leaf", "Leaf")]),
+                TreeNode::new("lazy", "Lazy"),
+            ];
+            let t = theme(cx);
+            col()
+                .w_full()
+                .child(Tree::new("default", "Default", &items).build(&t))
+                .child(
+                    Tree::new("opt", "Optional", &items)
+                        .expanded(&["root".into()])
+                        .kind_badges(true)
+                        .lazy_branch("lazy", TreeLoadState::Loading)
+                        .build(&t),
+                )
+        },
+        (180., 400.),
+        true,
+    );
+    assert!(h.find("default-row-4-root-kind").is_none());
+    assert_eq!(h.find("opt-row-4-root-kind").unwrap().text, "Grupo");
+    assert_eq!(h.find("opt-row-4-leaf-kind").unwrap().text, "Item");
+    assert_eq!(h.a11y("opt-row-4-root").unwrap()["description"], "Grupo");
+    assert_eq!(h.a11y("opt-row-4-leaf").unwrap()["description"], "Item");
+    assert!(h.a11y("opt-row-4-leaf-kind").is_none());
+    assert!(h.find("opt-row-4-lazy-kind").is_none());
+    assert_eq!(
+        h.a11y("opt-row-4-lazy").unwrap()["description"],
+        "Carregando"
+    );
+}
+
+#[test]
 fn v2_30_return_to_completed_step_without_skipping_pending() {
     let mut h = Harness::new(
         2usize,

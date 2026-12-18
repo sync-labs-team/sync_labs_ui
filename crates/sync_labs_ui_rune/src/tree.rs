@@ -58,6 +58,7 @@ struct TreePaint {
     pick: Option<Pick>,
     toggle: Option<Toggle>,
     focus_owner: Option<String>,
+    kind_badges: bool,
 }
 impl TreePaint {
     fn row(&self, i: usize, virtualized: bool) -> r::El {
@@ -65,7 +66,8 @@ impl TreePaint {
         let mut row = TreeBranch::new(item.key.clone(), item.label.clone())
             .depth(item.depth)
             .expanded(item.expanded)
-            .selected(item.selected);
+            .selected(item.selected)
+            .kind_badges(self.kind_badges);
         if let Some(owner) = &self.focus_owner {
             row = row.focus_owner(owner.clone());
         }
@@ -202,6 +204,7 @@ pub struct Tree<'a> {
     key_toggle: Option<KeyToggle>,
     virtual_rows: Option<VirtualRows>,
     lazy_branches: HashMap<String, TreeLoadState>,
+    kind_badges: bool,
 }
 impl<'a> Tree<'a> {
     pub fn new(key: impl Into<String>, label: impl Into<String>, nodes: &'a [TreeNode]) -> Self {
@@ -218,6 +221,7 @@ impl<'a> Tree<'a> {
             key_toggle: None,
             virtual_rows: None,
             lazy_branches: HashMap::new(),
+            kind_badges: false,
         }
     }
     pub fn expanded(mut self, ids: &[String]) -> Self {
@@ -226,6 +230,12 @@ impl<'a> Tree<'a> {
     }
     pub fn selected(mut self, id: Option<&str>) -> Self {
         self.selected = id.map(str::to_owned);
+        self
+    }
+    /// Show right-aligned node kind labels (`Grupo` and `Item`).
+    /// A lazy branch's load status takes precedence over its kind label.
+    pub fn kind_badges(mut self, on: bool) -> Self {
+        self.kind_badges = on;
         self
     }
     /// Opt in to a bounded vertical viewport of 44pt rows. Only mounted rows and
@@ -386,6 +396,7 @@ impl<'a> Tree<'a> {
             pick: self.pick,
             toggle: self.toggle,
             focus_owner: self.virtual_rows.as_ref().map(|_| self.key.clone()),
+            kind_badges: self.kind_badges,
         });
         if let Some(virtual_rows) = self.virtual_rows {
             let name = format!("{}-viewport", self.key);

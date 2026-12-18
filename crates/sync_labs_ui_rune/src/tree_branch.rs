@@ -21,6 +21,7 @@ pub struct TreeBranch {
     selected: bool,
     focus_owner: Option<String>,
     load_status: Option<(String, bool)>,
+    kind_badges: bool,
     pick: Option<Act>,
     toggle: Option<Toggle<r::El>>,
 }
@@ -34,6 +35,7 @@ impl TreeBranch {
             selected: false,
             focus_owner: None,
             load_status: None,
+            kind_badges: false,
             pick: None,
             toggle: None,
         }
@@ -48,6 +50,10 @@ impl TreeBranch {
     }
     pub fn selected(mut self, on: bool) -> Self {
         self.selected = on;
+        self
+    }
+    pub(crate) fn kind_badges(mut self, on: bool) -> Self {
+        self.kind_badges = on;
         self
     }
     pub(crate) fn load_status(mut self, text: String, failed: bool) -> Self {
@@ -184,6 +190,25 @@ impl TreeBranch {
                         .font(text_style(tok::TYPE.caption))
                         .color(colour(status_ink))
                         .max_w(130.)
+                        .min_w(0.)
+                        .shrink()
+                        .truncate()
+                        .a11y_hidden(),
+                );
+        } else if self.kind_badges {
+            let kind = if self.expanded.is_some() {
+                "Grupo"
+            } else {
+                "Item"
+            };
+            row = row
+                .description(kind)
+                .child(label.grow(1.).min_w(0.).shrink())
+                .child(
+                    r::text(kind)
+                        .key(format!("{}-kind", self.key))
+                        .font(text_style(tok::TYPE.caption))
+                        .color(colour(q.text2))
                         .min_w(0.)
                         .shrink()
                         .truncate()
