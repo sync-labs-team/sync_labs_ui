@@ -1231,3 +1231,61 @@ fn grouped_card_list_counts_rendered_cards_and_wraps_pairs() {
         assert!((c.w - width).abs() < 0.5);
     }
 }
+
+#[test]
+fn workspace_tabs_and_toolbar_use_reference_outlines() {
+    for dark in [false, true] {
+        let h = ready(
+            WorkspaceLayout {
+                panels: vec![PanelFrame::new(
+                    "a",
+                    "Panel",
+                    WorkspaceRect {
+                        x: 0.,
+                        y: 0.,
+                        w: 300.,
+                        h: 240.,
+                    },
+                    vec![TabMeta::new("a1", "One"), TabMeta::new("a2", "Two")],
+                )],
+                active_panel: Some("a".into()),
+                locked: false,
+            },
+            |s, cx| {
+                let t = theme(cx);
+                col()
+                    .child(
+                        DockableWorkspace::new("ws", "Workspace", s)
+                            .bounds(WorkspaceRect {
+                                x: 0.,
+                                y: 0.,
+                                w: 600.,
+                                h: 600.,
+                            })
+                            .on_layout_change(|s: &mut WorkspaceLayout, next, _| *s = next)
+                            .build(&t),
+                    )
+                    .child(
+                        Tabs::new("ordinary", "Tabs", &[NavItem::new("one", "One")])
+                            .selected(Some(0))
+                            .build(&t),
+                    )
+            },
+            dark,
+        );
+        let active = h.inspect("ws-panel-a-tabs-tab-a1").unwrap();
+        assert_eq!(active.border_color, Some(colour(tone(dark).accent_text)));
+        assert_eq!(
+            h.inspect("ws-lock").unwrap().border_color,
+            Some(colour(tone(dark).sep))
+        );
+        assert_ne!(
+            h.inspect("ws-panel-a-tabs-tab-a2").unwrap().border_color,
+            Some(colour(tone(dark).accent_text))
+        );
+        assert_ne!(
+            h.inspect("ordinary-tab-one").unwrap().border_color,
+            Some(colour(tone(dark).accent_text))
+        );
+    }
+}

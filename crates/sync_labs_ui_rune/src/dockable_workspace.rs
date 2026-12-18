@@ -561,8 +561,9 @@ impl<'a> DockableWorkspace<'a> {
             .filter(|o| o.open)
             .map(|_| format!("{key}-overflow-dialog-close"));
         let mut menu = r::col().w_full().gap(tok::SPACE.s);
+        let outline = |el: r::El| el.border(1., colour(q.sep)).fill(colour(q.card));
         let fit = |button: Button, width| {
-            let el = button.fit_row(fit_toolbar).build(t).el;
+            let el = outline(button.fit_row(fit_toolbar).build(t).el);
             if fit_toolbar { el } else { el.w(width) }
         };
         let wire = |el: r::El, e: WorkspaceEdit, disabled: bool| {
@@ -590,7 +591,7 @@ impl<'a> DockableWorkspace<'a> {
             |id: &str, label: &str, next: Result<WorkspaceLayout, LayoutError>, fit_label| {
                 let b = Button::row(format!("{key}-{id}"), label);
                 let el = if fit_label {
-                    b.fit_row(true).build(t).el
+                    outline(b.fit_row(true).build(t).el)
                 } else {
                     fit(b, 120.)
                 };
@@ -899,6 +900,7 @@ impl<'a> DockableWorkspace<'a> {
                 &items,
             )
             .selected(active)
+            .outlined(true)
             .bounded_panel(bounded);
             for (i, tab) in p.tabs.iter().enumerate() {
                 let (content, bounded_content) = self

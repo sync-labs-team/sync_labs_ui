@@ -18,6 +18,7 @@ pub struct Tabs {
     selected: Option<usize>,
     panels: Vec<(usize, Node)>,
     bounded_panel: bool,
+    outlined: bool,
     pick: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
 }
 impl Tabs {
@@ -29,6 +30,7 @@ impl Tabs {
             selected: None,
             panels: Vec::new(),
             bounded_panel: false,
+            outlined: false,
             pick: None,
         }
     }
@@ -42,6 +44,10 @@ impl Tabs {
     }
     pub fn on_pick<S: 'static>(mut self, f: impl Fn(&mut S, usize, &mut Tx<'_>) + 'static) -> Self {
         self.pick = Some(navigation::pick(f));
+        self
+    }
+    pub(crate) fn outlined(mut self, on: bool) -> Self {
+        self.outlined = on;
         self
     }
     pub(crate) fn bounded_panel(mut self, on: bool) -> Self {
@@ -81,7 +87,9 @@ impl Tabs {
                 .radius(tok::RADIUS.control)
                 .gap(tok::SPACE.xs)
                 .child(navigation::label(item.label, t, selected, item.disabled));
-            if selected {
+            if selected && self.outlined {
+                el = el.border(1., colour(q.accent_text));
+            } else if selected {
                 el = el.child(
                     r::el()
                         .h(3.)

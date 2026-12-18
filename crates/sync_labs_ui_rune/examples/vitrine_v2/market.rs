@@ -44,19 +44,28 @@ pub(crate) struct State {
     quote: Option<String>,
     message: String,
 }
-fn bounds(w: f32, integrated: bool) -> WorkspaceRect {
+fn bounds(w: f32, scene: u8) -> WorkspaceRect {
     WorkspaceRect {
         x: 0.,
         y: 0.,
         w,
-        h: if integrated { 810. } else { 580. },
+        h: match scene {
+            81 => 810.,
+            76 => 420.,
+            _ => 580.,
+        },
     }
 }
 fn rect(x: f32, y: f32, w: f32, h: f32) -> WorkspaceRect {
     WorkspaceRect { x, y, w, h }
 }
-fn initial_layout(integrated: bool) -> WorkspaceLayout {
-    let top = if integrated { 510. } else { 280. };
+fn initial_layout(scene: u8) -> WorkspaceLayout {
+    let top = match scene {
+        81 => 510.,
+        76 => 205.,
+        _ => 280.,
+    };
+    let lower_height = if scene == 76 { 207. } else { 292. };
     let bottom = top + 8.;
     WorkspaceLayout {
         panels: vec![
@@ -78,13 +87,13 @@ fn initial_layout(integrated: bool) -> WorkspaceLayout {
             PanelFrame::new(
                 "depth",
                 "Panel C",
-                rect(0., bottom, 550., 292.),
+                rect(0., bottom, 550., lower_height),
                 vec![TabMeta::new("d-main", "Table")],
             ),
             PanelFrame::new(
                 "tape",
                 "Panel D",
-                rect(558., bottom, 542., 292.),
+                rect(558., bottom, 542., lower_height),
                 vec![TabMeta::new("t-main", "Events")],
             ),
         ],
@@ -138,7 +147,7 @@ const ALTERNATE_SOURCES: [&str; 5] = [
 const ALTERNATE_OBSERVED: [&str; 5] = ["T11", "T12", "T13", "T14", "T15"];
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
-        let mut layout = initial_layout(scene == 81);
+        let mut layout = initial_layout(scene);
         if scene == 83 {
             layout.panels = vec![PanelFrame::new(
                 "a",
@@ -163,13 +172,13 @@ impl State {
         // Retain the original demo preset; fit only the active layout to the initial
         // requested viewport, using the same validation as the measured-layout callback.
         let original = layout.clone();
-        let mut initial_bounds = bounds(1100., scene == 81);
+        let mut initial_bounds = bounds(1100., scene);
         let mut compact = false;
         if matches!(scene, 76 | 81 | 82 | 83)
             && let Some(viewport_width) = crate::initial_vitrine_width()
         {
             let width = (viewport_width - 2. * tok::SPACE.m).max(180.);
-            let fit = bounds(width, scene == 81);
+            let fit = bounds(width, scene);
             if let Ok(fitted) = apply_layout_edit(&layout, WorkspaceEdit::FitBounds, fit) {
                 initial_bounds = fit;
                 compact = width < 700.;
@@ -629,6 +638,7 @@ fn workspace_view(s: &State, t: &Theme, integrated: bool) -> Node {
     let mut workspace = DockableWorkspace::new("ws", "Workspace", &s.layout)
         .bounds(s.bounds)
         .compact(s.compact)
+        .fit_toolbar(s.scene == 76)
         .preview(s.preview.as_ref())
         .presets(&s.presets)
         .preset_name(s.preset_name.text())
@@ -757,9 +767,13 @@ fn workspace_view(s: &State, t: &Theme, integrated: bool) -> Node {
                         .build(t)
                         .w(300.),
                 )
-                .child(action(t, "clear-preview", "Cancel preview", |s, _| {
-                    s.preview = None
-                })),
+                .child(
+                    action(t, "clear-preview", "Cancel preview", |s, _| {
+                        s.preview = None
+                    })
+                    .border(1., t.tone().sep)
+                    .fill(t.tone().card),
+                ),
         )
         .child(workspace.build(t))
 }
@@ -869,7 +883,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 let width = rect.w.max(180.);
                 let compact = rect.w < 700.;
                 if (width - s.bounds.w).abs() > 1. || compact != s.compact {
-                    let b = bounds(width, s.scene == 81);
+                    let b = bounds(width, s.scene);
                     if let Ok(layout) = apply_layout_edit(&s.layout, WorkspaceEdit::FitBounds, b) {
                         s.bounds = b;
                         s.layout = layout;
@@ -935,6 +949,21 @@ pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
 #[cfg(test)]
 mod scene_tests {
     use super::*;
+    #[test]
+    fn workspace_demo_uses_reference_canvas_height_with_all_four_panels() {
+        let s = State::new(76);
+        assert_eq!(s.bounds.h, 420.);
+        assert_eq!(s.layout.panels.len(), 4);
+        assert!(
+            s.layout
+                .panels
+                .iter()
+                .all(|p| p.rect.y + p.rect.h <= s.bounds.h)
+        );
+        assert_eq!(State::new(81).bounds.h, 810.);
+        assert_eq!(State::new(82).bounds.h, 580.);
+    }
+
     #[test]
     fn series_scene_opens_in_line_and_station_keeps_candles() {
         assert_eq!(
