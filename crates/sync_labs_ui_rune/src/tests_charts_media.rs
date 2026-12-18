@@ -652,3 +652,44 @@ fn bar_chart_vertical_values_follow_signed_endpoints() {
         }
     }
 }
+
+#[test]
+fn heatmap_cells_have_top_swatches_and_distinct_missing_value() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            (),
+            |_, cx| {
+                Heatmap::new(
+                    "heat",
+                    "Values",
+                    &["A"],
+                    &["1", "2", "3"],
+                    &[Some(0.), Some(4.), None],
+                )
+                .build(&theme(cx))
+            },
+            (360., 600.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        for i in 0..3 {
+            let cell = h.inspect(&format!("heat-cell-0-{i}")).unwrap();
+            assert_eq!(
+                cell.border_color,
+                Some(crate::theme::colour(t.tone().text2))
+            );
+            let swatch = h
+                .inspect(&format!("heat-swatch-0-{i}"))
+                .expect("top swatch");
+            let label = h.inspect(&format!("heat-label-0-{i}")).unwrap();
+            assert!(swatch.rect[1] + swatch.rect[3] <= label.rect[1]);
+        }
+        assert!(h.inspect("heat-swatch-0-0").unwrap().fill.a > 0.);
+        assert_eq!(
+            h.inspect("heat-value-0-2").unwrap().text.as_deref(),
+            Some("—")
+        );
+        assert_eq!(h.a11y("heat-cell-0-2").unwrap()["value"], "Sem dado");
+        assert_eq!(h.a11y("heat-cell-0-0").unwrap()["value"], "0");
+    }
+}

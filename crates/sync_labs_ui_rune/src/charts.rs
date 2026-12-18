@@ -1149,11 +1149,11 @@ impl<'a> Heatmap<'a> {
                 let fraction = domain
                     .and_then(|d| d.position(v.map(magnitude)))
                     .unwrap_or(0.);
-                let mut swatch = r::el()
+                let swatch = r::el()
+                    .key(format!("{}-swatch-{r}-{c}", self.key))
                     .w_full()
-                    .h(24.)
-                    .radius(tok::RADIUS.control)
-                    .border(1., colour(q.sep))
+                    .h(tok::SPACE.l)
+                    .radius(tok::RADIUS.check)
                     .fill(match v {
                         Some(v) if self.signed => {
                             let color = if v < 0. {
@@ -1163,14 +1163,12 @@ impl<'a> Heatmap<'a> {
                             };
                             colour(color).alpha(fraction as f32)
                         }
-                        Some(_) => colour(q.accent).alpha(fraction as f32),
+                        // The voted heatmap keeps a pale band for a known zero.
+                        Some(_) => colour(q.accent_text).alpha(0.12 + 0.75 * fraction as f32),
                         None => colour(q.card),
                     })
                     .a11y_hidden();
-                if self.signed {
-                    swatch = swatch.key(format!("{}-swatch-{r}-{c}", self.key));
-                }
-                let cell = r::col()
+                let mut cell = r::col()
                     .key(format!("{}-cell-{r}-{c}", self.key))
                     .role("group")
                     .label(format!("{name}, {value}"))
@@ -1182,10 +1180,13 @@ impl<'a> Heatmap<'a> {
                     .padding(tok::SPACE.xs)
                     .gap(tok::SPACE.xs)
                     .radius(tok::RADIUS.control)
-                    .border(1., colour(q.sep))
-                    .fill(colour(if v.is_some() { q.fill } else { q.card }))
+                    .border(1., colour(q.text2))
+                    .fill(colour(q.card))
+                    .child(swatch)
                     .child(
                         r::text(name)
+                            .key(format!("{}-label-{r}-{c}", self.key))
+                            .align(r::Align::Center)
                             .w_full()
                             .font(text_style(tok::TYPE.caption))
                             .color(colour(q.text2))
@@ -1195,7 +1196,9 @@ impl<'a> Heatmap<'a> {
                             .a11y_hidden(),
                     )
                     .child(
-                        r::text(value)
+                        r::text(if v.is_some() { value } else { "—".into() })
+                            .key(format!("{}-value-{r}-{c}", self.key))
+                            .align(r::Align::Center)
                             .font(text_style(tok::TYPE.callout_strong))
                             .color(colour(q.text))
                             .w_full()
@@ -1203,8 +1206,10 @@ impl<'a> Heatmap<'a> {
                             .min_w(0.)
                             .shrink()
                             .a11y_hidden(),
-                    )
-                    .child(swatch);
+                    );
+                if v.is_none() {
+                    cell = cell.border_dash(3., 3.);
+                }
                 line = line.child(self.actions.apply(cell, r, c, t))
             }
             root = root.child(line)
