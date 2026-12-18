@@ -301,15 +301,12 @@ fn motion(s: &ThemeState, ctx: &Ctx, t: &Theme) -> Node {
                 .child(ui::live_dot("theme-motion-dot", t.tone().live, !reduced))
                 .child(label("Indicador de atividade", tok::TYPE.body, t)),
         )
-        .child(if reduced {
-            col()
-                .h(loops.shimmer.width)
-                .w_full()
-                .fill(t.tone().fill)
-                .decorative()
-        } else {
-            ui::live_strip(t, "theme-motion-strip", t.tone().accent)
-        })
+        .child(ui::live_strip_with_motion(
+            t,
+            "theme-motion-strip",
+            t.tone().accent,
+            reduced,
+        ))
         .children(
             [
                 ("Press", tok::SPRING.press),
@@ -717,5 +714,10 @@ mod tests {
         assert!(!sample.moving);
         assert!(h.find("theme-motion-dot-ring").is_none());
         assert!(h.find("theme-motion-strip-sweep").is_none());
+        let strip = h
+            .find("theme-motion-strip-static")
+            .expect("active reduced strip");
+        assert!(!strip.moving);
+        assert!((strip.rect.w - h.find("theme-motion-strip").unwrap().rect.w).abs() <= 0.5);
     }
 }

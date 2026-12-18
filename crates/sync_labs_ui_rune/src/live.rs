@@ -45,14 +45,14 @@ pub fn live_dot_with_motion(
     Node::from_el(el)
 }
 
-/// A 3 strip across the parent: track `tone.fill`, sweep "{key}-sweep" from transparent to
-/// `color` at `LOOP.shimmer.base_alpha` and back, sliding linearly on `LOOP.shimmer`.
+/// A 3 strip across the parent: track `tone.fill` and a solid segment in `color`,
+/// sliding linearly on `LOOP.shimmer` across the track.
 /// The app shows it only while active.
 pub fn live_strip(t: &Theme, key: impl Into<String>, color: Rgba) -> Node {
     live_strip_with_motion(t, key, color, false)
 }
 
-/// Explicit system-motion variant: preserve the track and omit the moving sweep when reduced.
+/// Explicit system-motion variant: reduced active motion shows a full static segment.
 pub fn live_strip_with_motion(
     t: &Theme,
     key: impl Into<String>,
@@ -67,24 +67,34 @@ pub fn live_strip_with_motion(
         .w_full()
         .h(s.width)
         .fill(colour(t.tone().fill))
-        .clip_rounded(0.)
+        .clip_rounded(s.width / 2.)
+        .instant_changes()
         .a11y_hidden();
-    if !reduced_motion {
+    if reduced_motion {
+        track = track.child(
+            r::el()
+                .key(format!("{key}-static"))
+                .w_full()
+                .h(s.width)
+                .fill(c),
+        );
+    } else {
         track = track.child(
             r::el()
                 .key(format!("{key}-sweep"))
                 .w_full()
                 .h(s.width)
-                .linear_gradient(
-                    std::f32::consts::FRAC_PI_2,
-                    [
-                        (0., c.alpha(0.)),
-                        (0.5, c.alpha(s.base_alpha)),
-                        (1., c.alpha(0.)),
-                    ],
+                .center()
+                .child(
+                    r::el()
+                        .key(format!("{key}-segment"))
+                        .w_frac(0.35)
+                        .h(s.width)
+                        .fill(c),
                 )
                 .looping(
-                    r::LoopSpec::slide(f64::from(s.period), s.from, s.to).easing(r::Easing::LINEAR),
+                    r::LoopSpec::slide(f64::from(s.period), [-0.325, 0.], [0.325, 0.])
+                        .easing(r::Easing::LINEAR),
                 ),
         );
     }

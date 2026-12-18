@@ -248,6 +248,16 @@ fn v2_live_explicit_reduced_motion_omits_decorative_loops() {
     h.frame(0.);
     assert!(h.find("dot-ring").is_none());
     assert!(h.find("strip-sweep").is_none());
+    let segment = h
+        .inspect("strip-static")
+        .expect("active reduced solid segment");
+    eq(segment.rect[2], h.inspect("strip").unwrap().rect[2]);
+    ceq(
+        segment.fill,
+        Theme::new(false, Accent::Blue).tone().accent,
+        "reduced segment",
+    );
+    assert!(!h.find("strip-static").unwrap().moving);
     assert!(h.find("dot").is_some() && h.find("strip").is_some());
     assert!(h.a11y("dot").is_none());
     assert!(h.a11y("strip").is_none());
@@ -427,6 +437,9 @@ fn shimmer_slides_across() {
     eq(strip.rect[2], 300.);
     ceq(strip.fill, tone.fill, "strip track");
     assert!(h.find("strip-sweep").unwrap().moving);
+    let segment = h.inspect("strip-segment").expect("solid moving segment");
+    eq(segment.rect[2], 105.);
+    ceq(segment.fill, tone.live, "strip active segment");
     h.frame(0.6);
     let a = h.find("strip-sweep").unwrap().rect.x;
     h.frame(0.6);

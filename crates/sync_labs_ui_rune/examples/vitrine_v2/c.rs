@@ -343,7 +343,10 @@ fn surfaces<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
 
 fn live<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
     col()
+        .max_w(640.)
         .gap(tok::SPACE.m)
+        .child(label(t, "Atividade fictícia").style(tok::TYPE.callout_strong))
+        .child(caption(t, "Fonte: demonstração local · observação 09:41"))
         .child(
             row()
                 .gap(tok::SPACE.s)
@@ -360,12 +363,17 @@ fn live<S: AsMut<State> + 'static>(s: &State, cx: &Ctx, t: &Theme) -> Node {
                         .role(ui::Role::Status),
                 ),
         )
-        .child(ui::live_strip_with_motion(
-            t,
-            "c-live-strip",
-            t.tone().accent,
-            cx.reduced_motion || !s.live,
-        ))
+        .child(if s.live {
+            ui::live_strip_with_motion(t, "c-live-strip", t.tone().live, cx.reduced_motion)
+        } else {
+            row()
+                .key("c-live-strip")
+                .w_full()
+                .h(tok::LOOP.shimmer.width)
+                .radius(tok::LOOP.shimmer.width / 2.)
+                .fill(t.tone().fill)
+                .decorative()
+        })
         .child(
             Button::row("c-live-toggle", "Alternar atividade")
                 .on_press(|host: &mut S, _| {
@@ -1007,6 +1015,20 @@ mod tests {
         assert!(live.find("c-live-dot-ring").is_none());
         live.press("c-live-toggle");
         assert_eq!(live.find("c-live-status").unwrap().text, "Inativo");
+    }
+    #[test]
+    fn v2_live_explicit_reduced_motion_scene_active_and_inactive() {
+        let mut live = scene(Scene::Live);
+        live.reduced_motion(true);
+        live.frame(0.);
+        assert_eq!(live.find("c-live-status").unwrap().text, "Ativo");
+        assert!(!live.find("c-live-strip-static").unwrap().moving);
+        assert!(live.find("c-live-strip-sweep").is_none());
+        live.press("c-live-toggle");
+        assert_eq!(live.find("c-live-status").unwrap().text, "Inativo");
+        assert!(live.find("c-live-strip").is_some());
+        assert!(live.find("c-live-strip-static").is_none());
+        assert!(live.find("c-live-strip-sweep").is_none());
     }
     #[test]
     fn v2_c_scene_chip_selection_and_menu_return() {
