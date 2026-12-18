@@ -622,3 +622,33 @@ fn upload_option_one_zone_and_choose_have_distinct_surfaces() {
         assert_eq!(choose.fill, crate::theme::colour(t.tone().accent));
     }
 }
+
+#[test]
+fn bar_chart_vertical_values_follow_signed_endpoints() {
+    for dark in [false, true] {
+        for width in [360., 640.] {
+            let h = Harness::new(
+                (),
+                |_, cx| BarChart::new("bars", "Bars", &series()).build(&theme(cx)),
+                (width, 600.),
+                dark,
+            );
+            let plot = h.inspect("bars-plot").unwrap().rect;
+            for (index, value, position) in [(0, "-5", 1.), (2, "0", 2. / 3.), (3, "10", 0.)] {
+                let key = format!("bars-value-0-{index}");
+                let label = h.inspect(&key).expect("visible bar value");
+                assert_eq!(label.text.as_deref(), Some(value));
+                let center = plot[0] + plot[2] * (8. + (index as f32 + 0.5) * 76.) / 320.;
+                let end = plot[1] + plot[3] * (8. + position * 144.) / 160.;
+                assert!((label.rect[0] + label.rect[2] / 2. - center).abs() < 1.5);
+                if index == 0 {
+                    assert!(label.rect[1] >= end);
+                } else {
+                    assert!(label.rect[1] + label.rect[3] <= end + 1.);
+                }
+            }
+            assert!(h.inspect("bars-value-0-1").is_none());
+            assert_eq!(h.a11y("bars-point-0-1").unwrap()["value"], "Sem dado");
+        }
+    }
+}

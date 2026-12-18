@@ -13,6 +13,7 @@ use sync_labs_ui_tokens as tok;
 const W: f32 = 320.;
 const H: f32 = 160.;
 const PAD: f32 = 8.;
+const BAR_LABEL_SPACE: f32 = 20.;
 fn paint(t: &Theme, i: usize) -> r::Color {
     colour(
         t.with_accent(Accent::ALL[i % Accent::ALL.len()])
@@ -220,6 +221,7 @@ fn chart_axes(
             .label("Valores do eixo")
             .role("group")
             .w(72.)
+            .mt(if line { 0. } else { BAR_LABEL_SPACE })
             .h(H)
             .justify_between()
             .children(
@@ -508,6 +510,7 @@ impl<'a> BarChart<'a> {
             let baseline = baseline(scale);
             let vertical = self.orientation == BarOrientation::Vertical;
             let mut shape = grid_shape(t, vertical);
+            let mut labels = Vec::new();
             let zero = if vertical {
                 xy([0., baseline])[1]
             } else {
@@ -537,8 +540,39 @@ impl<'a> BarChart<'a> {
                         if (y - zero).abs() < 0.01 {
                             shape = shape.stroke([[x0, zero], [x1, zero]], 2., ink)
                         } else {
-                            shape = rect(shape, x0, y.min(zero), x1, y.max(zero), ink)
+                            let radius =
+                                tok::RADIUS.check.min((x1 - x0) / 2.).min((y - zero).abs());
+                            let corners = if y < zero {
+                                [radius, radius, 0., 0.]
+                            } else {
+                                [0., 0., radius, radius]
+                            };
+                            shape = shape.rounded_rect_corners(
+                                [x0, y.min(zero), x1 - x0, (y - zero).abs()],
+                                corners,
+                                ink,
+                            );
                         }
+                        let center = (x0 + x1) / 2. / W;
+                        let width = band * (W - 2. * PAD) / W;
+                        let top = BAR_LABEL_SPACE + y + if y > zero { 2. } else { -18. };
+                        labels.push(
+                            r::row()
+                                .pin(Some(0.), Some(top), Some(0.), None)
+                                .child(r::el().w_frac(center - width / 2.).a11y_hidden())
+                                .child(
+                                    r::text(say(p.value))
+                                        .key(format!("{}-value-{s}-{i}", self.key))
+                                        .font(text_style(tok::TYPE.caption))
+                                        .color(colour(q.text))
+                                        .w_frac(width)
+                                        .min_w(0.)
+                                        .align(r::Align::Center)
+                                        .truncate()
+                                        .a11y_hidden(),
+                                )
+                                .a11y_hidden(),
+                        );
                     } else {
                         let y0 = xy([0., left])[1];
                         let y1 = xy([0., right])[1];
@@ -554,11 +588,23 @@ impl<'a> BarChart<'a> {
                     }
                 }
             }
+            let plot = plot_with_mark(&self.key, shape, mark, H);
+            let plot = if vertical {
+                r::el()
+                    .w_full()
+                    .h(H + 2. * BAR_LABEL_SPACE)
+                    .min_w(0.)
+                    .shrink()
+                    .child(plot.pin(Some(0.), Some(BAR_LABEL_SPACE), Some(0.), None))
+                    .children(labels)
+            } else {
+                plot
+            };
             frame = frame.child(chart_axes(
                 &self.key,
                 self.series,
                 scale,
-                plot_with_mark(&self.key, shape, mark, H),
+                plot,
                 vertical,
                 false,
                 t,
