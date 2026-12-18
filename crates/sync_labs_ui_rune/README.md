@@ -74,6 +74,14 @@ layout, a pin, its narrow suspension and the editing controls:
 cargo run -p sync_labs_ui_rune --example measurement_table -- --scene edit --size 720x900 --theme dark --snap table.png --tree table.json
 ```
 
+### Workspace bounds
+
+`DockableWorkspace::new` uses a 900 × 480 point canvas when `.bounds(...)` is omitted.
+If the supplied layout would change when fitted to this default, the workspace displays an
+accessible alert requesting explicit bounds. For a larger or responsive workspace, the host
+should pass `.bounds(WorkspaceRect { x: 0., y: 0., w: 1800., h: 900. })` using its actual
+container dimensions. Explicit bounds allow fitting without mutating the host's layout.
+
 ### Optional compact workspace toolbar and plot height
 
 `DockableWorkspace::build_condensed_toolbar` moves the same panel, dock, split, group,

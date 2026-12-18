@@ -110,6 +110,13 @@ impl Default for WorkspaceLabels {
         }
     }
 }
+const DEFAULT_BOUNDS: WorkspaceRect = WorkspaceRect {
+    x: 0.,
+    y: 0.,
+    w: 900.,
+    h: 480.,
+};
+
 /// A generic dockable desktop workspace. The app owns committed frames, tab contents, previews and
 /// named presets. Pointer gestures propose geometry only; Escape cancels the current gesture.
 /// ```
@@ -120,7 +127,7 @@ pub struct DockableWorkspace<'a> {
     key: String,
     label: String,
     layout: &'a WorkspaceLayout,
-    bounds: WorkspaceRect,
+    bounds: Option<WorkspaceRect>,
     compact: bool,
     fit_toolbar: bool,
     target_splits: bool,
@@ -137,6 +144,9 @@ pub struct DockableWorkspace<'a> {
     preset: Option<Rc<dyn Fn(Button, PresetAction) -> Button>>,
 }
 impl<'a> DockableWorkspace<'a> {
+    /// Uses a 900 × 480 point default canvas if `bounds` is omitted. If fitting would
+    /// change the host-provided geometry, the workspace displays an alert requesting explicit
+    /// bounds. Provide the actual container bounds for responsive layouts.
     pub fn new(
         key: impl Into<String>,
         label: impl Into<String>,
@@ -146,12 +156,7 @@ impl<'a> DockableWorkspace<'a> {
             key: key.into(),
             label: label.into(),
             layout,
-            bounds: WorkspaceRect {
-                x: 0.,
-                y: 0.,
-                w: 900.,
-                h: 480.,
-            },
+            bounds: None,
             compact: false,
             fit_toolbar: false,
             target_splits: false,
@@ -168,8 +173,10 @@ impl<'a> DockableWorkspace<'a> {
             preset: None,
         }
     }
+    /// The host-owned canvas bounds in logical points. Rendering fits panel and restore
+    /// geometry to these bounds without mutating the supplied layout.
     pub fn bounds(mut self, b: WorkspaceRect) -> Self {
-        self.bounds = b;
+        self.bounds = Some(b);
         self
     }
     pub fn compact(mut self, on: bool) -> Self {
@@ -525,8 +532,8 @@ impl<'a> DockableWorkspace<'a> {
                     .color(colour(q.text)),
             );
         }
-        let Ok(fitted) = apply_layout_edit(self.layout, WorkspaceEdit::FitBounds, self.bounds)
-        else {
+        let bounds = self.bounds.unwrap_or(DEFAULT_BOUNDS);
+        let Ok(fitted) = apply_layout_edit(self.layout, WorkspaceEdit::FitBounds, bounds) else {
             return Node::from_el(
                 root.child(
                     r::text("Layout invalido")
@@ -535,8 +542,16 @@ impl<'a> DockableWorkspace<'a> {
                 ),
             );
         };
+        if self.bounds.is_none() && fitted != *self.layout {
+            return Node::from_el(root.child(
+                r::text("Os limites padrão de 900 × 480 alterariam a geometria do layout. Informe os limites reais do contêiner com .bounds(...).")
+                    .key(format!("{key}-bounds-required"))
+                    .role("alert")
+                    .color(colour(q.red_text))
+                    .wrap_anywhere(),
+            ));
+        }
         let layout = Rc::new(fitted);
-        let bounds = self.bounds;
         let labels = &self.labels;
         let condensed = overflow.is_some();
         let show_commands = overflow.as_ref().is_none_or(|o| o.open);

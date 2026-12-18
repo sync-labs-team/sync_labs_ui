@@ -858,3 +858,65 @@ fn quote_direction_is_visible_and_spoken_without_requiring_color() {
     let b = h.inspect("direction-item-b-change").unwrap();
     assert_eq!(b.text.as_deref(), Some("\u{2191} +2"));
 }
+
+#[test]
+fn workspace_missing_bounds_reports_geometry_loss_and_explicit_bounds_preserve_panel() {
+    let large = WorkspaceLayout {
+        panels: vec![PanelFrame::new(
+            "a",
+            "A",
+            WorkspaceRect {
+                x: 0.,
+                y: 0.,
+                w: 1800.,
+                h: 900.,
+            },
+            vec![TabMeta::new("ta", "T")],
+        )],
+        active_panel: Some("a".into()),
+        locked: false,
+    };
+    for (layout, explicit) in [
+        (large.clone(), false),
+        (large.clone(), true),
+        (layout(), false),
+    ] {
+        let h = Harness::new(
+            (layout.clone(), explicit),
+            |(layout, explicit), cx| {
+                let ws =
+                    DockableWorkspace::new("ws", "Sensors", layout).content("a", "ta", text("A"));
+                let ws = if *explicit {
+                    ws.bounds(WorkspaceRect {
+                        x: 0.,
+                        y: 0.,
+                        w: 1800.,
+                        h: 900.,
+                    })
+                } else {
+                    ws
+                };
+                ws.build(&theme(cx))
+            },
+            (1920., 1080.),
+            false,
+        );
+        if layout == large && !explicit {
+            let alert = h.a11y("ws-bounds-required").unwrap();
+            assert_eq!(alert["role"], "alert");
+            assert_eq!(
+                h.find("ws-bounds-required").unwrap().text,
+                "Os limites padrão de 900 × 480 alterariam a geometria do layout. Informe os limites reais do contêiner com .bounds(...)."
+            );
+            assert!(h.find("ws-panel-a").is_none());
+        } else {
+            let panel = h.find("ws-panel-a").unwrap().rect;
+            assert_eq!(
+                (panel.w, panel.h),
+                (layout.panels[0].rect.w, layout.panels[0].rect.h)
+            );
+            assert!(h.find("ws-bounds-required").is_none());
+        }
+        assert_eq!(h.state().0, layout);
+    }
+}
