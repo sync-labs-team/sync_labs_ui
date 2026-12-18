@@ -5244,6 +5244,8 @@ mod tests {
         press(&mut rt, "name-input-input");
         rt.paste("Demo");
         rt.frame(0.);
+        press(&mut rt, "form-kind");
+        press(&mut rt, "form-kind-option-0");
         press(&mut rt, "form-submit");
         assert!(words(&rt, "Sample submitted"));
         let mut rt = scene(|s| vitrine_v2::forms_scene(s, F::Mask));

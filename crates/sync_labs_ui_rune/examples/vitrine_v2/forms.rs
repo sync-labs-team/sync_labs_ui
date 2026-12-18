@@ -123,6 +123,10 @@ pub(crate) struct SampleState {
     open: bool,
     query: TextEdit,
     field: TextEdit,
+    form_kind: Option<usize>,
+    form_kind_open: bool,
+    form_note: TextEdit,
+    form_attempted: bool,
     sent: bool,
     mask: [TextEdit; 4],
     digits: [String; 4],
@@ -156,6 +160,10 @@ impl Default for SampleState {
             open: true,
             query: TextEdit::new(""),
             field: TextEdit::new(""),
+            form_kind: None,
+            form_kind_open: false,
+            form_note: TextEdit::new(""),
+            form_attempted: false,
             sent: false,
             mask: std::array::from_fn(|_| TextEdit::new("")),
             digits: std::array::from_fn(|_| String::new()),
@@ -331,31 +339,95 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 )))
         }
         Section::Form => {
-            let invalid = a.field.text().trim().is_empty();
-            let mut f = Field::editor(
+            let name_invalid = a.field.text().trim().is_empty();
+            let kind_invalid = a.form_kind.is_none();
+            let first = if name_invalid {
+                Some("name-input-input")
+            } else if kind_invalid {
+                Some("form-kind")
+            } else {
+                None
+            };
+            let mut name = Field::editor(
                 "name-field",
-                "Project name",
+                "Nome do relatório fictício",
                 TextField::new("name-input", &a.field, false)
-                    .label("Project name")
+                    .label("Nome do relatório fictício")
                     .on_edit(|s: &mut super::State| &mut s.forms.field),
             )
             .input_key("name-input-input")
             .required(true)
-            .help("Use a fictional name");
-            if invalid {
-                f = f.error("Name is required")
-            };
-            let mut form = Form::new("form")
-                .field(f.build(&t))
-                .on_submit(|s: &mut super::State, _| s.forms.sent = true);
-            if invalid {
-                form = form.first_error("name-input-input")
-            };
-            base.child(title("Project form"))
-                .child(form.build(&t))
-                .child(status(
-                    if a.sent { "Sample submitted" } else { "Draft" }.into(),
-                ))
+            .help("Escolha um rótulo de exemplo, não dado pessoal.");
+            if a.form_attempted && name_invalid {
+                name = name.error("Preencha o nome.");
+            }
+            let mut kind = Field::select(
+                "kind-field",
+                "Categoria",
+                Select::new("form-kind", "Categoria", &["Grupo Alfa", "Grupo Beta"])
+                    .current(a.form_kind)
+                    .open(a.form_kind_open)
+                    .on_toggle(|s: &mut super::State, open, _| s.forms.form_kind_open = open)
+                    .on_pick(|s: &mut super::State, index, _| {
+                        s.forms.form_kind = Some(index);
+                        s.forms.form_kind_open = false;
+                    }),
+            )
+            .input_key("form-kind")
+            .required(true);
+            if a.form_attempted && kind_invalid {
+                kind = kind.error("Escolha a categoria.");
+            }
+            let note = Field::editor(
+                "note-field",
+                "Observação",
+                TextField::new("form-note", &a.form_note, false)
+                    .label("Observação")
+                    .multiline()
+                    .rows(2, 4)
+                    .on_edit(|s: &mut super::State| &mut s.forms.form_note),
+            )
+            .input_key("form-note-input")
+            .help("Opcional, somente local.");
+            let form = Form::new("form")
+                .field(name.build(&t))
+                .field(kind.build(&t))
+                .field(note.build(&t))
+                .primary_submit("Aplicar filtros")
+                .on_submit(move |s: &mut super::State, tx| {
+                    s.forms.form_attempted = true;
+                    s.forms.sent = first.is_none();
+                    if let Some(key) = first {
+                        tx.focus(key);
+                    }
+                });
+            base.child(title("Formulário")).child(
+                col()
+                    .w_full()
+                    .max_w(640.)
+                    .gap(tok::SPACE.s)
+                    .child(form.build(&t))
+                    .child(
+                        Button::row("form-clear", "Limpar")
+                            .on_press(|s: &mut super::State, _| {
+                                s.forms.field.clear();
+                                s.forms.form_kind = None;
+                                s.forms.form_kind_open = false;
+                                s.forms.form_note.clear();
+                                s.forms.form_attempted = false;
+                                s.forms.sent = false;
+                            })
+                            .build(&t),
+                    )
+                    .child(status(
+                        if a.sent {
+                            "Sample submitted"
+                        } else {
+                            "Nenhuma submissão"
+                        }
+                        .into(),
+                    )),
+            )
         }
         Section::Mask => {
             let mut content = base.child(title("Masked fields"));
@@ -527,5 +599,38 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                 .on_pick(|s: &mut super::State, v, _| s.forms.rating = v)
                 .build(&t),
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ui::testing::Harness;
+
+    #[test]
+    fn field_form_scene_validates_after_submit_and_clears() {
+        let mut state = super::super::State::default();
+        state.forms.section = Section::Form;
+        let mut h = Harness::new(state, super::view, (360., 800.), false);
+        assert!(h.find("name-field-error").is_none());
+        assert_eq!(h.find("form-submit").unwrap().label, "Aplicar filtros");
+        assert!(h.find("form-clear").is_some());
+        h.press("form-submit");
+        assert!(h.find("name-field-error").is_some());
+        assert!(h.find("name-input-input").unwrap().focused);
+        h.paste("Fictional");
+        h.frame(0.);
+        h.press("form-kind");
+        h.press("form-kind-option-0");
+        h.press("form-submit");
+        assert!(h.state().forms.sent);
+        h.update(|s, _| s.forms.field.clear());
+        h.press("form-submit");
+        assert!(!h.state().forms.sent);
+        assert!(h.find("name-input-input").unwrap().focused);
+        h.press("form-clear");
+        assert!(!h.state().forms.sent);
+        assert!(h.state().forms.field.text().is_empty());
+        assert!(h.find("name-field-error").is_none());
     }
 }

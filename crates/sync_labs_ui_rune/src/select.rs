@@ -44,6 +44,7 @@ pub struct Select {
     dismiss: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     toggle: Option<Rc<dyn Fn(r::El, bool) -> r::El>>,
     pick: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
+    trigger_map: Option<Box<dyn FnOnce(r::El) -> r::El>>,
 }
 impl Select {
     pub fn new<T: AsRef<str>>(
@@ -62,6 +63,7 @@ impl Select {
             dismiss: None,
             toggle: None,
             pick: None,
+            trigger_map: None,
         }
     }
     pub fn current(mut self, i: Option<usize>) -> Self {
@@ -149,6 +151,10 @@ impl Select {
         }));
         self
     }
+    pub(crate) fn map_trigger(mut self, f: impl FnOnce(r::El) -> r::El + 'static) -> Self {
+        self.trigger_map = Some(Box::new(f));
+        self
+    }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
         let open = self.open && !self.disabled;
@@ -185,6 +191,9 @@ impl Select {
             if let Some(toggle) = &self.toggle {
                 trigger = toggle(trigger, open)
             }
+        }
+        if let Some(map) = self.trigger_map {
+            trigger = map(trigger);
         }
         let mut wrap = r::col().w_full().gap(tok::SPACE.xs).child(trigger);
         if open && let Some(dismiss) = self.dismiss {

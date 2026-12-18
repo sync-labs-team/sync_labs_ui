@@ -706,3 +706,30 @@ fn radio_options_are_contoured_rows() {
         }
     }
 }
+
+#[test]
+fn field_select_exposes_validation_on_actual_combobox() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            Field::select(
+                "kind-field",
+                "Category",
+                Select::new("kind", "Category", &["A"]),
+            )
+            .input_key("kind")
+            .required(true)
+            .error("Choose a category")
+            .build(&t)
+        },
+        (360., 180.),
+        false,
+    );
+    let trigger = h.a11y("kind").unwrap();
+    assert_eq!(trigger["role"], "combo-box");
+    let states = trigger["states"].as_array().unwrap();
+    assert!(states.iter().any(|v| v == "required"));
+    assert!(states.iter().any(|v| v == "invalid"));
+    assert_eq!(trigger["description"], "Choose a category");
+}

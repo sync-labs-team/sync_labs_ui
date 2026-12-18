@@ -921,6 +921,26 @@ fn field_form_preserves_neutral_submit() {
 }
 
 #[test]
+fn field_form_primary_submit_is_opt_in() {
+    for dark in [false, true] {
+        let h = ready(
+            (),
+            |_, cx| {
+                Form::new("form")
+                    .field(text("Name"))
+                    .primary_submit("Apply filters")
+                    .on_submit(|_: &mut (), _| {})
+                    .build(&theme(cx))
+            },
+            dark,
+        );
+        let submit = h.inspect("form-submit").unwrap();
+        assert_eq!(submit.fill, colour(tone(dark).accent));
+        assert_eq!(submit.label.as_deref(), Some("Apply filters"));
+    }
+}
+
+#[test]
 fn upload_preserves_neutral_secondary_rows() {
     for dark in [false, true] {
         let h = ready(

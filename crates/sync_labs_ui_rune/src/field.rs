@@ -1,5 +1,5 @@
 use crate::theme::{colour, text_style};
-use crate::{Button, Node, TextField, Theme, Tx};
+use crate::{Button, Node, Select, TextField, Theme, Tx};
 use rune as r;
 use sync_labs_ui_tokens as tok;
 
@@ -15,6 +15,7 @@ pub struct Field {
     label: String,
     child: Node,
     editor: Option<TextField>,
+    selector: Option<Select>,
     help: Option<String>,
     error: Option<String>,
     required: bool,
@@ -27,6 +28,7 @@ impl Field {
             label: label.into(),
             child,
             editor: None,
+            selector: None,
             help: None,
             error: None,
             required: false,
@@ -37,6 +39,12 @@ impl Field {
     pub fn editor(key: impl Into<String>, label: impl Into<String>, editor: TextField) -> Self {
         let mut field = Self::new(key, label, Node::from_el(r::el()));
         field.editor = Some(editor);
+        field
+    }
+    /// Compose a Select before rendering so the field metadata reaches its combobox.
+    pub fn select(key: impl Into<String>, label: impl Into<String>, selector: Select) -> Self {
+        let mut field = Self::new(key, label, Node::from_el(r::el()));
+        field.selector = Some(selector);
         field
     }
     pub fn help(mut self, s: impl Into<String>) -> Self {
@@ -88,6 +96,8 @@ impl Field {
         };
         let child = if let Some(editor) = self.editor {
             editor.map_input(decorate).build(t).el
+        } else if let Some(selector) = self.selector {
+            selector.map_trigger(decorate).build(t).el
         } else {
             decorate(self.child.el)
         };
@@ -130,6 +140,7 @@ pub struct Form {
     footer: Option<Node>,
     error: Option<String>,
     pending: bool,
+    primary_label: Option<String>,
     submit: Option<Submit>,
 }
 impl Form {
@@ -140,6 +151,7 @@ impl Form {
             footer: None,
             error: None,
             pending: false,
+            primary_label: None,
             submit: None,
         }
     }
@@ -153,6 +165,12 @@ impl Form {
     }
     pub fn first_error(mut self, key: impl Into<String>) -> Self {
         self.error = Some(key.into());
+        self
+    }
+    /// Use a filled primary submit action with a host-supplied label.
+    /// The default neutral Submit action and validation behavior remain available.
+    pub fn primary_submit(mut self, label: impl Into<String>) -> Self {
+        self.primary_label = Some(label.into());
         self
     }
     pub fn pending(mut self, on: bool) -> Self {
@@ -182,10 +200,18 @@ impl Form {
         if let Some(footer) = self.footer {
             wrap = wrap.child(footer.el)
         }
-        let mut submit = Button::row(
-            format!("{}-submit", self.key),
-            if self.pending { "Submitting" } else { "Submit" },
-        )
+        let key = format!("{}-submit", self.key);
+        let mut submit = match self.primary_label {
+            Some(label) => Button::primary_row(
+                key,
+                if self.pending {
+                    "Submitting".into()
+                } else {
+                    label
+                },
+            ),
+            None => Button::row(key, if self.pending { "Submitting" } else { "Submit" }),
+        }
         .disabled(self.pending || self.submit.is_none());
         if let Some(f) = self.submit {
             submit = f(submit, self.error)
