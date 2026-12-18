@@ -652,23 +652,36 @@ fn sidebar<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
     if s.sidebar_grouped {
         nav = nav.grouped();
     }
+    let toggle = if s.sidebar_open || s.sidebar_grouped {
+        Button::row(
+            "c-collapse",
+            if s.sidebar_open {
+                "Recolher"
+            } else {
+                "Expandir"
+            },
+        )
+        .leading_icon(&icons::BARRA_LATERAL)
+    } else {
+        Button::icon("c-collapse", &icons::BARRA_LATERAL, "Expandir")
+    }
+    .expanded(s.sidebar_open)
+    .controls("c-nav")
+    .on_press(|host: &mut S, tx| {
+        let s = host.as_mut();
+        s.sidebar_open = !s.sidebar_open;
+        tx.animated();
+        tx.focus("c-collapse");
+    })
+    .build(t);
+    let mut content = col().grow(1.).shrink().gap(tok::SPACE.s).pad(tok::SPACE.s);
+    if s.sidebar_grouped && !s.sidebar_open {
+        content = content.child(toggle);
+    } else {
+        nav = nav.leading_control(toggle);
+    }
     row().w_full().h_full().child(nav.build(t)).child(
-        col()
-            .grow(1.)
-            .shrink()
-            .gap(tok::SPACE.s)
-            .pad(tok::SPACE.s)
-            .child(
-                Button::row("c-collapse", "Alternar navegação")
-                    .expanded(s.sidebar_open)
-                    .controls("c-nav")
-                    .on_press(|host: &mut S, tx| {
-                        let s = host.as_mut();
-                        s.sidebar_open = !s.sidebar_open;
-                        tx.animated();
-                    })
-                    .build(t),
-            )
+        content
             .child(
                 label(
                     t,
@@ -1050,6 +1063,28 @@ mod tests {
         assert!(h.state().submit.retry_needed());
         assert_eq!(h.state().edit.text(), previous_comment);
     }
+    #[test]
+    fn sidebar_toggle_is_inside_open_panel_and_icon_rail() {
+        let mut h = scene(Scene::Sidebar);
+        for open in [true, false, true] {
+            h.frame(1.);
+            let nav = h.find("c-nav").unwrap().rect;
+            let toggle = h.find("c-collapse").unwrap().rect;
+            assert!(toggle.x >= nav.x && toggle.x + toggle.w <= nav.x + nav.w + 0.5);
+            assert!(toggle.y >= nav.y && toggle.y + toggle.h <= nav.y + 60.);
+            assert!(h.find("c-collapse-icon").is_some());
+            assert_eq!(h.state().sidebar_open, open);
+            h.press("c-collapse");
+        }
+        let mut h = scene(Scene::SidebarGrouped);
+        h.press("c-collapse");
+        h.frame(1.);
+        assert!(h.find("c-nav").unwrap().rect.w.abs() < 0.5);
+        h.press("c-collapse");
+        h.frame(2.);
+        assert!(h.state().sidebar_open);
+    }
+
     #[test]
     fn v2_c_scene_sidebar_topbar_fit() {
         let mut h = scene(Scene::SidebarGrouped);

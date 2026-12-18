@@ -19,6 +19,7 @@ pub struct Sidebar {
     open: bool,
     grouped: bool,
     label: Option<String>,
+    leading_control: Option<Node>,
     header: Option<Node>,
     footer: Option<Node>,
     items: Vec<Item>,
@@ -30,6 +31,7 @@ impl Sidebar {
             open,
             grouped: false,
             label: None,
+            leading_control: None,
             header: None,
             footer: None,
             items: Vec::new(),
@@ -56,6 +58,12 @@ impl Sidebar {
     /// Accessible name of the navigation landmark (app text).
     pub fn label(mut self, l: impl Into<String>) -> Self {
         self.label = Some(l.into());
+        self
+    }
+    /// A leading control visible in the open sidebar and icon rail.
+    /// The host supplies rail-sized content when closed and a separate opener for an inert grouped sidebar.
+    pub fn leading_control(mut self, control: Node) -> Self {
+        self.leading_control = Some(control);
         self
     }
     /// Hidden on the rail.
@@ -101,6 +109,9 @@ impl Sidebar {
             // Labels, header and footer come and go at once (`display:none` in the HTML), not
             // fading over the rail while the column glides.
             .instant_changes();
+        if let Some(control) = self.leading_control {
+            inner = inner.child(control.el);
+        }
         if let (false, Some(h)) = (rail, self.header) {
             inner = inner.child(
                 r::col()
