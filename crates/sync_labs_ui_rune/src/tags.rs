@@ -120,8 +120,10 @@ impl<'a> Tags<'a> {
                 .max_w(240.)
                 .shrink()
                 .radius(tok::RADIUS.pill)
-                .fill(colour(q.fill))
-                .padding(tok::SPACE.xs)
+                .fill(colour(q.fill2))
+                .pl(tok::SPACE.m)
+                .pr(tok::SPACE.xs)
+                .py(tok::SPACE.xs)
                 .gap(tok::SPACE.xs)
                 .child(
                     r::text(tag.label.clone())
@@ -135,6 +137,8 @@ impl<'a> Tags<'a> {
                         .build(t)
                         .el
                         .w(32.)
+                        .padding(0.)
+                        .center()
                         .label(format!("Remove {}", tag.label)),
                 );
             list = list.child(chip)
@@ -152,8 +156,7 @@ impl<'a> Tags<'a> {
                 r::text(self.label.clone())
                     .font(text_style(tok::TYPE.callout_strong))
                     .color(colour(q.text)),
-            )
-            .child(list);
+            );
         if let Some(edit) = self.edit {
             let mut field = TextField::new(
                 format!("{key}-add"),
@@ -168,7 +171,7 @@ impl<'a> Tags<'a> {
                 .collect();
             let value = edit.text().trim().to_lowercase();
             let duplicate = !value.is_empty() && duplicates.contains(&value);
-            let mut button = Button::row(format!("{key}-add-button"), "Adicionar")
+            let mut button = Button::primary_row(format!("{key}-add-button"), "Adicionar")
                 .disabled(self.disabled || self.add.is_none() || value.is_empty() || duplicate);
             if let Some(f) = self.add {
                 (field, button) = f(field, button, duplicates)
@@ -195,6 +198,6 @@ impl<'a> Tags<'a> {
                 );
             }
         }
-        Node::from_el(wrap)
+        Node::from_el(wrap.child(list))
     }
 }

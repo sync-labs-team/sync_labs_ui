@@ -519,7 +519,8 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                     },
                 )
                 .on_remove(|s: &mut super::State, id, _| s.forms.tags.retain(|t| t.id != id))
-                .build(&t),
+                .build(&t)
+                .max_w(640.),
         ),
         Section::Rating => base.child(title("Rating")).child(
             Rating::new("rating", "Quality", a.rating, 5)

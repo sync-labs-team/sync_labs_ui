@@ -836,7 +836,7 @@ fn number_field_boxes_step_buttons() {
 }
 
 #[test]
-fn tags_preserve_neutral_rows() {
+fn tags_entry_precedes_pills_and_add_is_primary() {
     for dark in [false, true] {
         let h = ready(
             TextEdit::new("New"),
@@ -856,7 +856,11 @@ fn tags_preserve_neutral_rows() {
             },
             dark,
         );
-        assert_neutral_rows(&h, &["tags-remove-a", "tags-add-button"]);
+        assert_neutral_rows(&h, &["tags-remove-a"]);
+        let add = h.inspect("tags-add-button").unwrap();
+        let list = h.inspect("tags-list").unwrap();
+        assert!(list.rect[1] >= add.rect[1] + add.rect[3]);
+        assert_eq!(add.fill, colour(tone(dark).accent));
     }
 }
 
