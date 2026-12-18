@@ -479,7 +479,8 @@ fn tape_view(s: &State, t: &Theme) -> Node {
             let s = &mut root.market;
             s.append_event()
         })
-        .build(t);
+        .build(t)
+        .w(210.);
     col()
         .w_full()
         .gap(tok::SPACE.s)
@@ -490,11 +491,8 @@ fn tape_view(s: &State, t: &Theme) -> Node {
                 .wrap_children()
                 .gap(tok::SPACE.s)
                 .child(append)
-                .child(action(
-                    t,
-                    "tape-remove",
-                    "Remove selected event",
-                    |s, tx| {
+                .child(
+                    action(t, "tape-remove", "Remove selected event", |s, tx| {
                         if let Some(id) = s.tape_selected.take() {
                             s.events.retain(|e| e.id != id);
                             s.tape_selected = s.events.first().map(|e| e.id.clone());
@@ -504,8 +502,9 @@ fn tape_view(s: &State, t: &Theme) -> Node {
                                 tx.focus("tape-append")
                             }
                         }
-                    },
-                )),
+                    })
+                    .w(210.),
+                ),
         )
         .child(
             EventTape::new("tape", "Event samples", events)

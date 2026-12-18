@@ -794,6 +794,11 @@ impl DataTable {
                     r::text(label)
                         .font(table_font(size, p.font, true, false))
                         .color(colour(if self.event_table { q.text2 } else { q.text }))
+                        .align(if self.event_table && v.align == CellAlign::End {
+                            r::Align::End
+                        } else {
+                            r::Align::Start
+                        })
                         .w_full()
                         .wrap()
                         .a11y_hidden(),
