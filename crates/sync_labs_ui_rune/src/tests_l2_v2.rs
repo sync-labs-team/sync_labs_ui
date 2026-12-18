@@ -790,11 +790,15 @@ fn default_status_pill_keeps_option1_paint() {
 }
 
 #[test]
-fn stat_kpi_pill_keeps_option1_paint() {
+fn stat_kpi_freshness_uses_plain_text() {
     for dark in [false, true] {
         let h = fixture("stat-kpi", (800., 600.), dark);
         let q = Theme::new(dark, Accent::Blue).tone();
-        assert_option1_pill(&h, "stat-freshness", q.orange, q.on_status);
+        assert_eq!(h.inspect("stat-freshness-chip").unwrap().fill.a, 0.);
+        assert_eq!(
+            h.inspect("stat-freshness-label").unwrap().text_color,
+            Some(colour(q.text2))
+        );
     }
 }
 

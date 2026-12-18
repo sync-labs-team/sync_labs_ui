@@ -99,14 +99,15 @@ impl Stat {
             root = root.child(r::text(d).color(colour(q.text2)).wrap());
         }
         if let Some(trend) = self.trend {
-            let symbol = match trend.direction {
-                TrendDirection::Up => "↑",
-                TrendDirection::Down => "↓",
-                TrendDirection::Flat => "→",
+            let (symbol, ink) = match trend.direction {
+                TrendDirection::Up => ("↑", q.green_text),
+                TrendDirection::Down => ("↓", q.red_text),
+                TrendDirection::Flat => ("→", q.text2),
             };
             root = root.child(
                 r::text(format!("{symbol} {}", trend.label))
-                    .color(colour(q.text))
+                    .key(format!("{}-trend", self.key))
+                    .color(colour(ink))
                     .wrap(),
             );
         }
@@ -116,7 +117,8 @@ impl Stat {
                 "Frescor",
                 StatusKind::Neutral,
             )
-            .freshness(f);
+            .freshness(f)
+            .plain();
             if let Some((source, time)) = self.origin {
                 pill = pill.origin(source, time);
             }

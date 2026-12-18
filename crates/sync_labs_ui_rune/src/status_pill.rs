@@ -74,6 +74,7 @@ pub struct StatusPill {
     value: Option<String>,
     has_value: bool,
     outlined: bool,
+    plain: bool,
     origin: Option<(String, String)>,
 }
 impl StatusPill {
@@ -86,6 +87,7 @@ impl StatusPill {
             value: None,
             has_value: false,
             outlined: false,
+            plain: false,
             origin: None,
         }
     }
@@ -93,6 +95,10 @@ impl StatusPill {
     /// card fill with a border in the semantic text colour.
     pub fn outlined(mut self) -> Self {
         self.outlined = true;
+        self
+    }
+    pub(crate) fn plain(mut self) -> Self {
+        self.plain = true;
         self
     }
     pub fn freshness(mut self, v: Freshness) -> Self {
@@ -111,7 +117,11 @@ impl StatusPill {
     }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
-        let (fill, ink, symbol) = inks(t, self.kind, self.outlined);
+        let (fill, ink, symbol) = if self.plain {
+            (tok::Rgba(0, 0, 0, 0), q.text2, "·")
+        } else {
+            inks(t, self.kind, self.outlined)
+        };
         let status = self
             .freshness
             .map(Freshness::label)
@@ -142,8 +152,8 @@ impl StatusPill {
             .key(format!("{}-chip", self.key))
             .radius(tok::RADIUS.pill)
             .fill(colour(fill))
-            .px(tok::SPACE.s)
-            .py(tok::SPACE.xs)
+            .px(if self.plain { 0. } else { tok::SPACE.s })
+            .py(if self.plain { 0. } else { tok::SPACE.xs })
             .gap(tok::SPACE.xs)
             .center_y()
             .self_start()

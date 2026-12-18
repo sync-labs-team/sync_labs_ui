@@ -983,3 +983,51 @@ fn board_headers_count_cards_after_identity_filtering() {
     );
     assert_eq!(h.find("board-column-b-heading").unwrap().text, "Ready · 0");
 }
+
+#[test]
+fn stat_kpi_trend_uses_host_direction_and_keeps_freshness_origin() {
+    for dark in [false, true] {
+        let h = Harness::new(
+            (),
+            |_, cx| {
+                let t = theme(cx);
+                col().children(
+                    [
+                        TrendDirection::Up,
+                        TrendDirection::Down,
+                        TrendDirection::Flat,
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, direction)| {
+                        Stat::new(format!("stat-{i}"), "Itens", "0")
+                            .trend(Some(Trend::new(direction, "Mudança")))
+                            .freshness(Freshness::Current)
+                            .origin("Demo", "09:41")
+                            .build(&t)
+                    }),
+                )
+            },
+            (360., 800.),
+            dark,
+        );
+        let t = Theme::new(dark, Accent::Blue);
+        for (i, color) in [t.tone().green_text, t.tone().red_text, t.tone().text2]
+            .into_iter()
+            .enumerate()
+        {
+            assert_eq!(
+                h.inspect(&format!("stat-{i}-trend")).unwrap().text_color,
+                Some(crate::theme::colour(color))
+            );
+            let status = h.a11y(&format!("stat-{i}-freshness")).unwrap();
+            assert_eq!(status["role"], "status");
+            assert!(
+                status["value"]
+                    .as_str()
+                    .unwrap()
+                    .contains("Atual · Origem: Demo · 09:41")
+            );
+        }
+    }
+}
