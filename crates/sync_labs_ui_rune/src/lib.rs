@@ -367,3 +367,8 @@ mod tests_transfer_list;
 
 mod transfer_list;
 pub use transfer_list::{TransferItem, TransferList, TransferSide};
+
+mod image_list;
+#[cfg(test)]
+mod tests_image_list;
+pub use image_list::{ImageItem, ImageList};

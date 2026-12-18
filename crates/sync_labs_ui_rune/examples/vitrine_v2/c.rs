@@ -30,6 +30,7 @@ pub enum Scene {
     TopBar,
     FitGrid,
     FitGridNarrow,
+    ImageList,
 }
 
 pub struct State {
@@ -58,6 +59,7 @@ pub struct State {
     sidebar_open: bool,
     sidebar_grouped: bool,
     action: &'static str,
+    gallery: Vec<ui::CpuPixelSurface>,
 }
 
 impl AsMut<State> for State {
@@ -103,6 +105,7 @@ impl Default for State {
             sidebar_open: true,
             sidebar_grouped: false,
             action: "Nenhuma ação",
+            gallery: Vec::new(),
         }
     }
 }
@@ -131,6 +134,7 @@ pub fn start(state: &mut State, scene: Scene) {
             state.fail_title = false;
         }
         Scene::SidebarGrouped => state.sidebar_grouped = true,
+        Scene::ImageList => state.gallery = gallery_images(),
         _ => {}
     }
 }
@@ -154,6 +158,7 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-24-top-bar", |s| start(s, Scene::TopBar)),
     ("v2-37-fit-grid", |s| start(s, Scene::FitGrid)),
     ("v2-37-fit-grid-narrow", |s| start(s, Scene::FitGridNarrow)),
+    ("v2-90-image-list", |s| start(s, Scene::ImageList)),
 ];
 
 fn theme(s: &State, cx: &Ctx) -> Theme {
@@ -624,6 +629,49 @@ fn fit(s: &State, t: &Theme) -> Node {
         ))
 }
 
+fn gallery_images() -> Vec<ui::CpuPixelSurface> {
+    [
+        ([36, 68, 93], [111, 175, 186]),
+        ([79, 53, 77], [199, 142, 126]),
+        ([36, 84, 68], [145, 181, 108]),
+        ([91, 70, 42], [209, 176, 95]),
+    ]
+    .into_iter()
+    .map(|(bg, fg)| {
+        let mut image = ui::CpuPixelSurface::new(80, 60).unwrap();
+        image
+            .draw(
+                bg,
+                &[
+                    ui::OpaqueRect::new(8, 34, 64, 18, fg),
+                    ui::OpaqueRect::new(45, 10, 18, 18, fg),
+                ],
+            )
+            .unwrap();
+        image
+    })
+    .collect()
+}
+
+fn image_list(s: &State, t: &Theme) -> Node {
+    let names = ["Costa", "Aurora", "Jardim", "Deserto"];
+    ui::ImageList::new("gallery", "Galeria", 300., 140.)
+        .items(
+            s.gallery
+                .iter()
+                .zip(names)
+                .enumerate()
+                .map(|(i, (image, label))| {
+                    ui::ImageItem::new(
+                        i.to_string(),
+                        label,
+                        image.node(format!("image-{i}"), label).h(90.),
+                    )
+                }),
+        )
+        .build(t)
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -651,6 +699,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
                 .child(draft_edit::<S>(s, &t, "description", &s.description, true)),
         ),
         Scene::FitGrid | Scene::FitGridNarrow => ("FitGrid", fit(s, &t)),
+        Scene::ImageList => ("ImageList", image_list(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -682,7 +731,11 @@ mod tests {
 
     #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 15);
+        assert_eq!(SCENES.len(), 16);
+        let gallery = scene(Scene::ImageList);
+        assert_eq!(gallery.state().gallery.len(), 4);
+        assert_eq!(gallery.find("gallery-0").unwrap().label, "Costa");
+        assert_eq!(gallery.find("gallery-3").unwrap().label, "Deserto");
         let avatar = scene(Scene::Avatar);
         assert_eq!(avatar.find("c-avatar-unicode").unwrap().label, "李");
         let mut surface = scene(Scene::Surface);

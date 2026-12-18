@@ -2219,6 +2219,29 @@
         "TransferItem",
         "TransferSide"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-90-image-list --theme light",
+      "family": "data",
+      "id": "90",
+      "implementation": "candidate",
+      "name": "ImageList",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/image_list.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-90-image-list",
+      "scene_declared": true,
+      "scenes": [
+        "v2-90-image-list"
+      ],
+      "symbols": [
+        "ImageList",
+        "ImageItem"
+      ]
     }
   ],
   "version": 2
