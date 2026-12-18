@@ -400,7 +400,8 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                     |s: &mut super::State| &mut s.forms.number_edit,
                     |s: &mut super::State, v, _| s.forms.number = v,
                 )
-                .build(&t),
+                .build(&t)
+                .max_w(640.),
         ),
         Section::Date => base.child(title("Date picker")).child(
             DatePicker::new("date", "Due date", a.date, a.month)

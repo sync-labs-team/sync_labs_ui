@@ -814,7 +814,7 @@ fn assert_neutral_rows<S: 'static>(h: &Harness<S>, keys: &[&str]) {
 }
 
 #[test]
-fn number_field_preserves_neutral_rows() {
+fn number_field_boxes_step_buttons() {
     for dark in [false, true] {
         let h = ready(
             5i64,
@@ -825,7 +825,13 @@ fn number_field_preserves_neutral_rows() {
             },
             dark,
         );
-        assert_neutral_rows(&h, &["num-down", "num-up"]);
+        for key in ["num-down", "num-up"] {
+            let button = h.inspect(key).unwrap();
+            assert_eq!(button.fill, colour(tone(dark).card));
+            assert_eq!(button.border_color, Some(colour(tone(dark).sep)));
+            near(button.rect[2], 36.);
+            near(button.rect[3], 36.);
+        }
     }
 }
 

@@ -176,11 +176,17 @@ impl<'a> NumberField<'a> {
             let label = self.label.clone();
             let shown = value.clone();
             field
-                .map_input(move |el| el.role("spinbutton").label(label).a11y_value(shown))
+                .map_input(move |el| {
+                    el.align(r::Align::End)
+                        .role("spinbutton")
+                        .label(label)
+                        .a11y_value(shown)
+                })
                 .build(t)
                 .el
         } else {
             r::text(value.clone())
+                .align(r::Align::End)
                 .font(text_style(tok::TYPE.body))
                 .color(colour(q.text))
         };
@@ -200,14 +206,25 @@ impl<'a> NumberField<'a> {
         } else {
             (lo, hi, center)
         };
+        let step_button = |button: Button| {
+            button
+                .build(t)
+                .el
+                .size(36., 36.)
+                .padding(0.)
+                .center()
+                .radius(tok::RADIUS.control)
+                .fill(colour(q.card))
+                .border(1., colour(q.sep))
+        };
         Node::from_el(
             r::row()
                 .w_full()
                 .center_y()
                 .gap(tok::SPACE.s)
-                .child(lo.build(t).el.w(48.).label(format!("Decrease {label}")))
+                .child(step_button(lo).label(format!("Decrease {label}")))
                 .child(center)
-                .child(hi.build(t).el.w(48.).label(format!("Increase {label}"))),
+                .child(step_button(hi).label(format!("Increase {label}"))),
         )
     }
 }
