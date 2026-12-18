@@ -489,6 +489,7 @@ fn field<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
                             )
                             .on_press(send_subject::<S>)
                             .build(t)
+                            .label("Enviar tarefa")
                             .w(88.),
                     ),
             );
@@ -506,6 +507,7 @@ fn field<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
                         .disabled(s.submit.locked() || s.edit.text().trim().is_empty())
                         .on_press(send::<S>)
                         .build(t)
+                        .label("Enviar comentário")
                         .w(88.),
                 ),
         )
@@ -1026,9 +1028,12 @@ mod tests {
     #[test]
     fn text_field_scene_has_independent_send_buttons() {
         let mut h = scene(Scene::TextField);
-        for key in ["c-subject-send", "c-message-send"] {
+        for (key, name) in [
+            ("c-subject-send", "Enviar tarefa"),
+            ("c-message-send", "Enviar comentário"),
+        ] {
             let button = h.find(key).expect("send button");
-            assert_eq!(button.label, "Enviar");
+            assert_eq!(button.label, name);
             assert_eq!(button.role, "button");
         }
         assert_eq!(h.find("c-subject-input").unwrap().label, "Tarefa");
