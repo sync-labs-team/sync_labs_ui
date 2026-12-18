@@ -147,6 +147,9 @@ impl TransferList {
                 .fill(colour(q.card))
                 .child(
                     r::text(heading.clone())
+                        .wrap()
+                        .shrink()
+                        .min_w(0.)
                         .font(text_style(tok::TYPE.headline))
                         .color(colour(q.text)),
                 );
@@ -193,6 +196,9 @@ impl TransferList {
                     )
                     .child(
                         r::text(item.label)
+                            .wrap()
+                            .shrink()
+                            .min_w(0.)
                             .font(text_style(tok::TYPE.callout_strong))
                             .color(colour(if disabled { q.text2 } else { q.text }))
                             .a11y_hidden(),
@@ -220,6 +226,9 @@ impl TransferList {
                 .border(1., colour(q.sep))
                 .child(
                     r::text(label)
+                        .wrap()
+                        .shrink()
+                        .min_w(0.)
                         .font(text_style(tok::TYPE.callout_strong))
                         .color(colour(q.text))
                         .a11y_hidden(),

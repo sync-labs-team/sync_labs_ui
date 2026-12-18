@@ -87,3 +87,51 @@ fn transfer_list_missing_actions_and_empty_lists_are_inert() {
     }
     assert_eq!(h.a11y("t-right").unwrap()["name"], "Assigned");
 }
+
+#[test]
+fn transfer_list_long_labels_fit_narrow_viewport() {
+    const LONG_ITEM: &str = "Read the detailed permission for every application and workspace";
+    const LONG_DESTINATION: &str = "Assigned to the current application and all workspaces";
+    let mut h = Harness::new(
+        false,
+        |_, cx| {
+            TransferList::new(
+                "n",
+                "Permissions",
+                "Available",
+                LONG_DESTINATION,
+                &[TransferItem::new("read", LONG_ITEM).selected(true)],
+                &[],
+            )
+            .on_select(|_: &mut bool, _, _, _, _| {})
+            .on_move(|moved: &mut bool, _, _, _| *moved = true)
+            .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (210., 800.),
+        false,
+    );
+    let pane = h.find("n-left").unwrap().rect;
+    let row = h.find("n-left-read").unwrap().rect;
+    let action = h.find("n-move-left").unwrap().rect;
+    assert!(pane.x + pane.w <= 210.5, "{pane:?}");
+    assert!(row.x + row.w <= pane.x + pane.w + 0.5, "{row:?} {pane:?}");
+    assert!(
+        action.x + action.w <= pane.x + pane.w + 0.5,
+        "{action:?} {pane:?}"
+    );
+    let text = h.inspect_text(LONG_ITEM).unwrap().rect;
+    assert!(text[0] >= row.x + 20., "{text:?} {row:?}");
+    assert!(text[0] + text[2] <= row.x + row.w + 0.5, "{text:?} {row:?}");
+    let action_label = format!("Mover para {LONG_DESTINATION}");
+    let text = h.inspect_text(&action_label).unwrap().rect;
+    assert!(
+        text[0] >= action.x && text[0] + text[2] <= action.x + action.w + 0.5,
+        "{text:?} {action:?}"
+    );
+    assert!(
+        text[1] + text[3] <= action.y + action.h + 0.5,
+        "{text:?} {action:?}"
+    );
+    h.press("n-move-left");
+    assert!(*h.state());
+}
