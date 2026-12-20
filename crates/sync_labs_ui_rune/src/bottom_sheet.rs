@@ -22,6 +22,8 @@ pub struct BottomSheet<S: 'static = ()> {
     close: Option<Close<S>>,
     outside: bool,
     reduced: bool,
+    floating: bool,
+    max_height: f32,
 }
 impl<S: 'static> BottomSheet<S> {
     pub fn new(key: impl Into<String>, label: impl Into<String>) -> Self {
@@ -34,6 +36,8 @@ impl<S: 'static> BottomSheet<S> {
             close: None,
             outside: true,
             reduced: false,
+            floating: false,
+            max_height: 640.,
         }
     }
     pub fn body(mut self, node: Node) -> Self {
@@ -60,6 +64,18 @@ impl<S: 'static> BottomSheet<S> {
         self.reduced = on;
         self
     }
+    /// Opt into a floating sheet with margins on the sides and bottom.
+    pub fn floating(mut self, on: bool) -> Self {
+        self.floating = on;
+        self
+    }
+    /// Cap the height in logical points (160–640). Non-finite values retain the previous cap.
+    pub fn max_height(mut self, height: f32) -> Self {
+        if height.is_finite() {
+            self.max_height = height.clamp(160., 640.);
+        }
+        self
+    }
     pub fn build(self, t: &Theme, layer: &mut Vec<Node>) {
         let q = t.tone();
         let key = self.key;
@@ -76,15 +92,18 @@ impl<S: 'static> BottomSheet<S> {
             .tab_index(-1)
             .no_focus_ring()
             .w_full()
-            .max_w(560.)
+            .max_w(if self.floating { 580. } else { 560. })
             .h_frac(0.75)
-            .max_h(640.)
+            .max_h(self.max_height)
             .min_h(0.)
             .shrink()
             .corners([tok::RADIUS.sheet, tok::RADIUS.sheet, 0., 0.])
             .fill(colour(q.sheet))
             .clip_rounded(tok::RADIUS.sheet)
             .gap(tok::SPACE.s);
+        if self.floating {
+            panel = panel.radius(tok::RADIUS.sheet);
+        }
         let mut head = r::row()
             .w_full()
             .center_y()
@@ -98,18 +117,27 @@ impl<S: 'static> BottomSheet<S> {
                     .shrink()
                     .wrap(),
             );
+        if self.floating {
+            head = head.border_sides([0., 0., 1., 0.], colour(q.sep));
+        }
         if let Some(close) = self.close {
             let f = close.clone();
             let to = self.opener.clone();
+            let close_button =
+                overlay::close_button(format!("{key}-close"), "Fechar".into(), 32., 14., q);
+            let close_button = if self.floating {
+                close_button
+                    .radius(tok::RADIUS.control)
+                    .fill(colour(q.sheet))
+                    .border(1., colour(q.sep))
+            } else {
+                close_button
+            };
             let button = act(move |s, tx| {
                 f(s, tx);
                 overlay::back(tx, to.as_deref());
             })
-            .apply(ring(
-                overlay::close_button(format!("{key}-close"), "Fechar".into(), 32., 14., q),
-                t,
-                -2.,
-            ));
+            .apply(ring(close_button, t, -2.));
             head = head.child(button);
             let mount = key.clone();
             panel = panel.on_mount(move |_: &mut S, tx| tx.focus(mount.clone(), false));
@@ -132,9 +160,9 @@ impl<S: 'static> BottomSheet<S> {
             .child(
                 r::row().w_full().center().pt(tok::SPACE.s).child(
                     r::el()
-                        .size(32., 4.)
+                        .size(if self.floating { 40. } else { 32. }, 4.)
                         .radius(tok::RADIUS.pill)
-                        .fill(colour(q.sep))
+                        .fill(colour(if self.floating { q.text2 } else { q.sep }))
                         .a11y_hidden(),
                 ),
             )
@@ -170,16 +198,17 @@ impl<S: 'static> BottomSheet<S> {
             let s = spring(tok::SPRING.sheet);
             r::Transition::move_edge(r::Edge::Bottom).springs(r::SpringPair::new(s, s))
         };
-        layer.push(Node::from_el(
-            r::col()
-                .key(format!("{key}-layer"))
-                .absolute(0., 0.)
-                .w_full()
-                .h_full()
-                .justify_end()
-                .items_center()
-                .transition(transition)
-                .child(panel),
-        ));
+        let mut anchor = r::col()
+            .key(format!("{key}-layer"))
+            .absolute(0., 0.)
+            .w_full()
+            .h_full()
+            .justify_end()
+            .items_center()
+            .transition(transition);
+        if self.floating {
+            anchor = anchor.px(10.).pb(10.);
+        }
+        layer.push(Node::from_el(anchor.child(panel)));
     }
 }

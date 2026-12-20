@@ -382,13 +382,37 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     );
                 }
                 ui::BottomSheet::new("i-bottom", "Detalhes do item fictício")
+                    .floating(true)
+                    .max_height(404.)
                     .opener("i-bottom-opener")
                     .body(details)
-                    .footer(button(&t, "i-bottom-confirm", "Concluir", |s, tx| {
-                        s.open = false;
-                        s.message = "Concluído".into();
-                        tx.focus("i-bottom-opener");
-                    }))
+                    .footer(
+                        ui::col().w_full().align(ui::Align::End).child(
+                            ui::row()
+                                .gap(tok::SPACE.s)
+                                .wrap_children()
+                                .child(
+                                    button(&t, "i-bottom-cancel", "Cancelar", |s, tx| {
+                                        s.open = false;
+                                        tx.focus("i-bottom-opener");
+                                    })
+                                    .w(90.)
+                                    .fill(t.tone().card)
+                                    .border(1., t.tone().sep),
+                                )
+                                .child(
+                                    ui::Button::primary_row("i-bottom-confirm", "Concluir")
+                                        .on_press(|root: &mut super::State, tx| {
+                                            let s = &mut root.feedback;
+                                            s.open = false;
+                                            s.message = "Concluído".into();
+                                            tx.focus("i-bottom-opener");
+                                        })
+                                        .build(&t)
+                                        .w(90.),
+                                ),
+                        ),
+                    )
                     .on_close(|root: &mut super::State, _| {
                         let s = &mut root.feedback;
                         s.open = false
@@ -668,6 +692,31 @@ mod demo_tests {
         assert!(arc.rect[1] + arc.rect[3] <= label.rect[1]);
         assert_eq!(arc.rect[2], 46.);
         assert!((arc.rect[0] + arc.rect[2] / 2. - label.rect[0] - label.rect[2] / 2.).abs() < 1.);
+    }
+
+    #[test]
+    fn bottom_sheet_scene_floats_with_fixed_footer() {
+        let mut state = super::super::State::default();
+        state.feedback = State::new(67);
+        let mut h =
+            ui::testing::Harness::new(state, |s, cx| screen(&s.feedback, cx), (360., 800.), true);
+        let panel = h.find("i-bottom").unwrap().rect;
+        assert!(panel.y + panel.h <= 790.5);
+        assert!(panel.x >= 9.5 && panel.x + panel.w <= 350.5);
+        assert!(h.find("i-bottom-cancel").is_some());
+        let foot = h.find("i-bottom-foot").unwrap().rect;
+        h.wheel("i-bottom-body", -300.);
+        h.frame(1.);
+        assert_eq!(h.find("i-bottom-foot").unwrap().rect, foot);
+        h.press("i-bottom-cancel");
+        h.frame(1.);
+        assert!(!h.state().feedback.open);
+        h.press("i-bottom-opener");
+        h.frame(1.);
+        h.press("i-bottom-confirm");
+        h.frame(1.);
+        assert!(!h.state().feedback.open);
+        assert!(!h.state().feedback.message.is_empty());
     }
 
     #[test]
