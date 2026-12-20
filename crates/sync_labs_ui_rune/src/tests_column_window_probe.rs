@@ -238,3 +238,414 @@ fn rune_horizontal_layout_hook_rebuilds_column_window_through_actual_wheel() {
     assert!(h.state().offset.abs() < 1.);
     assert!(mounted(&h).contains(&"probe-col-0000".to_owned()));
 }
+
+// D02 native primitive feasibility after Rune's horizontal windowing landed.
+// Independent header/body virtual sources share a single physical X viewport.
+#[derive(Default)]
+struct NativeProbe {
+    views: Cell<usize>,
+}
+const NATIVE_ROWS: usize = 4;
+const NATIVE_ROW_HEIGHT: f32 = 32.;
+
+fn native_columns(s: &NativeProbe, _: &mut r::Cx<NativeProbe>) -> r::El {
+    s.views.set(s.views.get() + 1);
+    let mut table = r::col()
+        .key("native-content")
+        .w(COUNT as f32 * WIDTH)
+        .gap(0.);
+    for row in 0..NATIVE_ROWS {
+        table = table.child(
+            r::row()
+                .key(format!("native-row-{row}"))
+                .w(COUNT as f32 * WIDTH)
+                .h(NATIVE_ROW_HEIGHT)
+                .gap(0.)
+                .virtual_cols(
+                    COUNT,
+                    WIDTH,
+                    move |_: &NativeProbe, col| format!("native-cell-{row}-{col:04}").into(),
+                    move |_: &NativeProbe, col| {
+                        r::el()
+                            .size(WIDTH, NATIVE_ROW_HEIGHT)
+                            .child(r::text(format!("{row}:{col}")))
+                    },
+                ),
+        );
+    }
+    r::row()
+        .key("native-x")
+        .w_full()
+        .h(NATIVE_ROWS as f32 * NATIVE_ROW_HEIGHT)
+        .scroll_x()
+        .child(table)
+}
+
+fn native_coverage(rt: &r::Runtime<NativeProbe>, phase: &str) -> usize {
+    let all = rt.elements();
+    let viewport = all
+        .iter()
+        .find(|e| e.key.as_deref() == Some("native-x"))
+        .unwrap()
+        .rect;
+    let mut header = Vec::new();
+    for row in 0..NATIVE_ROWS {
+        let prefix = format!("native-cell-{row}-");
+        let mut cells = all
+            .iter()
+            .filter_map(|e| {
+                let col = e
+                    .key
+                    .as_deref()?
+                    .strip_prefix(&prefix)?
+                    .parse::<usize>()
+                    .ok()?;
+                (!e.exiting).then_some((col, e.rect))
+            })
+            .collect::<Vec<_>>();
+        cells.sort_by_key(|(col, _)| *col);
+        assert!(
+            !cells.is_empty() && cells.len() < 40,
+            "{phase} row {row}: {} mounts",
+            cells.len()
+        );
+        if row == 0 {
+            header = cells.clone();
+        } else {
+            assert_eq!(cells.len(), header.len(), "{phase}: windows differ");
+            for ((col, cell), (head_col, head)) in cells.iter().zip(&header) {
+                assert_eq!(col, head_col, "{phase}: column identity mismatch");
+                assert!(
+                    (cell[0] - head[0]).abs() < 0.25 && (cell[2] - head[2]).abs() < 0.25,
+                    "{phase}: row {row} col {col} misaligned {cell:?} vs {head:?}"
+                );
+            }
+        }
+        let mut cursor = viewport[0];
+        for (_, rect) in cells {
+            let a = rect[0].max(viewport[0]);
+            let b = (rect[0] + rect[2]).min(viewport[0] + viewport[2]);
+            if b > a {
+                assert!(
+                    a - cursor <= 0.25,
+                    "{phase}: blank row {row}, {}pt",
+                    a - cursor
+                );
+                cursor = cursor.max(b);
+            }
+        }
+        assert!(
+            viewport[0] + viewport[2] - cursor <= 0.25,
+            "{phase}: blank tail row {row}"
+        );
+    }
+    header.len()
+}
+
+#[test]
+fn rune_native_column_windows_keep_header_and_rows_aligned_every_frame() {
+    let mut rt = r::Runtime::new(
+        NativeProbe::default(),
+        native_columns,
+        (320., 180.),
+        r::Env::new(false, 1.),
+    );
+    rt.frame(0.);
+    let initial = native_coverage(&rt, "initial");
+    let initial_views = rt.state.views.get();
+    rt.wheel_xy(100., 50., -WIDTH * 800., 0.);
+    let mut maximum = native_coverage(&rt, "wheel returned");
+    for frame in 0..80 {
+        rt.frame(1. / 60.);
+        maximum = maximum.max(native_coverage(&rt, &format!("wheel frame {frame}")));
+    }
+    assert!(rt.find("native-cell-0-0800").is_some());
+    assert!(rt.find("native-cell-0-0000").is_none());
+    assert_eq!(
+        rt.state.views.get(),
+        initial_views,
+        "wheel should remount without view"
+    );
+    rt.update(|_, tx| tx.scroll_to_instant("native-x", WIDTH * 250., 0.));
+    rt.frame(0.);
+    maximum = maximum.max(native_coverage(&rt, "jump frame 0"));
+    assert!(rt.find("native-cell-0-0250").is_some());
+    rt.set_viewport((520., 180.), 1.);
+    rt.frame(0.);
+    maximum = maximum.max(native_coverage(&rt, "resize frame 0"));
+    for frame in 0..20 {
+        rt.frame(1. / 60.);
+        maximum = maximum.max(native_coverage(&rt, &format!("resize frame {frame}")));
+    }
+    rt.update(|_, tx| tx.scroll_to_instant("native-x", 0., 0.));
+    rt.frame(0.);
+    native_coverage(&rt, "home frame 0");
+    assert!(rt.find("native-cell-0-0000").is_some());
+    eprintln!(
+        "1000 cols, 1 header + 3 independent rows, initial={initial}, max={maximum} mounts per row, zero coverage gaps"
+    );
+}
+
+#[test]
+fn rune_native_grid_fixed_columns_windows_rows_but_not_both_axes() {
+    let mut rt = r::Runtime::new(
+        (),
+        |_, _| {
+            r::col()
+                .key("grid-scroll")
+                .w_full()
+                .h_full()
+                .scroll_xy()
+                .child(
+                    r::col()
+                        .key("grid-content")
+                        .w(COUNT as f32 * WIDTH)
+                        .gap(0.)
+                        .virtual_grid(
+                            20 * COUNT,
+                            (WIDTH, NATIVE_ROW_HEIGHT),
+                            |_: &(), i| format!("grid-cell-{i:05}").into(),
+                            |_: &(), _| r::el().size(WIDTH, NATIVE_ROW_HEIGHT),
+                        )
+                        .virtual_grid_cols(COUNT),
+                )
+        },
+        (320., 96.),
+        r::Env::new(false, 1.),
+    );
+    rt.frame(0.);
+    let mounted = |rt: &r::Runtime<()>| {
+        rt.elements()
+            .iter()
+            .filter(|e| {
+                e.key
+                    .as_deref()
+                    .is_some_and(|k| k.starts_with("grid-cell-"))
+                    && !e.exiting
+            })
+            .count()
+    };
+    let initial = mounted(&rt);
+    assert!(
+        initial >= COUNT,
+        "fixed grid row should mount all its columns: {initial}"
+    );
+    rt.update(|_, tx| tx.scroll_to_instant("grid-scroll", WIDTH * 800., 10. * NATIVE_ROW_HEIGHT));
+    rt.frame(0.);
+    let after = mounted(&rt);
+    assert!(
+        after >= COUNT,
+        "fixed grid still mounts complete rows: {after}"
+    );
+    eprintln!(
+        "1000 fixed cols × 20 rows: native grid mounts {initial} initially; {after} after XY jump"
+    );
+}
+
+const NESTED_COUNT: usize = 1000;
+
+fn nested_row(row: Option<usize>) -> r::El {
+    let prefix = row.map_or_else(|| "nested-h".into(), |i| format!("nested-r{i:04}"));
+    let key = prefix.clone();
+    let build_prefix = prefix.clone();
+    let mut el = r::row()
+        .key(if row.is_none() {
+            prefix
+        } else {
+            format!("{prefix}-strip")
+        })
+        .w(COUNT as f32 * WIDTH)
+        .h(NATIVE_ROW_HEIGHT)
+        .gap(0.)
+        .virtual_cols(
+            COUNT,
+            WIDTH,
+            move |_: &(), col| format!("{key}-c{col:04}").into(),
+            move |_: &(), col| {
+                r::el()
+                    .size(WIDTH, NATIVE_ROW_HEIGHT)
+                    .focusable(true)
+                    .label(format!("{build_prefix}-c{col:04}"))
+                    .child(r::text(format!("{col}")))
+            },
+        );
+    if row.is_none() {
+        el = el.sticky_top(0.);
+    }
+    el
+}
+
+fn nested_columns(_: &(), _: &mut r::Cx<()>) -> r::El {
+    r::col()
+        .key("nested-xy")
+        .w_full()
+        .h_full()
+        .scroll_xy()
+        .child(
+            r::col()
+                .key("nested-content")
+                .w(COUNT as f32 * WIDTH)
+                .gap(0.)
+                .child(nested_row(None))
+                .child(
+                    r::col()
+                        .key("nested-body")
+                        .w(COUNT as f32 * WIDTH)
+                        .gap(0.)
+                        .growth(r::GrowthSpec::default())
+                        .virtual_rows(
+                            NESTED_COUNT,
+                            NATIVE_ROW_HEIGHT,
+                            |_: &(), row| format!("nested-r{row:04}").into(),
+                            |_: &(), row| {
+                                r::col()
+                                    .w(COUNT as f32 * WIDTH)
+                                    .h(NATIVE_ROW_HEIGHT)
+                                    .child(nested_row(Some(row)))
+                            },
+                        ),
+                ),
+        )
+}
+
+fn nested_geometry(rt: &r::Runtime<()>, phase: &str) -> (usize, usize) {
+    let all = rt.elements();
+    let viewport = all
+        .iter()
+        .find(|e| e.key.as_deref() == Some("nested-xy"))
+        .unwrap()
+        .rect;
+    let header = all
+        .iter()
+        .find(|e| e.key.as_deref() == Some("nested-h"))
+        .unwrap()
+        .rect;
+    assert!(
+        (header[1] - viewport[1]).abs() <= 0.25,
+        "{phase}: header not sticky {header:?}"
+    );
+    let mut rows = std::collections::BTreeMap::<String, Vec<(usize, [f32; 4])>>::new();
+    for e in all.iter().filter(|e| !e.exiting) {
+        let Some(key) = e.key.as_deref() else {
+            continue;
+        };
+        let Some((row, col)) = key.rsplit_once("-c") else {
+            continue;
+        };
+        if !row.starts_with("nested-") {
+            continue;
+        }
+        let Ok(col) = col.parse::<usize>() else {
+            continue;
+        };
+        rows.entry(row.into()).or_default().push((col, e.rect));
+    }
+    assert!(
+        rows.len() > 1 && rows.len() < 40,
+        "{phase}: vertical mounted rows {}",
+        rows.len()
+    );
+    let max_cols = rows.values().map(Vec::len).max().unwrap();
+    assert!(
+        max_cols < 40,
+        "{phase}: horizontal mounted cells {max_cols}"
+    );
+    for cells in rows.values_mut() {
+        cells.sort_by_key(|(col, _)| *col);
+    }
+    let heads = rows.get("nested-h").unwrap();
+    let mut vertical_coverage = Vec::new();
+    for (name, cells) in &rows {
+        let mut cursor = viewport[0];
+        for (col, rect) in cells {
+            let a = rect[0].max(viewport[0]);
+            let b = (rect[0] + rect[2]).min(viewport[0] + viewport[2]);
+            if b <= a {
+                continue;
+            }
+            assert!(a - cursor <= 0.25, "{phase}: blank X in {name}");
+            cursor = cursor.max(b);
+            let h = heads
+                .iter()
+                .find(|(i, _)| i == col)
+                .unwrap_or_else(|| panic!("{phase}: no header col {col}"));
+            assert!(
+                (h.1[0] - rect[0]).abs() <= 0.25,
+                "{phase}: header X mismatch {name}/{col}"
+            );
+        }
+        assert!(
+            viewport[0] + viewport[2] - cursor <= 0.25,
+            "{phase}: blank X tail in {name}"
+        );
+        if name != "nested-h" {
+            let rect = cells[0].1;
+            let y1 = rect[1].max(header[1] + header[3]);
+            let y2 = (rect[1] + rect[3]).min(viewport[1] + viewport[3]);
+            if y2 > y1 {
+                vertical_coverage.push((y1, y2));
+            }
+        }
+    }
+    vertical_coverage.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut y = header[1] + header[3];
+    for (a, b) in vertical_coverage {
+        assert!(a - y <= 0.25, "{phase}: blank Y at {y}");
+        y = y.max(b);
+    }
+    assert!(
+        viewport[1] + viewport[3] - y <= 0.25,
+        "{phase}: blank Y tail at {y}"
+    );
+    (rows.len(), max_cols)
+}
+
+#[test]
+fn rune_native_nested_axes_probe() {
+    let mut rt = r::Runtime::new((), nested_columns, (320., 160.), r::Env::new(false, 1.));
+    rt.frame(0.);
+    let start = nested_geometry(&rt, "initial");
+    rt.wheel_xy(100., 80., -WIDTH * 800., 0.);
+    let mut max = start;
+    for frame in 0..80 {
+        rt.frame(if frame == 0 { 0. } else { 1. / 60. });
+        let n = nested_geometry(&rt, &format!("wheel {frame}"));
+        max = (max.0.max(n.0), max.1.max(n.1));
+    }
+    assert!(rt.find("nested-h-c0800").is_some());
+    rt.wheel_xy(100., 80., 0., -NATIVE_ROW_HEIGHT * 600.);
+    for frame in 0..80 {
+        rt.frame(if frame == 0 { 0. } else { 1. / 60. });
+        let n = nested_geometry(&rt, &format!("vertical wheel {frame}"));
+        max = (max.0.max(n.0), max.1.max(n.1));
+    }
+    assert!(rt.find("nested-r0600-c0800").is_some());
+    assert!(rt.find("nested-r0000-c0000").is_none());
+    rt.update(|_, tx| tx.scroll_to_instant("nested-xy", WIDTH * 250., 400. * NATIVE_ROW_HEIGHT));
+    rt.frame(0.);
+    nested_geometry(&rt, "jump first frame");
+    let key = "nested-r0400-c0251";
+    assert!(rt.find(key).is_some());
+    rt.update(|_, tx| tx.focus(key, true));
+    rt.frame(0.);
+    assert!(
+        rt.elements()
+            .iter()
+            .any(|e| e.key.as_deref() == Some(key) && e.focused)
+    );
+    rt.set_viewport((520., 224.), 1.);
+    rt.frame(0.);
+    nested_geometry(&rt, "resize first frame");
+    assert!(
+        rt.elements()
+            .iter()
+            .any(|e| e.key.as_deref() == Some(key) && e.focused)
+    );
+    rt.update(|_, tx| tx.scroll_to_instant("nested-xy", 0., 0.));
+    rt.frame(0.);
+    nested_geometry(&rt, "home first frame");
+    assert!(rt.find("nested-r0000-c0000").is_some());
+    eprintln!(
+        "nested 1000×1000: initial {start:?}, max {max:?} row/col mount windows, header sticky and aligned"
+    );
+}
