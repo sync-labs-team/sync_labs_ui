@@ -25,6 +25,7 @@ pub struct Dialog {
     reduced: bool,
     max_height: f32,
     warning_mark: bool,
+    alert_description: Option<String>,
     close: Option<Close<r::El>>,
 }
 impl Dialog {
@@ -39,6 +40,7 @@ impl Dialog {
             reduced: false,
             max_height: 680.,
             warning_mark: false,
+            alert_description: None,
             close: None,
         }
     }
@@ -71,6 +73,12 @@ impl Dialog {
         self.warning_mark = true;
         self
     }
+    /// Destructive confirmation uses the dialog's existing modal mechanics with an
+    /// alert-dialog role and the host's exact consequence as its description.
+    pub(crate) fn alert_description(mut self, description: String) -> Self {
+        self.alert_description = Some(description);
+        self
+    }
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
         self.reduced = reduced;
         self
@@ -101,7 +109,11 @@ impl Dialog {
         )));
         let mut panel = r::col()
             .key(key.clone())
-            .role("dialog")
+            .role(if self.alert_description.is_some() {
+                "alertdialog"
+            } else {
+                "dialog"
+            })
             .label(self.label.clone())
             .focusable(true)
             .tab_index(-1)
@@ -116,6 +128,9 @@ impl Dialog {
             .fill(colour(q.card))
             .clip_rounded(18.)
             .transition(r::Transition::none());
+        if let Some(description) = self.alert_description {
+            panel = panel.description(description);
+        }
         panel = tok::SHADOW
             .dialog
             .iter()

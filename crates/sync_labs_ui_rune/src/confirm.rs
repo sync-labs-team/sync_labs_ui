@@ -149,12 +149,13 @@ impl<S: 'static> ConfirmDestructive<S> {
         let mut body = crate::col()
             .w_full()
             .gap(tok::SPACE.s)
-            .child(text(self.description).wrap().color(q.text));
+            .child(text(self.description.clone()).wrap().color(q.text));
         if let Some(details) = self.details {
             body = body.child(details);
         }
         let mut dialog = Dialog::new(key, self.title)
             .warning_mark()
+            .alert_description(self.description)
             .body(body)
             .footer(footer)
             .reduced_motion(self.reduced)

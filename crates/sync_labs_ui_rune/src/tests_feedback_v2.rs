@@ -506,3 +506,94 @@ fn accordion_controls_resolve_only_to_mounted_panel() {
     h.frame(0.);
     closed(&h);
 }
+
+#[test]
+fn confirm_destructive_exposes_modal_alert_role_and_consequence() {
+    let mut h = Harness::new(
+        (false, 0usize, 0usize),
+        |s, cx| {
+            let t = theme(cx);
+            let base = Button::row("opener", "Open prompt")
+                .on_press(|s: &mut (bool, usize, usize), _| s.0 = true)
+                .build(&t);
+            let mut layer = Vec::new();
+            if s.0 {
+                ConfirmDestructive::new("confirm", "Confirm removal", "Remove the sample item?")
+                    .opener("opener")
+                    .on_cancel(|s: &mut (bool, usize, usize), _| {
+                        s.0 = false;
+                        s.1 += 1;
+                    })
+                    .on_confirm(|s: &mut (bool, usize, usize), _| {
+                        s.0 = false;
+                        s.2 += 1;
+                    })
+                    .build(&t, &mut layer);
+            }
+            root(base, layer)
+        },
+        (360., 500.),
+        false,
+    );
+    h.press("opener");
+    h.frame(0.);
+    let dialog = h.a11y("confirm").unwrap();
+    assert_eq!(
+        dialog["role"], "alert-dialog",
+        "destructive confirmation ownership: {dialog}"
+    );
+    assert_eq!(dialog["name"], "Confirm removal");
+    assert_eq!(dialog["description"], "Remove the sample item?");
+    assert!(
+        dialog["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "modal")
+    );
+    assert!(h.find("confirm-cancel").unwrap().focused);
+    assert!(h.a11y("opener").is_none());
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(*h.state(), (false, 1, 0));
+    assert!(h.find("opener").unwrap().focused);
+    h.press("opener");
+    h.frame(0.);
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert_eq!(*h.state(), (false, 2, 0));
+    assert!(h.find("opener").unwrap().focused);
+    h.press("opener");
+    h.frame(0.);
+    h.press("confirm-do");
+    h.frame(0.);
+    assert_eq!(*h.state(), (false, 2, 1));
+}
+
+#[test]
+fn generic_dialog_keeps_ordinary_modal_role() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let mut layer = Vec::new();
+            Dialog::new("ordinary", "Details")
+                .body(text("General information"))
+                .on_close(|_: &mut (), _| {})
+                .build(&theme(cx), &mut layer);
+            root(col(), layer)
+        },
+        (360., 500.),
+        false,
+    );
+    let dialog = h.a11y("ordinary").unwrap();
+    assert_eq!(dialog["role"], "dialog");
+    assert_eq!(dialog["name"], "Details");
+    assert!(dialog["description"].is_null());
+    assert!(
+        dialog["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "modal")
+    );
+}
