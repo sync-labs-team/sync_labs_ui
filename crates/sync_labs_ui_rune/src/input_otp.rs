@@ -1,5 +1,5 @@
 use crate::button::ring;
-use crate::theme::{colour, kit, text_style};
+use crate::theme::{colour, text_style};
 use crate::{Node, TextEdit, Theme, Tx};
 use rune as r;
 use std::rc::Rc;
@@ -11,13 +11,20 @@ const MAX_SLOTS: usize = 12;
 /// Does not verify, submit, persist or retrieve any code.
 pub struct OtpEdit {
     len: usize,
-    slots: [TextEdit; MAX_SLOTS],
+    slots: [Option<char>; MAX_SLOTS],
+    editor: TextEdit,
+    active: usize,
+    // Rune notifies on_input_change after a paste mutates the bound editor.
+    paste_changed: bool,
 }
 impl OtpEdit {
     pub fn new(length: usize, value: &str) -> Self {
         let mut edit = Self {
             len: length.clamp(1, MAX_SLOTS),
-            slots: std::array::from_fn(|_| TextEdit::default()),
+            slots: [None; MAX_SLOTS],
+            editor: TextEdit::default(),
+            active: 0,
+            paste_changed: false,
         };
         edit.set_code(value);
         edit
@@ -26,30 +33,23 @@ impl OtpEdit {
         self.len
     }
     pub fn digit(&self, index: usize) -> Option<char> {
-        (index < self.len)
-            .then(|| self.slots[index].text())
-            .and_then(|s| {
-                let mut chars = s.chars();
-                chars
-                    .next()
-                    .filter(|c| c.is_ascii_digit() && chars.next().is_none())
-            })
+        if index < self.len {
+            self.slots[index]
+        } else {
+            None
+        }
     }
     /// Only a fully populated draft is returned as a code.
     pub fn code(&self) -> Option<String> {
-        (0..self.len).map(|i| self.digit(i)).collect()
+        self.slots[..self.len].iter().copied().collect()
     }
     /// Replace the draft with bounded ASCII digits; clear every remaining slot.
     pub fn set_code(&mut self, value: &str) {
-        for edit in &mut self.slots {
-            edit.clear();
-        }
+        self.slots.fill(None);
         self.apply(0, value);
+        self.sync_editor();
     }
     fn apply(&mut self, start: usize, value: &str) -> (bool, usize) {
-        if start >= self.len {
-            return (false, self.len - 1);
-        }
         let mut next = start;
         let mut changed = false;
         for digit in value
@@ -57,28 +57,51 @@ impl OtpEdit {
             .filter(char::is_ascii_digit)
             .take(self.len - start)
         {
-            let old = self.digit(next);
-            if old != Some(digit) {
-                self.slots[next].set_text(&digit.to_string());
-                changed = true;
-            }
+            changed |= self.slots[next] != Some(digit);
+            self.slots[next] = Some(digit);
             next += 1;
         }
         (changed, next.min(self.len - 1))
     }
     fn clear_slot(&mut self, index: usize) -> bool {
-        if index >= self.len || self.slots[index].text().is_empty() {
-            return false;
+        self.slots[index].take().is_some()
+    }
+    fn selection(&self) -> Option<std::ops::Range<usize>> {
+        let editor = self.editor.inner();
+        let start = editor.anchor.min(editor.focus).min(self.len);
+        let end = editor.anchor.max(editor.focus).min(self.len);
+        (start < end).then_some(start..end)
+    }
+    fn replace_selection(&mut self, value: &str) -> (bool, usize) {
+        let before = self.slots;
+        let start = if let Some(selection) = self.selection() {
+            self.slots[selection.clone()].fill(None);
+            selection.start
+        } else {
+            self.active
+        };
+        let (_, next) = self.apply(start, value);
+        (before != self.slots, next)
+    }
+    fn sync_editor(&mut self) {
+        let value: String = self.slots[..self.len]
+            .iter()
+            .map(|slot| slot.unwrap_or(' '))
+            .collect();
+        let value = value.trim_end();
+        if self.editor.text() != value {
+            self.editor.set_text(value);
         }
-        self.slots[index].clear();
-        true
+        let cursor = self.active.min(value.len());
+        self.editor.inner_mut().anchor = cursor;
+        self.editor.inner_mut().focus = cursor;
     }
 }
 
-/// Independent digit slots backed by real text editors, not a hidden textbox.
-/// The app supplies the draft and change callback. Each slot is named and focusable,
-/// paste fills from the current slot, typing advances, and arrows move between slots.
-/// No automatic submit or autofill. Use synthetic examples, never live credentials.
+/// One named numeric textbox with visible digit slots. The host owns the draft and active
+/// slot, paste fills from the current slot, typing advances, and arrows move within the field.
+/// The native editor publishes the one-time-code autofill hint; platform delivery is optional.
+/// No automatic submit or verification. Use synthetic examples, never live credentials.
 ///
 /// ```
 /// use sync_labs_ui_rune::{Accent, InputOtp, OtpEdit, Theme};
@@ -90,23 +113,26 @@ impl OtpEdit {
 pub struct InputOtp {
     key: String,
     label: String,
-    editors: Vec<r::TextEdit>,
+    editor: r::TextEdit,
+    digits: Vec<Option<char>>,
+    active: usize,
     disabled: bool,
     error: Option<String>,
-    bind: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
+    bind: Option<Box<dyn FnOnce(r::El) -> r::El>>,
+    slot_bind: Option<Rc<dyn Fn(r::El, usize) -> r::El>>,
 }
 impl InputOtp {
     pub fn new(key: impl Into<String>, label: impl Into<String>, edit: &OtpEdit) -> Self {
         Self {
             key: key.into(),
             label: label.into(),
-            editors: edit.slots[..edit.len]
-                .iter()
-                .map(|s| s.inner().clone())
-                .collect(),
+            editor: edit.editor.inner().clone(),
+            digits: edit.slots[..edit.len].to_vec(),
+            active: edit.active,
             disabled: false,
             error: None,
             bind: None,
+            slot_bind: None,
         }
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -125,30 +151,61 @@ impl InputOtp {
     ) -> Self {
         let access = Rc::new(access);
         let changed = Rc::new(changed);
-        let root = self.key.clone();
-        self.bind = Some(Rc::new(move |el, i| {
+        let slot_access = access.clone();
+        let input_key = format!("{}-input", self.key);
+        self.slot_bind = Some(Rc::new(move |el, i| {
+            let access = slot_access.clone();
+            let key = input_key.clone();
+            el.on_press_tx(move |s: &mut S, tx| {
+                let edit = access(s);
+                if i < edit.len {
+                    edit.active = i;
+                    edit.sync_editor();
+                    tx.focus(key.clone(), true);
+                }
+            })
+            .focusable(false)
+        }));
+        self.bind = Some(Box::new(move |el| {
             let read = access.clone();
             let key_access = access.clone();
             let paste_access = access.clone();
-            let input_access = access.clone();
             let key_changed = changed.clone();
-            let input_changed = changed.clone();
-            let key_root = root.clone();
-            let input_root = root.clone();
-            el.on_edit(move |s: &mut S| read(s).slots[i].inner_mut())
+            el.on_edit(move |s: &mut S| read(s).editor.inner_mut())
                 .on_input_key(move |s: &mut S, ev, tx| {
                     let edit = key_access(s);
-                    if i >= edit.len {
-                        return true;
+                    let i = edit.active;
+                    if ev.mods.shift
+                        && matches!(
+                            ev.key,
+                            r::Key::Left | r::Key::Right | r::Key::Home | r::Key::End
+                        )
+                    {
+                        return false;
                     }
+                    let selection = edit.selection();
                     let (did_change, target) = match &ev.key {
                         r::Key::Text(value) if !ev.mods.cmd && !ev.mods.ctrl => {
-                            edit.apply(i, value)
+                            if !value.chars().any(|c| c.is_ascii_digit()) {
+                                return true;
+                            }
+                            edit.replace_selection(value)
                         }
-                        r::Key::Left => (false, i.saturating_sub(1)),
-                        r::Key::Right => (false, (i + 1).min(edit.len - 1)),
+                        r::Key::Left => (
+                            false,
+                            selection.map_or(i.saturating_sub(1), |range| range.start),
+                        ),
+                        r::Key::Right => (
+                            false,
+                            selection.map_or((i + 1).min(edit.len - 1), |range| {
+                                range.end.min(edit.len - 1)
+                            }),
+                        ),
                         r::Key::Home => (false, 0),
                         r::Key::End => (false, edit.len - 1),
+                        r::Key::Backspace | r::Key::Delete if selection.is_some() => {
+                            edit.replace_selection("")
+                        }
                         r::Key::Backspace => {
                             let target = if edit.digit(i).is_none() {
                                 i.saturating_sub(1)
@@ -160,39 +217,37 @@ impl InputOtp {
                         r::Key::Delete => (edit.clear_slot(i), i),
                         _ => return false,
                     };
-                    tx.focus(format!("{key_root}-slot-{target}"), true);
+                    edit.active = target;
+                    edit.sync_editor();
                     if did_change {
                         key_changed(s, &mut Tx::new(tx));
                     }
                     true
                 })
                 .on_input_paste(move |s: &mut S, content, _| {
-                    // Rune compares the focused editor before/after this hook and fires
-                    // on_input_change once if it changed. Stage only that editor here;
-                    // the change handler below distributes the digits and notifies host.
                     let edit = paste_access(s);
-                    if i < edit.len {
-                        let value: String = content
-                            .text()
-                            .chars()
-                            .filter(char::is_ascii_digit)
-                            .take(edit.len - i)
-                            .collect();
-                        if !value.is_empty() && value != edit.slots[i].text() {
-                            edit.slots[i].set_text(&value);
-                        }
+                    if !content.text().chars().any(|c| c.is_ascii_digit()) {
+                        return true;
                     }
+                    let (did_change, target) = edit.replace_selection(content.text());
+                    edit.active = target;
+                    edit.paste_changed = did_change;
+                    edit.sync_editor();
                     true
                 })
                 .on_input_change(move |s: &mut S, tx| {
-                    // IME / accessibility / runtime editor changes still normalize on commit.
-                    let edit = input_access(s);
-                    if i < edit.len {
-                        let value = edit.slots[i].text().to_owned();
-                        edit.clear_slot(i);
-                        let (_, target) = edit.apply(i, &value);
-                        tx.focus(format!("{input_root}-slot-{target}"), true);
-                        input_changed(s, &mut Tx::new(tx));
+                    let edit = access(s);
+                    let did_change = if std::mem::take(&mut edit.paste_changed) {
+                        true
+                    } else {
+                        // Native editing, IME and autofill replace the whole bounded value.
+                        let before = edit.slots;
+                        let value = edit.editor.text().to_owned();
+                        edit.set_code(&value);
+                        before != edit.slots
+                    };
+                    if did_change {
+                        changed(s, &mut Tx::new(tx));
                     }
                 })
         }));
@@ -200,27 +255,52 @@ impl InputOtp {
     }
     pub fn build(self, t: &Theme) -> Node {
         let q = t.tone();
-        let len = self.editors.len();
         let disabled = self.disabled || self.bind.is_none();
-        let mut row = r::row().gap(tok::SPACE.s).w_full();
-        for (i, editor) in self.editors.into_iter().enumerate() {
-            let mut slot = r::text_input(&editor, text_style(tok::TYPE.headline))
+        let mut input = r::text_input(&self.editor, text_style(tok::TYPE.headline))
+            .key(format!("{}-input", self.key))
+            .label(self.label.clone())
+            .single_line()
+            .input_mode(r::InputMode::Numeric)
+            .autofill(r::Autofill::OneTimeCode)
+            .w_full()
+            .h_full()
+            .color(r::Color::TRANSPARENT)
+            .caret(r::Color::TRANSPARENT, r::Color::TRANSPARENT);
+        if disabled {
+            input = input.read_only(true).disabled(true);
+        } else if let Some(bind) = self.bind {
+            input = bind(ring(input, t, 2.));
+        }
+        let mut row = r::row().gap(tok::SPACE.s).w_full().flex_wrap();
+        for (i, digit) in self.digits.into_iter().enumerate() {
+            let active = self.editor.focused && i == self.active && !disabled;
+            let selected = self.editor.focused
+                && !disabled
+                && (self.editor.anchor.min(self.editor.focus)
+                    ..self.editor.anchor.max(self.editor.focus))
+                    .contains(&i);
+            let mut slot = r::row()
                 .key(format!("{}-slot-{i}", self.key))
-                .label(format!("{} — {}/{}", self.label, i + 1, len))
-                .single_line()
-                .input_mode(r::InputMode::Numeric)
                 .size(tok::SIZE.round_button, tok::SIZE.round_button)
-                .align(r::Align::Center)
-                .align_y(r::Align::Center)
-                .color(colour(q.text))
-                .caret(colour(q.text), kit(t).selection())
-                .fill(colour(q.fill))
-                .border(1., colour(q.sep))
-                .radius(tok::RADIUS.control);
-            if disabled {
-                slot = slot.read_only(true).disabled(true);
-            } else if let Some(bind) = &self.bind {
-                slot = bind(ring(slot, t, 2.), i);
+                .center()
+                .fill(colour(if selected { q.fill2 } else { q.fill }))
+                .border(
+                    if active || selected { 2. } else { 1. },
+                    colour(if active || selected {
+                        q.accent_text
+                    } else {
+                        q.sep
+                    }),
+                )
+                .radius(tok::RADIUS.control)
+                .child(
+                    r::text(digit.map_or_else(String::new, |c| c.to_string()))
+                        .font(text_style(tok::TYPE.headline))
+                        .color(colour(q.text)),
+                )
+                .a11y_hidden();
+            if !disabled && let Some(bind) = &self.slot_bind {
+                slot = bind(slot, i);
             }
             row = row.child(slot);
         }
@@ -229,7 +309,7 @@ impl InputOtp {
             .role("group")
             .label(self.label)
             .gap(tok::SPACE.xs)
-            .child(Node::from_el(row).wrap_children().el);
+            .child(r::col().w_full().child(input.absolute(0., 0.)).child(row));
         if let Some(message) = self.error {
             group = group.child(
                 r::text(message.clone())

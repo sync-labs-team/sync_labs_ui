@@ -278,6 +278,26 @@ impl<S: 'static> Harness<S> {
         })
     }
 
+    /// Crate tests only: send a key with Shift held, for text selection.
+    #[cfg(test)]
+    pub(crate) fn shifted_key(&mut self, key: r::Key) {
+        let mut ev = r::KeyEvent::from(key);
+        ev.mods.shift = true;
+        self.call(|rt| rt.key(ev));
+    }
+
+    /// Crate tests only: send a text replacement from the accessibility runtime.
+    #[cfg(test)]
+    pub(crate) fn set_a11y_text(&mut self, key: &str, value: &str) -> bool {
+        self.call(|rt| {
+            rt.accessibility_action(
+                key,
+                r::accesskit::Action::SetValue,
+                Some(r::accesskit::ActionData::Value(value.into())),
+            )
+        })
+    }
+
     /// Crate tests only: the accessibility node with this author key (hasPopup, controls, states).
     #[cfg(test)]
     pub(crate) fn a11y(&self, key: &str) -> Option<serde_json::Value> {

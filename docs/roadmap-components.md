@@ -27,7 +27,7 @@ A virtualização horizontal de colunas, filtros avançados e edição de múlti
 
 ### C01/C02 — controles com prova delimitada
 
-[Revisão c8ed069](qualification/windows-controls-c8ed069.md): ToggleGroup com seleção independente pelo host (81), e InputOtp com um editor real por slot (82). O aceite original de C02 com textbox único não foi implementado; não há promessa de autofill, IME ou autenticação. Os testes e a qualificação Windows cobrem os quatro estados novos, sem promover a maturidade do catálogo ou afirmar paridade com controles Web.
+[Revisão c8ed069](qualification/windows-controls-c8ed069.md): ToggleGroup com seleção independente pelo host (81), e InputOtp com um editor real por slot (82). Naquela revisão, o aceite original de C02 com textbox único ainda não tinha sido implementado. Os testes e a qualificação Windows cobrem os quatro estados históricos. A evolução local de C02 usa um único textbox numérico nomeado, slots visuais e uma dica de preenchimento automático de código de uso único do Rune. O host mantém o rascunho e recebe as alterações. Entrega de autofill pelo sistema, IME real, AX nativa e outras plataformas ainda precisam de qualificação; não há autenticação.
 
 ### P01 — arquitetura e plataformas com prova delimitada
 

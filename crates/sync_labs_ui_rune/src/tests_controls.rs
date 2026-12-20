@@ -1120,32 +1120,45 @@ fn input_otp_paste_and_focus_are_host_owned() {
     let mut h = Harness::new(
         (OtpEdit::new(4, ""), 0usize),
         |s, cx| {
-            InputOtp::new("code", "Sample code", &s.0)
-                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
-                .build(&theme(cx))
+            col()
+                .child(
+                    InputOtp::new("code", "Sample code", &s.0)
+                        .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                        .build(&theme(cx)),
+                )
+                .child(
+                    Button::row("after-code", "Next")
+                        .on_press(|_: &mut (OtpEdit, usize), _| {})
+                        .build(&theme(cx)),
+                )
         },
         (400., 100.),
         false,
     );
     assert_eq!(h.find("code").unwrap().role, "group");
     assert_eq!(h.find("code").unwrap().label, "Sample code");
+    assert_eq!(h.a11y("code-input").unwrap()["role"], "text-input");
+    assert_eq!(h.a11y("code-input").unwrap()["name"], "Sample code");
+    for i in 0..4 {
+        assert!(h.a11y(&format!("code-slot-{i}")).is_none());
+    }
     h.key(Key::Tab);
     h.frame(0.);
-    assert!(h.find("code-slot-0").unwrap().focused);
+    assert!(h.find("code-input").unwrap().focused);
     h.paste("1a2-34");
     h.frame(0.);
     assert_eq!(h.state().0.code().as_deref(), Some("1234"));
     assert_eq!(h.state().1, 1);
-    assert!(h.find("code-slot-3").unwrap().focused);
+    assert!(h.find("code-input").unwrap().focused);
     h.key(Key::Left);
     h.frame(0.);
-    assert!(h.find("code-slot-2").unwrap().focused);
+    assert!(h.find("code-input").unwrap().focused);
     h.key(Key::Char('9'));
     h.frame(0.);
     assert_eq!(h.state().0.code().as_deref(), Some("1294"));
     assert_eq!(h.state().1, 2);
-    assert!(h.find("code-slot-3").unwrap().focused);
-    assert_eq!(h.find("code-slot-3").unwrap().label, "Sample code — 4/4");
+    assert!(h.find("code-input").unwrap().focused);
+    assert_eq!(h.a11y("code-input").unwrap()["name"], "Sample code");
     h.key_raw(r::Key::Backspace);
     h.frame(0.);
     assert_eq!(h.state().0.code(), None);
@@ -1153,7 +1166,7 @@ fn input_otp_paste_and_focus_are_host_owned() {
     assert_eq!(h.state().1, 3);
     h.key_raw(r::Key::Backspace);
     h.frame(0.);
-    assert!(h.find("code-slot-2").unwrap().focused);
+    assert!(h.find("code-input").unwrap().focused);
     assert_eq!(h.state().0.digit(2), None);
     assert_eq!(h.state().1, 4);
     h.paste("no digits");
@@ -1165,6 +1178,7 @@ fn input_otp_paste_and_focus_are_host_owned() {
     assert_eq!(h.state().1, 5);
     h.key(Key::Tab);
     h.frame(0.);
+    assert!(h.find("after-code").unwrap().focused);
     assert_eq!(h.state().1, 5);
 }
 
@@ -1191,7 +1205,7 @@ fn input_otp_bounds_and_disabled_error_are_explicit() {
     );
     assert_eq!(h.find("code-error").unwrap().role, "alert");
     assert!(
-        h.a11y("code-slot-0").unwrap()["states"]
+        h.a11y("code-input").unwrap()["states"]
             .as_array()
             .unwrap()
             .iter()
@@ -1202,4 +1216,132 @@ fn input_otp_bounds_and_disabled_error_are_explicit() {
     h.frame(0.);
     assert_eq!(h.state().0.code().as_deref(), Some("1234"));
     assert_eq!(h.state().1, 0);
+}
+
+#[test]
+fn input_otp_pointer_and_native_value_replacement_are_single_edit() {
+    let mut h = Harness::new(
+        (OtpEdit::new(4, "1234"), 0usize),
+        |s, cx| {
+            InputOtp::new("code", "Sample code", &s.0)
+                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (400., 100.),
+        false,
+    );
+    h.press("code-slot-1");
+    h.frame(0.);
+    assert!(h.find("code-input").unwrap().focused, "{:?}", h.all());
+    h.key(Key::Char('9'));
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1934"));
+    assert_eq!(h.state().1, 1);
+    assert!(h.set_a11y_text("code-input", "7a8-90"));
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("7890"));
+    assert_eq!(h.state().1, 2);
+    assert_eq!(h.a11y("code-input").unwrap()["value"], "7890");
+    assert!(h.set_a11y_text("code-input", "12"));
+    h.frame(0.);
+    assert_eq!(h.state().0.digit(0), Some('1'));
+    assert_eq!(h.state().0.digit(1), Some('2'));
+    assert_eq!(h.state().0.digit(2), None);
+    assert_eq!(h.state().0.code(), None);
+    assert_eq!(h.state().1, 3);
+}
+
+#[test]
+fn input_otp_wrapped_slots_fit_inside_the_real_textbox() {
+    let mut h = Harness::new(
+        (OtpEdit::new(12, "123456789012"), 0usize),
+        |s, cx| {
+            InputOtp::new("code", "Sample code", &s.0)
+                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (160., 240.),
+        false,
+    );
+    let input = h.find("code-input").unwrap().rect;
+    for i in 0..12 {
+        let slot = h.find(&format!("code-slot-{i}")).unwrap().rect;
+        assert!(
+            slot.x >= input.x && slot.x + slot.w <= input.x + input.w + 0.1,
+            "{slot:?} {input:?}"
+        );
+        assert!(
+            slot.y >= input.y && slot.y + slot.h <= input.y + input.h + 0.1,
+            "{slot:?} {input:?}"
+        );
+    }
+    h.press("code-slot-10");
+    h.frame(0.);
+    h.paste("12");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("123456789012"));
+    assert_eq!(h.state().1, 0);
+    h.key(Key::Home);
+    h.frame(0.);
+    h.paste("987654321099");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("987654321099"));
+    assert_eq!(h.state().1, 1);
+}
+
+#[test]
+fn input_otp_native_selection_replaces_and_deletes_the_selected_range() {
+    let mut h = Harness::new(
+        (OtpEdit::new(4, "1234"), 0usize),
+        |s, cx| {
+            InputOtp::new("code", "Sample code", &s.0)
+                .on_edit(|s: &mut (OtpEdit, usize)| &mut s.0, |s, _| s.1 += 1)
+                .build(&theme(cx))
+        },
+        (400., 100.),
+        false,
+    );
+    h.key(Key::Tab);
+    h.frame(0.);
+    h.key(Key::Ctrl('a'));
+    h.frame(0.);
+    for i in 0..4 {
+        assert_eq!(
+            h.inspect(&format!("code-slot-{i}")).unwrap().fill,
+            crate::theme::colour(Theme::new(false, Accent::Blue).tone().fill2)
+        );
+    }
+    h.key(Key::Char('9'));
+    h.frame(0.);
+    assert_eq!(h.state().0.digit(0), Some('9'));
+    assert_eq!(h.state().0.digit(1), None);
+    assert_eq!(h.state().0.digit(3), None);
+    assert_eq!(h.state().1, 1);
+    h.key(Key::Ctrl('a'));
+    h.frame(0.);
+    h.paste("12-34");
+    h.frame(0.);
+    assert_eq!(h.state().0.code().as_deref(), Some("1234"));
+    assert_eq!(h.state().1, 2);
+    h.key(Key::Home);
+    h.frame(0.);
+    h.key(Key::Right);
+    h.frame(0.);
+    h.shifted_key(r::Key::Right);
+    h.frame(0.);
+    h.shifted_key(r::Key::Right);
+    h.frame(0.);
+    h.key(Key::Char('8'));
+    h.frame(0.);
+    assert_eq!(h.state().0.digit(0), Some('1'));
+    assert_eq!(h.state().0.digit(1), Some('8'));
+    assert_eq!(h.state().0.digit(2), None);
+    assert_eq!(h.state().0.digit(3), Some('4'));
+    assert_eq!(h.state().1, 3);
+    h.key(Key::Ctrl('a'));
+    h.frame(0.);
+    h.key_raw(r::Key::Backspace);
+    h.frame(0.);
+    assert!((0..4).all(|i| h.state().0.digit(i).is_none()));
+    assert_eq!(h.state().1, 4);
 }
