@@ -151,7 +151,7 @@ impl Default for SampleState {
         Self {
             section: Section::Select,
             selected: Some(0),
-            select_open: true,
+            select_open: false,
             combo_open: false,
             combo_selected: None,
             combo_query: TextEdit::new(""),
@@ -230,8 +230,16 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
         Section::Select => base
             .child(title("Select and combobox"))
             .child(
+                text("Select · Area")
+                    .key("area-select-label")
+                    .style(tok::TYPE.caption_strong)
+                    .color(q.text2)
+                    .decorative(),
+            )
+            .child(
                 Select::new("area-select", "Area", &OPTIONS)
                     .open(a.select_open)
+                    .outlined(true)
                     .current(a.selected)
                     .disabled_indices(&[2])
                     .on_toggle(|s: &mut super::State, b, _| s.forms.select_open = b)
@@ -239,11 +247,29 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                         s.forms.selected = Some(i);
                         s.forms.select_open = false
                     })
-                    .build(&t),
+                    .build(&t)
+                    .max_w(620.),
+            )
+            .child(
+                status(
+                    a.selected
+                        .and_then(|i| OPTIONS.get(i))
+                        .map_or("No area selected".into(), |v| format!("Selected: {v}")),
+                )
+                .key("area-select-status"),
+            )
+            .child(
+                text("Combobox · Find area")
+                    .key("area-combo-label")
+                    .style(tok::TYPE.caption_strong)
+                    .color(q.text2)
+                    .decorative(),
             )
             .child(
                 Combobox::new("area-combo", "Find area", &a.combo_query, &OPTIONS)
                     .show_all_when_empty(true)
+                    .outlined(true)
+                    .placeholder("Search by name")
                     .open(a.combo_open)
                     .on_open(|s: &mut super::State, _| s.forms.combo_open = true)
                     .disabled_indices(&[2])
@@ -261,7 +287,16 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                         a.combo_selected.map(|i| OPTIONS[i]).unwrap_or(""),
                         |s: &mut super::State, _| s.forms.combo_open = false,
                     )
-                    .build(&t),
+                    .build(&t)
+                    .max_w(620.),
+            )
+            .child(
+                status(
+                    a.combo_selected
+                        .and_then(|i| OPTIONS.get(i))
+                        .map_or("No result selected".into(), |v| format!("Selected: {v}")),
+                )
+                .key("area-combo-status"),
             ),
         Section::Grouped => {
             let demo = a.grouped.as_ref().expect("grouped sample");
@@ -633,6 +668,47 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
 mod tests {
     use super::*;
     use ui::testing::Harness;
+
+    #[test]
+    fn select_combobox_scene_labels_and_query_results_are_visible() {
+        let mut state = super::super::State::default();
+        state.forms.section = Section::Select;
+        let mut h = Harness::new(state, super::view, (360., 800.), false);
+        assert_eq!(h.find("area-select-label").unwrap().text, "Select · Area");
+        assert_eq!(
+            h.find("area-combo-label").unwrap().text,
+            "Combobox · Find area"
+        );
+        assert!(h.find("area-select-options").is_none());
+        h.press("area-select");
+        h.frame(1.);
+        h.press("area-select-option-1");
+        h.frame(1.);
+        assert_eq!(h.state().forms.selected, Some(1));
+        assert_eq!(
+            h.find("area-select-status").unwrap().text,
+            "Selected: Quality assurance"
+        );
+        h.press("area-combo-input");
+        h.key(ui::testing::Key::Down);
+        h.frame(1.);
+        assert!(h.find("area-combo-option-0").is_some());
+        h.press("area-combo-option-2");
+        assert_eq!(h.state().forms.combo_selected, None);
+        if !h.state().forms.combo_open {
+            h.press("area-combo-input");
+            h.key(ui::testing::Key::Down);
+            h.frame(1.);
+        }
+        h.press("area-combo-option-0");
+        h.frame(1.);
+        assert_eq!(h.state().forms.combo_selected, Some(0));
+        assert_eq!(
+            h.find("area-combo-status").unwrap().text,
+            "Selected: Design"
+        );
+        assert!(!h.state().forms.combo_open);
+    }
 
     #[test]
     fn rating_scene_starts_empty_and_can_lock_selection() {

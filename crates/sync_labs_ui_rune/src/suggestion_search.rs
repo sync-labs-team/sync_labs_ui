@@ -125,6 +125,8 @@ pub struct SuggestionSearch<'a> {
     request_generation: Option<u64>,
     result_generation: Option<u64>,
     show_all_when_empty: bool,
+    outlined: bool,
+    placeholder: String,
     disabled_indices: Vec<usize>,
     dismiss: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     loading: bool,
@@ -153,6 +155,8 @@ impl<'a> SuggestionSearch<'a> {
             request_generation: None,
             result_generation: None,
             show_all_when_empty: false,
+            outlined: false,
+            placeholder: String::new(),
             disabled_indices: vec![],
             dismiss: None,
             loading: false,
@@ -164,6 +168,17 @@ impl<'a> SuggestionSearch<'a> {
             close: None,
             reopen: None,
         }
+    }
+    /// Use card surfaces outlined with the separator token, and highlight the
+    /// first available result while the editor has focus.
+    pub fn outlined(mut self, on: bool) -> Self {
+        self.outlined = on;
+        self
+    }
+    /// Placeholder shown when the editor is empty; accessible name stays the supplied label.
+    pub fn placeholder(mut self, value: impl Into<String>) -> Self {
+        self.placeholder = value.into();
+        self
     }
     /// Opt into stable-ID grouped choices instead of the legacy index path.
     /// Blank IDs or labels are omitted, duplicate valid IDs use the first
@@ -412,7 +427,9 @@ impl<'a> SuggestionSearch<'a> {
         let close = self.close.clone();
         let grouped = self.choices.is_some();
         let viewport_label = format!("{} options", self.label);
-        let mut field = TextField::new(key.clone(), self.edit, self.disabled).label(self.label);
+        let mut field = TextField::new(key.clone(), self.edit, self.disabled)
+            .label(self.label)
+            .placeholder(self.placeholder);
         if let Some(f) = self.query.filter(|_| !self.disabled) {
             field = f(field)
         }
@@ -435,11 +452,23 @@ impl<'a> SuggestionSearch<'a> {
         };
         let editor_key = key.clone();
         let labelled = self.edit.text().to_owned();
+        let highlighted_key = if self.outlined && self.edit.inner().focused {
+            result_key.clone()
+        } else {
+            None
+        };
+        let active = highlighted_key.clone();
         field = field.map_input(move |el| {
-            el.role("combobox")
+            let el = el
+                .role("combobox")
                 .expanded(open)
                 .controls(format!("{editor_key}-options"))
-                .a11y_value(labelled)
+                .a11y_value(labelled);
+            if let Some(key) = active {
+                el.active_descendant(key)
+            } else {
+                el
+            }
         });
         if let (Some(first), Some(navigate)) = (result_key, self.navigate) {
             field = field.map_input(move |el| navigate(el, first));
@@ -452,6 +481,9 @@ impl<'a> SuggestionSearch<'a> {
         }
         // The input receives all edits and the combobox state.
         let mut input = field.build(t).el;
+        if self.outlined {
+            input = input.fill(colour(q.card)).border(1., colour(q.sep));
+        }
         if !grouped && let Some(f) = close.as_ref() {
             input = f(input)
         }
@@ -475,6 +507,9 @@ impl<'a> SuggestionSearch<'a> {
                 .fill(colour(q.card))
                 .radius(tok::RADIUS.field)
                 .padding(tok::SPACE.xs);
+            if self.outlined {
+                list = list.border(1., colour(q.sep));
+            }
             if let Some(choices) = &self.choices {
                 list = list.multiselectable(choices.multiple);
             }
@@ -492,14 +527,16 @@ impl<'a> SuggestionSearch<'a> {
                 for group in groups {
                     let rows = group.choices.into_iter().map(|choice| {
                         let selected = choices.selected(&choice.id);
-                        let row = option_row(
-                            choice_key(&option_key, "option", &choice.id),
-                            choice.label,
-                            selected,
-                            t,
-                        );
+                        let key = choice_key(&option_key, "option", &choice.id);
+                        let highlighted = highlighted_key.as_deref() == Some(key.as_str());
+                        let row = option_row(key, choice.label, selected, highlighted, t);
                         if choice.disabled || choices.pick.is_none() {
-                            row.disabled(true)
+                            let row = row.disabled(true);
+                            if self.outlined {
+                                row.layer_opacity(0.55)
+                            } else {
+                                row
+                            }
                         } else if let Some(f) = &choices.pick {
                             f(choice.id, !choices.multiple || !selected).apply(row)
                         } else {
@@ -528,12 +565,17 @@ impl<'a> SuggestionSearch<'a> {
                 }
             } else {
                 for (i, label) in options {
-                    let mut row = option_row(format!("{option_key}-option-{i}"), label, false, t);
+                    let key = format!("{option_key}-option-{i}");
+                    let highlighted = highlighted_key.as_deref() == Some(key.as_str());
+                    let mut row = option_row(key, label, false, highlighted, t);
                     if let Some(f) = &close {
                         row = f(row)
                     }
                     if self.disabled_indices.contains(&i) || self.pick.is_none() {
-                        row = row.disabled(true)
+                        row = row.disabled(true);
+                        if self.outlined {
+                            row = row.layer_opacity(0.55);
+                        }
                     } else if let Some(f) = &self.pick {
                         row = f(row, i)
                     }

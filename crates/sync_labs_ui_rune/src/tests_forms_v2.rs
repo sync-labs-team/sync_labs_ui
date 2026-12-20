@@ -24,6 +24,54 @@ fn select_keeps_current_until_pick() {
     assert_eq!(*h.state(), (Some(1), false));
 }
 #[test]
+fn outlined_combobox_highlights_available_result_without_selecting() {
+    let mut h = Harness::new(
+        (TextEdit::new(""), None::<usize>),
+        |s, cx| {
+            Combobox::new(
+                "combo",
+                "Find area",
+                &s.0,
+                &["Disabled", "Available", "Third"],
+            )
+            .outlined(true)
+            .placeholder("Search by name")
+            .show_all_when_empty(true)
+            .open(true)
+            .disabled_indices(&[0])
+            .on_query(|s: &mut (TextEdit, Option<usize>)| &mut s.0, |_, _, _| {})
+            .on_pick(|s: &mut (TextEdit, Option<usize>), i, _| s.1 = Some(i))
+            .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 300.),
+        false,
+    );
+    let q = Theme::new(false, Accent::Blue).tone();
+    assert_eq!(
+        h.inspect("combo").unwrap().border_color,
+        Some(crate::theme::colour(q.sep))
+    );
+    h.press("combo-input");
+    h.frame(1.);
+    assert!(h.find("combo-input").unwrap().focused);
+    let first = h.inspect("combo-option-1").unwrap();
+    assert_eq!(
+        first.fill,
+        crate::theme::colour(q.fill2),
+        "editor focused: {}",
+        h.state().0.inner().focused
+    );
+    assert!(!first.item_selected);
+    assert_eq!(h.state().1, None);
+    h.key(Key::Down);
+    h.frame(0.);
+    assert!(h.find("combo-option-1").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().1, Some(1));
+}
+
+#[test]
 fn invalid_form_focuses_first_error_without_submit() {
     let mut h = Harness::new(
         (TextEdit::new(""), 0),

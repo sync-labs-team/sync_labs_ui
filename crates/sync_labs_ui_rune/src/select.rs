@@ -5,7 +5,13 @@ use rune as r;
 use std::rc::Rc;
 use sync_labs_ui_tokens as tok;
 
-pub(crate) fn option_row(key: String, label: String, selected: bool, t: &Theme) -> r::El {
+pub(crate) fn option_row(
+    key: String,
+    label: String,
+    selected: bool,
+    highlighted: bool,
+    t: &Theme,
+) -> r::El {
     let q = t.tone();
     ring(
         r::row()
@@ -16,11 +22,19 @@ pub(crate) fn option_row(key: String, label: String, selected: bool, t: &Theme) 
             .w_full()
             .padding(tok::SPACE.s)
             .radius(tok::RADIUS.row)
-            .fill(colour(if selected { q.fill2 } else { q.card }))
+            .fill(colour(if selected || highlighted {
+                q.fill2
+            } else {
+                q.card
+            }))
             .child(
                 r::text(label)
-                    .font(text_style(tok::TYPE.body))
-                    .color(colour(q.text))
+                    .font(text_style(if highlighted {
+                        tok::TYPE.body_strong
+                    } else {
+                        tok::TYPE.body
+                    }))
+                    .color(colour(if highlighted { q.accent_text } else { q.text }))
                     .wrap()
                     .a11y_hidden(),
             ),
@@ -40,6 +54,7 @@ pub struct Select {
     current: Option<usize>,
     open: bool,
     disabled: bool,
+    outlined: bool,
     disabled_indices: Vec<usize>,
     dismiss: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     toggle: Option<Rc<dyn Fn(r::El, bool) -> r::El>>,
@@ -59,6 +74,7 @@ impl Select {
             current: None,
             open: false,
             disabled: false,
+            outlined: false,
             disabled_indices: vec![],
             dismiss: None,
             toggle: None,
@@ -72,6 +88,11 @@ impl Select {
     }
     pub fn open(mut self, on: bool) -> Self {
         self.open = on;
+        self
+    }
+    /// Use a card surface with a separator outline around the trigger and list.
+    pub fn outlined(mut self, on: bool) -> Self {
+        self.outlined = on;
         self
     }
     pub fn disabled(mut self, on: bool) -> Self {
@@ -184,6 +205,9 @@ impl Select {
                     .wrap(),
             )
             .child(r::text("▾").color(colour(q.text2)));
+        if self.outlined {
+            trigger = trigger.fill(colour(q.card)).border(1., colour(q.sep));
+        }
         if self.disabled {
             trigger = trigger.disabled(true)
         } else {
@@ -208,6 +232,9 @@ impl Select {
                 .radius(tok::RADIUS.field)
                 .fill(colour(q.card))
                 .padding(tok::SPACE.xs);
+            if self.outlined {
+                list = list.border(1., colour(q.sep));
+            }
             if self.items.is_empty() {
                 list = list.child(r::text("No results").role("status").color(colour(q.text2)));
             }
@@ -216,10 +243,14 @@ impl Select {
                     format!("{key}-option-{i}"),
                     label,
                     self.current == Some(i),
+                    false,
                     t,
                 );
                 if self.disabled_indices.contains(&i) || self.pick.is_none() {
-                    option = option.disabled(true)
+                    option = option.disabled(true);
+                    if self.outlined {
+                        option = option.layer_opacity(0.55);
+                    }
                 } else {
                     if let Some(toggle) = &self.toggle {
                         option = toggle(option, true)

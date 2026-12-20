@@ -5238,6 +5238,7 @@ mod tests {
         assert!(!visible(&rt, "detail-dialog"));
 
         let mut rt = scene(|s| vitrine_v2::forms_scene(s, F::Select));
+        press(&mut rt, "area-select");
         press(&mut rt, "area-select-option-1");
         assert!(!visible(&rt, "area-select-options"));
         let mut rt = scene(|s| vitrine_v2::forms_scene(s, F::Form));
