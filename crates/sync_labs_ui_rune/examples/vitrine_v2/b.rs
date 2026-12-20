@@ -46,6 +46,7 @@ pub enum ComposerScene {
     Ready,
     Pending,
     Rejected,
+    Conversation,
 }
 
 #[derive(Default)]
@@ -100,14 +101,14 @@ impl ComposerDraft {
         self.status.clear();
     }
 
-    fn submit(&mut self) {
+    fn submit(&mut self) -> bool {
         if !self.can_submit() {
-            return;
+            return false;
         }
         if self.reject_next {
             self.reject_next = false;
             self.status = "Envio recusado. Rascunho mantido.".into();
-            return;
+            return false;
         }
         self.sent.push((
             self.draft.text().to_owned(),
@@ -116,12 +117,73 @@ impl ComposerDraft {
         self.draft.clear();
         self.files.clear();
         self.status = format!("Envios fict\u{ed}cios aceitos: {}", self.sent.len());
+        true
     }
 
     fn cancel(&mut self) {
         self.draft.clear();
         self.files.clear();
         self.status = "Rascunho cancelado.".into();
+    }
+}
+
+#[derive(Clone)]
+struct ConversationMessage {
+    id: String,
+    author: &'static str,
+    text: String,
+    attachments: Vec<String>,
+}
+
+#[derive(Default)]
+struct Conversation {
+    messages: Vec<ConversationMessage>,
+    visible: Vec<String>,
+    unread: usize,
+    serial: usize,
+    last_action: Option<String>,
+}
+
+impl Conversation {
+    fn new() -> Self {
+        Self {
+            messages: (0..30)
+                .map(|i| ConversationMessage {
+                    id: format!("seed-{i}"),
+                    author: if i % 2 == 0 { "Ana" } else { "Voc\u{ea}" },
+                    text: format!(
+                        "Mensagem {i}. {}",
+                        "Material de exemplo. ".repeat(i % 4 + 1)
+                    ),
+                    attachments: Vec::new(),
+                })
+                .collect(),
+            ..Self::default()
+        }
+    }
+
+    fn append_incoming(&mut self) {
+        self.serial += 1;
+        self.messages.push(ConversationMessage {
+            id: format!("incoming-{}", self.serial),
+            author: "Ana",
+            text: format!("Nova mensagem fict\u{ed}cia {}", self.serial),
+            attachments: Vec::new(),
+        });
+        self.unread += 1;
+    }
+
+    fn prepend_older(&mut self) {
+        self.serial += 1;
+        self.messages.insert(
+            0,
+            ConversationMessage {
+                id: format!("older-{}", self.serial),
+                author: "Ana",
+                text: format!("Mensagem anterior fict\u{ed}cia {}", self.serial),
+                attachments: Vec::new(),
+            },
+        );
     }
 }
 
@@ -150,6 +212,7 @@ pub struct State {
     note: ui::TextEdit,
     field_actions: u32,
     composer: ComposerDraft,
+    conversation: Conversation,
 }
 
 impl State {
@@ -189,6 +252,25 @@ impl State {
                 Scene::Composer(mode) => ComposerDraft::new(mode),
                 _ => ComposerDraft::default(),
             },
+            conversation: if matches!(scene, Scene::Composer(ComposerScene::Conversation)) {
+                Conversation::new()
+            } else {
+                Conversation::default()
+            },
+        }
+    }
+
+    fn submit_composer(&mut self) {
+        if self.composer.submit()
+            && matches!(self.scene, Scene::Composer(ComposerScene::Conversation))
+        {
+            let (text, attachments) = self.composer.sent.last().unwrap().clone();
+            self.conversation.messages.push(ConversationMessage {
+                id: format!("sent-{}", self.composer.sent.len()),
+                author: "Voc\u{ea}",
+                text,
+                attachments,
+            });
         }
     }
 
@@ -912,7 +994,7 @@ fn composer<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
                 .multiline(2, 5)
                 .placeholder("Escreva sua mensagem")
                 .on_edit(|host: &mut S| &mut host.as_mut().composer.draft)
-                .on_submit(|host: &mut S, _| host.as_mut().composer.submit())
+                .on_submit(|host: &mut S, _| host.as_mut().submit_composer())
                 .build(t),
         )
         .child(upload.build(t));
@@ -936,7 +1018,7 @@ fn composer<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
     body.child(
         ui::Button::primary_row("composer-submit", "Enviar")
             .disabled(!draft.can_submit())
-            .on_press(|host: &mut S, _| host.as_mut().composer.submit())
+            .on_press(|host: &mut S, _| host.as_mut().submit_composer())
             .build(t),
     )
     .child(
@@ -950,6 +1032,107 @@ fn composer<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
             .role(ui::Role::Status),
     )
     .child(caption(t, "Enter envia; Shift+Enter cria uma linha."))
+}
+
+fn conversation<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let history = &s.conversation;
+    let rows: Vec<_> = history
+        .messages
+        .iter()
+        .map(|message| {
+            ui::VirtualListItem::new(&message.id, format!("Mensagem de {}", message.author))
+        })
+        .collect();
+    let messages: std::collections::HashMap<_, _> = history
+        .messages
+        .iter()
+        .cloned()
+        .map(|message| (message.id.clone(), message))
+        .collect();
+    let theme = *t;
+    let list = ui::VirtualList::new(
+        "conversation-list",
+        "Hist\u{f3}rico da conversa",
+        &rows,
+        280.,
+        110.,
+        move |_: &S, row| {
+            let message = &messages[&row.id];
+            let id = row.id.clone();
+            let mut content = ui::col().gap(tok::SPACE.xs);
+            if !message.text.is_empty() {
+                content = content.child(
+                    ui::text(&message.text)
+                        .style(tok::TYPE.body)
+                        .color(theme.tone().text)
+                        .wrap(),
+                );
+            }
+            for attachment in &message.attachments {
+                content = content.child(caption(&theme, format!("Anexo: {attachment}")));
+            }
+            ui::MessageBubble::new(format!("conversation-bubble-{id}"), message.author, content)
+                .delivery(ui::MessageDelivery::Delivered)
+                .action(
+                    ui::Button::row(
+                        format!("conversation-action-{id}"),
+                        format!("Conferir mensagem {id}"),
+                    )
+                    .on_press(move |host: &mut S, _| {
+                        host.as_mut().conversation.last_action = Some(id.clone())
+                    })
+                    .build(&theme),
+                )
+                .build(&theme)
+        },
+    )
+    .auto_height()
+    .follow_end(true)
+    .on_visible_rows(|host: &mut S, _, ids| {
+        let history = &mut host.as_mut().conversation;
+        let changed = history.visible.as_slice() != ids;
+        if changed {
+            history.visible = ids.to_vec();
+        }
+        changed
+    });
+    ui::col()
+        .w_full()
+        .gap(tok::SPACE.s)
+        .child(title(t, "Hist\u{f3}rico"))
+        .child(
+            ui::Button::row("conversation-prepend", "Carregar mensagem anterior")
+                .on_press(|host: &mut S, _| host.as_mut().conversation.prepend_older())
+                .build(t),
+        )
+        .child(
+            ui::Button::row("conversation-append", "Receber mensagem fict\u{ed}cia")
+                .on_press(|host: &mut S, _| host.as_mut().conversation.append_incoming())
+                .build(t),
+        )
+        .child(
+            ui::Button::row("conversation-jump", "Ir para o fim e marcar lidas")
+                .on_press(|host: &mut S, tx| {
+                    host.as_mut().conversation.unread = 0;
+                    tx.scroll_to_bottom_instant("conversation-list");
+                })
+                .build(t),
+        )
+        .child(
+            caption(t, format!("N\u{e3}o lidas: {}", history.unread))
+                .key("conversation-unread")
+                .role(ui::Role::Status),
+        )
+        .child(list.build(t))
+        .child(caption(t, format!("Mensagens: {}", history.messages.len())))
+        .child(caption(
+            t,
+            format!(
+                "Conferida: {}",
+                history.last_action.as_deref().unwrap_or("nenhuma")
+            ),
+        ))
+        .child(composer::<S>(s, t))
 }
 
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
@@ -974,6 +1157,9 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
             button_group::<S>(s, &t, cx, which, &mut layer),
         ),
         Scene::InputGroup(which) => ("87 · InputGroup", input_group::<S>(s, &t, which)),
+        Scene::Composer(ComposerScene::Conversation) => {
+            ("Conversa fict\u{ed}cia", conversation::<S>(s, &t))
+        }
         Scene::Composer(_) => ("Compor mensagem", composer::<S>(s, &t)),
     };
     let page = ui::col()
@@ -1138,6 +1324,9 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-87-input-group-composer-rejected", |s| {
         *s = State::new(Scene::Composer(ComposerScene::Rejected))
     }),
+    ("v2-84-virtual-list-composer", |s| {
+        *s = State::new(Scene::Composer(ComposerScene::Conversation))
+    }),
 ];
 
 #[cfg(test)]
@@ -1275,5 +1464,120 @@ mod composer_tests {
         assert!(h.state().composer.files.is_empty());
         assert!(h.state().composer.draft.text().is_empty());
         assert_eq!(h.state().composer.sent.len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod conversation_tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+
+    fn settle(h: &mut Harness<State>) {
+        for _ in 0..40 {
+            h.frame(1. / 60.);
+        }
+    }
+
+    fn row_key(id: &str) -> String {
+        format!("conversation-list-item-{}-{id}", id.len())
+    }
+
+    #[test]
+    fn conversation_wheel_anchor_prepend_append_and_explicit_unread() {
+        let mut h = Harness::new(
+            State::new(Scene::Composer(ComposerScene::Conversation)),
+            view::<State>,
+            (360., 1200.),
+            false,
+        );
+        settle(&mut h);
+        assert_eq!(
+            h.state().conversation.visible.last(),
+            h.state().conversation.messages.last().map(|m| &m.id)
+        );
+        h.wheel("conversation-list", 600.);
+        settle(&mut h);
+        let anchor = h.state().conversation.visible.first().unwrap().clone();
+        let y = h.find(&row_key(&anchor)).unwrap().rect.y;
+        assert_ne!(
+            h.state().conversation.visible.last(),
+            h.state().conversation.messages.last().map(|m| &m.id)
+        );
+        h.press("conversation-append");
+        settle(&mut h);
+        assert_eq!(h.state().conversation.unread, 1);
+        assert_eq!(h.state().conversation.visible.first(), Some(&anchor));
+        assert!((h.find(&row_key(&anchor)).unwrap().rect.y - y).abs() < 1.);
+        h.press("conversation-prepend");
+        settle(&mut h);
+        assert_eq!(h.state().conversation.unread, 1);
+        assert_eq!(h.state().conversation.visible.first(), Some(&anchor));
+        assert!((h.find(&row_key(&anchor)).unwrap().rect.y - y).abs() < 1.);
+        let child_id = h.state().conversation.visible[1].clone();
+        let action_key = format!("conversation-action-{child_id}");
+        h.update(|_, tx| tx.focus(&action_key));
+        h.frame(0.);
+        assert!(h.find(&action_key).unwrap().focused);
+        h.update(|s, _| s.conversation.prepend_older());
+        settle(&mut h);
+        assert!(h.find(&action_key).unwrap().focused);
+        h.key(Key::Space);
+        h.frame(0.);
+        assert_eq!(h.state().conversation.last_action, Some(child_id));
+        h.press("conversation-jump");
+        settle(&mut h);
+        assert_eq!(h.state().conversation.unread, 0);
+        assert_eq!(
+            h.state().conversation.visible.last(),
+            h.state().conversation.messages.last().map(|m| &m.id)
+        );
+        h.press("conversation-append");
+        settle(&mut h);
+        assert_eq!(
+            h.state().conversation.visible.last(),
+            h.state().conversation.messages.last().map(|m| &m.id)
+        );
+        assert_eq!(h.state().conversation.unread, 1);
+    }
+
+    #[test]
+    fn conversation_only_accepted_composer_receipt_appends_message() {
+        let mut h = Harness::new(
+            State::new(Scene::Composer(ComposerScene::Conversation)),
+            view::<State>,
+            (600., 1400.),
+            false,
+        );
+        settle(&mut h);
+        let count = h.state().conversation.messages.len();
+        let message = h.state().composer.draft.text().to_owned();
+        let ids = h
+            .state()
+            .composer
+            .files
+            .iter()
+            .map(|f| f.id.clone())
+            .collect::<Vec<_>>();
+        h.update(|s, tx| {
+            s.composer.reject_next = true;
+            tx.focus("composer-text-input");
+        });
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(h.state().conversation.messages.len(), count);
+        assert_eq!(h.state().composer.draft.text(), message);
+        h.key(Key::Enter);
+        settle(&mut h);
+        assert_eq!(h.state().conversation.messages.len(), count + 1);
+        let sent = h.state().conversation.messages.last().unwrap();
+        assert_eq!(sent.text, message);
+        assert_eq!(sent.attachments, ids);
+        assert_eq!(h.state().conversation.unread, 0);
+        assert!(
+            h.find(&format!("conversation-bubble-{}", sent.id))
+                .is_some()
+        );
+        h.press("composer-cancel");
+        assert_eq!(h.state().conversation.messages.len(), count + 1);
     }
 }

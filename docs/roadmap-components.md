@@ -58,6 +58,10 @@ As receitas em `vitrine_v2/c.rs` usam dois `DatePicker` ou dois `TimePicker` com
 
 A receita executável em `vitrine_v2/b.rs` combina `InputGroup::multiline`, `TextEdit`, `Upload` e `Button`. O host mantém o texto, a lista de anexos e os envios aceitos. Nesta política de exemplo, o envio exige texto não branco ou anexo preparado; todos os anexos devem estar em `UploadStatus::Completed` com identificadores válidos e distintos. Anexos aguardando, em progresso, cancelados ou com erro impedem o envio até o host resolver ou remover a entrada. O host pode rejeitar uma tentativa e preservar o rascunho integralmente; aceitar registra o texto e os IDs e limpa o rascunho. Cancelar limpa apenas o rascunho. Enter e o botão Enviar passam pelo mesmo guarda; Shift+Enter insere uma quebra de linha. A escolha e a conclusão de anexos são simuladas pelo host, sem leitura de arquivos, rede ou agente. As cenas `v2-87-input-group-composer`, `-pending` e `-rejected` pertencem ao ID 87 existente.
 
+### M02/M03 - conversa por composição
+
+A cena `v2-84-virtual-list-composer` do exemplo `vitrine_v2/b.rs` usa `MessageBubble` (ID 83), `VirtualList::auto_height().follow_end(true)` (ID 84) e a receita M04. O host guarda a ordem do histórico, IDs estáveis, texto, anexos e recibos aceitos. Um envio aceito acrescenta uma mensagem própria com o texto e IDs dos anexos; recusa e cancelamento não acrescentam. Mensagens anteriores são inseridas antes das atuais e novas mensagens recebidas depois delas. A lista mantém a âncora durante a leitura e segue o fim quando o leitor está lá. Neste exemplo, o contador de não lidas conta chegadas remotas até a ação explícita de marcar lidas e ir ao fim; a visibilidade parcial de uma linha não determina leitura. Ações das mensagens são do host; o foco de uma ação montada continua na mesma linha durante inserções. Ao sair da janela virtual, não existe promessa de reter o foco individual. Dados e entregas são fictícios, sem transporte ou agente.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

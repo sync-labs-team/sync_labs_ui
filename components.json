@@ -2078,13 +2078,15 @@
       "name": "VirtualList",
       "paths": [
         "crates/sync_labs_ui_rune/src/virtual_list.rs",
-        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs"
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/data.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/b.rs"
       ],
       "runtime_proof": "pending",
       "scene": "v2-84-virtual-list",
       "scene_declared": true,
       "scenes": [
         "v2-84-virtual-list",
+        "v2-84-virtual-list-composer",
         "v2-84-virtual-list-disabled",
         "v2-84-virtual-list-empty",
         "v2-84-virtual-list-loading",

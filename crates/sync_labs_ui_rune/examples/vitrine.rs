@@ -3994,6 +3994,9 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-87-input-group-composer-rejected", |s| {
                 vitrine_v2::controls_scene(s, "v2-87-input-group-composer-rejected")
             }),
+            ("v2-84-virtual-list-composer", |s| {
+                vitrine_v2::controls_scene(s, "v2-84-virtual-list-composer")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),
