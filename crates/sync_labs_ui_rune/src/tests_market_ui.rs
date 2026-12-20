@@ -920,3 +920,52 @@ fn workspace_missing_bounds_reports_geometry_loss_and_explicit_bounds_preserve_p
         assert_eq!(h.state().0, layout);
     }
 }
+
+#[test]
+fn quote_strip_host_id_matching_child_suffix_has_unique_target() {
+    let mut h = Harness::new(
+        None::<String>,
+        |s, cx| {
+            QuoteStrip::new(
+                "quotes",
+                "Quotes",
+                &[
+                    QuoteItem::new("a", "Demo A", "Category").primary(Some("10".into())),
+                    QuoteItem::new("a-primary", "Demo B", "Category").primary(Some("20".into())),
+                    QuoteItem::new("a%2Dprimary", "Demo C", "Category").primary(Some("30".into())),
+                ],
+            )
+            .selected(s.as_deref())
+            .on_pick(|s: &mut Option<String>, id, _| *s = Some(id))
+            .build(&theme(cx))
+        },
+        (640., 500.),
+        false,
+    );
+    let elements = h.all();
+    for (label, id, key) in [
+        ("Demo A", "a", "quotes-item-a"),
+        ("Demo B", "a-primary", "quotes-item-a%2Dprimary"),
+        ("Demo C", "a%2Dprimary", "quotes-item-a%252Dprimary"),
+    ] {
+        let card = elements
+            .iter()
+            .find(|e| e.role == "button" && e.label.contains(label))
+            .unwrap();
+        assert_eq!(card.key, key);
+        assert_eq!(
+            elements.iter().filter(|e| e.key == key).count(),
+            1,
+            "ambiguous author key {key}"
+        );
+        h.press(key);
+        assert_eq!(h.state().as_deref(), Some(id));
+        assert!(
+            h.a11y(key).unwrap()["name"]
+                .as_str()
+                .unwrap()
+                .contains(label)
+        );
+        assert!(h.find(key).unwrap().focused);
+    }
+}

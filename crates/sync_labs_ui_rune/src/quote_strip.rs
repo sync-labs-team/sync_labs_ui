@@ -237,6 +237,7 @@ impl<'a> InstrumentCard<'a> {
 /// use sync_labs_ui_rune::{QuoteStrip,QuoteItem,Theme,Accent};
 /// let items=[QuoteItem::new("a","Demo A","Sample")];let _=QuoteStrip::new("quotes","Quotes",&items).build(&Theme::new(false,Accent::Blue));
 /// ```
+/// Item author keys escape percent and hyphen in host IDs as %25 and %2D; callbacks keep the original IDs.
 pub struct QuoteStrip<'a> {
     key: String,
     label: String,
@@ -289,7 +290,9 @@ impl<'a> QuoteStrip<'a> {
             if item.id.is_empty() || !seen.insert(&item.id) {
                 continue;
             }
-            let mut card = InstrumentCard::new(format!("{key}-item-{}", item.id), item)
+            // A card ID must not also be the suffixed child key of another card.
+            let encoded_id = item.id.replace('%', "%25").replace('-', "%2D");
+            let mut card = InstrumentCard::new(format!("{key}-item-{encoded_id}"), item)
                 .selected(self.selected.as_ref() == Some(&item.id));
             if let Some(f) = &self.pick {
                 card = f(card)
