@@ -220,6 +220,18 @@ pub struct Meta {
 
 /// Runs every rule over every group of captures, then applies the exceptions and the coverage check.
 pub fn judge(captures: &[Capture], config: &Config, limits: &Limits, meta: Meta) -> Report {
+    judge_with_exception_scope(captures, config, limits, meta, |_| true)
+}
+
+/// Judge a selected matrix, retaining unmatched exceptions whose scope was not assessed.
+/// The predicate determines whether an unmatched exception can be reported as dead.
+pub fn judge_with_exception_scope(
+    captures: &[Capture],
+    config: &Config,
+    limits: &Limits,
+    meta: Meta,
+    assessed: impl Fn(&AppliedException) -> bool,
+) -> Report {
     let mut found: Vec<(Finding, RuleStatus)> = Vec::new();
     // (scene, rule) -> (measured, indeterminate seen), for the low-coverage warning (D-31, P-13)
     let mut coverage: BTreeMap<(String, &str), (usize, bool)> = BTreeMap::new();
@@ -324,7 +336,7 @@ pub fn judge(captures: &[Capture], config: &Config, limits: &Limits, meta: Meta)
             wildcard: e.is_wildcard(),
         })
         .collect();
-    for e in exceptions.iter().filter(|e| e.matched == 0) {
+    for e in exceptions.iter().filter(|e| e.matched == 0 && assessed(e)) {
         warnings.push(Warning {
             kind: "dead-exception".into(),
             scene: Some(e.scene.clone()),

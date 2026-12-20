@@ -457,6 +457,142 @@ fn prepared_warnings_reach_the_report() {
 }
 
 #[test]
+fn partial_matrix_does_not_call_unmeasured_exceptions_dead() {
+    let rig = Rig::new("partial exceptions", OK_TREE, &[]);
+    let mut p = rig.prepared(&["alpha", "beta"]);
+    p.config = toml::from_str(
+        r#"
+        [matrix]
+        widths = ["1280x800", "390x844"]
+        [[exception]]
+        rule = "unnamed-control"
+        scene = "alpha"
+        key = "unused"
+        reason = "selected scene"
+        [[exception]]
+        rule = "unnamed-control"
+        scene = "beta"
+        key = "unused"
+        reason = "unselected scene"
+        [[exception]]
+        rule = "unnamed-control"
+        scene = "*"
+        key = "unused"
+        reason = "both scenes"
+        [[exception]]
+        rule = "unnamed-control"
+        scene = "removed"
+        key = "unused"
+        reason = "removed scene"
+    "#,
+    )
+    .unwrap();
+    let dead = |report: &Report| {
+        report
+            .warnings
+            .iter()
+            .filter(|w| w.kind == "dead-exception")
+            .map(|w| w.scene.clone().unwrap())
+            .collect::<Vec<_>>()
+    };
+    let selected = RunRequest {
+        scenes: Some(vec!["alpha".into()]),
+        ..Default::default()
+    };
+    let report = run_matrix(&p, &selected, &Fixed, &|_, _| {}).unwrap();
+    assert_eq!(dead(&report), ["alpha"]);
+    assert_eq!(report.exceptions.len(), 4);
+    assert_eq!(read_report(&rig), report);
+    let report = run_matrix(&p, &dark(), &Fixed, &|_, _| {}).unwrap();
+    assert!(dead(&report).is_empty());
+    let width = RunRequest {
+        widths: Some(vec!["390x844".into()]),
+        ..Default::default()
+    };
+    let report = run_matrix(&p, &width, &Fixed, &|_, _| {}).unwrap();
+    assert!(dead(&report).is_empty());
+    let report = run_matrix(&p, &RunRequest::default(), &Fixed, &|_, _| {}).unwrap();
+    assert_eq!(dead(&report), ["alpha", "beta", "*", "removed"]);
+}
+
+#[test]
+fn light_only_matrix_discloses_missing_focus_and_motion_passes() {
+    let rig = Rig::new("light coverage", OK_TREE, &[]);
+    let report = rig.run(
+        &["alpha"],
+        &RunRequest {
+            themes: Some(vec![Theme::Light]),
+            ..Default::default()
+        },
+    );
+    let coverage = report
+        .matrix
+        .coverage_warning
+        .as_deref()
+        .unwrap_or_default();
+    assert!(
+        coverage.contains("focus-visible") && coverage.contains("motion"),
+        "{coverage}"
+    );
+    assert_eq!(report.matrix.captures, 1);
+    assert_eq!(read_report(&rig), report);
+    let report = rig.run(&["alpha"], &dark());
+    assert!(
+        !report
+            .matrix
+            .coverage_warning
+            .as_deref()
+            .unwrap_or_default()
+            .contains("no dark")
+    );
+}
+
+#[test]
+fn declared_light_matrix_keeps_focus_and_motion_exceptions_unassessed() {
+    let rig = Rig::new("declared light exceptions", OK_TREE, &[]);
+    let mut p = rig.prepared(&["alpha"]);
+    p.config = toml::from_str(
+        r#"
+        [matrix]
+        themes = ["light"]
+        [[exception]]
+        rule = "focus-visible"
+        scene = "alpha"
+        key = "unused"
+        reason = "focus"
+        [[exception]]
+        rule = "motion"
+        scene = "alpha"
+        key = "unused"
+        reason = "motion"
+        [[exception]]
+        rule = "unnamed-control"
+        scene = "alpha"
+        key = "unused"
+        reason = "normal capture"
+    "#,
+    )
+    .unwrap();
+    let report = run_matrix(&p, &RunRequest::default(), &Fixed, &|_, _| {}).unwrap();
+    let dead: Vec<_> = report
+        .warnings
+        .iter()
+        .filter(|w| w.kind == "dead-exception")
+        .collect();
+    assert_eq!(dead.len(), 1);
+    assert!(
+        dead[0]
+            .message
+            .as_deref()
+            .unwrap()
+            .contains("unnamed-control")
+    );
+    assert_eq!(report.exceptions.len(), 3);
+    let coverage = report.matrix.coverage_warning.unwrap();
+    assert!(coverage.contains("focus-visible") && coverage.contains("motion"));
+}
+
+#[test]
 fn cache_hit_keeps_gpu() {
     let rig = Rig::new("gpu", OK_TREE, &[("FAKE_GPU", "X")]);
     let first = rig.run(&["alpha"], &RunRequest::default());

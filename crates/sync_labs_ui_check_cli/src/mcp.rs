@@ -210,6 +210,14 @@ struct ScenesOut {
     matrix: MatrixOut,
     rev: Option<String>,
     warnings: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    resumed: Option<ResumeInfo>,
+}
+
+#[derive(Clone, Serialize, schemars::JsonSchema)]
+#[schemars(crate = "rmcp::schemars")]
+struct ResumeInfo {
+    started_seconds_before_call: u64,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
@@ -362,6 +370,7 @@ impl JudgeServer {
                         matrix,
                         rev: p.library_rev,
                         warnings: p.warnings,
+                        resumed: None,
                     }))
                 }
                 ToolRequest::Check(req) => {
@@ -394,7 +403,7 @@ fn check_result(report: &Report, resumed: Option<Duration>) -> CallToolResult {
         let seconds = age.as_secs();
         value["resumed"] = json!({"started_seconds_before_call": seconds});
         text = format!(
-            "resumed: this report comes from a run that started {seconds} s before this call; changes made since are not in it; call check again for a fresh run\n{text}"
+            "resumed: this report comes from a run that started {seconds} s before this call; changes made since are not in it; if the code changed since, call check again for a fresh run\n{text}"
         );
     }
     let mut result = CallToolResult::structured(value);
@@ -407,7 +416,7 @@ fn view_result(out: ViewOut, resumed: Option<Duration>) -> CallToolResult {
     if let Some(age) = resumed {
         let seconds = age.as_secs();
         text = format!(
-            "resumed: this render comes from a run that started {seconds} s before this call; changes made since are not in it; call view again for a fresh render\n{text}"
+            "resumed: this render comes from a run that started {seconds} s before this call; changes made since are not in it; if the code changed since, call view again for a fresh render\n{text}"
         );
     }
     let mut content = vec![ContentBlock::text(text)];
@@ -426,20 +435,37 @@ fn progress_text(tool: &str, done: usize, total: usize) -> String {
     )
 }
 
+fn scenes_result(outcome: CallOutcome<ToolOutput>) -> Result<Json<ScenesOut>, String> {
+    let (out, resumed) = match outcome {
+        CallOutcome::Done(out) => (out, None),
+        CallOutcome::Resumed(out, age) => (out, Some(age)),
+        CallOutcome::InProgress { done, total } => {
+            return Err(progress_text("scenes", done, total));
+        }
+        CallOutcome::Failed(e) => return Err(e.to_string()),
+    };
+    let ToolOutput::Scenes(mut scenes) = *out else {
+        return Err("unexpected tool response".into());
+    };
+    if let Some(age) = resumed {
+        let seconds = age.as_secs();
+        scenes.resumed = Some(ResumeInfo {
+            started_seconds_before_call: seconds,
+        });
+        scenes.warnings.push(format!(
+            "resumed: this scene list comes from a run that started {seconds} s before this call; changes made since are not in it; if the code changed since, call scenes again for a fresh list"
+        ));
+    }
+    Ok(Json(scenes))
+}
+
 #[tool_router(server_handler)]
 impl JudgeServer {
     #[tool(
         description = "List the app's declared scenes, effective matrix, pinned rev and configuration warnings"
     )]
     async fn scenes(&self) -> Result<Json<ScenesOut>, String> {
-        match self.execute(ToolRequest::Scenes).await? {
-            CallOutcome::Done(out) | CallOutcome::Resumed(out, _) => match *out {
-                ToolOutput::Scenes(scenes) => Ok(Json(scenes)),
-                _ => Err("unexpected tool response".into()),
-            },
-            CallOutcome::InProgress { done, total } => Err(progress_text("scenes", done, total)),
-            CallOutcome::Failed(e) => Err(e.to_string()),
-        }
+        scenes_result(self.execute(ToolRequest::Scenes).await?)
     }
 
     #[tool(
@@ -565,7 +591,9 @@ mod budget_tests {
             json!(5)
         );
         let content = serde_json::to_value(&resumed.content).unwrap();
-        assert!(content[0]["text"].as_str().unwrap().starts_with("resumed:"));
+        let text = content[0]["text"].as_str().unwrap();
+        assert!(text.starts_with("resumed:"));
+        assert!(text.contains("if the code changed since"));
         let fresh = check_result(&report, None);
         assert!(
             fresh
@@ -575,6 +603,21 @@ mod budget_tests {
                 .get("resumed")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn view_resume_guidance_is_conditional() {
+        let result = view_result(
+            ViewOut {
+                outline: "outline".into(),
+                png_path: "tree.png".into(),
+                png: None,
+            },
+            Some(Duration::from_secs(5)),
+        );
+        let content = serde_json::to_value(result.content).unwrap();
+        let text = content[0]["text"].as_str().unwrap();
+        assert!(text.contains("if the code changed since"));
     }
 
     #[test]
@@ -605,6 +648,7 @@ mod budget_tests {
                     },
                     rev: None,
                     warnings: vec![],
+                    resumed: None,
                 }))
             }),
             CallOutcome::InProgress { .. }
@@ -617,11 +661,35 @@ mod budget_tests {
         ));
         assert!(start.elapsed() < Duration::from_secs(2));
         release.send(()).unwrap();
-        assert!(matches!(
-            slot.call(scene, Duration::from_secs(2), |_| panic!(
-                "scenes restarted rather than resuming"
-            )),
-            CallOutcome::Resumed(_, _)
-        ));
+        let outcome = slot.call(scene, Duration::from_secs(2), |_| {
+            panic!("scenes restarted rather than resuming")
+        });
+        assert!(matches!(&outcome, CallOutcome::Resumed(_, _)));
+        let Json(result) = scenes_result(outcome).unwrap();
+        let value = serde_json::to_value(result).unwrap();
+        assert!(value["resumed"]["started_seconds_before_call"].is_u64());
+        assert!(
+            value["warnings"][0]
+                .as_str()
+                .unwrap()
+                .contains("if the code changed since")
+        );
+        let fresh = slot.call(ToolRequest::Scenes, Duration::from_secs(2), |_| {
+            Ok(ToolOutput::Scenes(ScenesOut {
+                scenes: vec![],
+                matrix: MatrixOut {
+                    scenes: vec![],
+                    themes: vec![],
+                    widths: vec![],
+                },
+                rev: None,
+                warnings: vec![],
+                resumed: None,
+            }))
+        });
+        let Json(result) = scenes_result(fresh).unwrap();
+        let value = serde_json::to_value(result).unwrap();
+        assert!(value.get("resumed").is_none());
+        assert_eq!(value["warnings"], json!([]));
     }
 }

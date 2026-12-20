@@ -24,7 +24,8 @@ pub use outline::outline;
 pub use palette::{preset_colors, token_colors};
 pub use report::{
     AppInfo, AppliedException, Capture, CheckerInfo, Context, Finding, HostInfo, MatrixInfo, Meta,
-    Pass, ProcessOutcome, Report, Summary, Theme, Verdict, Warning, judge, summary_text,
+    Pass, ProcessOutcome, Report, Summary, Theme, Verdict, Warning, judge,
+    judge_with_exception_scope, summary_text,
 };
 pub use rules::{Group, RULES, Rule, RuleOutput, RuleStatus, rule};
 pub use sync_labs_ui_tokens::Rgba;

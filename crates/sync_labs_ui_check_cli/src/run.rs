@@ -2,8 +2,8 @@
 
 use crate::app::{AppArgs, Fatal, RunRequest, check_rev, library_source, load_config};
 use crate::matrix::{
-    CaptureSpec, derived_specs, effective_matrix, is_tab_reference, normal_specs, safe_name,
-    write_atomic,
+    CaptureSpec, Matrix, derived_specs, effective_matrix, is_tab_reference, normal_specs,
+    safe_name, write_atomic,
 };
 use crate::process::{Captured, cargo_build, is_no_adapter, list_scenes, run_captured};
 use sha2::{Digest, Sha256};
@@ -13,9 +13,9 @@ use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use sync_labs_ui_check::{
-    AppInfo, Capture, CheckerInfo, Config, Context, HostInfo, Limits, Meta, Pass, ProcessOutcome,
-    Report, Tree, Warning, crop_bounds, decode_png, enrich_visibility, judge, parse_tree,
-    summary_text,
+    AppInfo, AppliedException, Capture, CheckerInfo, Config, Context, HostInfo, Limits, Meta, Pass,
+    ProcessOutcome, Report, Theme, Tree, Warning, crop_bounds, decode_png, enrich_visibility,
+    glob_match, judge_with_exception_scope, parse_tree, summary_text,
 };
 
 pub const CAPTURE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -488,6 +488,43 @@ fn io_err(e: io::Error) -> Fatal {
     Fatal::Io(e.to_string())
 }
 
+// An unmatched exception may still be live on an omitted matrix slice.
+fn exception_assessed(exception: &AppliedException, matrix: &Matrix, declared: &Matrix) -> bool {
+    if !matrix.themes.contains(&Theme::Dark)
+        && matches!(exception.rule.as_str(), "focus-visible" | "motion")
+    {
+        return false;
+    }
+    let dimensions_complete = declared.themes.iter().all(|t| matrix.themes.contains(t))
+        && declared.widths.iter().all(|w| matrix.widths.contains(w));
+    if !dimensions_complete {
+        return false;
+    }
+    let scenes_complete = declared.scenes.iter().all(|s| matrix.scenes.contains(s));
+    if scenes_complete {
+        return true;
+    }
+    let matching: Vec<_> = declared
+        .scenes
+        .iter()
+        .filter(|scene| glob_match(&exception.scene, scene.as_deref().unwrap_or("initial")))
+        .collect();
+    !matching.is_empty() && matching.iter().all(|scene| matrix.scenes.contains(scene))
+}
+
+fn qualify_matrix_coverage(report: &mut Report, matrix: &Matrix) {
+    if !matrix.themes.contains(&Theme::Dark) {
+        let warning = report
+            .matrix
+            .coverage_warning
+            .get_or_insert_with(String::new);
+        if !warning.is_empty() {
+            warning.push_str("; ");
+        }
+        warning.push_str("no dark capture: focus-visible Tab and motion-gate passes omitted");
+    }
+}
+
 pub fn run_matrix(
     p: &Prepared,
     req: &RunRequest,
@@ -496,6 +533,7 @@ pub fn run_matrix(
 ) -> Result<Report, Fatal> {
     let start = Instant::now();
     let matrix = effective_matrix(p.scenes.clone(), &p.config, req)?;
+    let declared = effective_matrix(p.scenes.clone(), &p.config, &RunRequest::default())?;
     let mut specs = normal_specs(&matrix);
     let mut caps: Vec<Capture> = Vec::new();
     let mut total = specs.len();
@@ -555,7 +593,10 @@ pub fn run_matrix(
         status: "done".into(),
         scenes_declared: !p.scenes.is_empty(),
     };
-    let mut report = judge(&caps, &p.config, &p.limits, meta);
+    let mut report = judge_with_exception_scope(&caps, &p.config, &p.limits, meta, |exception| {
+        exception_assessed(exception, &matrix, &declared)
+    });
+    qualify_matrix_coverage(&mut report, &matrix);
     for message in &p.warnings {
         report.warnings.push(Warning {
             kind: "config".into(),
