@@ -286,6 +286,11 @@ impl<S: 'static> Harness<S> {
         self.call(|rt| rt.key(ev));
     }
 
+    /// Crate tests only: feed a native input-method composition event.
+    #[cfg(test)]
+    pub(crate) fn ime(&mut self, event: r::Ime) {
+        self.call(|rt| rt.ime(event));
+    }
     /// Crate tests only: send a text replacement from the accessibility runtime.
     #[cfg(test)]
     pub(crate) fn set_a11y_text(&mut self, key: &str, value: &str) -> bool {

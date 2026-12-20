@@ -6,8 +6,8 @@ use std::rc::Rc;
 use sync_labs_ui_core::fields::{display_scaled, parse_scaled, step_integer};
 use sync_labs_ui_tokens as tok;
 
-type Sync = Rc<dyn Fn(&mut dyn Any, &str)>;
-type Bind<E> = Box<dyn FnOnce(Button, Button, E, Option<Sync>, u8) -> (Button, Button, E)>;
+type DraftAccess = Rc<dyn for<'b> Fn(&'b mut dyn Any) -> Option<&'b mut TextEdit>>;
+type Bind<E> = Box<dyn FnOnce(Button, Button, E, Option<DraftAccess>, u8) -> (Button, Button, E)>;
 
 /// Exact integer stepper. Invalid draft input does not change the committed value.
 /// ```
@@ -24,7 +24,7 @@ pub struct NumberField<'a> {
     scale: u8,
     disabled: bool,
     edit: Option<&'a TextEdit>,
-    sync: Option<Sync>,
+    draft_access: Option<DraftAccess>,
     bind: Option<Bind<r::El>>,
     draft: Option<Box<dyn FnOnce(TextField) -> TextField>>,
 }
@@ -47,7 +47,7 @@ impl<'a> NumberField<'a> {
             scale: 0,
             disabled: false,
             edit: None,
-            sync: None,
+            draft_access: None,
             bind: None,
             draft: None,
         }
@@ -61,7 +61,8 @@ impl<'a> NumberField<'a> {
         self.disabled = on;
         self
     }
-    /// Steps (minus, plus, Up, Down) also update the draft; the host need not call `set_text` in `on_change`.
+    /// Steps also update the draft before `on_change`. Focused unmodified Up/Down step from
+    /// a valid draft value; incomplete or invalid input remains available for editing.
     pub fn edit<S: 'static>(
         mut self,
         edit: &'a TextEdit,
@@ -69,11 +70,9 @@ impl<'a> NumberField<'a> {
     ) -> Self {
         self.edit = Some(edit);
         let get = Rc::new(f);
-        let sync = get.clone();
-        self.sync = Some(Rc::new(move |s, text| {
-            if let Some(s) = s.downcast_mut::<S>() {
-                sync(s).set_text(text);
-            }
+        let access = get.clone();
+        self.draft_access = Some(Rc::new(move |s| {
+            s.downcast_mut::<S>().map(|state| access(state))
         }));
         self.draft = Some(Box::new(move |field| field.on_edit(move |s| get(s))));
         self
@@ -84,13 +83,16 @@ impl<'a> NumberField<'a> {
     /// otherwise the next draft submission (including blur) can request the proposal again.
     pub fn on_change<S: 'static>(mut self, f: impl Fn(&mut S, i64, &mut Tx<'_>) + 'static) -> Self {
         let (value, min, max, step) = (self.value, self.min, self.max, self.step);
-        self.bind = Some(Box::new(move |lo, hi, el, sync, scale| {
+        let input_key = format!("{}-draft-input", self.key);
+        self.bind = Some(Box::new(move |lo, hi, el, access, scale| {
+            let keyboard_access = access.clone();
             let commit = Rc::new(move |s: &mut S, v, tx: &mut Tx<'_>| {
                 // The next blur would otherwise confirm the old draft.
-                if let Some(sync) = &sync
+                if let Some(access) = &access
                     && let Some(text) = display_scaled(v, scale)
+                    && let Some(edit) = access(s)
                 {
-                    sync(s, &text);
+                    edit.set_text(&text);
                 }
                 f(s, v, tx);
             });
@@ -106,17 +108,50 @@ impl<'a> NumberField<'a> {
                     up(s, v, tx)
                 }
             });
-            let el = el.on_key(move |s: &mut S, ev, tx| {
-                let up = match ev.key {
-                    r::Key::Up => true,
-                    r::Key::Down => false,
-                    _ => return false,
-                };
-                if let Some(v) = step_integer(value, min, max, step, up) {
-                    commit(s, v, &mut Tx::new(tx))
-                }
-                true
-            });
+            let el = if let Some(access) = keyboard_access {
+                // Rune handles focused text editing before ordinary ancestor key handlers.
+                // Intercept only the spinbutton's unmodified arrows outside active IME composition.
+                el.on_key_preview(move |s: &mut S, ev, tx| {
+                    if tx.focused() != Some(input_key.as_str())
+                        || ev.mods.ctrl
+                        || ev.mods.cmd
+                        || ev.mods.alt
+                        || ev.mods.shift
+                    {
+                        return false;
+                    }
+                    let up = match ev.key {
+                        r::Key::Up => true,
+                        r::Key::Down => false,
+                        _ => return false,
+                    };
+                    let Some(edit) = access(s) else {
+                        return false;
+                    };
+                    if edit.inner().is_composing() {
+                        return false;
+                    }
+                    if let Some(current) = parse_scaled(edit.text(), scale, min, max)
+                        && let Some(v) =
+                            step_integer(current, min, max, step, up).filter(|&v| v != current)
+                    {
+                        commit(s, v, &mut Tx::new(tx));
+                    }
+                    true
+                })
+            } else {
+                el.on_key(move |s: &mut S, ev, tx| {
+                    let up = match ev.key {
+                        r::Key::Up => true,
+                        r::Key::Down => false,
+                        _ => return false,
+                    };
+                    if let Some(v) = step_integer(value, min, max, step, up) {
+                        commit(s, v, &mut Tx::new(tx))
+                    }
+                    true
+                })
+            };
             (lo, hi, el)
         }));
         self
@@ -206,7 +241,7 @@ impl<'a> NumberField<'a> {
                 .a11y_value(value);
         }
         let (lo, hi, center) = if let Some(f) = self.bind.filter(|_| !disabled) {
-            f(lo, hi, center, self.sync, self.scale)
+            f(lo, hi, center, self.draft_access, self.scale)
         } else {
             (lo, hi, center)
         };

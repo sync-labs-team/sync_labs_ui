@@ -699,6 +699,113 @@ fn number_host(s: &(TextEdit, i64), cx: &Ctx) -> Node {
 }
 
 #[test]
+fn number_editable_draft_arrow_steps_update_host_and_display() {
+    let mut h = Harness::new(
+        (TextEdit::new("1,00"), 100i64),
+        number_host,
+        (360., 180.),
+        false,
+    );
+    h.press("num-draft-input");
+    assert!(h.find("num-draft-input").unwrap().focused);
+    h.key(Key::Up);
+    h.frame(0.);
+    assert_eq!(h.state().1, 101, "editable spinbutton Up must step");
+    assert_eq!(h.state().0.text(), "1,01");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!(h.state().1, 100);
+    assert_eq!(h.state().0.text(), "1,00");
+    assert!(h.find("num-draft-input").unwrap().focused);
+    h.press("other");
+    assert_eq!(h.state().1, 100);
+}
+#[test]
+fn number_editable_arrows_preserve_active_ime_composition() {
+    let mut h = Harness::new(
+        (TextEdit::new("1,00"), 100i64),
+        number_host,
+        (360., 180.),
+        false,
+    );
+    h.press("num-draft-input");
+    h.ime(rune::Ime::Preedit("pending".into(), None, Vec::new()));
+    h.frame(0.);
+    assert!(h.state().0.inner().is_composing());
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "pending");
+    assert_eq!(h.state().0.text(), "1,00");
+    h.key(Key::Up);
+    h.frame(0.);
+    assert_eq!(h.state().1, 100);
+    assert_eq!(h.state().0.text(), "1,00");
+    assert!(h.state().0.inner().is_composing());
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "pending");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!(h.state().1, 100);
+    assert!(h.state().0.inner().is_composing());
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "pending");
+    h.ime(rune::Ime::Preedit(String::new(), None, Vec::new()));
+    h.frame(0.);
+    assert!(!h.state().0.inner().is_composing());
+    h.key(Key::Up);
+    h.frame(0.);
+    assert_eq!(h.state().1, 101);
+}
+#[test]
+fn number_editable_arrows_respect_live_draft_bounds_and_host_reconciliation() {
+    let mut h = Harness::new(
+        (TextEdit::new("1,00"), 100i64, 0usize, false, false),
+        |s, cx| {
+            NumberField::new("num", "Value", s.1, -1000, 1000, 1)
+                .scale(2)
+                .disabled(s.3)
+                .edit(&s.0, |s: &mut (TextEdit, i64, usize, bool, bool)| &mut s.0)
+                .on_change(|s: &mut (TextEdit, i64, usize, bool, bool), v, _| {
+                    s.2 += 1;
+                    if s.4 {
+                        s.0.set_text(&sync_labs_ui_core::fields::display_scaled(s.1, 2).unwrap());
+                    } else {
+                        s.1 = v;
+                    }
+                })
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 150.),
+        false,
+    );
+    h.press("num-draft-input");
+    h.update(|s, _| s.0.set_text("5,00"));
+    h.key(Key::Up);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (501, 1));
+    assert_eq!(h.state().0.text(), "5,01");
+    h.update(|s, _| s.0.set_text("incomplete"));
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (501, 1));
+    assert_eq!(h.state().0.text(), "incomplete");
+    h.update(|s, _| s.0.set_text("10,00"));
+    h.key(Key::Up);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (501, 1));
+    assert_eq!(h.state().0.text(), "10,00");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (999, 2));
+    h.update(|s, _| s.4 = true);
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (999, 3));
+    assert_eq!(h.state().0.text(), "9,99");
+    h.update(|s, _| s.3 = true);
+    h.press("num-draft-input");
+    h.key(Key::Down);
+    h.frame(0.);
+    assert_eq!((h.state().1, h.state().2), (999, 3));
+    assert_eq!(h.state().0.text(), "9,99");
+}
+#[test]
 fn number_step_then_blur_keeps_stepped_value() {
     let mut h = Harness::new(
         (TextEdit::new("1.00"), 100i64),
