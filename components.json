@@ -2454,6 +2454,31 @@
         "Menubar",
         "MenuTreeItem"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-99-sankey-chart --theme light",
+      "family": "chart",
+      "id": "99",
+      "implementation": "candidate",
+      "name": "SankeyChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/sankey.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-99-sankey-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-99-sankey-chart"
+      ],
+      "symbols": [
+        "SankeyChart",
+        "SankeyNode",
+        "SankeyEdge"
+      ]
     }
   ],
   "version": 2

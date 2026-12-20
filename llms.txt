@@ -208,3 +208,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-97-radar-chart --theme light`
 - 98 · Menubar — candidate (runtime pending, approval pending); `Menubar, MenuTreeItem` · `v2-98-menubar`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-98-menubar --theme light`
+- 99 · SankeyChart — candidate (runtime pending, approval pending); `SankeyChart, SankeyNode, SankeyEdge` · `v2-99-sankey-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-99-sankey-chart --theme light`
