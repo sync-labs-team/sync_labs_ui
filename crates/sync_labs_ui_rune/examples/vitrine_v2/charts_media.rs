@@ -13,6 +13,7 @@ pub(crate) struct State {
     serial: usize,
     hover: bool,
     rec: RecorderState,
+    attachment_preview: Option<CpuPixelSurface>,
 }
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
@@ -22,20 +23,41 @@ impl State {
             selected: None,
             area: scene == 71 || scene == 73,
             horizontal: false,
-            files: vec![
-                UploadFile::new("a", "demo-alpha.txt", Some(1200), UploadStatus::Uploading)
-                    .progress(Some(0.45)),
-                UploadFile::new(
-                    "b",
-                    "demo-beta.txt",
-                    Some(2400),
-                    UploadStatus::Error("Simulated failure".into()),
-                ),
-                UploadFile::new("c", "demo-finished.txt", Some(300), UploadStatus::Completed),
-            ],
+            files: if scene == 116 {
+                vec![
+                    UploadFile::new("photo", "preview.png", Some(1200), UploadStatus::Uploading)
+                        .progress(Some(0.45)),
+                    UploadFile::new("document", "notes.txt", Some(320), UploadStatus::Completed),
+                ]
+            } else {
+                vec![
+                    UploadFile::new("a", "demo-alpha.txt", Some(1200), UploadStatus::Uploading)
+                        .progress(Some(0.45)),
+                    UploadFile::new(
+                        "b",
+                        "demo-beta.txt",
+                        Some(2400),
+                        UploadStatus::Error("Simulated failure".into()),
+                    ),
+                    UploadFile::new("c", "demo-finished.txt", Some(300), UploadStatus::Completed),
+                ]
+            },
             serial: 0,
             hover: false,
             rec: RecorderState::Idle,
+            attachment_preview: (scene == 116).then(|| {
+                let mut image = CpuPixelSurface::new(80, 60).unwrap();
+                image
+                    .draw(
+                        [36, 68, 93],
+                        &[
+                            OpaqueRect::new(8, 34, 64, 18, [111, 175, 186]),
+                            OpaqueRect::new(45, 10, 18, 18, [111, 175, 186]),
+                        ],
+                    )
+                    .unwrap();
+                image
+            }),
         }
     }
     fn add_fake(&mut self, count: usize) {
@@ -118,12 +140,14 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         95 => "Scatter",
         97 => "Radar",
         16 => "Upload",
+        116 => "Anexos",
         18 => "AudioRecorder",
         _ => "Example",
     };
     let id = match s.scene {
         174 => 74,
         175 => 75,
+        116 => 16,
         _ => s.scene,
     };
     let mut body = col().w_full().gap(tok::SPACE.m).child(
@@ -394,6 +418,39 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .map(|(a, b)| format!("Amostra: {a}/{b}"))
                 .unwrap_or_else(|| "Selecione uma amostra".into()),
         ));
+    } else if s.scene == 116 {
+        let mut upload = Upload::new("attachment", "Arquivos anexados", &s.files)
+            .reduced_motion(cx.reduced_motion)
+            .on_choose(|root: &mut super::State, _| root.charts_media.add_fake(1))
+            .on_remove(|root: &mut super::State, id, _| {
+                root.charts_media.files.retain(|file| file.id != id)
+            });
+        if let Some(preview) = &s.attachment_preview {
+            upload = upload.preview(
+                "photo",
+                preview
+                    .node("attachment-photo-preview", "Miniatura")
+                    .h(100.),
+            );
+        }
+        body = body.child(upload.build(&t)).child(button(
+            &t,
+            "attachment-progress",
+            "Avan\u{e7}ar progresso fict\u{ed}cio",
+            |host, _| {
+                for file in &mut host.files {
+                    if matches!(file.status, UploadStatus::Queued | UploadStatus::Uploading) {
+                        let progress = (file.progress.unwrap_or(0.) + 0.25).min(1.);
+                        file.progress = Some(progress);
+                        file.status = if progress == 1. {
+                            UploadStatus::Completed
+                        } else {
+                            UploadStatus::Uploading
+                        };
+                    }
+                }
+            },
+        ));
     } else if s.scene == 16 {
         body = body
             .child(caption(
@@ -542,7 +599,23 @@ impl Default for State {
 
 #[cfg(test)]
 mod tests {
-    use super::State;
+    use super::{State, ui};
+
+    #[test]
+    fn attachment_scene_removal_uses_host_state() {
+        let mut state = super::super::State::default();
+        state.charts_media = State::new(116);
+        let mut h = ui::testing::Harness::new(
+            state,
+            |state, cx| super::screen(&state.charts_media, cx),
+            (360., 900.),
+            false,
+        );
+        assert!(h.find("attachment-photo-preview").is_some());
+        h.press("attachment-remove-photo");
+        assert!(h.find("attachment-photo-preview").is_none());
+        assert_eq!(h.state().charts_media.files.len(), 1);
+    }
 
     #[test]
     fn line_area_scene_opens_with_area() {

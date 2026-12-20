@@ -2,6 +2,7 @@
 mod charts_media;
 use rune as r;
 use sync_labs_ui_rune as ui;
+#[cfg_attr(test, derive(Default))]
 struct State {
     charts_media: charts_media::State,
 }
@@ -43,6 +44,9 @@ fn main() {
             }),
             ("v2-16-upload", |s| {
                 s.charts_media = charts_media::State::new(16)
+            }),
+            ("v2-16-upload-attachments", |s| {
+                s.charts_media = charts_media::State::new(116)
             }),
             ("v2-18-audio-recorder", |s| {
                 s.charts_media = charts_media::State::new(18)

@@ -455,7 +455,8 @@
       "scene": "v2-16-upload",
       "scene_declared": true,
       "scenes": [
-        "v2-16-upload"
+        "v2-16-upload",
+        "v2-16-upload-attachments"
       ],
       "symbols": [
         "Upload",

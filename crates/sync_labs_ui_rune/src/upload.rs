@@ -2,7 +2,11 @@ use crate::button::{Act, act, ring};
 use crate::theme::{colour, spring, text_style};
 use crate::{BarSize, Button, DropZone, Node, ProgressBar, Theme, Tx};
 use rune as r;
-use std::{collections::HashSet, path::PathBuf, rc::Rc};
+use std::{
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+    rc::Rc,
+};
 use sync_labs_ui_core::chart::unit;
 use sync_labs_ui_tokens as tok;
 /// Application-owned transfer display state, not a running transfer.
@@ -72,6 +76,8 @@ pub struct Upload<'a> {
     drop: Option<Box<dyn FnOnce(r::El) -> r::El>>,
     cancel: Option<Rc<dyn Fn(Button, String) -> Button>>,
     retry: Option<Rc<dyn Fn(Button, String) -> Button>>,
+    previews: HashMap<String, Node>,
+    remove: Option<Rc<dyn Fn(Button, String) -> Button>>,
     drop_hover: Option<Box<dyn FnOnce(r::El) -> r::El>>,
 }
 impl<'a> Upload<'a> {
@@ -87,6 +93,8 @@ impl<'a> Upload<'a> {
             drop: None,
             cancel: None,
             retry: None,
+            previews: HashMap::new(),
+            remove: None,
             drop_hover: None,
         }
     }
@@ -150,8 +158,30 @@ impl<'a> Upload<'a> {
         }));
         self
     }
+    /// Attach a presentation-only, host-rendered preview to a stable file ID.
+    /// Its dimensions and content belong to the host; no file is read by this widget.
+    /// The host must supply a noninteractive node (decorative accessibility alone does not remove handlers).
+    /// For repeated preview IDs the first preview wins. Unmatched IDs are ignored.
+    pub fn preview(mut self, id: impl Into<String>, node: Node) -> Self {
+        self.previews.entry(id.into()).or_insert(node);
+        self
+    }
+    /// Request removal by host ID for any displayed file state.
+    /// The host decides whether to remove the entry; this does not cancel or delete a file.
+    pub fn on_remove<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, String, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        let f = Rc::new(f);
+        self.remove = Some(Rc::new(move |button, id| {
+            let f = f.clone();
+            button.on_press(move |s: &mut S, tx| f(s, id.clone(), tx))
+        }));
+        self
+    }
     pub fn build(self, t: &Theme) -> Node {
         let key = self.key;
+        let mut previews = self.previews;
         let q = t.tone();
         let can_choose = !self.disabled && self.choose.is_some();
         let can_drop = !self.disabled && self.drop.is_some();
@@ -254,7 +284,7 @@ impl<'a> Upload<'a> {
         let mut list = DropZone::new(format!("{key}-list")).reduced_motion(self.reduced);
         let mut seen = HashSet::new();
         for file in self.files {
-            if file.id.is_empty() || !seen.insert(&file.id) {
+            if file.id.trim().is_empty() || !seen.insert(&file.id) {
                 continue;
             }
             let id = &file.id;
@@ -297,6 +327,16 @@ impl<'a> Upload<'a> {
                         .min_w(0.)
                         .shrink(),
                 );
+            if let Some(preview) = previews.remove(id) {
+                row = row.child(
+                    crate::col()
+                        .w_full()
+                        .min_w(0.)
+                        .clip(tok::RADIUS.control)
+                        .child(preview.w_full().min_w(0.).decorative())
+                        .el,
+                );
+            }
             if matches!(file.status, UploadStatus::Uploading | UploadStatus::Queued) {
                 row = row.child(r::text(value.clone()).color(colour(q.text2)));
                 if let Some(progress) = progress {
@@ -339,6 +379,16 @@ impl<'a> Upload<'a> {
                     b.build(t)
                         .el
                         .label(format!("Tentar novamente {}", file.name)),
+                );
+            }
+            if let Some(remove) = &self.remove {
+                let button =
+                    Button::row(format!("{key}-remove-{id}"), "Remover").disabled(self.disabled);
+                row = row.child(
+                    remove(button, id.clone())
+                        .build(t)
+                        .el
+                        .label(format!("Remover {}", file.name)),
                 );
             }
             list = list.card(prefix, Node::from_el(row));

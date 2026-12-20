@@ -900,3 +900,133 @@ fn solid_pie_empty_zero_and_overflow_totals_are_distinct() {
     );
     assert!(h.find("overflow-pie-empty").is_none());
 }
+#[test]
+fn upload_attachment_previews_and_removal_are_opt_in_and_host_owned() {
+    struct Host {
+        files: Vec<UploadFile>,
+        removed: Vec<String>,
+        disabled: bool,
+        accept_remove: bool,
+    }
+    let mut h = Harness::new(
+        Host {
+            files: vec![
+                UploadFile::new("a", "photo.png", Some(42), UploadStatus::Uploading)
+                    .progress(Some(0.)),
+                UploadFile::new("b", "done.txt", None, UploadStatus::Completed),
+                UploadFile::new("c", "waiting.txt", None, UploadStatus::Queued)
+                    .progress(Some(f64::NAN)),
+                UploadFile::new(
+                    "d",
+                    "error.txt",
+                    None,
+                    UploadStatus::Error("Simulated".into()),
+                ),
+                UploadFile::new("e", "cancelled.txt", None, UploadStatus::Cancelled),
+                UploadFile::new("b", "duplicate.txt", None, UploadStatus::Completed),
+                UploadFile::new(" ", "blank.txt", None, UploadStatus::Completed),
+            ],
+            removed: Vec::new(),
+            disabled: false,
+            accept_remove: false,
+        },
+        |s, cx| {
+            Upload::new("attach", "Attachments", &s.files)
+                .preview("a", text("Preview").key("fake-preview").h(44.))
+                .preview("missing", text("Missing").key("missing-preview"))
+                .disabled(s.disabled)
+                .on_remove(|host: &mut Host, id, _| {
+                    host.removed.push(id.clone());
+                    if host.accept_remove {
+                        host.files.retain(|file| file.id != id);
+                    }
+                })
+                .build(&theme(cx))
+        },
+        (320., 1400.),
+        false,
+    );
+    assert!(h.find("fake-preview").is_some());
+    assert!(h.a11y("fake-preview").is_none());
+    assert!(h.find("missing-preview").is_none());
+    assert!(h.find("attach-file-a-progress").is_some());
+    assert!(h.find("attach-file-c-progress").is_none());
+    assert!(h.find("attach-remove- ").is_none());
+    assert_eq!(
+        h.all()
+            .iter()
+            .filter(|n| n.key == "attach-remove-b")
+            .count(),
+        1
+    );
+    for id in ["a", "b", "c", "d", "e"] {
+        assert!(h.find(&format!("attach-remove-{id}")).is_some());
+    }
+    h.press("attach-remove-a");
+    assert_eq!(h.state().removed, ["a"]);
+    assert!(h.find("fake-preview").is_some());
+    h.update(|s, _| s.disabled = true);
+    h.frame(0.);
+    h.press("attach-remove-b");
+    assert_eq!(h.state().removed, ["a"]);
+    h.update(|s, _| {
+        s.disabled = false;
+        s.accept_remove = true;
+    });
+    h.frame(0.);
+    h.update(|_, tx| tx.focus("attach-remove-b"));
+    h.key(Key::Space);
+    h.frame(0.);
+    assert_eq!(h.state().removed, ["a", "b"]);
+    assert!(h.find("attach-remove-b").is_none());
+    let default = Harness::new(
+        (),
+        |_, cx| {
+            Upload::new(
+                "plain",
+                "Files",
+                &[UploadFile::new(
+                    "b",
+                    "done.txt",
+                    None,
+                    UploadStatus::Completed,
+                )],
+            )
+            .build(&theme(cx))
+        },
+        (320., 600.),
+        false,
+    );
+    assert!(default.find("plain-remove-b").is_none());
+}
+#[test]
+fn upload_attachment_removal_key_does_not_collide_with_other_file_ids() {
+    let mut h = Harness::new(
+        Vec::<String>::new(),
+        |_, cx| {
+            Upload::new(
+                "attach",
+                "Attachments",
+                &[
+                    UploadFile::new("a", "First", None, UploadStatus::Completed),
+                    UploadFile::new("a-remove", "Second", None, UploadStatus::Completed),
+                ],
+            )
+            .on_remove(|host: &mut Vec<String>, id, _| host.push(id))
+            .build(&theme(cx))
+        },
+        (320., 800.),
+        false,
+    );
+    assert_eq!(
+        h.all()
+            .iter()
+            .filter(|n| n.key == "attach-file-a-remove")
+            .count(),
+        1
+    );
+    h.press("attach-remove-a");
+    assert_eq!(h.state(), &["a"]);
+    h.press("attach-remove-a-remove");
+    assert_eq!(h.state(), &["a", "a-remove"]);
+}
