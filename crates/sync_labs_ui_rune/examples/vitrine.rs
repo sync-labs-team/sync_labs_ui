@@ -4135,6 +4135,12 @@ fn app_spec() -> r::AppSpec<State> {
                     vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Wrap),
                 )
             }),
+            ("v2-85-code-block-virtual", |s| {
+                vitrine_v2::new_p2_scene(
+                    s,
+                    vitrine_v2::p2_new::Section::Code(vitrine_v2::p2_new::Code::Virtual),
+                )
+            }),
             ("v2-85-code-block-empty", |s| {
                 vitrine_v2::new_p2_scene(
                     s,

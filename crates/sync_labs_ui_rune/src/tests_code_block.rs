@@ -279,14 +279,97 @@ fn long_lines_scroll_sideways_or_wrap_inside_the_width() {
 }
 
 #[test]
-fn lines_past_the_limit_draw_as_a_count_and_copy_keeps_everything() {
-    let code: String = (0..MAX_LINES + 5).map(|i| format!("l{i}\n")).collect();
+fn virtual_code_block_reaches_last_line_and_copy_keeps_everything() {
+    let count = MAX_LINES + 5;
+    let mut lines: Vec<_> = (0..count).map(|i| format!("l{i}")).collect();
+    lines[count - 1] = "last ".repeat(80);
+    let code = lines.join("\n");
     let mut h = Harness::new(state(&code, None), view, (360., 800.), false);
-    assert!(h.find(&format!("code-line-{}", 9 + MAX_LINES)).is_some());
-    assert!(h.find(&format!("code-line-{}", 10 + MAX_LINES)).is_none());
-    assert!(h.inspect_text("5 linhas não exibidas").is_some());
+    let last = format!("code-line-{}", 9 + count);
+    assert!(h.find("code-line-10").is_some());
+    assert!(
+        h.find(&last).is_none(),
+        "last row should not be mounted eagerly"
+    );
+    assert!(
+        h.all()
+            .iter()
+            .filter(|n| n.key.starts_with("code-line-"))
+            .count()
+            < 100
+    );
+    h.wheel("code-scroll", -100_000.);
+    for _ in 0..40 {
+        h.frame(1. / 60.);
+    }
+    let viewport = h.find("code-scroll").unwrap().rect;
+    let row = h.find(&last).unwrap().rect;
+    assert!(row.y >= viewport.y && row.y + row.h <= viewport.y + viewport.h + 1.);
+    assert!(h.find("code-line-10").is_none());
+    assert!(
+        h.all()
+            .iter()
+            .filter(|n| n.key.starts_with("code-line-"))
+            .count()
+            < 100
+    );
+    let before = h.inspect_text(&lines[count - 1]).unwrap().rect[0];
+    h.wheel_at(viewport.x + 60., viewport.y + 100., -300., 0.);
+    for _ in 0..40 {
+        h.frame(1. / 60.);
+    }
+    let after = h.inspect_text(&lines[count - 1]).unwrap().rect[0];
+    assert!(
+        after < before - 100.,
+        "horizontal scroll: {before} -> {after}"
+    );
     h.press("code-copy");
     assert_eq!(h.state().got[0], code);
+
+    h.update(|s, _| s.wrap = true);
+    h.frame(0.);
+    h.wheel("code-scroll", -100_000.);
+    for _ in 0..40 {
+        h.frame(1. / 60.);
+    }
+    let row = h.find(&last).unwrap().rect;
+    let viewport = h.find("code-scroll").unwrap().rect;
+    assert!(row.w <= viewport.w + 1. && row.h > 40.);
+}
+
+#[test]
+fn virtual_code_block_select_all_copies_across_unmounted_utf8_rows() {
+    let count = MAX_LINES + 20;
+    let code = (0..count)
+        .map(|i| {
+            if i % 7 == 3 {
+                String::new()
+            } else {
+                format!("linha-{i} \u{e9}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut h = plain(&code);
+    let clipboard = h.memory_clipboard();
+    let first = h.inspect_text("linha-0 \u{e9}").unwrap().rect;
+    h.press_at(first[0] + 2., first[1] + first[3] / 2.);
+    assert!(h.find(&format!("code-line-{}", 9 + count)).is_none());
+    h.key(Key::Ctrl('a'));
+    h.frame(0.);
+    h.key(Key::Ctrl('c'));
+    h.frame(0.);
+    assert_eq!(
+        clipboard.text().as_deref().map(String::as_str),
+        Some(code.as_str())
+    );
+    assert!(
+        h.all()
+            .iter()
+            .filter(|n| n.key.starts_with("code-line-"))
+            .count()
+            < 100
+    );
 }
 
 fn plain(code: &str) -> Harness<State> {
@@ -317,10 +400,7 @@ fn a_huge_line_draws_a_cut_with_a_visible_count_and_copy_keeps_it_whole() {
 }
 
 #[test]
-fn hidden_counts_say_one_in_the_singular() {
-    let code: String = (0..MAX_LINES + 1).map(|i| format!("l{i}\n")).collect();
-    let h = Harness::new(state(&code, None), view, (360., 800.), false);
-    assert!(h.inspect_text("1 linha não exibida").is_some());
+fn hidden_character_count_says_one_in_the_singular() {
     let h = plain(&format!("{}y", "x".repeat(MAX_LINE_CHARS)));
     assert!(h.inspect_text("… 1 caractere omitido").is_some());
 }
@@ -407,4 +487,179 @@ fn probe_one_mib_line_build_time() {
         2 * MAX_LINE_CHARS,
         t.elapsed()
     );
+}
+#[test]
+fn virtual_code_block_keyboard_scrolls_large_document() {
+    let count = MAX_LINES + 5;
+    let mut lines: Vec<_> = (0..count).map(|i| format!("line-{i}")).collect();
+    lines[count - 1] = "last ".repeat(80);
+    let code = lines.join("\n");
+    let mut h = Harness::new(state(&code, None), view, (360., 800.), false);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("code-copy").unwrap().focused);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("code-scroll").unwrap().focused);
+    h.key(Key::End);
+    h.frame(0.);
+    let last = format!("code-line-{}", 9 + count);
+    assert!(h.find(&last).is_some());
+    let before = h.inspect_text(&lines[count - 1]).unwrap().rect[0];
+    h.key(Key::Right);
+    h.frame(0.);
+    assert!(h.inspect_text(&lines[count - 1]).unwrap().rect[0] < before - 10.);
+    h.key(Key::Home);
+    h.frame(0.);
+    assert!(h.find("code-line-10").is_some());
+}
+#[test]
+fn virtual_code_block_late_rows_preserve_marks_and_line_numbers() {
+    let code = (0..MAX_LINES + 8)
+        .map(|i| match i {
+            1003 => "/* multi".to_owned(),
+            1004 => "line */".to_owned(),
+            _ => format!("let x{i} = {i};"),
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut h = Harness::new(
+        code,
+        |code, cx| {
+            CodeBlock::new("large", "Large", code.clone())
+                .language(Some("rust"))
+                .line_numbers(1)
+                .line_marks(&[
+                    (1004, LineMark::Highlighted),
+                    (1005, LineMark::Removed),
+                    (1005, LineMark::Added),
+                ])
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 700.),
+        false,
+    );
+    h.wheel("large-scroll", -100_000.);
+    for _ in 0..40 {
+        h.frame(1. / 60.);
+    }
+    assert_eq!(
+        h.find("large-line-1004").unwrap().label,
+        "Linha 1004, destacada"
+    );
+    assert_eq!(
+        h.find("large-line-1005").unwrap().label,
+        "Linha 1005, adicionada"
+    );
+    assert!(h.inspect_text("/* multi").is_some());
+    assert!(h.inspect_text("line */").is_some());
+    assert!(h.find("large-line-1008").is_some());
+}
+#[test]
+fn virtual_code_block_partial_selection_crosses_unmounted_rows() {
+    use rune as r;
+    let count = MAX_LINES + 7;
+    let rows: Vec<_> = (0..count)
+        .map(|i| {
+            if i % 11 == 4 {
+                String::new()
+            } else {
+                format!("item-{i} \u{e9}")
+            }
+        })
+        .collect();
+    let code = rows.join("\n");
+    let mut rt = r::Runtime::new(
+        state(&code, None),
+        |s, cx| crate::bridge::el(view(s, &crate::bridge::ctx(cx))),
+        (800., 600.),
+        r::Env::new(false, 1.),
+    );
+    let clipboard = r::clipboard::memory();
+    rt.use_clipboard(&clipboard);
+    rt.frame(0.);
+    let start = rt
+        .elements()
+        .into_iter()
+        .find(|e| e.text.as_deref() == Some(rows[2].as_str()))
+        .unwrap()
+        .rect;
+    rt.pointer_move(start[0] + 0.5, start[1] + start[3] / 2.);
+    rt.pointer_down(start[0] + 0.5, start[1] + start[3] / 2.);
+    rt.pointer_up(start[0] + 0.5, start[1] + start[3] / 2.);
+    rt.frame(0.);
+    rt.update(|_, tx| tx.scroll_to_bottom_instant("code-scroll"));
+    for _ in 0..40 {
+        rt.frame(1. / 60.);
+    }
+    assert!(
+        !rt.elements()
+            .iter()
+            .any(|e| e.text.as_deref() == Some(rows[2].as_str()))
+    );
+    let end_index = count - 3;
+    let end = rt
+        .elements()
+        .into_iter()
+        .find(|e| e.text.as_deref() == Some(rows[end_index].as_str()))
+        .unwrap()
+        .rect;
+    rt.physical_input(r::PhysicalInput::Modifiers(r::Mods {
+        shift: true,
+        ..r::Mods::default()
+    }));
+    rt.pointer_move(end[0] + end[2] - 0.1, end[1] + end[3] / 2.);
+    rt.pointer_down(end[0] + end[2] - 0.1, end[1] + end[3] / 2.);
+    rt.pointer_up(end[0] + end[2] - 0.1, end[1] + end[3] / 2.);
+    rt.physical_input(r::PhysicalInput::Modifiers(r::Mods::default()));
+    rt.frame(0.);
+    let mut key = r::KeyEvent::from(r::Key::Command('c'));
+    key.mods.cmd = true;
+    key.mods.ctrl = true;
+    rt.key(key);
+    rt.frame(0.);
+    let expected = rows[2..=end_index].join("\n");
+    let copied = clipboard.text().expect("cross-window selection copy");
+    assert_eq!(
+        copied.len(),
+        expected.len(),
+        "selection byte count; start: {:?}",
+        copied.chars().take(30).collect::<String>()
+    );
+    assert_eq!(copied.as_str(), expected);
+}
+#[test]
+fn virtual_code_block_line_numbers_beyond_usize_remain_distinct() {
+    let first = usize::MAX - MAX_LINES;
+    let count = MAX_LINES + 5;
+    let code = (0..count)
+        .map(|i| format!("line-{i}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut h = Harness::new(
+        code.clone(),
+        |s, cx| {
+            CodeBlock::new("large", "Large", s.clone())
+                .line_numbers(usize::MAX - MAX_LINES)
+                .line_marks(&[(usize::MAX, LineMark::Added)])
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (480., 800.),
+        false,
+    );
+    h.wheel("large-scroll", -100_000.);
+    for _ in 0..40 {
+        h.frame(1. / 60.);
+    }
+    let marked = format!("large-line-{}", usize::MAX);
+    assert_eq!(
+        h.find(&marked).unwrap().label,
+        format!("Linha {}, adicionada", usize::MAX)
+    );
+    for i in MAX_LINES + 1..count {
+        let n = first as u128 + i as u128;
+        let key = format!("large-line-{n}");
+        assert_eq!(h.find(&key).unwrap().label, format!("Linha {n}"));
+        assert_eq!(h.all().iter().filter(|n| n.key == key).count(), 1);
+    }
 }

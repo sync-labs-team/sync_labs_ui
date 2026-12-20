@@ -43,7 +43,7 @@ D01 (ID84, lista virtual de altura fixa) e M03 (ancoragem de anexar/inserir sobr
 
 ### M05 — bloco de código
 
-ID85, `partial-published` no [backlog](component-backlog.tsv) (4fe5bf9; [tests_code_block.rs](../crates/sync_labs_ui_rune/src/tests_code_block.rs); cenas `v2-85-code-block*`). Pendentes: virtualização acima de 1000 linhas (com D01), rolagem horizontal pelo teclado, Ctrl+C real com linhas finais em branco, anúncio do live region, prova nativa das 4 políticas, AX do SO, outras plataformas e aprovação visual humana.
+ID85, `partial-published` no [backlog](component-backlog.tsv) (4fe5bf9; [tests_code_block.rs](../crates/sync_labs_ui_rune/src/tests_code_block.rs); cenas `v2-85-code-block*`). Documentos acima de 1000 linhas usam uma janela virtual de 320 pontos, com todas as linhas lógicas acessíveis por rolagem, teclado e seleção entre janelas. A sintaxe continua calculada sobre o texto desenhado completo, com marcas e numeração preservadas. Ctrl+C copia o texto selecionado desenhado, inclusive separadores em branco internos; o botão Copiar entrega o texto original completo ao host. A cena `v2-85-code-block-virtual` exercita 1200 linhas. Até 1000 linhas permanece a apresentação anterior. Pendentes: rolagem horizontal pelo teclado em blocos menores sem quebra, Ctrl+C real com linhas finais em branco, anúncio do live region, OS AX, outras plataformas e aprovação visual humana.
 
 ### N02 — composição local de SpeedDial
 

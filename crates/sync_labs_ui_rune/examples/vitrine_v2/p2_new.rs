@@ -25,6 +25,7 @@ pub(crate) enum Code {
     Plain,
     Diff,
     Long,
+    Virtual,
     Wrap,
     Empty,
     Copied,
@@ -313,6 +314,36 @@ fn code_scene(code: Code, copied: bool, t: &Theme) -> Node {
                 .wrap(code == Code::Wrap),
         )
         .build(t),
+        Code::Virtual => {
+            let code = (1..=1200)
+                .map(|i| match i {
+                    1196 => "/* Comenta o valor".into(),
+                    1197 => "   em mais de uma linha */".into(),
+                    1199 => format!("let texto = \"{}\";", "amostra ".repeat(24)),
+                    _ => format!("let item_{i} = {i};"),
+                })
+                .collect::<Vec<String>>()
+                .join("\n");
+            col()
+                .w_full()
+                .gap(tok::SPACE.s)
+                .child(
+                    text("1200 linhas. Use a rolagem ou Tab, End e setas.")
+                        .color(t.tone().text2)
+                        .wrap(),
+                )
+                .child(
+                    copy(
+                        CodeBlock::new("code", "Arquivo de exemplo", code)
+                            .title("amostra.rs")
+                            .language(Some("rust"))
+                            .line_numbers(1)
+                            .line_marks(&[(1196, LineMark::Highlighted), (1200, LineMark::Added)])
+                            .copied(copied),
+                    )
+                    .build(t),
+                )
+        }
         Code::Empty => {
             copy(CodeBlock::new("code", "Sem conteúdo", "").language(Some("rust"))).build(t)
         }
