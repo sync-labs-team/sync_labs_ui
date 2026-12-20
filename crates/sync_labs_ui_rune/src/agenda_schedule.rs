@@ -273,13 +273,17 @@ impl AgendaSchedule {
                 }
             } else {
                 grid = grid.child(line(RAIL + at, header, 1., total));
-                if at - last_label >= 55. {
+                // Compare actual label positions after clamping the final tick.
+                let label_width = 40.;
+                let x = (RAIL + at - label_width / 2.).min(width - label_width);
+                if x - last_label >= label_width {
                     grid = grid.child(
                         text(label)
-                            .absolute((RAIL + at).min(width - 52.), 0.)
-                            .w(52.),
+                            .key(format!("{key}-tick-{minute}"))
+                            .absolute(x, 0.)
+                            .w(label_width),
                     );
-                    last_label = at;
+                    last_label = x;
                 }
             }
         }

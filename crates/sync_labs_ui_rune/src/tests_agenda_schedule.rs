@@ -220,3 +220,30 @@ fn scheduler_narrow_horizontal_scroll_reveals_clickable_events() {
         assert_eq!(h.state().picks, ["later"]);
     }
 }
+#[test]
+fn scheduler_timeline_tick_labels_do_not_overlap_at_window_end() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            AgendaSchedule::new(
+                "s",
+                "Schedule",
+                AgendaView::Timeline,
+                &[day(18)],
+                &events(),
+                [time(9, 0), time(15, 0)],
+            )
+            .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (1280., 800.),
+        false,
+    );
+    let mut previous: Option<Rect> = None;
+    for minute in (9 * 60..=15 * 60).step_by(60) {
+        let tick = h.find(&format!("s-tick-{minute}")).unwrap().rect;
+        if let Some(last) = previous {
+            assert!(disjoint(last, tick), "{last:?}, {tick:?}");
+        }
+        previous = Some(tick);
+    }
+}
