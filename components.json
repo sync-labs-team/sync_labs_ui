@@ -2371,6 +2371,32 @@
         "ScatterChart",
         "ScatterPoint"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-96-agenda-schedule --theme light",
+      "family": "data",
+      "id": "96",
+      "implementation": "candidate",
+      "name": "AgendaSchedule",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/agenda_schedule.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-96-agenda-schedule",
+      "scene_declared": true,
+      "scenes": [
+        "v2-96-agenda-schedule",
+        "v2-96-agenda-schedule-timeline",
+        "v2-96-agenda-schedule-week"
+      ],
+      "symbols": [
+        "AgendaSchedule",
+        "AgendaView",
+        "ScheduledEvent"
+      ]
     }
   ],
   "version": 2

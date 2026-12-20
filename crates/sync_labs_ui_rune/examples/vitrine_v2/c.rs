@@ -38,6 +38,7 @@ pub enum Scene {
     DateTime(DateTimeMode),
     DateRange(RangeMode),
     TimeRange(RangeMode),
+    AgendaSchedule(ui::AgendaView),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -191,6 +192,8 @@ pub struct State {
     date_range: RangeDemo<ui::CivilDate>,
     date_range_month: [ui::CivilDate; 2],
     time_range: RangeDemo<ui::CivilTime>,
+    schedule_view: ui::AgendaView,
+    schedule_picked: String,
 }
 
 impl AsMut<State> for State {
@@ -247,6 +250,8 @@ impl Default for State {
             date_range: new_date_range(RangeMode::Normal),
             date_range_month: [ui::CivilDate::new(2026, 12, 1).unwrap(); 2],
             time_range: new_time_range(RangeMode::Normal),
+            schedule_view: ui::AgendaView::Day,
+            schedule_picked: String::new(),
         }
     }
 }
@@ -275,6 +280,7 @@ pub fn start(state: &mut State, scene: Scene) {
             state.fail_title = false;
         }
         Scene::SidebarGrouped => state.sidebar_grouped = true,
+        Scene::AgendaSchedule(view) => state.schedule_view = view,
         Scene::ImageList | Scene::Carousel => state.gallery = gallery_images(),
         Scene::DateTime(mode) => state.date_time = DateTimeDemo::new(mode),
         Scene::DateRange(mode) => state.date_range = new_date_range(mode),
@@ -329,6 +335,15 @@ pub const SCENES: &[SceneSetup] = &[
     }),
     ("v2-93-split-pane-vertical", |s| {
         start(s, Scene::SplitPaneVertical)
+    }),
+    ("v2-96-agenda-schedule", |s| {
+        start(s, Scene::AgendaSchedule(ui::AgendaView::Day))
+    }),
+    ("v2-96-agenda-schedule-week", |s| {
+        start(s, Scene::AgendaSchedule(ui::AgendaView::Week))
+    }),
+    ("v2-96-agenda-schedule-timeline", |s| {
+        start(s, Scene::AgendaSchedule(ui::AgendaView::Timeline))
     }),
 ];
 
@@ -1337,6 +1352,70 @@ fn time_range<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
         ui::CivilTime::display,
     ))
 }
+
+fn agenda_schedule<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    use ui::{AgendaSchedule, AgendaView, CivilDate, CivilTime, ScheduledEvent};
+    let date = |d| CivilDate::new(2026, 12, d).unwrap();
+    let time = |h, m| CivilTime::new(h, m).unwrap();
+    let days = [date(18), date(19), date(20)];
+    let events = [
+        ScheduledEvent::new(
+            days[0],
+            "planning",
+            "Planejamento",
+            time(9, 0),
+            time(10, 30),
+        )
+        .recurrence("Semanal"),
+        ScheduledEvent::new(days[0], "interview", "Entrevista", time(9, 45), time(11, 0)),
+        ScheduledEvent::new(days[0], "review", "Revisao", time(12, 0), time(13, 0)),
+        ScheduledEvent::new(days[1], "training", "Treinamento", time(10, 0), time(12, 0)),
+        ScheduledEvent::new(days[2], "delivery", "Entrega", time(13, 0), time(14, 0)),
+    ];
+    col()
+        .w_full()
+        .max_w(840.)
+        .gap(tok::SPACE.s)
+        .children(
+            [
+                ("day", "Dia", AgendaView::Day),
+                ("week", "Semana", AgendaView::Week),
+                ("timeline", "Linha do tempo", AgendaView::Timeline),
+            ]
+            .into_iter()
+            .map(|(key, title, view)| {
+                Button::row(format!("schedule-mode-{key}"), title)
+                    .on_press(move |host: &mut S, _| host.as_mut().schedule_view = view)
+                    .build(t)
+                    .value(if s.schedule_view == view {
+                        "Ativo"
+                    } else {
+                        "Inativo"
+                    })
+            }),
+        )
+        .child(
+            AgendaSchedule::new(
+                "schedule",
+                "Agenda",
+                s.schedule_view,
+                &days,
+                &events,
+                [time(9, 0), time(15, 0)],
+            )
+            .on_event(|host: &mut S, id, _| host.as_mut().schedule_picked = id.into())
+            .build(t),
+        )
+        .child(caption(
+            t,
+            if s.schedule_picked.is_empty() {
+                "Selecione um evento".into()
+            } else {
+                format!("Evento: {}", s.schedule_picked)
+            },
+        ))
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -1371,6 +1450,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         Scene::DateTime(_) => ("Data e hora", date_time::<S>(s, &t)),
         Scene::DateRange(_) => ("Intervalo de datas", date_range::<S>(s, &t)),
         Scene::TimeRange(_) => ("Intervalo de horas", time_range::<S>(s, &t)),
+        Scene::AgendaSchedule(_) => ("AgendaSchedule", agenda_schedule::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -1579,8 +1659,22 @@ mod tests {
         );
     }
     #[test]
+    fn agenda_schedule_scene_switches_and_requests_events() {
+        let mut h = scene(Scene::AgendaSchedule(ui::AgendaView::Day));
+        h.frame(1.);
+        h.press("schedule-event-planning");
+        assert_eq!(h.state().schedule_picked, "planning");
+        h.press("schedule-mode-week");
+        assert_eq!(h.state().schedule_view, ui::AgendaView::Week);
+        assert!(h.find("schedule-event-training").is_some());
+        h.press("schedule-mode-timeline");
+        assert_eq!(h.state().schedule_view, ui::AgendaView::Timeline);
+        assert!(h.find("schedule-event-delivery").is_some());
+    }
+
+    #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 27);
+        assert_eq!(SCENES.len(), 30);
         let mut split = scene(Scene::SplitPane);
         split.frame(1.);
         assert!(split.state().split_extent > 300.);

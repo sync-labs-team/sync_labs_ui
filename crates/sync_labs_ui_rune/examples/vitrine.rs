@@ -4045,6 +4045,15 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-93-split-pane-vertical", |s| {
                 vitrine_v2::composition_scene(s, "v2-93-split-pane-vertical")
             }),
+            ("v2-96-agenda-schedule", |s| {
+                vitrine_v2::composition_scene(s, "v2-96-agenda-schedule")
+            }),
+            ("v2-96-agenda-schedule-week", |s| {
+                vitrine_v2::composition_scene(s, "v2-96-agenda-schedule-week")
+            }),
+            ("v2-96-agenda-schedule-timeline", |s| {
+                vitrine_v2::composition_scene(s, "v2-96-agenda-schedule-timeline")
+            }),
             ("v2-25-context-menu", |s| {
                 vitrine_v2::existing_scene(s, "v2-25-context-menu")
             }),

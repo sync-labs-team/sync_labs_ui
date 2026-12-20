@@ -393,3 +393,8 @@ mod split_pane;
 #[cfg(test)]
 mod tests_split_pane;
 pub use split_pane::{SplitAxis, SplitPane};
+
+mod agenda_schedule;
+#[cfg(test)]
+mod tests_agenda_schedule;
+pub use agenda_schedule::{AgendaSchedule, AgendaView, ScheduledEvent};
