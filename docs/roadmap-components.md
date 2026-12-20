@@ -97,6 +97,12 @@ A cena `v2-34-tree-edit-reorder` do ID34 compõe Tree virtual, TextField e Butto
 ### O01 - qualificação do OrgConnector
 
 As cenas existentes `v2-88-org-connector` e `v2-88-org-connector-working` demonstram o conector decorativo ID88. A área do organograma permite rolagem horizontal em tela estreita e os cartões dos agentes informam o estado do host em texto. A geometria rejeita coordenadas não finitas, distâncias ou parâmetros de tracejado não representáveis e limites explícitos de 16.384 pontos lógicos, 4.097 amostras e 4.096 intervalos de tracejado (até 4.097 peças contando a primeira parcial); uma geometria vazia não monta canvas ou limites inválidos. O traço sólido, a curva válida, o tracejado animado e a retenção da primeira fase em movimento reduzido continuam com o comportamento existente. A prova anterior de políticas nativas corresponde à revisão histórica `d6ba5cd`; a qualificação corrente permanece vinculada à revisão local.
+## Decisões de escopo de 20/12/2026
+
+Kayo decidiu literalmente "Sim, manter o escopo portátil e adiar as especializações" para D05 (agrupamento/agregação especializada de grid), D06 (servidor/pivot/fórmula/IA/export), M08 (elementos de IA especializados), G07 (mapas) e P02 (utilidades específicas de DOM). As cinco entradas ficam fora do escopo atual até uma demanda genérica concreta ou contrato de plataforma aplicável. São decisões de escopo, sem promoção de implementação ou publicação.
+
+Para D02, Kayo decidiu "Implementar na DataTable real". A prova de viabilidade do pin Rune a498c07 permite avançar a virtualização bidimensional com janela de colunas e linhas, mantendo interação e contratos de estado do host. Os testes sintéticos de viabilidade não constituem implementação da DataTable. A implementação e qualificação específicas permanecem em andamento.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |
