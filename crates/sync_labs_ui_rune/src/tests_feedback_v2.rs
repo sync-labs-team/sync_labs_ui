@@ -433,3 +433,76 @@ fn v2_62_clicked_tooltip_closes_after_pointer_leave_and_tab() {
     h.frame(0.);
     assert!(!h.state().showing());
 }
+
+#[test]
+fn accordion_controls_resolve_only_to_mounted_panel() {
+    let mut h = Harness::new(
+        (false, 0usize),
+        |s, cx| {
+            let t = theme(cx);
+            Accordion::new(
+                "acc",
+                "Section",
+                Button::row("acc-inner", "Inner action")
+                    .on_press(|s: &mut (bool, usize), _| s.1 += 1)
+                    .build(&t),
+            )
+            .open(s.0)
+            .on_toggle(|s: &mut (bool, usize), open, _| s.0 = open)
+            .build(&t)
+        },
+        (360., 400.),
+        false,
+    );
+    let closed = |h: &Harness<(bool, usize)>| {
+        let head = h.a11y("acc-heading").unwrap();
+        assert!(
+            head["controls"].is_null(),
+            "dangling closed relationship {head}"
+        );
+        assert!(
+            head["states"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v == "collapsed")
+        );
+        assert!(h.a11y("acc-body").is_none());
+        assert!(h.a11y("acc-inner").is_none());
+    };
+    closed(&h);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("acc-heading").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    let head = h.a11y("acc-heading").unwrap();
+    assert_eq!(head["controls"][0], "acc-body");
+    assert!(
+        head["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "expanded")
+    );
+    let panel = h.a11y("acc-body").unwrap();
+    assert_eq!(panel["role"], "group");
+    assert_eq!(panel["children"][0]["key"], "acc-inner");
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("acc-inner").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(*h.state(), (true, 1));
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert_eq!(*h.state(), (false, 1));
+    assert!(h.find("acc-heading").unwrap().focused);
+    closed(&h);
+    h.press("acc-heading");
+    h.frame(0.);
+    assert_eq!(h.a11y("acc-heading").unwrap()["controls"][0], "acc-body");
+    h.press("acc-heading");
+    h.frame(0.);
+    closed(&h);
+}
