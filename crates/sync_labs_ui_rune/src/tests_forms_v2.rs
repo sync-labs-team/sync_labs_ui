@@ -900,3 +900,91 @@ fn tags_duplicate_and_host_validation_have_one_alert_preserving_both_messages() 
         .to_owned();
     assert!(error.contains("Host validation") && error.contains("Tag already exists"));
 }
+
+#[test]
+fn date_calendar_owns_gridcells_in_rows_with_weekday_headers() {
+    let initial = CivilDate::new(2024, 2, 3).unwrap();
+    let mut h = Harness::new(
+        (true, Some(initial)),
+        |s, cx| {
+            DatePicker::new("date", "Date", s.1, CivilDate::new(2024, 2, 1).unwrap())
+                .open(s.0)
+                .min(CivilDate::new(2024, 2, 2).unwrap())
+                .max(CivilDate::new(2024, 2, 28).unwrap())
+                .on_toggle(|s: &mut (bool, Option<CivilDate>), b, _| s.0 = b)
+                .on_pick(|s: &mut (bool, Option<CivilDate>), d, _| s.1 = Some(d))
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 540.),
+        false,
+    );
+    let grid = h.a11y("date-calendar").unwrap();
+    assert_eq!(
+        grid["role"], "grid",
+        "calendar accessibility ownership: {grid}"
+    );
+    assert_eq!(grid["rowCount"], 6);
+    assert_eq!(grid["columnCount"], 7);
+    let rows = grid["children"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    assert!(rows.iter().all(|row| row["role"] == "row"));
+    let headers = rows[0]["children"].as_array().unwrap();
+    assert_eq!(headers.len(), 7);
+    assert!(
+        headers
+            .iter()
+            .all(|header| header["role"] == "column-header")
+    );
+    let mut days = 0;
+    for (i, row) in rows.iter().enumerate() {
+        assert_eq!(row["rowIndex"], i + 1);
+        if i == 0 {
+            continue;
+        }
+        let children = row["children"].as_array().unwrap();
+        for day in children {
+            assert_eq!(day["role"], "grid-cell");
+            days += 1;
+            assert_eq!(day["key"], format!("date-day-{days}"));
+            assert_eq!(day["columnIndex"], (3 + days - 1) % 7 + 1);
+        }
+    }
+    assert_eq!(days, 29);
+    let first = h.a11y("date-day-1").unwrap();
+    assert!(
+        first["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "disabled")
+    );
+    let selected = h.a11y("date-day-3").unwrap();
+    assert!(
+        selected["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "selected")
+    );
+    h.press("date-day-3");
+    h.key(Key::Right);
+    h.frame(0.);
+    assert_eq!(h.state().1, Some(initial));
+    assert!(h.find("date-day-4").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(
+        h.state().1,
+        CivilDate::new(2024, 2, 4),
+        "focus after Enter {:?}",
+        h.all()
+            .iter()
+            .filter(|e| e.focused)
+            .map(|e| &e.key)
+            .collect::<Vec<_>>()
+    );
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert!(h.a11y("date-calendar").is_none());
+    assert!(h.find("date").unwrap().focused);
+}

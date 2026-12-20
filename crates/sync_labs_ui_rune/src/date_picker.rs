@@ -205,35 +205,64 @@ impl<'a> DatePicker<'a> {
                 }
                 header = header.child(btn.build(t).el.w(82.));
             }
-            let mut grid = r::col()
-                .key(format!("{key}-calendar"))
-                .role("group")
-                .label("Calendar days")
-                .radius(tok::RADIUS.control)
-                .focus_group()
-                .w_full()
-                .gap(tok::SPACE.xs);
-            let headings = r::row().w_full().equal_columns(7).children(
-                ["M", "T", "W", "T", "F", "S", "S"]
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, label)| {
-                        r::row()
-                            .grid_cell(i)
-                            .center()
-                            .child(r::text(label).color(colour(q.text2)))
-                            .a11y_hidden()
-                    }),
-            );
-            grid = grid.child(headings);
             let offset = usize::from(
                 CivilDate::new(self.month.year(), self.month.month(), 1)
                     .unwrap()
                     .weekday(),
             );
-            let mut week = r::row().w_full().equal_columns(7).gap(tok::SPACE.xs);
-            for day in 1..=CivilDate::days_in_month(self.month.year(), self.month.month()).unwrap()
-            {
+            let days = CivilDate::days_in_month(self.month.year(), self.month.month()).unwrap();
+            let mut grid = r::col()
+                .key(format!("{key}-calendar"))
+                .role("grid")
+                .label("Calendar days")
+                .row_count((offset + usize::from(days)).div_ceil(7) + 1)
+                .column_count(7)
+                .radius(tok::RADIUS.control)
+                .focus_group()
+                .w_full()
+                .gap(tok::SPACE.xs);
+            let headings = r::row()
+                .key(format!("{key}-weekdays"))
+                .role("row")
+                .row_index(1)
+                .w_full()
+                .equal_columns(7)
+                .children(
+                    [
+                        ("M", "Monday"),
+                        ("T", "Tuesday"),
+                        ("W", "Wednesday"),
+                        ("T", "Thursday"),
+                        ("F", "Friday"),
+                        ("S", "Saturday"),
+                        ("S", "Sunday"),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (short, name))| {
+                        r::row()
+                            .key(format!("{key}-weekday-{i}"))
+                            .role("columnheader")
+                            .label(name)
+                            .column_index(i + 1)
+                            .grid_cell(i)
+                            .center()
+                            .child(r::text(short).color(colour(q.text2)).a11y_hidden())
+                    }),
+                );
+            grid = grid.child(headings);
+            let mut week_index = 2;
+            let week_row = |index| {
+                r::row()
+                    .key(format!("{key}-week-{index}"))
+                    .role("row")
+                    .row_index(index)
+                    .w_full()
+                    .equal_columns(7)
+                    .gap(tok::SPACE.xs)
+            };
+            let mut week = week_row(week_index);
+            for day in 1..=days {
                 let date = CivilDate::new(self.month.year(), self.month.month(), day).unwrap();
                 let valid =
                     self.min.is_none_or(|m| date >= m) && self.max.is_none_or(|m| date <= m);
@@ -241,7 +270,8 @@ impl<'a> DatePicker<'a> {
                 let cell = (offset + usize::from(day) - 1) % 7;
                 if cell == 0 && day > 1 {
                     grid = grid.child(week);
-                    week = r::row().w_full().equal_columns(7).gap(tok::SPACE.xs);
+                    week_index += 1;
+                    week = week_row(week_index);
                 }
                 let mut el = r::row()
                     .key(format!("{key}-day-{day}"))
@@ -267,6 +297,7 @@ impl<'a> DatePicker<'a> {
                     ))
                     .focus_selected(selected)
                     .grid_cell(cell)
+                    .column_index(cell + 1)
                     .h(38.)
                     .center()
                     .radius(tok::RADIUS.control)
