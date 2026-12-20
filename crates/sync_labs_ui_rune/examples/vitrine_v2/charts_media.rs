@@ -111,13 +111,18 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         72 => "Funil",
         73 => "Sparkline",
         74 => "Rosca",
+        174 => "Pizza",
         75 => "Heatmap",
         175 => "Heatmap com sinais",
         16 => "Upload",
         18 => "AudioRecorder",
         _ => "Example",
     };
-    let id = if s.scene == 175 { 75 } else { s.scene };
+    let id = match s.scene {
+        174 => 74,
+        175 => 75,
+        _ => s.scene,
+    };
     let mut body = col().w_full().gap(tok::SPACE.m).child(
         text(format!("{id} - {name}"))
             .role(Role::Heading)
@@ -128,7 +133,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         &t,
         "Sync Labs UI - candidata provisoria - dados ficticios",
     ));
-    if (70..=75).contains(&s.scene) || s.scene == 175 {
+    if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175) {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -210,7 +215,8 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                     choose_point(&mut s.charts_media, a, b, tx)
                 })
                 .build(&t),
-            74 => DonutChart::new("chart", "Composicao", &parts)
+            74 | 174 => DonutChart::new("chart", "Composicao", &parts)
+                .solid(s.scene == 174)
                 .selected(s.selected)
                 .on_pick(|s: &mut super::State, a, b, tx| {
                     choose_point(&mut s.charts_media, a, b, tx)

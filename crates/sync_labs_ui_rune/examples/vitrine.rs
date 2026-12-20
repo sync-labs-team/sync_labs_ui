@@ -4367,6 +4367,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(74);
             }),
+            ("v2-74-donut-chart-solid-pie", |s| {
+                s.scene = Scene::ChartsMediaV2;
+                s.charts_media = vitrine_v2::charts_media::State::new(174);
+            }),
             ("v2-75-heatmap", |s| {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(75);

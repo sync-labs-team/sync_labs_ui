@@ -23,6 +23,9 @@ fn main() {
             ("v2-74-donut-chart", |s| {
                 s.charts_media = charts_media::State::new(74)
             }),
+            ("v2-74-donut-chart-solid-pie", |s| {
+                s.charts_media = charts_media::State::new(174)
+            }),
             ("v2-75-heatmap", |s| {
                 s.charts_media = charts_media::State::new(75)
             }),

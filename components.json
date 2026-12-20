@@ -1815,7 +1815,8 @@
       "scene": "v2-74-donut-chart",
       "scene_declared": true,
       "scenes": [
-        "v2-74-donut-chart"
+        "v2-74-donut-chart",
+        "v2-74-donut-chart-solid-pie"
       ],
       "symbols": [
         "DonutChart"

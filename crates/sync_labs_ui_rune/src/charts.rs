@@ -914,6 +914,7 @@ pub struct DonutChart<'a> {
     key: String,
     label: String,
     segments: &'a [ChartPoint],
+    solid: bool,
     actions: PointActions,
 }
 impl<'a> DonutChart<'a> {
@@ -926,8 +927,21 @@ impl<'a> DonutChart<'a> {
             key: key.into(),
             label: label.into(),
             segments,
+            solid: false,
             actions: PointActions::default(),
         }
+    }
+    /// Draw a solid pie instead of a ring, placing the total below the plot.
+    /// Labels, values, shares and host selection keep their existing semantics.
+    /// ```
+    /// use sync_labs_ui_rune::{DonutChart, ChartPoint, Theme, Accent};
+    /// let points = [ChartPoint::new("A", 3.), ChartPoint::new("B", 2.)];
+    /// let _ = DonutChart::new("pie", "Parts", &points).solid(true)
+    ///     .build(&Theme::new(false, Accent::Blue));
+    /// ```
+    pub fn solid(mut self, on: bool) -> Self {
+        self.solid = on;
+        self
     }
     /// Selected observation (series, point; heatmap row, column). Flat charts use series 0.
     pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
@@ -953,72 +967,93 @@ impl<'a> DonutChart<'a> {
         let shares = shares(&values);
         let total = nonnegative_total(values.iter().copied());
         let tau = std::f32::consts::TAU;
+        let radius = if self.solid { 61. } else { 52. };
         let arc = |start: f32, sweep: f32| {
             let count = ((sweep / tau * 128.).ceil() as usize).max(1);
             (0..=count)
                 .map(|n| {
                     let a = start + sweep * n as f32 / count as f32;
-                    [72. + 52. * a.sin(), 72. - 52. * a.cos()]
+                    [72. + radius * a.sin(), 72. - radius * a.cos()]
                 })
                 .collect::<Vec<_>>()
         };
-        let mut shape =
-            r::Shape::new().stroke_with(arc(0., tau), true, 18., r::LineCap::Butt, colour(q.fill2));
+        let mut shape = if self.solid {
+            r::Shape::new().fill(arc(0., tau)[..128].to_vec(), colour(q.fill2))
+        } else {
+            r::Shape::new().stroke_with(arc(0., tau), true, 18., r::LineCap::Butt, colour(q.fill2))
+        };
+        let mut triangles = Vec::new();
+        let mut inks = Vec::new();
         let mut start = 0.;
         for (i, share) in shares.iter().enumerate() {
             if let Some(v) = share.filter(|v| *v > 0.) {
                 let sweep = (v as f32 * tau).min(tau - start);
                 if sweep > 0. {
-                    shape = shape.stroke_with(
-                        arc(start, sweep),
-                        false,
-                        18.,
-                        r::LineCap::Butt,
-                        paint(t, i),
-                    );
+                    if self.solid {
+                        for pair in arc(start, sweep).windows(2) {
+                            triangles.extend([[72., 72.], pair[0], pair[1]]);
+                            inks.push(paint(t, i));
+                        }
+                    } else {
+                        shape = shape.stroke_with(
+                            arc(start, sweep),
+                            false,
+                            18.,
+                            r::LineCap::Butt,
+                            paint(t, i),
+                        );
+                    }
                     start += sweep;
                 }
             }
+        }
+        if self.solid {
+            shape = shape.triangles(triangles, inks);
         }
         let center = match total {
             Total::Missing => "Sem dado".to_owned(),
             Total::Finite(v) => say(Some(v)),
             Total::Overflow => "Acima do limite".into(),
         };
-        root = root.child(
-            r::row().w_full().center().child(
-                r::el()
+        let plot = r::el()
+            .w_full()
+            .max_w(144.)
+            .h(144.)
+            .shrink()
+            .min_w(0.)
+            .child(
+                r::canvas(shape.view_box(144., 144.))
+                    .key(format!("{}-plot", self.key))
                     .w_full()
-                    .max_w(144.)
                     .h(144.)
-                    .shrink()
+                    .a11y_hidden(),
+            );
+        let total_label = r::col()
+            .center()
+            .child(axis_text("Total", t).a11y_hidden())
+            .child(
+                r::text(center.clone())
+                    .key(format!("{}-total", self.key))
+                    .font(text_style(tok::TYPE.caption_strong))
+                    .color(colour(q.text))
+                    .w(92.)
+                    .wrap_anywhere()
                     .min_w(0.)
-                    .child(
-                        r::canvas(shape.view_box(144., 144.))
-                            .key(format!("{}-plot", self.key))
-                            .w_full()
-                            .h(144.)
-                            .a11y_hidden(),
-                    )
-                    .child(
-                        r::col()
-                            .pin(Some(0.), Some(0.), Some(0.), Some(0.))
-                            .center()
-                            .child(axis_text("Total", t).a11y_hidden())
-                            .child(
-                                r::text(center.clone())
-                                    .key(format!("{}-total", self.key))
-                                    .font(text_style(tok::TYPE.caption_strong))
-                                    .color(colour(q.text))
-                                    .w(92.)
-                                    .wrap_anywhere()
-                                    .min_w(0.)
-                                    .shrink()
-                                    .align(r::Align::Center),
-                            ),
-                    ),
-            ),
-        );
+                    .shrink()
+                    .align(r::Align::Center),
+            );
+        if self.solid {
+            root = root
+                .child(r::row().w_full().center().child(plot))
+                .child(r::row().w_full().center().child(total_label));
+        } else {
+            root = root.child(r::row().w_full().center().child(plot.child(total_label.pin(
+                Some(0.),
+                Some(0.),
+                Some(0.),
+                Some(0.),
+            ))));
+        }
         if total == Total::Missing {
             root = root.child(empty(&self.key, t));
         } else if matches!(total,Total::Finite(v) if v==0.) {

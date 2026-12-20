@@ -798,3 +798,105 @@ fn recorder_start_label_remains_accessible_and_host_owned() {
     h.frame(0.);
     assert_eq!(*h.state(), 1);
 }
+
+#[test]
+fn solid_pie_keeps_labels_totals_and_host_selection_with_default_donut() {
+    for dark in [false, true] {
+        let mut h = Harness::new(
+            None,
+            |selected, cx| {
+                let t = theme(cx);
+                let data = [
+                    ChartPoint::new("Alpha", 3.),
+                    ChartPoint::new("Beta", 2.),
+                    ChartPoint::new("Zero", 0.),
+                    ChartPoint::new("Negative", -1.),
+                    ChartPoint::missing("Missing"),
+                ];
+                col()
+                    .gap(10.)
+                    .child(DonutChart::new("donut", "Donut", &data).build(&t))
+                    .child(
+                        DonutChart::new("pie", "Solid pie", &data)
+                            .solid(true)
+                            .selected(*selected)
+                            .on_pick(|s: &mut Option<(usize, usize)>, a, b, _| *s = Some((a, b)))
+                            .build(&t),
+                    )
+            },
+            (240., 1200.),
+            dark,
+        );
+        let ring = h.find("donut-plot").unwrap().rect;
+        let ring_total = h.find("donut-total").unwrap().rect;
+        assert!(ring_total.y > ring.y && ring_total.y + ring_total.h < ring.y + ring.h);
+        let plot = h.find("pie-plot").unwrap().rect;
+        let total = h.find("pie-total").unwrap();
+        assert!(total.rect.y >= plot.y + plot.h);
+        assert_eq!(total.text, "5");
+        for (i, expected) in [
+            "3 (60%)",
+            "2 (40%)",
+            "0 (0%)",
+            "Sem dado (\u{2014})",
+            "Sem dado (\u{2014})",
+        ]
+        .iter()
+        .enumerate()
+        {
+            assert_eq!(
+                h.a11y(&format!("pie-point-0-{i}")).unwrap()["value"],
+                *expected
+            );
+        }
+        h.press("pie-point-0-1");
+        assert_eq!(*h.state(), Some((0, 1)));
+        assert!(h.inspect("pie-point-0-1").unwrap().item_selected);
+    }
+}
+
+#[test]
+fn solid_pie_empty_zero_and_overflow_totals_are_distinct() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = theme(cx);
+            col()
+                .child(
+                    DonutChart::new("empty-pie", "Empty", &[])
+                        .solid(true)
+                        .build(&t),
+                )
+                .child(
+                    DonutChart::new("zero-pie", "Zero", &[ChartPoint::new("Zero", 0.)])
+                        .solid(true)
+                        .build(&t),
+                )
+                .child(
+                    DonutChart::new(
+                        "overflow-pie",
+                        "Overflow",
+                        &[
+                            ChartPoint::new("A", f64::MAX),
+                            ChartPoint::new("B", f64::MAX),
+                        ],
+                    )
+                    .solid(true)
+                    .build(&t),
+                )
+        },
+        (360., 1200.),
+        false,
+    );
+    assert_eq!(h.find("empty-pie-total").unwrap().text, "Sem dado");
+    assert!(h.find("empty-pie-empty").is_some());
+    assert_eq!(h.find("zero-pie-total").unwrap().text, "0");
+    assert!(h.find("zero-pie-total-zero").is_some());
+    assert!(
+        h.find("overflow-pie-total")
+            .unwrap()
+            .text
+            .contains("limite")
+    );
+    assert!(h.find("overflow-pie-empty").is_none());
+}
