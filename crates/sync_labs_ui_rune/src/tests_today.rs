@@ -371,6 +371,36 @@ fn toast_pill_is_opt_in_with_named_close_and_timer() {
 }
 
 #[test]
+fn toast_pill_long_close_label_fits_narrow_view() {
+    let label = "DismissThisExtremelyLongUnbrokenNotificationLabel";
+    let mut h = Harness::new(
+        false,
+        move |_, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            let mut layer = vec![];
+            let toast = Toast::new("pill", "Notice")
+                .pill(true)
+                .close(
+                    "DismissThisExtremelyLongUnbrokenNotificationLabel",
+                    |s: &mut bool, _| *s = true,
+                )
+                .build(&t);
+            toast_stack("stack", [toast], true, &mut layer);
+            root(col(), layer)
+        },
+        (180., 400.),
+        false,
+    );
+    let pill = h.find("pill").unwrap().rect;
+    let close = h.find("pill-close").unwrap().rect;
+    assert!(pill.x >= 0. && pill.x + pill.w <= 180.5);
+    assert!(close.x >= pill.x && close.x + close.w <= pill.x + pill.w + 0.5);
+    assert_eq!(h.a11y("pill-close").unwrap()["name"], label);
+    h.press("pill-close");
+    assert!(*h.state());
+}
+
+#[test]
 fn toast_expires_after_4_s_with_notice() {
     let mut h = toasts(&["ALF-15"]);
     let w = h.find("t-1").unwrap().rect.w;

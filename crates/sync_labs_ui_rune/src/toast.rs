@@ -139,15 +139,21 @@ impl Toast {
                     .color(colour(q.toast_fg))
                     .mr(-s.xs)
                     .a11y_hidden(),
-            )
-            .child(
-                r::text(self.text)
-                    .key(format!("{key}-text"))
-                    .font(text_style(tok::TYPE.ui))
-                    .color(colour(q.toast_fg))
-                    .wrap()
-                    .shrink(),
             );
+        let message = r::text(self.text)
+            .key(format!("{key}-text"))
+            .font(text_style(tok::TYPE.ui))
+            .color(colour(q.toast_fg))
+            .wrap()
+            .shrink();
+        el = el.child(if self.pill {
+            message.grow(1.).min_w(0.).wrap_anywhere()
+        } else {
+            message
+        });
+        if self.pill {
+            el = el.w_full().max_w(600.).min_w(0.);
+        }
         if let Some((label, a)) = self.action {
             let undo = r::row()
                 .key(format!("{key}-undo"))
@@ -182,12 +188,16 @@ impl Toast {
                 button
                     .min_h(tok::SIZE.round_button)
                     .min_w(tok::SIZE.round_button)
+                    .max_w(100.)
+                    .shrink()
                     .px(s.s)
                     .child(
                         r::text(label)
                             .font(text_style(tok::TYPE.ui_strong))
                             .color(colour(q.toast_link))
-                            .wrap()
+                            .min_w(0.)
+                            .shrink()
+                            .truncate()
                             .a11y_hidden(),
                     )
             } else {
