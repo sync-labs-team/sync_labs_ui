@@ -207,7 +207,7 @@ impl AgendaCalendar {
                 .gap(tok::SPACE.xxs);
             for day_index in week * 7..week * 7 + 7 {
                 if day_index < first || day_index >= first + usize::from(days) {
-                    row = row.child(r::el().h(36.).a11y_hidden());
+                    row = row.child(r::el().h(DAY_MIN_HEIGHT).a11y_hidden());
                     continue;
                 }
                 let day = (day_index - first + 1) as u8;

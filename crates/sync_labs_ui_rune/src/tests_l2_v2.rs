@@ -528,7 +528,14 @@ fn agenda_calendar_min_height_21() {
     for dark in [false, true] {
         for size in [(800., 600.), (400., 500.)] {
             let h = fixture("agenda-calendar", size, dark);
-            for key in ["agenda-day-8", "agenda-day-9"] {
+            for key in [
+                "agenda-day-1",
+                "agenda-day-2",
+                "agenda-day-3",
+                "agenda-day-8",
+                "agenda-day-9",
+                "agenda-day-29",
+            ] {
                 close(h.find(key).unwrap().rect.h, 34., key);
             }
         }
