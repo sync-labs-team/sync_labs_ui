@@ -300,7 +300,7 @@ mod virtual_list;
 pub use audio_recorder::{AudioRecorder, RecorderState};
 pub use charts::{
     BarChart, BarOrientation, ChartPoint, ChartSeries, DonutChart, FunnelChart, Heatmap, LineChart,
-    Sparkline,
+    ScatterChart, ScatterPoint, Sparkline,
 };
 pub use gauge::Gauge;
 pub use upload::{Upload, UploadFile, UploadStatus};
@@ -311,6 +311,8 @@ mod tests_charts_media;
 mod tests_gauge;
 #[cfg(test)]
 mod tests_l3_v2;
+#[cfg(test)]
+mod tests_scatter;
 
 mod depth_ladder;
 mod dockable_workspace;

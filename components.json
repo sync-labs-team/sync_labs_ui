@@ -2342,6 +2342,30 @@
       "symbols": [
         "Gauge"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-95-scatter-chart --theme light",
+      "family": "chart",
+      "id": "95",
+      "implementation": "candidate",
+      "name": "ScatterChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-95-scatter-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-95-scatter-chart"
+      ],
+      "symbols": [
+        "ScatterChart",
+        "ScatterPoint"
+      ]
     }
   ],
   "version": 2

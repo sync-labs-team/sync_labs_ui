@@ -24,6 +24,34 @@ impl ChartPoint {
         }
     }
 }
+/// A host-labelled pair of optional observations. A scatter plot draws only finite pairs.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScatterPoint {
+    /// Host's accessible point label.
+    pub label: String,
+    /// Horizontal coordinate, when supplied.
+    pub x: Option<f64>,
+    /// Vertical coordinate, when supplied.
+    pub y: Option<f64>,
+}
+impl ScatterPoint {
+    /// Construct a pair, retaining each finite coordinate independently.
+    pub fn new(label: impl Into<String>, x: f64, y: f64) -> Self {
+        Self {
+            label: label.into(),
+            x: x.is_finite().then_some(x),
+            y: y.is_finite().then_some(y),
+        }
+    }
+    /// Create an observation with neither coordinate available.
+    pub fn missing(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            x: None,
+            y: None,
+        }
+    }
+}
 /// The order and identity of each collection of points are supplied by the host.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChartSeries {

@@ -115,6 +115,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         75 => "Heatmap",
         175 => "Heatmap com sinais",
         94 => "Gauge",
+        95 => "Scatter",
         16 => "Upload",
         18 => "AudioRecorder",
         _ => "Example",
@@ -157,7 +158,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .build(&t)
                 .max_w(420.),
         );
-    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175) {
+    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95) {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -246,6 +247,40 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                     choose_point(&mut s.charts_media, a, b, tx)
                 })
                 .build(&t),
+            95 => {
+                let data = match s.mode {
+                    0 => vec![
+                        ScatterPoint::new("Alfa", -2., 5.),
+                        ScatterPoint::new("Beta", 1., 2.),
+                        ScatterPoint::new("Gama", 4., -3.),
+                        ScatterPoint::new("Delta", 2., 4.),
+                    ],
+                    1 => vec![
+                        ScatterPoint::new("A", -f64::MAX, f64::MAX),
+                        ScatterPoint::new("B", f64::MAX, -f64::MAX),
+                        ScatterPoint::new("Zero", 0., 0.),
+                        ScatterPoint {
+                            label: "Sem Y".into(),
+                            x: Some(8.),
+                            y: None,
+                        },
+                        ScatterPoint::missing("Sem dados"),
+                    ],
+                    _ => vec![],
+                };
+                ScatterChart::new(
+                    "chart",
+                    "Observações fictícias",
+                    "Distância",
+                    "Tempo",
+                    &data,
+                )
+                .selected(s.selected)
+                .on_pick(|s: &mut super::State, a, b, tx| {
+                    choose_point(&mut s.charts_media, a, b, tx)
+                })
+                .build(&t)
+            }
             175 => {
                 let cells = match s.mode {
                     0 => vec![

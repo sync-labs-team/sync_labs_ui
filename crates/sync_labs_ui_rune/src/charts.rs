@@ -4,7 +4,7 @@ use crate::theme::{colour, text_style};
 use crate::{Accent, Node, Theme, Tx};
 use rune as r;
 use std::rc::Rc;
-pub use sync_labs_ui_core::chart::{ChartPoint, ChartSeries};
+pub use sync_labs_ui_core::chart::{ChartPoint, ChartSeries, ScatterPoint};
 use sync_labs_ui_core::chart::{
     HeatDomain, Scale, Total, cell, fraction, line_position, line_runs, nonnegative_total, shares,
 };
@@ -1248,6 +1248,197 @@ impl<'a> Heatmap<'a> {
                 line = line.child(self.actions.apply(cell, r, c, t))
             }
             root = root.child(line)
+        }
+        Node::from_el(root)
+    }
+}
+
+/// Scatter chart of host-provided paired X/Y observations. Only finite pairs set the axes and
+/// appear in the plot; every observation retains its original index and textual coordinate values.
+/// No line, trend or correlation is inferred. Selection stays with the host.
+/// ```
+/// use sync_labs_ui_rune::{ScatterChart, ScatterPoint, Theme, Accent};
+/// let points = [ScatterPoint::new("A", 2., 4.), ScatterPoint::new("B", 5., 3.)];
+/// let _ = ScatterChart::new("scatter", "Observations", "X", "Y", &points)
+///     .build(&Theme::new(false, Accent::Blue));
+/// ```
+pub struct ScatterChart<'a> {
+    key: String,
+    label: String,
+    x_label: String,
+    y_label: String,
+    points: &'a [ScatterPoint],
+    actions: PointActions,
+}
+
+fn scatter_circle([x, y]: [f32; 2], radius: f32) -> Vec<[f32; 2]> {
+    (0..24)
+        .map(|i| {
+            let a = std::f32::consts::TAU * i as f32 / 24.;
+            [x + radius * a.cos(), y + radius * a.sin()]
+        })
+        .collect()
+}
+
+fn scatter_ticks(scale: Scale) -> [String; 3] {
+    let [min, mid, max] = scale.ticks();
+    if min == max {
+        [String::new(), say(Some(mid)), String::new()]
+    } else {
+        [say(Some(min)), say(Some(mid)), say(Some(max))]
+    }
+}
+
+impl<'a> ScatterChart<'a> {
+    pub fn new(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        x_label: impl Into<String>,
+        y_label: impl Into<String>,
+        points: &'a [ScatterPoint],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            x_label: x_label.into(),
+            y_label: y_label.into(),
+            points,
+            actions: PointActions::default(),
+        }
+    }
+    /// Selected observation; the flat series index is always zero.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Pointer/Return/Space requests a host selection using the original point index.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let key = self.key;
+        let pairs: Vec<_> = self
+            .points
+            .iter()
+            .map(|p| {
+                p.x.filter(|v| v.is_finite())
+                    .zip(p.y.filter(|v| v.is_finite()))
+            })
+            .collect();
+        let count = pairs.iter().flatten().count();
+        let summary = format!("{count} de {} pontos válidos", self.points.len());
+        let mut root = frame(&key, &self.label, t)
+            .description(format!(
+                "Eixo X: {}; Eixo Y: {}",
+                self.x_label, self.y_label
+            ))
+            .a11y_value(summary.clone())
+            .child(
+                axis_text(summary, t)
+                    .key(format!("{key}-summary"))
+                    .a11y_hidden(),
+            )
+            .child(axis_text(self.y_label.clone(), t).key(format!("{key}-y-label")));
+        let x_scale = Scale::new(pairs.iter().map(|p| p.map(|(x, _)| x)), false);
+        let y_scale = Scale::new(pairs.iter().map(|p| p.map(|(_, y)| y)), false);
+        if let (Some(xs), Some(ys)) = (x_scale, y_scale) {
+            let mut shape = grid_shape(t, true);
+            for fraction in [0., 0.5, 1.] {
+                let x = xy([fraction, 0.])[0];
+                shape = shape.stroke([[x, PAD], [x, H - PAD]], 1., colour(t.tone().sep));
+            }
+            let mut selected_mark = None;
+            for (i, pair) in pairs.iter().enumerate() {
+                if let Some((x, y)) = pair
+                    && let (Some(px), Some(py)) = (xs.position(*x), ys.position(*y))
+                {
+                    let point = xy([px as f32, 1. - py as f32]);
+                    shape = shape.fill(scatter_circle(point, 4.5), paint(t, i));
+                    if self.actions.selected == Some((0, i)) {
+                        selected_mark = Some(r::Shape::new().stroke_with(
+                            scatter_circle(point, 6.5),
+                            true,
+                            2.,
+                            r::LineCap::Round,
+                            colour(t.tone().text),
+                        ));
+                    }
+                }
+            }
+            let [x_min, x_mid, x_max] = scatter_ticks(xs);
+            let [y_min, y_mid, y_max] = scatter_ticks(ys);
+            let y_ticks = r::col()
+                .key(format!("{key}-y-axis"))
+                .role("group")
+                .label(self.y_label.clone())
+                .w(72.)
+                .h(H)
+                .justify_between()
+                .children(
+                    [y_max, y_mid, y_min]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, label)| axis_text(label, t).key(format!("{key}-y-tick-{i}"))),
+                );
+            let x_ticks = r::row()
+                .key(format!("{key}-x-axis"))
+                .role("group")
+                .label(self.x_label.clone())
+                .w_full()
+                .child(r::el().w_frac(PAD / W).a11y_hidden())
+                .children(
+                    [x_min, x_mid, x_max]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, label)| {
+                            axis_text(label, t)
+                                .key(format!("{key}-x-tick-{i}"))
+                                .grow(1.)
+                                .min_w(0.)
+                                .shrink()
+                                .align([r::Align::Start, r::Align::Center, r::Align::End][i])
+                        }),
+                )
+                .child(r::el().w_frac(PAD / W).a11y_hidden());
+            root = root.child(
+                r::row().w_full().gap(tok::SPACE.xs).child(y_ticks).child(
+                    r::col()
+                        .grow(1.)
+                        .min_w(0.)
+                        .shrink()
+                        .gap(tok::SPACE.xs)
+                        .child(plot_with_mark(&key, shape, selected_mark, H))
+                        .child(x_ticks),
+                ),
+            );
+        } else {
+            root = root.child(empty(&key, t));
+        }
+        root = root.child(
+            axis_text(self.x_label.clone(), t)
+                .key(format!("{key}-x-label"))
+                .align(r::Align::Center),
+        );
+        for (i, point) in self.points.iter().enumerate() {
+            root = root.child(observation(
+                &key,
+                (0, i),
+                point.label.clone(),
+                format!(
+                    "{}: {}; {}: {}",
+                    self.x_label,
+                    say(point.x),
+                    self.y_label,
+                    say(point.y)
+                ),
+                t,
+                i,
+                &self.actions,
+            ));
         }
         Node::from_el(root)
     }
