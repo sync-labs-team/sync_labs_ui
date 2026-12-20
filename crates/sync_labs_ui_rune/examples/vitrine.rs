@@ -3985,6 +3985,15 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-87-input-group-error-pending", |s| {
                 vitrine_v2::controls_scene(s, "v2-87-input-group-error-pending")
             }),
+            ("v2-87-input-group-composer", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-composer")
+            }),
+            ("v2-87-input-group-composer-pending", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-composer-pending")
+            }),
+            ("v2-87-input-group-composer-rejected", |s| {
+                vitrine_v2::controls_scene(s, "v2-87-input-group-composer-rejected")
+            }),
             ("v2-35-avatar", |s| {
                 vitrine_v2::composition_scene(s, "v2-35-avatar")
             }),

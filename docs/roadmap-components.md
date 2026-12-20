@@ -54,6 +54,10 @@ A receita executável em `vitrine_v2/c.rs` combina `DatePicker` e `TimePicker` c
 ### T02 — intervalos civis por composição
 
 As receitas em `vitrine_v2/c.rs` usam dois `DatePicker` ou dois `TimePicker` com rótulos inicial/final e estado do host. Os dois limites devem estar dentro da faixa inclusiva, com início menor ou igual ao fim. O app mostra erro de ordem/limite, desativa Aplicar quando inválido e permite limpar apenas o rascunho. O exemplo de horas usa um único dia civil em 24h; não interpreta passagem da meia-noite nem fuso. Cenas `v2-14-date-picker-range` e `v2-15-time-picker-range` (e estados `-invalid`) usam os IDs existentes 14 e 15.
+### M04 - Composer por composição
+
+A receita executável em `vitrine_v2/b.rs` combina `InputGroup::multiline`, `TextEdit`, `Upload` e `Button`. O host mantém o texto, a lista de anexos e os envios aceitos. Nesta política de exemplo, o envio exige texto não branco ou anexo preparado; todos os anexos devem estar em `UploadStatus::Completed` com identificadores válidos e distintos. Anexos aguardando, em progresso, cancelados ou com erro impedem o envio até o host resolver ou remover a entrada. O host pode rejeitar uma tentativa e preservar o rascunho integralmente; aceitar registra o texto e os IDs e limpa o rascunho. Cancelar limpa apenas o rascunho. Enter e o botão Enviar passam pelo mesmo guarda; Shift+Enter insere uma quebra de linha. A escolha e a conclusão de anexos são simuladas pelo host, sem leitura de arquivos, rede ou agente. As cenas `v2-87-input-group-composer`, `-pending` e `-rejected` pertencem ao ID 87 existente.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

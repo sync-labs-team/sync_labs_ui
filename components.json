@@ -2173,6 +2173,9 @@
       "scene_declared": true,
       "scenes": [
         "v2-87-input-group",
+        "v2-87-input-group-composer",
+        "v2-87-input-group-composer-pending",
+        "v2-87-input-group-composer-rejected",
         "v2-87-input-group-disabled",
         "v2-87-input-group-error",
         "v2-87-input-group-error-disabled",

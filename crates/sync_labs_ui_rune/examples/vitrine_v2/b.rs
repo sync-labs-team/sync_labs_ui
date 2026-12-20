@@ -19,6 +19,7 @@ pub enum Scene {
     MessageBubble { failed: bool, disabled: bool },
     ButtonGroup(GroupScene),
     InputGroup(FieldScene),
+    Composer(ComposerScene),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -38,6 +39,90 @@ pub enum FieldScene {
     Disabled,
     ErrorDisabled,
     ErrorPending,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ComposerScene {
+    Ready,
+    Pending,
+    Rejected,
+}
+
+#[derive(Default)]
+struct ComposerDraft {
+    draft: ui::TextEdit,
+    files: Vec<ui::UploadFile>,
+    sent: Vec<(String, Vec<String>)>,
+    serial: usize,
+    reject_next: bool,
+    status: String,
+}
+
+impl ComposerDraft {
+    fn new(mode: ComposerScene) -> Self {
+        let status = if mode == ComposerScene::Pending {
+            ui::UploadStatus::Uploading
+        } else {
+            ui::UploadStatus::Completed
+        };
+        Self {
+            draft: ui::TextEdit::new("Segue o material de exemplo."),
+            files: vec![
+                ui::UploadFile::new("sample", "notas.txt", Some(320), status)
+                    .progress((mode == ComposerScene::Pending).then_some(0.45)),
+            ],
+            reject_next: mode == ComposerScene::Rejected,
+            ..Self::default()
+        }
+    }
+
+    fn attachments_ready(&self) -> bool {
+        let mut seen = std::collections::HashSet::new();
+        self.files.iter().all(|file| {
+            !file.id.trim().is_empty()
+                && seen.insert(&file.id)
+                && file.status == ui::UploadStatus::Completed
+        })
+    }
+
+    fn can_submit(&self) -> bool {
+        self.attachments_ready() && (!self.draft.text().trim().is_empty() || !self.files.is_empty())
+    }
+
+    fn choose(&mut self) {
+        self.serial += 1;
+        self.files.push(ui::UploadFile::new(
+            format!("chosen-{}", self.serial),
+            format!("anexo-{}.txt", self.serial),
+            Some(120),
+            ui::UploadStatus::Completed,
+        ));
+        self.status.clear();
+    }
+
+    fn submit(&mut self) {
+        if !self.can_submit() {
+            return;
+        }
+        if self.reject_next {
+            self.reject_next = false;
+            self.status = "Envio recusado. Rascunho mantido.".into();
+            return;
+        }
+        self.sent.push((
+            self.draft.text().to_owned(),
+            self.files.iter().map(|file| file.id.clone()).collect(),
+        ));
+        self.draft.clear();
+        self.files.clear();
+        self.status = format!("Envios fict\u{ed}cios aceitos: {}", self.sent.len());
+    }
+
+    fn cancel(&mut self) {
+        self.draft.clear();
+        self.files.clear();
+        self.status = "Rascunho cancelado.".into();
+    }
 }
 
 pub struct State {
@@ -64,6 +149,7 @@ pub struct State {
     search: ui::TextEdit,
     note: ui::TextEdit,
     field_actions: u32,
+    composer: ComposerDraft,
 }
 
 impl State {
@@ -99,6 +185,10 @@ impl State {
             search: ui::TextEdit::new(""),
             note: ui::TextEdit::new("Revisar o contrato fictício\nAnexar a planilha de exemplo"),
             field_actions: 0,
+            composer: match scene {
+                Scene::Composer(mode) => ComposerDraft::new(mode),
+                _ => ComposerDraft::default(),
+            },
         }
     }
 
@@ -775,6 +865,93 @@ fn transfer_list<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme, disabled: 
     })
     .build(t)
 }
+fn composer<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let draft = &s.composer;
+    let upload = ui::Upload::new("composer-attachments", "Anexos", &draft.files)
+        .on_choose(|host: &mut S, _| host.as_mut().composer.choose())
+        .on_remove(|host: &mut S, id, _| {
+            let draft = &mut host.as_mut().composer;
+            draft.files.retain(|file| file.id != id);
+            draft.status.clear();
+        })
+        .on_cancel(|host: &mut S, id, _| {
+            if let Some(file) = host
+                .as_mut()
+                .composer
+                .files
+                .iter_mut()
+                .find(|file| file.id == id)
+            {
+                file.status = ui::UploadStatus::Cancelled;
+            }
+        });
+    let can_prepare = draft.files.iter().any(|file| {
+        matches!(
+            file.status,
+            ui::UploadStatus::Queued | ui::UploadStatus::Uploading
+        )
+    });
+    let status = if !draft.attachments_ready() {
+        "Prepare ou remova os anexos antes de enviar."
+    } else if !draft.status.is_empty() {
+        &draft.status
+    } else if !draft.can_submit() {
+        "Escreva uma mensagem ou anexe um arquivo."
+    } else {
+        "Rascunho pronto."
+    };
+    let mut body = ui::col()
+        .key("composer")
+        .role(ui::Role::Group)
+        .label("Compor mensagem")
+        .w_full()
+        .gap(tok::SPACE.m)
+        .child(title(t, "Mensagem"))
+        .child(
+            ui::InputGroup::new("composer-text", "Mensagem", &draft.draft)
+                .multiline(2, 5)
+                .placeholder("Escreva sua mensagem")
+                .on_edit(|host: &mut S| &mut host.as_mut().composer.draft)
+                .on_submit(|host: &mut S, _| host.as_mut().composer.submit())
+                .build(t),
+        )
+        .child(upload.build(t));
+    if can_prepare {
+        body = body.child(
+            ui::Button::row("composer-prepare", "Concluir preparo fict\u{ed}cio")
+                .on_press(|host: &mut S, _| {
+                    for file in &mut host.as_mut().composer.files {
+                        if matches!(
+                            file.status,
+                            ui::UploadStatus::Queued | ui::UploadStatus::Uploading
+                        ) {
+                            file.status = ui::UploadStatus::Completed;
+                            file.progress = Some(1.);
+                        }
+                    }
+                })
+                .build(t),
+        );
+    }
+    body.child(
+        ui::Button::primary_row("composer-submit", "Enviar")
+            .disabled(!draft.can_submit())
+            .on_press(|host: &mut S, _| host.as_mut().composer.submit())
+            .build(t),
+    )
+    .child(
+        ui::Button::row("composer-cancel", "Cancelar rascunho")
+            .on_press(|host: &mut S, _| host.as_mut().composer.cancel())
+            .build(t),
+    )
+    .child(
+        caption(t, status)
+            .key("composer-status")
+            .role(ui::Role::Status),
+    )
+    .child(caption(t, "Enter envia; Shift+Enter cria uma linha."))
+}
+
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let mut layer = Vec::new();
@@ -797,6 +974,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
             button_group::<S>(s, &t, cx, which, &mut layer),
         ),
         Scene::InputGroup(which) => ("87 · InputGroup", input_group::<S>(s, &t, which)),
+        Scene::Composer(_) => ("Compor mensagem", composer::<S>(s, &t)),
     };
     let page = ui::col()
         .key("v2-controls-root")
@@ -826,6 +1004,11 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                 .border(1., t.tone().sep)
                 .child(piece),
         );
+    let page = if matches!(s.scene, Scene::Composer(_)) {
+        page.scroll_y()
+    } else {
+        page
+    };
     if layer.is_empty() {
         page
     } else {
@@ -946,4 +1129,151 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-87-input-group-error-pending", |s| {
         *s = State::new(Scene::InputGroup(FieldScene::ErrorPending))
     }),
+    ("v2-87-input-group-composer", |s| {
+        *s = State::new(Scene::Composer(ComposerScene::Ready))
+    }),
+    ("v2-87-input-group-composer-pending", |s| {
+        *s = State::new(Scene::Composer(ComposerScene::Pending))
+    }),
+    ("v2-87-input-group-composer-rejected", |s| {
+        *s = State::new(Scene::Composer(ComposerScene::Rejected))
+    }),
 ];
+
+#[cfg(test)]
+mod composer_tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+
+    fn start(mode: ComposerScene) -> Harness<State> {
+        Harness::new(
+            State::new(Scene::Composer(mode)),
+            view::<State>,
+            (600., 1200.),
+            false,
+        )
+    }
+
+    #[test]
+    fn composer_text_attachment_and_rejection_use_same_host_guard() {
+        let mut h = start(ComposerScene::Ready);
+        h.update(|s, _| {
+            s.composer.draft.clear();
+            s.composer.files.clear();
+        });
+        h.frame(0.);
+        h.press("composer-submit");
+        assert!(h.state().composer.sent.is_empty());
+        h.press("composer-text-input");
+        h.paste("  ");
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert!(h.state().composer.sent.is_empty());
+        h.paste("Hello");
+        h.key(Key::ShiftEnter);
+        h.paste("World");
+        h.frame(0.);
+        assert_eq!(h.state().composer.draft.text(), "  Hello\nWorld");
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(
+            h.state().composer.sent[0],
+            ("  Hello\nWorld".into(), Vec::new())
+        );
+        assert_eq!(h.state().composer.draft.text(), "");
+        h.press("composer-attachments-choose");
+        assert_eq!(h.state().composer.files.len(), 1);
+        let id = h.state().composer.files[0].id.clone();
+        h.update(|s, _| s.composer.reject_next = true);
+        h.frame(0.);
+        h.press("composer-submit");
+        assert_eq!(h.state().composer.sent.len(), 1);
+        assert_eq!(h.state().composer.files[0].id, id);
+        assert!(h.find("composer-status").unwrap().text.contains("mantido"));
+        h.press("composer-submit");
+        assert_eq!(h.state().composer.sent[1], ("".into(), vec![id]));
+        assert!(h.state().composer.files.is_empty());
+    }
+
+    #[test]
+    fn composer_rejected_preserves_mixed_payload_and_pending_can_be_prepared() {
+        let mut rejected = start(ComposerScene::Rejected);
+        let original = rejected.state().composer.draft.text().to_owned();
+        rejected.press("composer-submit");
+        assert_eq!(rejected.state().composer.draft.text(), original);
+        assert_eq!(rejected.state().composer.files[0].id, "sample");
+        assert!(rejected.state().composer.sent.is_empty());
+        rejected.update(|_, tx| tx.focus("composer-submit"));
+        rejected.key(Key::Space);
+        rejected.frame(0.);
+        assert_eq!(
+            rejected.state().composer.sent[0],
+            (original, vec!["sample".into()])
+        );
+
+        let mut pending = start(ComposerScene::Pending);
+        assert!(
+            pending
+                .find("composer-attachments-file-sample-progress")
+                .is_some()
+        );
+        pending.press("composer-prepare");
+        assert_eq!(
+            pending.state().composer.files[0].status,
+            ui::UploadStatus::Completed
+        );
+        pending.press("composer-submit");
+        assert_eq!(pending.state().composer.sent.len(), 1);
+    }
+
+    #[test]
+    fn composer_invalid_attachment_ids_block_submission() {
+        let mut draft = ComposerDraft::new(ComposerScene::Ready);
+        for id in ["sample", " "] {
+            draft.files.push(ui::UploadFile::new(
+                id,
+                "invalid.txt",
+                None,
+                ui::UploadStatus::Completed,
+            ));
+            assert!(!draft.can_submit());
+            draft.submit();
+            assert!(draft.sent.is_empty());
+            assert_eq!(draft.files.len(), 2);
+            draft.files.pop();
+        }
+        assert!(draft.can_submit());
+    }
+
+    #[test]
+    fn composer_pending_error_remove_and_cancel_preserve_host_contract() {
+        let mut h = start(ComposerScene::Pending);
+        assert_eq!(h.find("composer-text-input").unwrap().role, "textbox");
+        for status in [
+            ui::UploadStatus::Queued,
+            ui::UploadStatus::Uploading,
+            ui::UploadStatus::Error("Offline".into()),
+            ui::UploadStatus::Cancelled,
+        ] {
+            h.update(|s, _| s.composer.files[0].status = status);
+            h.frame(0.);
+            h.press("composer-submit");
+            h.press("composer-text-input");
+            h.key(Key::Enter);
+            h.frame(0.);
+            assert!(h.state().composer.sent.is_empty());
+        }
+        let id = h.state().composer.files[0].id.clone();
+        h.press(&format!("composer-attachments-remove-{id}"));
+        assert!(h.state().composer.files.is_empty());
+        h.press("composer-submit");
+        assert_eq!(h.state().composer.sent.len(), 1);
+        h.press("composer-attachments-choose");
+        h.press("composer-text-input");
+        h.paste("discard");
+        h.press("composer-cancel");
+        assert!(h.state().composer.files.is_empty());
+        assert!(h.state().composer.draft.text().is_empty());
+        assert_eq!(h.state().composer.sent.len(), 1);
+    }
+}
