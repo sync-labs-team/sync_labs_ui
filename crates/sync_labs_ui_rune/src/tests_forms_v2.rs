@@ -132,6 +132,168 @@ fn masked_field_keeps_display_and_digits() {
     assert_eq!(h.state().0.text(), "123.456.789-01");
 }
 #[test]
+fn masked_field_initial_raw_digits_preserve_display_caret_for_first_edit() {
+    for initial in ["123456", "123.456"] {
+        let mut h = Harness::new(
+            (TextEdit::new(initial), String::new()),
+            |s, cx| {
+                MaskedField::new("mask", "CPF", Mask::Cpf, &s.0)
+                    .on_change(
+                        |s: &mut (TextEdit, String)| &mut s.0,
+                        |s: &mut (TextEdit, String), v, _| s.1 = v,
+                    )
+                    .build(&Theme::new(cx.system_dark, Accent::Blue))
+            },
+            (360., 100.),
+            false,
+        );
+        assert_eq!(h.a11y("mask-input").unwrap()["value"], "123.456");
+        assert!(h.state().1.is_empty());
+        h.press("mask-input");
+        assert!(h.find("mask-input").unwrap().focused);
+        assert_eq!(h.state().0.text(), "123.456");
+        assert!(h.state().1.is_empty());
+        h.key(Key::Home);
+        h.frame(0.);
+        for _ in 0..4 {
+            h.key(Key::Right);
+            h.frame(0.);
+        }
+        // The caret after "123." in the displayed value precedes digit 4.
+        h.paste("9");
+        h.frame(0.);
+        assert_eq!(h.state().1, "1239456");
+        assert_eq!(h.state().0.text(), "123.945.6");
+        h.key(Key::Home);
+        h.frame(0.);
+        for _ in 0..4 {
+            h.key(Key::Right);
+            h.frame(0.);
+        }
+        h.key_raw(rune::Key::Backspace);
+        h.frame(0.);
+        assert_eq!(h.state().1, "129456");
+        assert_eq!(h.state().0.text(), "129.456");
+    }
+}
+#[test]
+fn masked_field_raw_money_syncs_without_initial_callback_and_keeps_ime() {
+    let mut h = Harness::new(
+        (TextEdit::new("1234"), String::new(), 0usize),
+        |s, cx| {
+            MaskedField::new("money", "Money", Mask::Money, &s.0)
+                .on_change(
+                    |s: &mut (TextEdit, String, usize)| &mut s.0,
+                    |s: &mut (TextEdit, String, usize), v, _| {
+                        s.1 = v;
+                        s.2 += 1;
+                    },
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 100.),
+        false,
+    );
+    assert_eq!(h.a11y("money-input").unwrap()["value"], "12,34");
+    assert_eq!(h.state().2, 0);
+    h.press("money-input");
+    assert!(h.find("money-input").unwrap().focused);
+    assert_eq!(h.state().0.text(), "12,34");
+    assert_eq!(h.state().2, 0);
+    h.key(Key::End);
+    h.frame(0.);
+    h.ime(rune::Ime::Preedit("5".into(), None, Vec::new()));
+    h.frame(0.);
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "5");
+    assert_eq!(h.state().2, 0);
+    h.ime(rune::Ime::Commit("5".into()));
+    h.frame(0.);
+    assert_eq!(h.state().1, "12345");
+    assert_eq!(h.state().0.text(), "123,45");
+    assert_eq!(h.state().2, 1);
+}
+
+#[test]
+fn masked_field_separator_backspace_defers_to_active_ime() {
+    let mut h = Harness::new(
+        (TextEdit::new("123.456"), 0usize),
+        |s, cx| {
+            MaskedField::new("mask", "CPF", Mask::Cpf, &s.0)
+                .on_change(
+                    |s: &mut (TextEdit, usize)| &mut s.0,
+                    |s: &mut (TextEdit, usize), _, _| s.1 += 1,
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 100.),
+        false,
+    );
+    h.press("mask-input");
+    h.key(Key::Home);
+    h.frame(0.);
+    for _ in 0..4 {
+        h.key(Key::Right);
+        h.frame(0.);
+    }
+    assert_eq!(h.state().0.inner().focus, 4);
+    h.ime(rune::Ime::Preedit("pending".into(), None, Vec::new()));
+    h.frame(0.);
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "pending");
+    h.key_raw(rune::Key::Backspace);
+    h.frame(0.);
+    assert_eq!(h.state().0.text(), "123.456");
+    assert_eq!(h.state().1, 0);
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "pending");
+    h.ime(rune::Ime::Preedit("9".into(), None, Vec::new()));
+    h.frame(0.);
+    assert_eq!(h.state().0.inner().preedit().unwrap().0, "9");
+    assert_eq!(h.state().1, 0);
+    h.ime(rune::Ime::Commit("9".into()));
+    h.frame(0.);
+    assert_eq!(h.state().0.text(), "123.945.6");
+    assert_eq!(h.state().1, 1);
+    h.key(Key::Home);
+    h.frame(0.);
+    for _ in 0..4 {
+        h.key(Key::Right);
+        h.frame(0.);
+    }
+    h.key_raw(rune::Key::Backspace);
+    h.frame(0.);
+    assert_eq!(h.state().0.text(), "129.456");
+    assert_eq!(h.state().1, 2);
+}
+#[test]
+fn masked_field_disabled_and_unbound_display_raw_digits_passively() {
+    let mut h = Harness::new(
+        (TextEdit::new("123456"), 0usize),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    MaskedField::new("disabled", "CPF", Mask::Cpf, &s.0)
+                        .disabled(true)
+                        .on_change(
+                            |s: &mut (TextEdit, usize)| &mut s.0,
+                            |s: &mut (TextEdit, usize), _, _| s.1 += 1,
+                        )
+                        .build(&t),
+                )
+                .child(MaskedField::new("unbound", "CPF", Mask::Cpf, &s.0).build(&t))
+        },
+        (360., 200.),
+        false,
+    );
+    for key in ["disabled-input", "unbound-input"] {
+        assert_eq!(h.a11y(key).unwrap()["value"], "123.456");
+        h.press(key);
+        h.paste("9");
+        h.frame(0.);
+        assert_eq!(h.state().0.text(), "123456");
+        assert_eq!(h.state().1, 0);
+    }
+}
+#[test]
 fn number_steps_and_time_date_pick() {
     let mut h = Harness::new(
         8i64,
