@@ -35,8 +35,65 @@ pub enum Scene {
     Masonry,
     SplitPane,
     SplitPaneVertical,
+    DateTime(DateTimeMode),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DateTimeMode {
+    Normal,
+    Invalid,
+    Empty,
+}
+
+struct DateTimeDemo {
+    date: Option<ui::CivilDate>,
+    time: Option<ui::CivilTime>,
+    month: ui::CivilDate,
+    date_open: bool,
+    time_open: bool,
+    applied: Option<(ui::CivilDate, ui::CivilTime)>,
+}
+
+impl DateTimeDemo {
+    fn bounds() -> [(ui::CivilDate, ui::CivilTime); 2] {
+        [
+            (
+                ui::CivilDate::new(2026, 12, 18).unwrap(),
+                ui::CivilTime::new(9, 0).unwrap(),
+            ),
+            (
+                ui::CivilDate::new(2026, 12, 19).unwrap(),
+                ui::CivilTime::new(17, 0).unwrap(),
+            ),
+        ]
+    }
+
+    fn new(mode: DateTimeMode) -> Self {
+        let [min, _] = Self::bounds();
+        Self {
+            date: (mode != DateTimeMode::Empty).then_some(min.0),
+            time: match mode {
+                DateTimeMode::Normal => ui::CivilTime::new(10, 0),
+                DateTimeMode::Invalid => ui::CivilTime::new(8, 0),
+                DateTimeMode::Empty => None,
+            },
+            month: ui::CivilDate::new(2026, 12, 1).unwrap(),
+            date_open: false,
+            time_open: false,
+            applied: None,
+        }
+    }
+
+    fn candidate(&self) -> Option<(ui::CivilDate, ui::CivilTime)> {
+        self.date.zip(self.time)
+    }
+
+    fn valid(&self) -> Option<(ui::CivilDate, ui::CivilTime)> {
+        let [min, max] = Self::bounds();
+        self.candidate()
+            .filter(|value| *value >= min && *value <= max)
+    }
+}
 pub struct State {
     scene: Scene,
     base: ColorTheme,
@@ -70,6 +127,7 @@ pub struct State {
     masonry_width: f32,
     split_extent: f32,
     split_first: f32,
+    date_time: DateTimeDemo,
 }
 
 impl AsMut<State> for State {
@@ -122,6 +180,7 @@ impl Default for State {
             masonry_width: 300.,
             split_extent: 300.,
             split_first: 140.,
+            date_time: DateTimeDemo::new(DateTimeMode::Normal),
         }
     }
 }
@@ -151,6 +210,7 @@ pub fn start(state: &mut State, scene: Scene) {
         }
         Scene::SidebarGrouped => state.sidebar_grouped = true,
         Scene::ImageList | Scene::Carousel => state.gallery = gallery_images(),
+        Scene::DateTime(mode) => state.date_time = DateTimeDemo::new(mode),
         _ => {}
     }
 }
@@ -178,6 +238,15 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-91-carousel", |s| start(s, Scene::Carousel)),
     ("v2-92-masonry", |s| start(s, Scene::Masonry)),
     ("v2-93-split-pane", |s| start(s, Scene::SplitPane)),
+    ("v2-14-date-picker-date-time", |s| {
+        start(s, Scene::DateTime(DateTimeMode::Normal))
+    }),
+    ("v2-14-date-picker-date-time-invalid", |s| {
+        start(s, Scene::DateTime(DateTimeMode::Invalid))
+    }),
+    ("v2-14-date-picker-date-time-empty", |s| {
+        start(s, Scene::DateTime(DateTimeMode::Empty))
+    }),
     ("v2-93-split-pane-vertical", |s| {
         start(s, Scene::SplitPaneVertical)
     }),
@@ -913,6 +982,126 @@ fn split_pane<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
         .child(if horizontal { split.h(240.) } else { split })
 }
 
+fn date_time<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let draft = &s.date_time;
+    let [min, max] = DateTimeDemo::bounds();
+    let date = ui::DatePicker::new("combined-date", "Data", draft.date, draft.month)
+        .min(min.0)
+        .max(max.0)
+        .open(draft.date_open)
+        .on_toggle(|host: &mut S, open, _| {
+            let state = &mut host.as_mut().date_time;
+            state.date_open = open;
+            if open {
+                state.time_open = false;
+            }
+        })
+        .on_month(|host: &mut S, month, _| host.as_mut().date_time.month = month)
+        .on_pick(|host: &mut S, date, tx| {
+            let state = &mut host.as_mut().date_time;
+            state.date = Some(date);
+            state.date_open = false;
+            tx.focus("combined-date");
+        })
+        .build(t);
+    let time = ui::TimePicker::new("combined-time", "Hora", draft.time)
+        .open(draft.time_open)
+        .on_toggle(|host: &mut S, open, _| {
+            let state = &mut host.as_mut().date_time;
+            state.time_open = open;
+            if open {
+                state.date_open = false;
+            }
+        })
+        .on_pick(|host: &mut S, time, _| host.as_mut().date_time.time = Some(time))
+        .build(t);
+    let mut group = col()
+        .key("combined-date-time")
+        .role(ui::Role::Group)
+        .label("Data e hora")
+        .w_full()
+        .max_w(480.)
+        .gap(tok::SPACE.m)
+        .child(caption(
+            t,
+            "Data civil DD/MM/AAAA · relógio 24h · sem conversão de fuso",
+        ))
+        .child(caption(
+            t,
+            format!(
+                "De {} {} a {} {}",
+                min.0.display(),
+                min.1.display(),
+                max.0.display(),
+                max.1.display()
+            ),
+        ))
+        .child(date)
+        .child(time);
+    if draft.valid().is_none() {
+        let error = draft.candidate().is_some();
+        group = group.child(
+            text(if error {
+                "Fora do intervalo"
+            } else {
+                "Escolha data e hora"
+            })
+            .key("combined-status")
+            .role(if error {
+                ui::Role::Alert
+            } else {
+                ui::Role::Status
+            })
+            .style(tok::TYPE.callout)
+            .color(if error {
+                t.tone().red_text
+            } else {
+                t.tone().text2
+            })
+            .wrap(),
+        );
+    }
+    group = group.child(
+        row()
+            .wrap_children()
+            .gap(tok::SPACE.s)
+            .child(
+                Button::row("combined-apply", "Aplicar")
+                    .disabled(draft.valid().is_none())
+                    .on_press(|host: &mut S, _| {
+                        let state = &mut host.as_mut().date_time;
+                        if let Some(value) = state.valid() {
+                            state.applied = Some(value);
+                        }
+                    })
+                    .build(t)
+                    .w(144.),
+            )
+            .child(
+                Button::row("combined-clear", "Limpar")
+                    .on_press(|host: &mut S, _| {
+                        let state = &mut host.as_mut().date_time;
+                        state.date = None;
+                        state.time = None;
+                        state.date_open = false;
+                        state.time_open = false;
+                    })
+                    .build(t)
+                    .w(110.),
+            ),
+    );
+    if let Some((date, time)) = draft.applied {
+        group = group.child(
+            label(
+                t,
+                format!("Aplicado: {} {}", date.display(), time.display()),
+            )
+            .key("combined-applied")
+            .role(ui::Role::Status),
+        );
+    }
+    group
+}
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -944,6 +1133,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         Scene::Carousel => ("Carousel", carousel::<S>(s, &t)),
         Scene::Masonry => ("Masonry", masonry::<S>(s, &t)),
         Scene::SplitPane | Scene::SplitPaneVertical => ("SplitPane", split_pane::<S>(s, &t)),
+        Scene::DateTime(_) => ("Data e hora", date_time::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -974,8 +1164,73 @@ mod tests {
     }
 
     #[test]
+    fn date_time_composition_enforces_combined_bounds_and_explicit_apply() {
+        let mut h = scene(Scene::DateTime(DateTimeMode::Normal));
+        assert_eq!(h.find("combined-date").unwrap().label, "Data");
+        assert_eq!(h.find("combined-time").unwrap().label, "Hora");
+        h.press("combined-apply");
+        let first = h.state().date_time.applied.unwrap();
+        assert_eq!(first.0, ui::CivilDate::new(2026, 12, 18).unwrap());
+        assert_eq!(first.1, ui::CivilTime::new(10, 0).unwrap());
+        h.press("combined-time");
+        h.frame(1.);
+        h.update(|_, tx| tx.focus("combined-time-hour-8"));
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(h.state().date_time.time, ui::CivilTime::new(8, 0));
+        assert_eq!(h.find("combined-status").unwrap().text, "Fora do intervalo");
+        h.key(Key::Escape);
+        h.frame(1.);
+        assert!(h.find("combined-time").unwrap().focused);
+        h.press("combined-apply");
+        assert_eq!(h.state().date_time.applied, Some(first));
+        h.press("combined-date");
+        h.frame(1.);
+        h.press("combined-date-day-17");
+        assert_eq!(h.state().date_time.date, Some(first.0));
+        h.press("combined-date-day-19");
+        h.frame(1.);
+        assert_eq!(h.state().date_time.date, ui::CivilDate::new(2026, 12, 19));
+        h.press("combined-apply");
+        assert_eq!(
+            h.state().date_time.applied,
+            Some((
+                ui::CivilDate::new(2026, 12, 19).unwrap(),
+                ui::CivilTime::new(8, 0).unwrap()
+            ))
+        );
+        let upper = DateTimeDemo::bounds()[1];
+        h.update(|s, _| s.date_time.time = Some(upper.1));
+        h.frame(1.);
+        h.press("combined-apply");
+        assert_eq!(h.state().date_time.applied, Some(upper));
+        h.update(|s, _| s.date_time.time = Some(upper.1.step_minutes(1)));
+        h.frame(1.);
+        assert_eq!(h.find("combined-status").unwrap().text, "Fora do intervalo");
+        h.press("combined-apply");
+        assert_eq!(h.state().date_time.applied, Some(upper));
+        h.press("combined-clear");
+        assert_eq!(h.state().date_time.date, None);
+        assert_eq!(h.state().date_time.time, None);
+        assert_eq!(
+            h.find("combined-status").unwrap().text,
+            "Escolha data e hora"
+        );
+        assert!(h.state().date_time.applied.is_some());
+        let invalid = scene(Scene::DateTime(DateTimeMode::Invalid));
+        assert_eq!(
+            invalid.find("combined-status").unwrap().text,
+            "Fora do intervalo"
+        );
+        let empty = scene(Scene::DateTime(DateTimeMode::Empty));
+        assert_eq!(
+            empty.find("combined-status").unwrap().text,
+            "Escolha data e hora"
+        );
+    }
+    #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 20);
+        assert_eq!(SCENES.len(), 23);
         let mut split = scene(Scene::SplitPane);
         split.frame(1.);
         assert!(split.state().split_extent > 300.);

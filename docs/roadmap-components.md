@@ -48,6 +48,9 @@ ID85, `partial-published` no [backlog](component-backlog.tsv) (4fe5bf9; [tests_c
 ### N02 — composição local de SpeedDial
 
 A receita executável em `vitrine_v2/b.rs` usa o estado expandido pertencente ao app, `Button::accent_round` como acionador com `expanded`, e ações nomeadas com `Button::row` em um grupo. O app monta as ações ao expandir e as desmonta ao fechar. `Node::on_escape` atua quando o foco está dentro da composição e permite consumir Escape. Selecionar uma ação ou fechar por Escape retorna o foco ao acionador com `Tx::focus`. As cenas `v2-01-button-speed-dial` e `v2-01-button-speed-dial-open` pertencem ao ID 01. O teste de composição comprova teclado, ponteiro e estado do host.
+### T01 — composição local de data e hora
+
+A receita executável em `vitrine_v2/c.rs` combina `DatePicker` e `TimePicker` com uma tupla de `CivilDate` e `CivilTime` mantida pelo app. Os limites de data são repassados ao calendário. O app compara a tupla completa com os limites inclusivos, mostra o erro de intervalo e desativa Aplicar quando o rascunho está incompleto ou fora dos limites. Limpar limpa o rascunho; Aplicar registra somente o valor válido. O calendário gregoriano usa DD/MM/AAAA e a hora civil tem precisão de minutos em 24h, sem fuso horário ou conversão para instantes. As cenas `v2-14-date-picker-date-time`, `-invalid` e `-empty` pertencem ao ID 14.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

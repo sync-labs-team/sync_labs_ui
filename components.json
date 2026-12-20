@@ -393,13 +393,17 @@
       "paths": [
         "crates/sync_labs_ui_rune/src/date_picker.rs",
         "crates/sync_labs_ui_core/src/date.rs",
-        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs"
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/forms.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
       ],
       "runtime_proof": "pending",
       "scene": "v2-14-date-picker",
       "scene_declared": true,
       "scenes": [
-        "v2-14-date-picker"
+        "v2-14-date-picker",
+        "v2-14-date-picker-date-time",
+        "v2-14-date-picker-date-time-empty",
+        "v2-14-date-picker-date-time-invalid"
       ],
       "symbols": [
         "DatePicker",
