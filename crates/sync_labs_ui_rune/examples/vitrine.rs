@@ -4174,6 +4174,18 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-14-date-picker-date-time-empty", |s| {
                 vitrine_v2::composition_scene(s, "v2-14-date-picker-date-time-empty")
             }),
+            ("v2-14-date-picker-range", |s| {
+                vitrine_v2::composition_scene(s, "v2-14-date-picker-range")
+            }),
+            ("v2-14-date-picker-range-invalid", |s| {
+                vitrine_v2::composition_scene(s, "v2-14-date-picker-range-invalid")
+            }),
+            ("v2-15-time-picker-range", |s| {
+                vitrine_v2::composition_scene(s, "v2-15-time-picker-range")
+            }),
+            ("v2-15-time-picker-range-invalid", |s| {
+                vitrine_v2::composition_scene(s, "v2-15-time-picker-range-invalid")
+            }),
             ("v2-15-time-picker", |s| {
                 vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Time)
             }),

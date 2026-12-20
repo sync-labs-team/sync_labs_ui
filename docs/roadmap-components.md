@@ -51,6 +51,9 @@ A receita executável em `vitrine_v2/b.rs` usa o estado expandido pertencente ao
 ### T01 — composição local de data e hora
 
 A receita executável em `vitrine_v2/c.rs` combina `DatePicker` e `TimePicker` com uma tupla de `CivilDate` e `CivilTime` mantida pelo app. Os limites de data são repassados ao calendário. O app compara a tupla completa com os limites inclusivos, mostra o erro de intervalo e desativa Aplicar quando o rascunho está incompleto ou fora dos limites. Limpar limpa o rascunho; Aplicar registra somente o valor válido. O calendário gregoriano usa DD/MM/AAAA e a hora civil tem precisão de minutos em 24h, sem fuso horário ou conversão para instantes. As cenas `v2-14-date-picker-date-time`, `-invalid` e `-empty` pertencem ao ID 14.
+### T02 — intervalos civis por composição
+
+As receitas em `vitrine_v2/c.rs` usam dois `DatePicker` ou dois `TimePicker` com rótulos inicial/final e estado do host. Os dois limites devem estar dentro da faixa inclusiva, com início menor ou igual ao fim. O app mostra erro de ordem/limite, desativa Aplicar quando inválido e permite limpar apenas o rascunho. O exemplo de horas usa um único dia civil em 24h; não interpreta passagem da meia-noite nem fuso. Cenas `v2-14-date-picker-range` e `v2-15-time-picker-range` (e estados `-invalid`) usam os IDs existentes 14 e 15.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

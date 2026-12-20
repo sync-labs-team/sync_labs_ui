@@ -36,6 +36,8 @@ pub enum Scene {
     SplitPane,
     SplitPaneVertical,
     DateTime(DateTimeMode),
+    DateRange(RangeMode),
+    TimeRange(RangeMode),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,6 +96,64 @@ impl DateTimeDemo {
             .filter(|value| *value >= min && *value <= max)
     }
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RangeMode {
+    Normal,
+    Invalid,
+}
+
+struct RangeDemo<T> {
+    bounds: [T; 2],
+    endpoints: [Option<T>; 2],
+    open: Option<usize>,
+    applied: Option<[T; 2]>,
+}
+
+impl<T: Copy + Ord> RangeDemo<T> {
+    fn new(bounds: [T; 2], endpoints: [T; 2], mode: RangeMode) -> Self {
+        let endpoints = if mode == RangeMode::Invalid {
+            [Some(endpoints[1]), Some(endpoints[0])]
+        } else {
+            endpoints.map(Some)
+        };
+        Self {
+            bounds,
+            endpoints,
+            open: None,
+            applied: None,
+        }
+    }
+
+    fn error(&self) -> Option<&'static str> {
+        let [min, max] = self.bounds;
+        let [Some(start), Some(end)] = self.endpoints else {
+            return Some("Preencha os dois limites");
+        };
+        if min > max || start < min || start > max || end < min || end > max {
+            Some("Fora dos limites")
+        } else if start > end {
+            Some("Início após o fim")
+        } else {
+            None
+        }
+    }
+
+    fn valid(&self) -> Option<[T; 2]> {
+        self.error()
+            .is_none()
+            .then(|| [self.endpoints[0].unwrap(), self.endpoints[1].unwrap()])
+    }
+}
+
+fn new_date_range(mode: RangeMode) -> RangeDemo<ui::CivilDate> {
+    let day = |d| ui::CivilDate::new(2026, 12, d).unwrap();
+    RangeDemo::new([day(18), day(24)], [day(18), day(20)], mode)
+}
+
+fn new_time_range(mode: RangeMode) -> RangeDemo<ui::CivilTime> {
+    let hour = |h| ui::CivilTime::new(h, 0).unwrap();
+    RangeDemo::new([hour(9), hour(17)], [hour(10), hour(12)], mode)
+}
 pub struct State {
     scene: Scene,
     base: ColorTheme,
@@ -128,6 +188,9 @@ pub struct State {
     split_extent: f32,
     split_first: f32,
     date_time: DateTimeDemo,
+    date_range: RangeDemo<ui::CivilDate>,
+    date_range_month: [ui::CivilDate; 2],
+    time_range: RangeDemo<ui::CivilTime>,
 }
 
 impl AsMut<State> for State {
@@ -181,6 +244,9 @@ impl Default for State {
             split_extent: 300.,
             split_first: 140.,
             date_time: DateTimeDemo::new(DateTimeMode::Normal),
+            date_range: new_date_range(RangeMode::Normal),
+            date_range_month: [ui::CivilDate::new(2026, 12, 1).unwrap(); 2],
+            time_range: new_time_range(RangeMode::Normal),
         }
     }
 }
@@ -211,6 +277,8 @@ pub fn start(state: &mut State, scene: Scene) {
         Scene::SidebarGrouped => state.sidebar_grouped = true,
         Scene::ImageList | Scene::Carousel => state.gallery = gallery_images(),
         Scene::DateTime(mode) => state.date_time = DateTimeDemo::new(mode),
+        Scene::DateRange(mode) => state.date_range = new_date_range(mode),
+        Scene::TimeRange(mode) => state.time_range = new_time_range(mode),
         _ => {}
     }
 }
@@ -238,6 +306,18 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-91-carousel", |s| start(s, Scene::Carousel)),
     ("v2-92-masonry", |s| start(s, Scene::Masonry)),
     ("v2-93-split-pane", |s| start(s, Scene::SplitPane)),
+    ("v2-14-date-picker-range", |s| {
+        start(s, Scene::DateRange(RangeMode::Normal))
+    }),
+    ("v2-14-date-picker-range-invalid", |s| {
+        start(s, Scene::DateRange(RangeMode::Invalid))
+    }),
+    ("v2-15-time-picker-range", |s| {
+        start(s, Scene::TimeRange(RangeMode::Normal))
+    }),
+    ("v2-15-time-picker-range-invalid", |s| {
+        start(s, Scene::TimeRange(RangeMode::Invalid))
+    }),
     ("v2-14-date-picker-date-time", |s| {
         start(s, Scene::DateTime(DateTimeMode::Normal))
     }),
@@ -1102,6 +1182,161 @@ fn date_time<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
     }
     group
 }
+fn range_footer<S: 'static, T: Copy + Ord + 'static>(
+    key: &str,
+    state: &RangeDemo<T>,
+    t: &Theme,
+    access: impl for<'a> Fn(&'a mut S) -> &'a mut RangeDemo<T> + Copy + 'static,
+    display: impl Fn(T) -> String,
+) -> Node {
+    let mut footer = col().gap(tok::SPACE.s);
+    if let Some(error) = state.error() {
+        let incomplete = state.endpoints.iter().any(Option::is_none);
+        footer = footer.child(
+            text(error)
+                .key(format!("{key}-status"))
+                .role(if incomplete {
+                    ui::Role::Status
+                } else {
+                    ui::Role::Alert
+                })
+                .style(tok::TYPE.callout)
+                .color(if incomplete {
+                    t.tone().text2
+                } else {
+                    t.tone().red_text
+                })
+                .wrap(),
+        );
+    }
+    footer = footer.child(
+        row()
+            .wrap_children()
+            .gap(tok::SPACE.s)
+            .child(
+                Button::row(format!("{key}-apply"), "Aplicar")
+                    .disabled(state.valid().is_none())
+                    .on_press(move |host: &mut S, _| {
+                        let state = access(host);
+                        if let Some(value) = state.valid() {
+                            state.applied = Some(value);
+                        }
+                    })
+                    .build(t)
+                    .w(144.),
+            )
+            .child(
+                Button::row(format!("{key}-clear"), "Limpar")
+                    .on_press(move |host: &mut S, _| {
+                        let state = access(host);
+                        state.endpoints = [None, None];
+                        state.open = None;
+                    })
+                    .build(t)
+                    .w(110.),
+            ),
+    );
+    if let Some([start, end]) = state.applied {
+        footer = footer.child(
+            label(
+                t,
+                format!("Aplicado: {} a {}", display(start), display(end)),
+            )
+            .role(ui::Role::Status),
+        );
+    }
+    footer
+}
+
+fn date_range<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let state = &s.date_range;
+    let mut group = col()
+        .role(ui::Role::Group)
+        .label("Intervalo de datas")
+        .w_full()
+        .max_w(480.)
+        .gap(tok::SPACE.m)
+        .child(caption(
+            t,
+            format!(
+                "De {} a {} · datas civis inclusivas",
+                state.bounds[0].display(),
+                state.bounds[1].display()
+            ),
+        ));
+    for (i, (suffix, name)) in [("start", "Data inicial"), ("end", "Data final")]
+        .into_iter()
+        .enumerate()
+    {
+        let key = format!("range-date-{suffix}");
+        let focus = key.clone();
+        group = group.child(label(t, name).decorative()).child(
+            ui::DatePicker::new(key, name, state.endpoints[i], s.date_range_month[i])
+                .min(state.bounds[0])
+                .max(state.bounds[1])
+                .open(state.open == Some(i))
+                .on_toggle(move |host: &mut S, open, _| {
+                    host.as_mut().date_range.open = open.then_some(i)
+                })
+                .on_month(move |host: &mut S, month, _| host.as_mut().date_range_month[i] = month)
+                .on_pick(move |host: &mut S, date, tx| {
+                    let state = &mut host.as_mut().date_range;
+                    state.endpoints[i] = Some(date);
+                    state.open = None;
+                    tx.focus(&focus);
+                })
+                .build(t),
+        );
+    }
+    group.child(range_footer(
+        "range-date",
+        state,
+        t,
+        |s: &mut S| &mut s.as_mut().date_range,
+        ui::CivilDate::display,
+    ))
+}
+
+fn time_range<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let state = &s.time_range;
+    let mut group = col()
+        .role(ui::Role::Group)
+        .label("Intervalo de horas")
+        .w_full()
+        .max_w(480.)
+        .gap(tok::SPACE.m)
+        .child(caption(
+            t,
+            format!(
+                "De {} a {} · mesmo dia civil · relógio 24h",
+                state.bounds[0].display(),
+                state.bounds[1].display()
+            ),
+        ));
+    for (i, (suffix, name)) in [("start", "Hora inicial"), ("end", "Hora final")]
+        .into_iter()
+        .enumerate()
+    {
+        group = group.child(label(t, name).decorative()).child(
+            ui::TimePicker::new(format!("range-time-{suffix}"), name, state.endpoints[i])
+                .open(state.open == Some(i))
+                .on_toggle(move |host: &mut S, open, _| {
+                    host.as_mut().time_range.open = open.then_some(i)
+                })
+                .on_pick(move |host: &mut S, time, _| {
+                    host.as_mut().time_range.endpoints[i] = Some(time)
+                })
+                .build(t),
+        );
+    }
+    group.child(range_footer(
+        "range-time",
+        state,
+        t,
+        |s: &mut S| &mut s.as_mut().time_range,
+        ui::CivilTime::display,
+    ))
+}
 pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
     let t = theme(s, cx);
     let mut layer = Vec::new();
@@ -1134,6 +1369,8 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
         Scene::Masonry => ("Masonry", masonry::<S>(s, &t)),
         Scene::SplitPane | Scene::SplitPaneVertical => ("SplitPane", split_pane::<S>(s, &t)),
         Scene::DateTime(_) => ("Data e hora", date_time::<S>(s, &t)),
+        Scene::DateRange(_) => ("Intervalo de datas", date_range::<S>(s, &t)),
+        Scene::TimeRange(_) => ("Intervalo de horas", time_range::<S>(s, &t)),
         Scene::Sidebar | Scene::SidebarGrouped | Scene::TopBar => unreachable!(),
     };
     ui::root(
@@ -1229,8 +1466,121 @@ mod tests {
         );
     }
     #[test]
+    fn range_validation_includes_equal_endpoints_and_rejects_reversed_bounds() {
+        let low = ui::CivilTime::new(9, 0).unwrap();
+        let high = ui::CivilTime::new(17, 0).unwrap();
+        let mut state = RangeDemo::new([low, high], [low, low], RangeMode::Normal);
+        assert_eq!(state.valid(), Some([low, low]));
+        state.endpoints = [Some(high), Some(high)];
+        assert_eq!(state.valid(), Some([high, high]));
+        state.bounds = [high, low];
+        assert_eq!(state.valid(), None);
+        assert_eq!(state.error(), Some("Fora dos limites"));
+    }
+    #[test]
+    fn ordered_date_and_time_ranges_keep_host_endpoints_and_reject_invalid_apply() {
+        let mut date = scene(Scene::DateRange(RangeMode::Normal));
+        assert_eq!(date.find("range-date-start").unwrap().label, "Data inicial");
+        assert_eq!(date.find("range-date-end").unwrap().label, "Data final");
+        date.press("range-date-apply");
+        let initial = date.state().date_range.applied.unwrap();
+        date.press("range-date-end");
+        date.frame(1.);
+        date.press("range-date-end-day-17");
+        assert_eq!(date.state().date_range.endpoints[1], Some(initial[1]));
+        date.press("range-date-end-day-20");
+        date.frame(1.);
+        date.press("range-date-start");
+        date.frame(1.);
+        date.press("range-date-start-day-22");
+        date.frame(1.);
+        assert_eq!(
+            date.find("range-date-status").unwrap().text,
+            "Início após o fim"
+        );
+        date.press("range-date-apply");
+        assert_eq!(date.state().date_range.applied, Some(initial));
+        date.press("range-date-end");
+        date.frame(1.);
+        date.press("range-date-end-day-24");
+        date.frame(1.);
+        date.press("range-date-apply");
+        assert_eq!(
+            date.state().date_range.applied,
+            Some([
+                ui::CivilDate::new(2026, 12, 22).unwrap(),
+                ui::CivilDate::new(2026, 12, 24).unwrap()
+            ])
+        );
+        date.press("range-date-clear");
+        assert_eq!(date.state().date_range.endpoints, [None, None]);
+        assert_eq!(
+            date.find("range-date-status").unwrap().text,
+            "Preencha os dois limites"
+        );
+
+        let mut time = scene(Scene::TimeRange(RangeMode::Normal));
+        assert_eq!(time.find("range-time-start").unwrap().label, "Hora inicial");
+        assert_eq!(time.find("range-time-end").unwrap().label, "Hora final");
+        time.press("range-time-apply");
+        let initial = time.state().time_range.applied.unwrap();
+        time.press("range-time-start");
+        time.frame(1.);
+        time.update(|_, tx| tx.focus("range-time-start-hour-13"));
+        time.key(Key::Enter);
+        time.frame(0.);
+        assert_eq!(
+            time.state().time_range.endpoints[0],
+            ui::CivilTime::new(13, 0)
+        );
+        time.key(Key::Escape);
+        time.frame(1.);
+        assert!(time.find("range-time-start").unwrap().focused);
+        assert_eq!(
+            time.find("range-time-status").unwrap().text,
+            "Início após o fim"
+        );
+        time.press("range-time-apply");
+        assert_eq!(time.state().time_range.applied, Some(initial));
+        time.update(|s, _| s.time_range.endpoints[1] = ui::CivilTime::new(17, 0));
+        time.frame(1.);
+        time.press("range-time-apply");
+        let valid = time.state().time_range.applied.unwrap();
+        assert_eq!(
+            valid,
+            [
+                ui::CivilTime::new(13, 0).unwrap(),
+                ui::CivilTime::new(17, 0).unwrap()
+            ]
+        );
+        time.update(|s, _| s.time_range.endpoints[1] = ui::CivilTime::new(17, 1));
+        time.frame(1.);
+        assert_eq!(
+            time.find("range-time-status").unwrap().text,
+            "Fora dos limites"
+        );
+        time.press("range-time-apply");
+        assert_eq!(time.state().time_range.applied, Some(valid));
+        time.press("range-time-clear");
+        assert_eq!(time.state().time_range.endpoints, [None, None]);
+        assert_eq!(
+            scene(Scene::DateRange(RangeMode::Invalid))
+                .find("range-date-status")
+                .unwrap()
+                .text,
+            "Início após o fim"
+        );
+        assert_eq!(
+            scene(Scene::TimeRange(RangeMode::Invalid))
+                .find("range-time-status")
+                .unwrap()
+                .text,
+            "Início após o fim"
+        );
+    }
+    #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 23);
+        assert_eq!(SCENES.len(), 27);
         let mut split = scene(Scene::SplitPane);
         split.frame(1.);
         assert!(split.state().split_extent > 300.);
