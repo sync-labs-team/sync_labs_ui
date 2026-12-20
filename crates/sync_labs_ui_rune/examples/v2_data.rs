@@ -5,8 +5,8 @@ use sync_labs_ui_rune as ui;
 struct State {
     data: data::State,
 }
-fn main() {
-    r::run(r::AppSpec::<State> {
+fn app_spec() -> r::AppSpec<State> {
+    r::AppSpec::<State> {
         scenes: &[
             ("v2-39-data-table", |s| s.data = data::State::new(39)),
             ("v2-39-data-table-virtual", |s| {
@@ -51,6 +51,8 @@ fn main() {
             ("v2-45-timeline-trace-empty", |s| {
                 s.data = data::State::trace(true)
             }),
+            ("v2-46-graph-view", |s| s.data = data::State::new(46)),
+            // Keep the original standalone spelling for callers of this example.
             ("v2-46-graph-data::view", |s| s.data = data::State::new(46)),
             ("v2-47-avatar-group", |s| s.data = data::State::new(47)),
             ("v2-52-divider", |s| s.data = data::State::new(52)),
@@ -67,5 +69,41 @@ fn main() {
             },
             data::view,
         )
-    });
+    }
+}
+
+fn main() {
+    r::run(app_spec());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn standalone_graph_scene_routes_canonical_key_and_legacy_alias() {
+        let spec = app_spec();
+        for name in ["v2-46-graph-view", "v2-46-graph-data::view"] {
+            let (_, setup) = spec
+                .scenes
+                .iter()
+                .find(|(key, _)| *key == name)
+                .unwrap_or_else(|| panic!("missing graph scene {name}"));
+            let mut state = (spec.init)();
+            setup(&mut state);
+            let mut rt = r::Runtime::with_text(
+                state,
+                spec.view,
+                (1280., 800.),
+                r::Env::new(false, 1.),
+                r::text::TextSystem::new(spec.fonts, spec.families),
+            );
+            rt.frame(0.);
+            assert!(
+                rt.elements()
+                    .iter()
+                    .any(|e| e.key.as_deref() == Some("h-graph-node-a"))
+            );
+        }
+    }
 }

@@ -5426,10 +5426,23 @@ mod tests {
         press(&mut rt, "radio-option-1");
         assert!(rt.accessibility_json().to_string().contains("Team"));
         let mut rt = scene(|s| vitrine_v2::forms_scene(s, F::Slider));
+        fn slider_node(tree: &serde_json::Value) -> Option<&serde_json::Value> {
+            if tree["key"] == "slider" {
+                return Some(tree);
+            }
+            tree["children"].as_array()?.iter().find_map(slider_node)
+        }
+        let tree = rt.accessibility_json();
+        let slider = slider_node(&tree).unwrap();
+        assert_eq!(slider["value"], "40");
+        assert_eq!(slider["range"], serde_json::json!([40., 0., 100., 5.]));
         press(&mut rt, "slider");
         rt.key(r::KeyEvent::from(r::Key::End));
         rt.frame(0.);
-        assert!(words(&rt, "100"));
+        let tree = rt.accessibility_json();
+        let slider = slider_node(&tree).unwrap();
+        assert_eq!(slider["value"], "100");
+        assert_eq!(slider["range"], serde_json::json!([100., 0., 100., 5.]));
         let mut rt = scene(|s| vitrine_v2::forms_scene(s, F::Tags));
         press(&mut rt, "tags-remove-draft");
         assert!(!visible(&rt, "tags-tag-draft"));
