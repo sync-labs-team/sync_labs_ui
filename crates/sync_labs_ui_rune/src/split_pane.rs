@@ -22,6 +22,8 @@ struct ResizeRange {
     first: f32,
 }
 
+type ResizeWire<E> = Box<dyn FnOnce(E, ResizeRange, SplitAxis) -> E>;
+
 /// A standalone, host-controlled split pane. The host supplies the total extent along the
 /// chosen axis, first pane size in logical points, content, and minimum sizes. The handle
 /// occupies a token button width (or the available extent, if smaller). Invalid or negative
@@ -48,7 +50,7 @@ pub struct SplitPane {
     first: f32,
     minimums: [f32; 2],
     panes: [Node; 2],
-    resize: Option<Box<dyn FnOnce(r::El, ResizeRange, SplitAxis) -> r::El>>,
+    resize: Option<ResizeWire<r::El>>,
 }
 
 impl SplitPane {

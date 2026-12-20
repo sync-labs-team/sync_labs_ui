@@ -147,11 +147,11 @@ impl TreeEdit {
     }
 
     fn complete_load(&mut self) {
-        if self.lazy == Some(ui::TreeLoadState::Loading) {
-            if let Some(archive) = self.nodes.iter_mut().find(|node| node.id == "archive") {
-                archive.children = vec![ui::TreeNode::new("archived", "Registro local")];
-                self.lazy = None;
-            }
+        if self.lazy == Some(ui::TreeLoadState::Loading)
+            && let Some(archive) = self.nodes.iter_mut().find(|node| node.id == "archive")
+        {
+            archive.children = vec![ui::TreeNode::new("archived", "Registro local")];
+            self.lazy = None;
         }
     }
 }

@@ -2014,14 +2014,14 @@ mod radial_geometry_tests {
     use super::*;
     #[test]
     fn radial_lines_leave_gaps_and_never_implicitly_close() {
-        let a = Some([1., 2.]);
-        let b = Some([2., 3.]);
-        let c = Some([3., 4.]);
+        let a = [1., 2.];
+        let b = [2., 3.];
+        let c = [3., 4.];
         assert_eq!(
-            radial_line_segments(&[a, b, c]),
-            vec![[a.unwrap(), b.unwrap()], [b.unwrap(), c.unwrap()]]
+            radial_line_segments(&[Some(a), Some(b), Some(c)]),
+            vec![[a, b], [b, c]]
         );
-        assert!(radial_line_segments(&[a, None, c]).is_empty());
+        assert!(radial_line_segments(&[Some(a), None, Some(c)]).is_empty());
     }
     #[test]
     fn radial_bars_group_series_without_overlap_and_preserve_signed_baseline() {

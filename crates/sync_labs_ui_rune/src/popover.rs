@@ -4,6 +4,8 @@ use rune as r;
 use rune_kit as rk;
 use std::rc::Rc;
 
+type Close<S> = Rc<dyn Fn(&mut S, &mut Tx<'_>)>;
+
 /// An anchored floating surface with arbitrary host-rendered content and an independent name.
 /// Host owns visibility and trigger actions. Provide `on_close` for outside and Escape requests.
 /// The trigger and all content keep their application callbacks; the popover performs no I/O.
@@ -20,7 +22,7 @@ pub struct Popover<S: 'static = ()> {
     trigger: Node,
     content: Node,
     open: bool,
-    close: Option<Rc<dyn Fn(&mut S, &mut Tx<'_>)>>,
+    close: Option<Close<S>>,
 }
 impl<S: 'static> Popover<S> {
     /// Construct a named surface anchored below its trigger, flipping at viewport edges.

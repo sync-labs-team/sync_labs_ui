@@ -703,7 +703,7 @@ fn data_table_bidirectional_large_text_has_fixed_row_extent_and_full_accessible_
     rt.frame(0.);
     let row_height = matrix_rect(&rt, "matrix-row-r0000")[3];
     assert!(
-        row_height >= 45. && row_height <= 47.,
+        (45. ..=47.).contains(&row_height),
         "row height {row_height}"
     );
     assert!((matrix_rect(&rt, "matrix-row-r0001")[3] - row_height).abs() < 0.5);
