@@ -1,6 +1,6 @@
 [package]
 name = "sync_labs_ui_check_cli"
-version = "0.0.0"
+version = "2.1.0"
 publish = false
 edition.workspace = true
 license.workspace = true

@@ -93,10 +93,12 @@ edição no próprio lugar, salvamento automático quando cabe ao aplicativo, tr
 - **Semântica acessível:** papéis, nomes, valores, estados e ações que pessoas e agentes podem compreender.
 - **Qualidade verificável:** testes funcionais e um checker que mede a árvore semântica e os pixels de cenas reais.
 
-**Estado atual:** desenvolvimento inicial. A versão `0.0.0` é provisória e a fachada declara `publish = false`.
-O catálogo contém 85 entradas (tema e 84 componentes), todas marcadas como candidatas, com comprovação de
-runtime pendente no catálogo. A existência do código ou de uma cena não equivale à aprovação visual ou à
-validação de todas as plataformas.
+**Estado atual:** candidato local `2.1.0` para distribuição por Git com SHA fixo. A fachada mantém
+`publish = false`. As [notas do candidato](docs/release-2.1.0.md) descrevem as entregas, os limites e
+os gates da versão.
+O catálogo contém 101 entradas (tema e 100 componentes), com os estados de implementação candidata,
+runtime e aprovação pendentes no catálogo. As aprovações visuais por lote e as provas de runtime são
+registradas para suas revisões e seus ambientes de teste.
 
 
 ## Início rápido
@@ -439,8 +441,8 @@ Use dados fictícios e revise capturas antes de compartilhá-las. Reporte vulner
 privada conforme [SECURITY.md](SECURITY.md); para bugs, recursos e dúvidas, consulte
 [CONTRIBUTING.md](CONTRIBUTING.md). A manutenção da main permite pushes fast-forward autorizados pelo
 proprietário do repositório, com revisão independente e varredura de conteúdo, metadados e segredos. A proteção contra
-exclusão e atualizações não fast-forward permanece. Não publique tags ou releases sem autorização;
-a primeira release segue adiada até uma base madura.
+exclusão e atualizações não fast-forward permanece. A distribuição inicial por Git está em preparação
+local; a publicação da tag e da release depende de autorização.
 
 ## Licença
 
