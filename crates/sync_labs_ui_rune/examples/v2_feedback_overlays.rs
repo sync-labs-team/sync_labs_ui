@@ -2,6 +2,7 @@
 mod feedback;
 use rune as r;
 use sync_labs_ui_rune as ui;
+#[cfg_attr(test, derive(Default))]
 struct State {
     feedback: feedback::State,
 }
