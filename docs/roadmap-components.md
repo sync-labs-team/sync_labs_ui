@@ -62,6 +62,10 @@ A receita executável em `vitrine_v2/b.rs` combina `InputGroup::multiline`, `Tex
 
 A cena `v2-84-virtual-list-composer` do exemplo `vitrine_v2/b.rs` usa `MessageBubble` (ID 83), `VirtualList::auto_height().follow_end(true)` (ID 84) e a receita M04. O host guarda a ordem do histórico, IDs estáveis, texto, anexos e recibos aceitos. Um envio aceito acrescenta uma mensagem própria com o texto e IDs dos anexos; recusa e cancelamento não acrescentam. Mensagens anteriores são inseridas antes das atuais e novas mensagens recebidas depois delas. A lista mantém a âncora durante a leitura e segue o fim quando o leitor está lá. Neste exemplo, o contador de não lidas conta chegadas remotas até a ação explícita de marcar lidas e ir ao fim; a visibilidade parcial de uma linha não determina leitura. Ações das mensagens são do host; o foco de uma ação montada continua na mesma linha durante inserções. Ao sair da janela virtual, não existe promessa de reter o foco individual. Dados e entregas são fictícios, sem transporte ou agente.
 
+### N01 - menu hierarquico e popover local
+
+A fachada `Menubar` (ID98) recebe `MenuTreeItem` com IDs estaveis, caminho aberto e callbacks explicitos do app; submenus usam o toolkit nativo fixado, com navegacao por setas, fechamento por Escape e retorno de foco. `Popover` amplia o ID63 para conteudo arbitrario e estado de abertura do host, com rotulo, ancora e dismiss. `ContextMenu` e `ChipMenu` existentes preservam sua API. Cenas `v2-98-menubar`, `v2-98-menubar-open`, `v2-98-menubar-nested`, `v2-63-popover-menu-arbitrary` e `-open`; nenhuma acao de dominio ou I/O. Qualificacao local e aprovacao humana/publicacao permanecem fluxos separados.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

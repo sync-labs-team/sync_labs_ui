@@ -136,7 +136,7 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-61-spinner --theme light`
 - 62 · Tooltip — candidate (runtime pending, approval pending); `Tooltip` · `v2-62-tooltip`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-62-tooltip --theme light`
-- 63 · Popover and Menu (internal ChipMenu) — candidate (runtime pending, approval pending); `ChipMenu` · `v2-63-popover-menu`
+- 63 · Popover and Menu — candidate (runtime pending, approval pending); `ChipMenu, Popover` · `v2-63-popover-menu`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-63-popover-menu --theme light`
 - 64 · Sheet — candidate (runtime pending, approval pending); `Sheet` · `v2-64-sheet`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-64-sheet --theme light`
@@ -206,3 +206,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-96-agenda-schedule --theme light`
 - 97 · RadarChart — candidate (runtime pending, approval pending); `RadarChart` · `v2-97-radar-chart`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-97-radar-chart --theme light`
+- 98 · Menubar — candidate (runtime pending, approval pending); `Menubar, MenuTreeItem` · `v2-98-menubar`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-98-menubar --theme light`

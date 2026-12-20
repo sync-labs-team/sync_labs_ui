@@ -4269,6 +4269,26 @@ fn app_spec() -> r::AppSpec<State> {
                     sync_labs_ui_rune::TreeLoadState::Failed("Amostra".into()),
                 );
             }),
+            ("v2-98-menubar", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::new(98);
+            }),
+            ("v2-98-menubar-open", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::menubar_open(false);
+            }),
+            ("v2-98-menubar-nested", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::menubar_open(true);
+            }),
+            ("v2-63-popover-menu-arbitrary", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::new(163);
+            }),
+            ("v2-63-popover-menu-arbitrary-open", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::popover_open();
+            }),
             ("v2-39-data-table", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(39);

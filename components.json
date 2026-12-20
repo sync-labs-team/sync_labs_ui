@@ -1553,7 +1553,6 @@
     },
     {
       "aliases": [
-        "Popover",
         "Menu"
       ],
       "approval": "pending",
@@ -1561,19 +1560,24 @@
       "family": "overlay",
       "id": "63",
       "implementation": "candidate",
-      "name": "Popover and Menu (internal ChipMenu)",
+      "name": "Popover and Menu",
       "paths": [
         "crates/sync_labs_ui_rune/src/chip_menu.rs",
-        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs"
+        "crates/sync_labs_ui_rune/src/popover.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/c.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
       ],
       "runtime_proof": "pending",
       "scene": "v2-63-popover-menu",
       "scene_declared": true,
       "scenes": [
-        "v2-63-popover-menu"
+        "v2-63-popover-menu",
+        "v2-63-popover-menu-arbitrary",
+        "v2-63-popover-menu-arbitrary-open"
       ],
       "symbols": [
-        "ChipMenu"
+        "ChipMenu",
+        "Popover"
       ]
     },
     {
@@ -2424,6 +2428,31 @@
       ],
       "symbols": [
         "RadarChart"
+      ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-98-menubar --theme light",
+      "family": "navigation",
+      "id": "98",
+      "implementation": "candidate",
+      "name": "Menubar",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/menu_tree.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/navigation.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-98-menubar",
+      "scene_declared": true,
+      "scenes": [
+        "v2-98-menubar",
+        "v2-98-menubar-nested",
+        "v2-98-menubar-open"
+      ],
+      "symbols": [
+        "Menubar",
+        "MenuTreeItem"
       ]
     }
   ],

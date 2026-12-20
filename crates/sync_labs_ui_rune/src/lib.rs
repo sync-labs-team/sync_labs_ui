@@ -112,11 +112,17 @@ pub use toast::{Toast, toast_stack};
 
 mod context_menu;
 mod drop_zone;
+mod menu_tree;
+mod popover;
 mod progress_bar;
 #[cfg(test)]
 mod tests_board;
+#[cfg(test)]
+mod tests_menu_tree;
 pub use context_menu::{ContextMenu, MenuItem, MenuStatus};
 pub use drop_zone::{DropZone, drag_copy};
+pub use menu_tree::{MenuTreeItem, Menubar};
+pub use popover::Popover;
 pub use progress_bar::{BarSize, ProgressBar};
 
 mod banner;

@@ -21,6 +21,9 @@ pub(crate) struct State {
     tree_id: String,
     remove: bool,
     tree_demo: Option<TreeDemo>,
+    menu_path: Vec<String>,
+    popover_open: bool,
+    popover_filter: bool,
 }
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
@@ -39,7 +42,24 @@ impl State {
             tree_id: "alpha".into(),
             remove: false,
             tree_demo: None,
+            menu_path: vec![],
+            popover_open: false,
+            popover_filter: false,
         }
+    }
+    pub(crate) fn menubar_open(nested: bool) -> Self {
+        let mut state = Self::new(98);
+        state.menu_path = if nested {
+            vec!["arquivo".into(), "compartilhar".into(), "nuvem".into()]
+        } else {
+            vec!["arquivo".into()]
+        };
+        state
+    }
+    pub(crate) fn popover_open() -> Self {
+        let mut state = Self::new(163);
+        state.popover_open = true;
+        state
     }
     pub(crate) fn tree_virtual() -> Self {
         let mut s = Self::new(34);
@@ -96,9 +116,12 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
         32 => "Breadcrumbs",
         33 => "Link",
         34 => "Tree",
+        98 => "Menubar",
+        163 => "Popover",
         _ => "Navigation",
     };
     let mut body = ui::col().gap(tok::SPACE.m).w_full();
+    let mut layer = Vec::new();
     match s.scene {
         28 => {
             let items = [
@@ -417,26 +440,109 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                 }))
                 .child(caption(&t, format!("ID selecionado: {}", s.tree_id)));
         }
+        98 => {
+            use ui::MenuTreeItem as Item;
+            let menu = ui::Menubar::new(
+                "g-menubar",
+                "Menu do projeto",
+                vec![
+                    Item::new("arquivo", "Arquivo").submenu(vec![
+                        Item::new("novo", "Novo"),
+                        Item::new("indisponivel", "Indispon\u{ed}vel").disabled(true),
+                        Item::new("compartilhar", "Compartilhar").submenu(vec![
+                            Item::new("email", "E-mail"),
+                            Item::new("nuvem", "Nuvem").submenu(vec![Item::new("drive", "Drive")]),
+                        ]),
+                        Item::new("salvar", "Salvar"),
+                    ]),
+                    Item::new("editar", "Editar").submenu(vec![Item::new("desfazer", "Desfazer")]),
+                    Item::new("ajuda", "Ajuda")
+                        .disabled(true)
+                        .submenu(vec![Item::new("sobre", "Sobre")]),
+                ],
+            )
+            .open_path(&s.menu_path)
+            .on_root_change(|root: &mut super::State, id, _| {
+                root.navigation.menu_path = id.into_iter().map(str::to_owned).collect();
+            })
+            .on_submenu_change(|root: &mut super::State, path, open| {
+                let state = &mut root.navigation;
+                if open {
+                    state.menu_path = path.to_vec();
+                } else if state.menu_path.starts_with(path) {
+                    state.menu_path.truncate(path.len().saturating_sub(1));
+                }
+            })
+            .on_pick(|root: &mut super::State, id, _| {
+                root.navigation.message = format!("A\u{e7}\u{e3}o local: {id}");
+                root.navigation.menu_path.clear();
+            })
+            .build(&t, &mut layer);
+            body = body
+                .child(caption(
+                    &t,
+                    "Use as setas para navegar e Escape para voltar.",
+                ))
+                .child(menu);
+        }
+        163 => {
+            let trigger = action(&t, "g-popover-open", "Filtros", |s, _| {
+                s.popover_open = !s.popover_open
+            })
+            .w(120.);
+            let content = ui::col()
+                .gap(tok::SPACE.s)
+                .w_full()
+                .child(caption(&t, "Prefer\u{ea}ncia de exemplo"))
+                .child(action(
+                    &t,
+                    "g-popover-filter",
+                    if s.popover_filter { "Ativo" } else { "Inativo" },
+                    |s, _| s.popover_filter = !s.popover_filter,
+                ))
+                .child(action(&t, "g-popover-apply", "Aplicar", |s, _| {
+                    s.message = format!(
+                        "Filtro aplicado: {}",
+                        if s.popover_filter { "ativo" } else { "inativo" }
+                    );
+                    s.popover_open = false;
+                }));
+            let popover = ui::Popover::new("g-popover", "Filtros locais", trigger, content)
+                .open(s.popover_open)
+                .on_close(|root: &mut super::State, _| root.navigation.popover_open = false)
+                .build(&t, &mut layer);
+            body = body
+                .child(caption(&t, "Abra os filtros e teste a prefer\u{ea}ncia."))
+                .child(popover);
+        }
         _ => {}
     }
-    ui::col()
+    let base = ui::col()
         .w_full()
         .h_full()
         .fill(t.tone().page)
         .pad(tok::SPACE.l)
         .gap(tok::SPACE.l)
         .child(
-            ui::text(format!("{} · {name}", s.scene))
-                .style(tok::TYPE.headline)
-                .role(ui::Role::Heading)
-                .color(t.tone().text),
+            ui::text(format!(
+                "{} · {name}",
+                if s.scene == 163 { 63 } else { s.scene }
+            ))
+            .style(tok::TYPE.headline)
+            .role(ui::Role::Heading)
+            .color(t.tone().text),
         )
         .child(caption(
             &t,
             "Sync Labs UI · Candidata provisória · Sem voto",
         ))
         .child(body)
-        .child(caption(&t, s.message.clone()))
+        .child(caption(&t, s.message.clone()));
+    if matches!(s.scene, 98 | 163) {
+        ui::root(base, layer)
+    } else {
+        base
+    }
 }
 pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
     let s = &s.navigation;
@@ -453,6 +559,34 @@ impl Default for State {
 mod tests {
     use super::*;
     use ui::testing::Harness;
+
+    #[test]
+    fn n01_menu_and_popover_scenes_drive_host_state() {
+        let mut state = super::super::State::default();
+        state.navigation = State::new(98);
+        let mut h = Harness::new(
+            state,
+            |s, cx| screen(&s.navigation, cx),
+            (800., 600.),
+            false,
+        );
+        h.press("g-menubar-root-6172717569766f-trigger");
+        h.frame(1.);
+        h.press("g-menubar-item-6e6f766f");
+        h.frame(1.);
+        assert_eq!(h.state().navigation.message, "A\u{e7}\u{e3}o local: novo");
+        assert!(h.state().navigation.menu_path.is_empty());
+        h.update(|s, _| s.navigation = State::new(163));
+        h.frame(1.);
+        h.press("g-popover-open");
+        h.frame(1.);
+        h.press("g-popover-filter");
+        h.frame(1.);
+        h.press("g-popover-apply");
+        h.frame(1.);
+        assert_eq!(h.state().navigation.message, "Filtro aplicado: ativo");
+        assert!(!h.state().navigation.popover_open);
+    }
 
     #[test]
     fn tree_scene_shows_right_aligned_node_kinds() {

@@ -33,6 +33,21 @@ fn main() {
                 s.navigation =
                     navigation::State::tree_lazy(ui::TreeLoadState::Failed("Amostra".into()))
             }),
+            ("v2-98-menubar", |s| {
+                s.navigation = navigation::State::new(98)
+            }),
+            ("v2-63-popover-menu-arbitrary", |s| {
+                s.navigation = navigation::State::new(163)
+            }),
+            ("v2-98-menubar-open", |s| {
+                s.navigation = navigation::State::menubar_open(false)
+            }),
+            ("v2-98-menubar-nested", |s| {
+                s.navigation = navigation::State::menubar_open(true)
+            }),
+            ("v2-63-popover-menu-arbitrary-open", |s| {
+                s.navigation = navigation::State::popover_open()
+            }),
         ],
         fonts: &ui::FONTS,
         families: ("Inter", "JetBrains Mono"),
