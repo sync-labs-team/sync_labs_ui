@@ -9,6 +9,7 @@ pub(crate) struct State {
     selected: Option<(usize, usize)>,
     area: bool,
     horizontal: bool,
+    radial_mode: RadialMode,
     files: Vec<UploadFile>,
     serial: usize,
     hover: bool,
@@ -23,6 +24,7 @@ impl State {
             selected: None,
             area: scene == 71 || scene == 73,
             horizontal: false,
+            radial_mode: RadialMode::Line,
             files: if scene == 116 {
                 vec![
                     UploadFile::new("photo", "preview.png", Some(1200), UploadStatus::Uploading)
@@ -140,6 +142,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         95 => "Scatter",
         97 => "Radar",
         99 => "Sankey",
+        100 => "Radial",
         16 => "Upload",
         116 => "Anexos",
         18 => "AudioRecorder",
@@ -184,7 +187,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .build(&t)
                 .max_w(420.),
         );
-    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95 | 97 | 99) {
+    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95 | 97 | 99 | 100) {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -223,6 +226,50 @@ fn screen(s: &State, cx: &Ctx) -> Node {
             ]
         };
         let chart = match s.scene {
+            100 => {
+                body = body.child(button(
+                    &t,
+                    "radial-mode",
+                    match s.radial_mode {
+                        RadialMode::Line => "Alternar para barras",
+                        RadialMode::Bar => "Alternar para linha",
+                    },
+                    |s, _| {
+                        s.radial_mode = match s.radial_mode {
+                            RadialMode::Line => RadialMode::Bar,
+                            RadialMode::Bar => RadialMode::Line,
+                        }
+                    },
+                ));
+                let range = if s.mode == 1 {
+                    [-f64::MAX, f64::MAX]
+                } else {
+                    [-10., 20.]
+                };
+                let values = if s.mode == 1 {
+                    vec![ChartSeries::new(
+                        "a",
+                        "A",
+                        vec![
+                            ChartPoint::new("Jan", -f64::MAX),
+                            ChartPoint::missing("Fev"),
+                            ChartPoint::new("Mar", f64::MAX),
+                            ChartPoint::new("Abr", 0.),
+                        ],
+                    )]
+                } else {
+                    series
+                };
+                RadialChart::new(
+                    "chart",
+                    "Observações polares",
+                    &["Jan", "Fev", "Mar", "Abr"],
+                    range,
+                    &values,
+                )
+                .mode(s.radial_mode)
+                .build(&t)
+            }
             99 => {
                 let mut nodes = vec![
                     SankeyNode::new("web", "Web", 0),
@@ -441,7 +488,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
             }
         };
         body = body.child(chart);
-        if s.scene != 99 {
+        if !matches!(s.scene, 99 | 100) {
             body = body.child(caption(
                 &t,
                 s.selected
@@ -652,5 +699,31 @@ mod tests {
     fn line_area_scene_opens_with_area() {
         assert!(State::new(71).area);
         assert!(State::new(73).area);
+    }
+    #[test]
+    fn radial_scene_switches_geometry_and_retains_host_values() {
+        let mut state = super::super::State::default();
+        state.charts_media = State::new(100);
+        let mut h = ui::testing::Harness::new(
+            state,
+            |state, cx| super::screen(&state.charts_media, cx),
+            (360., 1100.),
+            false,
+        );
+        let first = h.find("chart-point-0-0").unwrap().label;
+        h.press("radial-mode");
+        assert_eq!(h.state().charts_media.radial_mode, ui::RadialMode::Bar);
+        assert_eq!(h.find("chart-point-0-0").unwrap().label, first);
+        assert!(h.find("chart-baseline").is_some());
+        h.press("mode-limits");
+        assert!(
+            h.find("chart-point-0-1")
+                .unwrap()
+                .label
+                .contains("Sem dado")
+        );
+        h.press("mode-empty");
+        assert!(h.find("chart-status").is_some());
+        assert!(h.find("chart-plot").is_none());
     }
 }

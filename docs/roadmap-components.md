@@ -70,6 +70,10 @@ A fachada `Menubar` (ID98) recebe `MenuTreeItem` com IDs estaveis, caminho abert
 
 O host fornece nós com colunas explícitas e conexões direcionadas com pesos opcionais. Apenas conexões positivas, finitas, entre nós conhecidos e em colunas crescentes produzem fitas. A ordem das colunas é crescente; a ordem dos nós e o empilhamento seguem o host. A espessura global é normalizada pelo maior peso antes da soma, e cada fita tem a mesma espessura nas duas pontas. Identificadores duplicados ou vazios, destinos inválidos, conexões reversas, pesos ausentes e zero ficam explícitos na lista passiva de conexões. Rótulos dos nós e pesos permanecem visíveis em texto, inclusive em telas estreitas com rolagem horizontal do gráfico. Pesos positivos abaixo da precisão gráfica mantêm o valor original e uma indicação textual. O componente não infere topologia nem balanço de fluxo. A cena interativa é `v2-99-sankey-chart`.
 
+
+### G06 - RadialChart
+
+O host fornece eixos ordenados, séries e uma faixa radial finita crescente. O modo linha liga observações adjacentes válidas, preserva lacunas e mantém a sequência aberta. O modo barra agrupa séries por setor angular e usa zero como base quando pertence à faixa; caso contrário usa o mínimo explícito da faixa. Modo, rótulos (com numeração para rótulos vazios), valores originais, base e faixa estão visíveis em texto, com valores ausentes, inválidos e fora da faixa sem projeção falsa. A cena canônica é `v2-100-radial-chart`, com alternância local entre linha e barras e amostras normais, limites e vazias.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

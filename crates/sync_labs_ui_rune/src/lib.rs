@@ -306,7 +306,8 @@ mod virtual_list;
 pub use audio_recorder::{AudioRecorder, RecorderState};
 pub use charts::{
     BarChart, BarOrientation, ChartPoint, ChartSeries, DonutChart, FunnelChart, Heatmap, LineChart,
-    RadarChart, SankeyChart, SankeyEdge, SankeyNode, ScatterChart, ScatterPoint, Sparkline,
+    RadarChart, RadialChart, RadialMode, SankeyChart, SankeyEdge, SankeyNode, ScatterChart,
+    ScatterPoint, Sparkline,
 };
 pub use gauge::Gauge;
 pub use upload::{Upload, UploadFile, UploadStatus};
@@ -409,3 +410,6 @@ pub use agenda_schedule::{AgendaSchedule, AgendaView, ScheduledEvent};
 
 #[cfg(test)]
 mod tests_sankey;
+
+#[cfg(test)]
+mod tests_radial;

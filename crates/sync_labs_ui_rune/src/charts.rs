@@ -2001,3 +2001,330 @@ impl<'a> SankeyChart<'a> {
         Node::from_el(root.child(node_list).child(edge_list))
     }
 }
+
+#[cfg(test)]
+mod radial_geometry_tests {
+    use super::*;
+    #[test]
+    fn radial_lines_leave_gaps_and_never_implicitly_close() {
+        let a = Some([1., 2.]);
+        let b = Some([2., 3.]);
+        let c = Some([3., 4.]);
+        assert_eq!(
+            radial_line_segments(&[a, b, c]),
+            vec![[a.unwrap(), b.unwrap()], [b.unwrap(), c.unwrap()]]
+        );
+        assert!(radial_line_segments(&[a, None, c]).is_empty());
+    }
+    #[test]
+    fn radial_bars_group_series_without_overlap_and_preserve_signed_baseline() {
+        let (a0, a1) = radial_bar_angles(0, 4, 0, 2);
+        let (b0, b1) = radial_bar_angles(0, 4, 1, 2);
+        let (c0, _) = radial_bar_angles(1, 4, 0, 2);
+        assert!(a0 < a1 && a1 <= b0 && b0 < b1 && b1 < c0);
+        assert_eq!(radial_baseline([-f64::MAX, f64::MAX]), Some(0.5));
+        assert_eq!(radial_baseline([2., 10.]), Some(0.));
+        assert_eq!(radial_baseline([-10., -2.]), Some(0.));
+        assert_eq!(radial_baseline([1., 1.]), None);
+    }
+}
+
+/// Polar chart encoding for host observations.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RadialMode {
+    /// Open line sequence, with missing observations interrupting it.
+    #[default]
+    Line,
+    /// Grouped angular bars extending from the radial baseline.
+    Bar,
+}
+
+/// Ordered polar observations with a shared finite radial domain.
+/// Missing and out-of-range observations remain in the passive text list.
+/// Bars extend from zero when the domain contains zero, otherwise from its
+/// explicit minimum. No hidden application state, inferred categories or topology.
+/// ```
+/// use sync_labs_ui_rune::{RadialChart, RadialMode, ChartSeries, ChartPoint, Theme, Accent};
+/// let series = [ChartSeries::new("a", "A", vec![ChartPoint::new("first", 3.)])];
+/// let _ = RadialChart::new("radial", "Readings", &["First"], [0., 10.], &series)
+///     .mode(RadialMode::Bar).build(&Theme::new(false, Accent::Blue));
+/// ```
+pub struct RadialChart<'a> {
+    key: String,
+    label: String,
+    axes: Vec<String>,
+    range: [f64; 2],
+    series: &'a [ChartSeries],
+    mode: RadialMode,
+}
+
+fn radial_line_segments(points: &[Option<[f32; 2]>]) -> Vec<[[f32; 2]; 2]> {
+    points
+        .windows(2)
+        .filter_map(|pair| Some([pair[0]?, pair[1]?]))
+        .collect()
+}
+
+fn radial_bar_angles(axis: usize, axes: usize, series: usize, count: usize) -> (f32, f32) {
+    let step = std::f32::consts::TAU / axes as f32;
+    let group = step * 0.8 / count as f32;
+    let start = axis as f32 * step - step * 0.4 + series as f32 * group;
+    (start + group * 0.05, start + group * 0.95)
+}
+
+fn radial_baseline([min, max]: [f64; 2]) -> Option<f64> {
+    let raw = if min <= 0. && max >= 0. { 0. } else { min };
+    crate::gauge::bounded_position(min, max, raw)
+}
+
+fn polar_xy(angle: f32, fraction: f32) -> [f32; 2] {
+    [
+        RADAR_SIDE / 2. + RADAR_RADIUS * fraction * angle.sin(),
+        RADAR_SIDE / 2. - RADAR_RADIUS * fraction * angle.cos(),
+    ]
+}
+
+fn radial_arc(start: f32, end: f32, radius: f32) -> Vec<[f32; 2]> {
+    (0..=24)
+        .map(|i| polar_xy(start + (end - start) * i as f32 / 24., radius))
+        .collect()
+}
+
+impl<'a> RadialChart<'a> {
+    /// Provide clockwise axis labels, an explicit increasing domain and host observations.
+    pub fn new<A: AsRef<str>>(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        axes: &[A],
+        range: [f64; 2],
+        series: &'a [ChartSeries],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            axes: axes
+                .iter()
+                .enumerate()
+                .map(|(i, a)| {
+                    if a.as_ref().trim().is_empty() {
+                        format!("Eixo {}", i + 1)
+                    } else {
+                        a.as_ref().into()
+                    }
+                })
+                .collect(),
+            range,
+            series,
+            mode: RadialMode::Line,
+        }
+    }
+    /// Choose the geometry while keeping the same host values and order.
+    pub fn mode(mut self, mode: RadialMode) -> Self {
+        self.mode = mode;
+        self
+    }
+    /// Build the passive accessible chart.
+    pub fn build(self, t: &Theme) -> Node {
+        let key = self.key;
+        let [min, max] = self.range;
+        let range_valid = crate::gauge::valid_range(min, max);
+        let count = self.axes.len();
+        let positions: Vec<Vec<_>> = self
+            .series
+            .iter()
+            .map(|series| {
+                (0..count)
+                    .map(|i| {
+                        let value = series.points.get(i)?.value?;
+                        crate::gauge::bounded_position(min, max, value).map(|p| p as f32)
+                    })
+                    .collect()
+            })
+            .collect();
+        let valid = positions.iter().flatten().filter(|p| p.is_some()).count();
+        let expected = count.saturating_mul(self.series.len());
+        let summary = format!("{valid} de {expected} valores válidos");
+        let domain = if range_valid {
+            format!("Faixa radial: {} a {}", say(Some(min)), say(Some(max)))
+        } else {
+            "Intervalo inválido".into()
+        };
+        let mode_label = match self.mode {
+            RadialMode::Line => "Linha radial",
+            RadialMode::Bar => "Barras radiais",
+        };
+        let mut root = frame(&key, &self.label, t)
+            .description(format!("{mode_label}. {domain}"))
+            .a11y_value(summary.clone())
+            .child(axis_text(mode_label, t).key(format!("{key}-mode-label")))
+            .child(axis_text(domain, t).key(format!("{key}-range")))
+            .child(
+                axis_text(summary, t)
+                    .key(format!("{key}-summary"))
+                    .a11y_hidden(),
+            );
+        if self.mode == RadialMode::Bar && range_valid {
+            let raw = if min <= 0. && max >= 0. { 0. } else { min };
+            root = root.child(
+                axis_text(format!("Base das barras: {}", say(Some(raw))), t)
+                    .key(format!("{key}-baseline")),
+            );
+        }
+        let mut axes = r::row()
+            .key(format!("{key}-axes"))
+            .role("group")
+            .label("Eixos")
+            .w_full()
+            .flex_wrap()
+            .gap(tok::SPACE.s);
+        for (i, axis) in self.axes.iter().enumerate() {
+            axes = axes.child(
+                r::row()
+                    .gap(tok::SPACE.xs)
+                    .min_w(0.)
+                    .shrink()
+                    .child(axis_text(format!("{}.", i + 1), t))
+                    .child(axis_text(axis.clone(), t).key(format!("{key}-axis-{i}"))),
+            );
+        }
+        root = root
+            .child(axis_text("Eixos em sentido horário, a partir de cima", t))
+            .child(axes)
+            .child(chart_legend(&key, self.series, t));
+        if !range_valid || valid == 0 {
+            root = root.child(
+                axis_text(
+                    if range_valid {
+                        "Sem dados válidos"
+                    } else {
+                        "Intervalo inválido"
+                    },
+                    t,
+                )
+                .key(format!("{key}-status"))
+                .role("status"),
+            );
+        } else {
+            let mut shape = r::Shape::new();
+            for fraction in [0.25, 0.5, 0.75, 1.] {
+                shape = shape.stroke(
+                    radial_arc(0., std::f32::consts::TAU, fraction),
+                    1.,
+                    colour(t.tone().sep),
+                );
+            }
+            for i in 0..count {
+                shape = shape.stroke(
+                    [radar_xy(i, count, 0.), radar_xy(i, count, 1.)],
+                    1.,
+                    colour(t.tone().sep),
+                );
+            }
+            match self.mode {
+                RadialMode::Line => {
+                    for (s, values) in positions.iter().enumerate() {
+                        let points: Vec<_> = values
+                            .iter()
+                            .enumerate()
+                            .map(|(i, v)| v.map(|r| radar_xy(i, count, r)))
+                            .collect();
+                        for line in radial_line_segments(&points) {
+                            shape = shape.stroke(line, 2., paint(t, s));
+                        }
+                        for [x, y] in points.into_iter().flatten() {
+                            shape = shape.fill(
+                                (0..24)
+                                    .map(|i| {
+                                        let a = std::f32::consts::TAU * i as f32 / 24.;
+                                        [x + 3. * a.cos(), y + 3. * a.sin()]
+                                    })
+                                    .collect::<Vec<_>>(),
+                                paint(t, s),
+                            );
+                        }
+                    }
+                }
+                RadialMode::Bar => {
+                    let baseline = radial_baseline(self.range).unwrap_or(0.) as f32;
+                    if baseline > 0. {
+                        shape = shape.stroke(
+                            radial_arc(0., std::f32::consts::TAU, baseline),
+                            1.,
+                            colour(t.tone().text2),
+                        );
+                    }
+                    for (s, values) in positions.iter().enumerate() {
+                        for (i, value) in values.iter().enumerate() {
+                            let Some(radius) = value else { continue };
+                            let (start, end) = radial_bar_angles(i, count, s, self.series.len());
+                            if *radius == baseline {
+                                continue;
+                            }
+                            let mut sector = radial_arc(start, end, baseline.max(*radius));
+                            sector.extend(
+                                radial_arc(start, end, baseline.min(*radius))
+                                    .into_iter()
+                                    .rev(),
+                            );
+                            shape = shape.fill(sector, paint(t, s));
+                        }
+                    }
+                }
+            }
+            root = root.child(
+                r::row()
+                    .key(format!("{key}-plot-holder"))
+                    .w_full()
+                    .justify_center()
+                    .child(
+                        r::el().w_full().max_w(RADAR_SIDE).aspect_ratio(1.).child(
+                            r::canvas(shape.view_box(RADAR_SIDE, RADAR_SIDE))
+                                .key(format!("{key}-plot"))
+                                .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                                .a11y_hidden(),
+                        ),
+                    ),
+            );
+        }
+        let mut list = r::col()
+            .key(format!("{key}-observations"))
+            .role("list")
+            .label("Valores")
+            .w_full()
+            .gap(tok::SPACE.xs);
+        let passive = PointActions::default();
+        for (s, series) in self.series.iter().enumerate() {
+            for i in 0..count.max(series.points.len()) {
+                let point = series.points.get(i);
+                let axis = self
+                    .axes
+                    .get(i)
+                    .map(|name| format!("{}: {}", i + 1, name))
+                    .unwrap_or_else(|| {
+                        point
+                            .map(|p| format!("Sem eixo: {}", p.label))
+                            .unwrap_or_else(|| "Sem eixo".into())
+                    });
+                let value = point.and_then(|p| p.value);
+                let mut display = say(value);
+                if count <= i {
+                    display = format!("{display} (Sem eixo)");
+                } else if range_valid
+                    && value.is_some_and(|v| v.is_finite() && (v < min || v > max))
+                {
+                    display = format!("{display} (Fora da faixa)");
+                }
+                list = list.child(observation(
+                    &key,
+                    (s, i),
+                    format!("{}: {}", series.label, axis),
+                    display,
+                    t,
+                    s,
+                    &passive,
+                ));
+            }
+        }
+        Node::from_el(root.child(list))
+    }
+}
