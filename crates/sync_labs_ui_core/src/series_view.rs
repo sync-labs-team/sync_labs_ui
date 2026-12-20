@@ -1,14 +1,20 @@
 //! Chart viewport and validated, host-supplied values only.
 /// One host-supplied OHLC observation; the renderer does not compute it.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)]
 pub struct OhlcBar {
+    /// Stable host ID for selection and crosshair callbacks.
     pub id: String,
+    /// Host-provided observation or interval label, displayed verbatim.
     pub time_label: String,
+    /// Opening value of the observation.
     pub open: f64,
+    /// Highest value, which must enclose the opening and closing values.
     pub high: f64,
+    /// Lowest value, which must enclose the opening and closing values.
     pub low: f64,
+    /// Closing value of the observation.
     pub close: f64,
+    /// Optional volume, where zero is valid and negative or non-finite values are unavailable.
     pub volume: Option<f64>,
 }
 /// Test finite geometry and the high/low enclosure, without interpreting the data.
@@ -26,24 +32,28 @@ pub fn valid_volume(value: Option<f64>) -> Option<f64> {
 }
 /// Host-supplied scalar observation with stable identity and label.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)]
 pub struct SeriesPoint {
+    /// Stable host ID for selection, crosshair and optional keyed series volume.
     pub id: String,
+    /// Host-provided observation label, displayed verbatim.
     pub time_label: String,
+    /// Optional scalar value; absent or non-finite values leave a gap.
     pub value: Option<f64>,
 }
 /// Host owns both independent datasets; no conversion between them is implied.
 #[derive(Clone, Debug, Default, PartialEq)]
-#[allow(missing_docs)]
 pub struct ChartData {
+    /// Ordered OHLC observations used in candle mode.
     pub bars: Vec<OhlcBar>,
+    /// Independent, ordered scalar observations used in line and area modes.
     pub series: Vec<SeriesPoint>,
 }
 /// Inclusive start, exclusive end; never requires indexing outside the host's dataset.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(missing_docs)]
 pub struct ChartWindow {
+    /// Inclusive index of the first observation in the active dataset.
     pub start: usize,
+    /// Exclusive index after the last observation in the active dataset.
     pub end: usize,
 }
 impl ChartWindow {
@@ -83,32 +93,44 @@ impl ChartWindow {
 }
 /// Presentation variants for host-supplied observations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(missing_docs)]
 pub enum SupportedView {
+    /// OHLC bars supplied by the host.
     Candles,
+    /// Scalar samples connected in order, with gaps at unavailable values.
     Line,
+    /// Scalar samples with a filled area, preserving unavailable gaps.
     Area,
 }
 /// Pure visual anchors in normalized plot coordinates (0 through 1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(missing_docs)]
 pub enum LayerKind {
+    /// Line through at least two anchors.
     Line,
+    /// Filled polygon with at least three anchors.
     Area,
+    /// Horizontal line at a single anchor's vertical position.
     Horizontal,
+    /// Vertical line at a single anchor's horizontal position.
     Vertical,
+    /// Rectangle specified by two opposite anchors.
     Rect,
+    /// Marker at a single anchor.
     Marker,
+    /// Host-provided label at a single anchor.
     Text,
 }
 /// Host-provided visual overlay, not a calculation or signal.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)]
 pub struct ChartLayer {
+    /// Stable host ID used by layer-edit requests.
     pub id: String,
+    /// Display name and text content for a text layer.
     pub label: String,
+    /// Visual geometry and its required anchor count.
     pub kind: LayerKind,
+    /// Host-controlled visibility.
     pub visible: bool,
+    /// Normalized plot coordinates, validated for the selected kind.
     pub anchors: Vec<[f64; 2]>,
 }
 /// Check normalized anchors, rejecting invalid geometry instead of inventing coordinates.
@@ -121,10 +143,21 @@ pub fn valid_anchors(anchors: &[[f64; 2]]) -> bool {
 }
 /// Optional host layer-edit request.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)]
 pub enum LayerEdit {
-    Visibility { id: String, visible: bool },
-    Anchors { id: String, anchors: Vec<[f64; 2]> },
+    /// Request a change to layer visibility.
+    Visibility {
+        /// Host layer ID.
+        id: String,
+        /// Requested visibility.
+        visible: bool,
+    },
+    /// Request replacement of a layer's normalized anchors.
+    Anchors {
+        /// Host layer ID.
+        id: String,
+        /// Proposed anchor positions in normalized plot coordinates.
+        anchors: Vec<[f64; 2]>,
+    },
 }
 
 /// Validate normalized anchors and the cardinality required by this visual layer kind.

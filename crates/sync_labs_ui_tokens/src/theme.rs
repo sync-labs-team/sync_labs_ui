@@ -6,14 +6,20 @@ use crate::{Accents, Avatar, Pair, Palette, Rgba};
 /// The five official highlight choices, independent of the base and appearance mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Accent {
+    /// Blue highlight.
     Blue,
+    /// Indigo highlight.
     Indigo,
+    /// Warm ember highlight.
     Ember,
+    /// Forest green highlight.
     Forest,
+    /// Sync Labs brand highlight.
     SyncLabs,
 }
 
 impl Accent {
+    /// Every accent in stable enumeration order.
     pub const ALL: [Self; 5] = [
         Self::Blue,
         Self::Indigo,
@@ -33,6 +39,7 @@ impl Accent {
         }
     }
 
+    /// Resolve a stored accent key, returning None for an unknown key.
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|a| a.key() == value)
     }
@@ -56,17 +63,26 @@ impl Accent {
 /// [`Accent`]s recolour only the library's own bases.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Preset {
+    /// Default appearance palette.
     Default,
+    /// High-contrast form of the default palette.
     HighContrast,
+    /// Palette suited to protanopia and deuteranopia.
     ProtanDeutan,
+    /// High-contrast form of the protanopia and deuteranopia palette.
     ProtanDeutanHighContrast,
+    /// Palette suited to tritanopia.
     Tritan,
+    /// High-contrast form of the tritanopia palette.
     TritanHighContrast,
+    /// Softer dark palette, resolving to Default in light mode.
     Dimmed,
+    /// High-contrast dimmed dark palette, resolving to HighContrast in light mode.
     DimmedHighContrast,
 }
 
 impl Preset {
+    /// Every appearance preset in stable enumeration order.
     pub const ALL: [Self; 8] = [
         Self::Default,
         Self::HighContrast,
@@ -92,6 +108,7 @@ impl Preset {
         }
     }
 
+    /// Resolve a stored preset key, returning None for an unknown key.
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|p| p.key() == value)
     }
@@ -106,6 +123,7 @@ impl Preset {
         }
     }
 
+    /// Whether the preset is already its family's high-contrast form.
     pub const fn is_high_contrast(self) -> bool {
         self as usize == self.with_increased_contrast() as usize
     }
@@ -118,14 +136,20 @@ impl Preset {
 /// preset: text reaches 7:1 (AAA) on every surface, controls 4.5:1, and they keep the five accents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColorTheme {
+    /// The library's standard base.
     Standard,
+    /// The library's Sync Labs base.
     SyncLabs,
+    /// High-contrast standard base, retaining independent accent selection.
     StandardHighContrast,
+    /// High-contrast Sync Labs base, retaining independent accent selection.
     SyncLabsHighContrast,
+    /// An appearance preset with its own accent.
     Preset(Preset),
 }
 
 impl ColorTheme {
+    /// Every base and preset in stable enumeration order.
     pub const ALL: [Self; 12] = [
         Self::Standard,
         Self::SyncLabs,
@@ -141,6 +165,7 @@ impl ColorTheme {
         Self::Preset(Preset::DimmedHighContrast),
     ];
 
+    /// Stable key for application-owned theme preferences.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Standard => "standard",
@@ -158,6 +183,7 @@ impl ColorTheme {
         }
     }
 
+    /// Resolve a stored base key, returning None for an unknown key.
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|t| t.key() == value)
     }
@@ -218,6 +244,7 @@ impl Theme {
     /// then each preset in light and dark with `Accent::Blue` (16), since presets ignore the accent.
     pub const ALL: [Self; 56] = combinations();
 
+    /// Choose an appearance mode and accent on the standard base.
     pub const fn new(dark: bool, accent: Accent) -> Self {
         Self {
             dark,
@@ -225,23 +252,29 @@ impl Theme {
             color_theme: ColorTheme::Standard,
         }
     }
+    /// Whether the stored appearance choice is dark.
     pub const fn dark(&self) -> bool {
         self.dark
     }
+    /// Stored accent choice, including when the selected preset supplies its own colours.
     pub const fn accent(&self) -> Accent {
         self.accent
     }
+    /// Stored base or appearance preset choice.
     pub const fn color_theme(&self) -> ColorTheme {
         self.color_theme
     }
+    /// Change the base while preserving appearance mode and stored accent.
     pub const fn with_color_theme(mut self, color_theme: ColorTheme) -> Self {
         self.color_theme = color_theme;
         self
     }
+    /// Change the appearance mode while preserving the base and accent.
     pub const fn with_dark(mut self, dark: bool) -> Self {
         self.dark = dark;
         self
     }
+    /// Change the stored highlight choice while preserving base and appearance mode.
     pub const fn with_accent(mut self, accent: Accent) -> Self {
         self.accent = accent;
         self

@@ -142,4 +142,11 @@ impl Accordion {
     }
 }
 /// General-purpose alias for a collapsible section.
+/// The expanded state and toggle callback use the same host-controlled contract as
+/// [`Accordion`].
+/// ```
+/// use sync_labs_ui_rune::{Accordion, Accent, Collapsible, Theme, text};
+/// let section: Accordion = Collapsible::new("help", "Help", text("Details")).open(true);
+/// let _ = section.build(&Theme::new(false, Accent::Blue));
+/// ```
 pub type Collapsible = Accordion;

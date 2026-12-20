@@ -163,50 +163,81 @@ pub struct WorkspaceLayout {
 }
 /// Proposed edit, not a mutation of the input. Each variant names the host's target IDs.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)] // Field names mirror the explicit host edit contract.
 pub enum WorkspaceEdit {
+    /// Move a visible panel and its group, clamped to workspace bounds.
     Move {
+        /// Target panel ID.
         panel: String,
+        /// Horizontal displacement in workspace coordinates.
         dx: f32,
+        /// Vertical displacement in workspace coordinates.
         dy: f32,
     },
+    /// Resize a visible panel and its group using the requested edge or corner.
     Resize {
+        /// Target panel ID.
         panel: String,
+        /// Edge or corner from which the resize is applied.
         handle: ResizeHandle,
+        /// Horizontal displacement in workspace coordinates.
         dx: f32,
+        /// Vertical displacement in workspace coordinates.
         dy: f32,
     },
+    /// Dock a visible panel and its group, or return them to free placement.
     Dock {
+        /// Target panel ID.
         panel: String,
+        /// Requested docking region or free placement.
         target: DockTarget,
     },
+    /// Maximize a visible panel and its group within the workspace bounds.
     Maximize {
+        /// Target panel ID.
         panel: String,
     },
+    /// Restore a visible panel and its group's saved geometry.
     Restore {
+        /// Target panel ID.
         panel: String,
     },
+    /// Join the group of a visible target or leave the current group.
     Group {
+        /// Panel ID to group or separate.
         panel: String,
+        /// Target panel ID, or None to separate.
         target: Option<String>,
     },
+    /// Select a visible panel without changing its geometry.
     SelectPanel {
+        /// Target panel ID.
         panel: String,
     },
+    /// Select a tab and activate its visible panel.
     SelectTab {
+        /// Target panel ID.
         panel: String,
+        /// Known tab ID within the panel.
         tab: String,
     },
+    /// Hide a panel while keeping its frame in the layout.
     Hide {
+        /// Target panel ID.
         panel: String,
     },
+    /// Show and activate a panel that already exists in the layout.
     Open {
+        /// Target panel ID.
         panel: String,
     },
+    /// Remove a panel frame from the proposed layout.
     Close {
+        /// Target panel ID.
         panel: String,
     },
+    /// Set whether layout geometry mutations are locked.
     SetLocked(bool),
+    /// Fit current and saved restore geometry to new workspace bounds, even when locked.
     FitBounds,
 }
 /// A rejected proposal leaves its input unchanged.
@@ -233,19 +264,27 @@ pub struct WorkspacePreset {
 }
 /// UI intent only, with no automatic storage or deletion.
 #[derive(Clone, Debug, PartialEq)]
-#[allow(missing_docs)]
 pub enum PresetAction {
+    /// Request that the host save a named layout snapshot.
     Save {
+        /// Proposed user-visible preset name.
         name: String,
+        /// Proposed layout snapshot.
         layout: WorkspaceLayout,
     },
+    /// Request preview of a known preset.
     Preview {
+        /// Stable preset ID.
         id: String,
     },
+    /// Request restoration of a known preset.
     Restore {
+        /// Stable preset ID.
         id: String,
     },
+    /// Request deletion of a known preset by the host.
     Delete {
+        /// Stable preset ID.
         id: String,
     },
 }
