@@ -36,6 +36,7 @@ pub struct AudioRecorder<'a> {
     state: &'a RecorderState,
     disabled: bool,
     reduced: bool,
+    start_label: String,
     start: Option<Bind>,
     pause: Option<Bind>,
     resume: Option<Bind>,
@@ -51,6 +52,7 @@ impl<'a> AudioRecorder<'a> {
             state,
             disabled: false,
             reduced: false,
+            start_label: "Iniciar".into(),
             start: None,
             pause: None,
             resume: None,
@@ -65,6 +67,15 @@ impl<'a> AudioRecorder<'a> {
     }
     pub fn reduced_motion(mut self, on: bool) -> Self {
         self.reduced = on;
+        self
+    }
+    /// Customize the start action's visible and accessible label. Blank labels retain the
+    /// previous label ("Iniciar" by default).
+    pub fn start_label(mut self, label: impl Into<String>) -> Self {
+        let label = label.into();
+        if !label.trim().is_empty() {
+            self.start_label = label;
+        }
         self
     }
     pub fn on_start<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
@@ -171,8 +182,20 @@ impl<'a> AudioRecorder<'a> {
                 .spoken(value)
                 .reduced_motion(self.reduced)
                 .build(t)
-                .el,
+                .el
+                .h(18.)
+                .fill(colour(q.fill2)),
             )
+        } else {
+            meter = meter.child(
+                r::el()
+                    .key(format!("{key}-meter-empty"))
+                    .w_full()
+                    .h(18.)
+                    .radius(tok::RADIUS.pill)
+                    .fill(colour(q.fill2))
+                    .a11y_hidden(),
+            );
         }
         root = root.child(meter);
         if let RecorderState::Error { message } = state {
@@ -188,8 +211,13 @@ impl<'a> AudioRecorder<'a> {
         let mut actions = r::row().w_full().flex_wrap().gap(tok::SPACE.s);
         let mut add = |id: &str, label: &str, wire: Option<Bind>, always: bool| {
             if always || wire.is_some() {
-                let mut button = Button::row(format!("{key}-{id}"), label)
-                    .disabled(self.disabled || wire.is_none());
+                let button_key = format!("{key}-{id}");
+                let mut button = if id == "start" {
+                    Button::primary_row(button_key, label).fit_row(true)
+                } else {
+                    Button::row(button_key, label)
+                }
+                .disabled(self.disabled || wire.is_none());
                 if let Some(f) = wire {
                     button = f(button)
                 }
@@ -198,7 +226,7 @@ impl<'a> AudioRecorder<'a> {
             }
         };
         match state {
-            RecorderState::Idle => add("start", "Iniciar", self.start, true),
+            RecorderState::Idle => add("start", &self.start_label, self.start, true),
             RecorderState::Recording { .. } => {
                 add("pause", "Pausar", self.pause, false);
                 add("stop", "Finalizar", self.stop, true);
@@ -210,7 +238,7 @@ impl<'a> AudioRecorder<'a> {
                 add("cancel", "Cancelar", self.cancel, false)
             }
             RecorderState::Stopped { .. } => {
-                add("start", "Iniciar", self.start, true);
+                add("start", &self.start_label, self.start, true);
                 add("cancel", "Descartar", self.cancel, false);
             }
             RecorderState::Error { .. } => {

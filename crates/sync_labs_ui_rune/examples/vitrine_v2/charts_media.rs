@@ -342,6 +342,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
             ))
             .child(
                 AudioRecorder::new("audio", "Audio de exemplo", &s.rec)
+                    .start_label("Iniciar simulação")
                     .reduced_motion(cx.reduced_motion)
                     .on_start(|root: &mut super::State, _| {
                         let s = &mut root.charts_media;

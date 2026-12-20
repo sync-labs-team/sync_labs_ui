@@ -693,3 +693,108 @@ fn heatmap_cells_have_top_swatches_and_distinct_missing_value() {
         assert_eq!(h.a11y("heat-cell-0-0").unwrap()["value"], "0");
     }
 }
+
+#[test]
+fn recorder_empty_track_distinguishes_missing_from_zero_and_primary_start() {
+    for dark in [false, true] {
+        for (state, known) in [
+            (RecorderState::Idle, None),
+            (
+                RecorderState::Recording {
+                    elapsed_ms: 1000,
+                    level: Some(f64::NAN),
+                },
+                None,
+            ),
+            (
+                RecorderState::Paused {
+                    elapsed_ms: 1000,
+                    level: None,
+                },
+                None,
+            ),
+            (RecorderState::Stopped { elapsed_ms: 1000 }, None),
+            (
+                RecorderState::Error {
+                    message: "Unavailable".into(),
+                },
+                None,
+            ),
+            (
+                RecorderState::Recording {
+                    elapsed_ms: 1000,
+                    level: Some(0.),
+                },
+                Some("0%"),
+            ),
+            (
+                RecorderState::Paused {
+                    elapsed_ms: 1000,
+                    level: Some(0.5),
+                },
+                Some("50%"),
+            ),
+        ] {
+            let h = Harness::new(
+                state.clone(),
+                |s, cx| AudioRecorder::new("audio", "Recorder", s).build(&theme(cx)),
+                (360., 480.),
+                dark,
+            );
+            let t = Theme::new(dark, Accent::Blue);
+            let track = if let Some(value) = known {
+                assert!(h.find("audio-meter-empty").is_none());
+                assert_eq!(h.a11y("audio-meter").unwrap()["value"], value);
+                h.inspect("audio-meter").unwrap()
+            } else {
+                assert!(h.a11y("audio-meter").is_none());
+                assert!(h.a11y("audio-meter-empty").is_none());
+                assert_eq!(h.a11y("audio-level").unwrap()["value"], "Sem dado");
+                h.inspect("audio-meter-empty")
+                    .expect("visible missing-level track")
+            };
+            assert_eq!(track.rect[3], 18.);
+            assert_eq!(track.fill, crate::theme::colour(t.tone().fill2));
+            if matches!(state, RecorderState::Idle | RecorderState::Stopped { .. }) {
+                let start = h.inspect("audio-start").unwrap();
+                assert_eq!(start.fill, crate::theme::colour(t.tone().accent));
+                assert_eq!(h.a11y("audio-start").unwrap()["name"], "Iniciar");
+            }
+        }
+    }
+    let mut h = Harness::new(
+        0,
+        |_, cx| {
+            AudioRecorder::new("audio", "Recorder", &RecorderState::Idle)
+                .disabled(true)
+                .on_start(|s: &mut i32, _| *s += 1)
+                .build(&theme(cx))
+        },
+        (360., 480.),
+        false,
+    );
+    h.press("audio-start");
+    assert_eq!(*h.state(), 0);
+}
+
+#[test]
+fn recorder_start_label_remains_accessible_and_host_owned() {
+    let mut h = Harness::new(
+        0,
+        |_, cx| {
+            AudioRecorder::new("audio", "Recorder", &RecorderState::Idle)
+                .start_label("Iniciar simulação")
+                .on_start(|s: &mut i32, _| *s += 1)
+                .build(&theme(cx))
+        },
+        (360., 480.),
+        false,
+    );
+    assert_eq!(h.a11y("audio-start").unwrap()["name"], "Iniciar simulação");
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("audio-start").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(*h.state(), 1);
+}
