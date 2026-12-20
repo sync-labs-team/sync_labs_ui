@@ -2,6 +2,7 @@
 mod navigation;
 use rune as r;
 use sync_labs_ui_rune as ui;
+#[derive(Default)]
 struct State {
     navigation: navigation::State,
 }
