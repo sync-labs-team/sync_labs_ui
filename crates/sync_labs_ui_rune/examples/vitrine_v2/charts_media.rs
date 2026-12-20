@@ -114,6 +114,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         174 => "Pizza",
         75 => "Heatmap",
         175 => "Heatmap com sinais",
+        94 => "Gauge",
         16 => "Upload",
         18 => "AudioRecorder",
         _ => "Example",
@@ -133,7 +134,30 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         &t,
         "Sync Labs UI - candidata provisoria - dados ficticios",
     ));
-    if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175) {
+    if s.scene == 94 {
+        let mut controls = row().w_full().wrap_children().gap(tok::SPACE.s);
+        for (mode, key, label) in [
+            (0, "gauge-normal", "Leitura"),
+            (1, "gauge-missing", "Sem dado"),
+            (2, "gauge-outside", "Fora do intervalo"),
+            (3, "gauge-invalid", "Intervalo inválido"),
+            (4, "gauge-extreme", "Limites extremos"),
+        ] {
+            controls = controls.child(button(&t, key, label, move |s, _| s.mode = mode).w(132.));
+        }
+        let (min, max, value) = match s.mode {
+            1 => (-20., 80., None),
+            2 => (-20., 80., Some(110.)),
+            3 => (80., -20., Some(30.)),
+            4 => (-f64::MAX, f64::MAX, Some(0.)),
+            _ => (-20., 80., Some(30.)),
+        };
+        body = body.child(controls).child(
+            Gauge::new("gauge", "Leitura fictícia", min, max, value)
+                .build(&t)
+                .max_w(420.),
+        );
+    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175) {
         let controls = row()
             .w_full()
             .wrap_children()

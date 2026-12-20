@@ -4375,6 +4375,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(75);
             }),
+            ("v2-94-gauge", |s| {
+                s.scene = Scene::ChartsMediaV2;
+                s.charts_media = vitrine_v2::charts_media::State::new(94);
+            }),
             ("v2-75-heatmap-signed", |s| {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(175);

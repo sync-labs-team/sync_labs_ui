@@ -198,3 +198,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-92-masonry --theme light`
 - 93 · SplitPane — candidate (runtime pending, approval pending); `SplitPane, SplitAxis` · `v2-93-split-pane`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-93-split-pane --theme light`
+- 94 · Gauge — candidate (runtime pending, approval pending); `Gauge` · `v2-94-gauge`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-94-gauge --theme light`

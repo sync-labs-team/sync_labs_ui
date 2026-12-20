@@ -2315,6 +2315,29 @@
         "SplitPane",
         "SplitAxis"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-94-gauge --theme light",
+      "family": "chart",
+      "id": "94",
+      "implementation": "candidate",
+      "name": "Gauge",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/gauge.rs",
+        "crates/sync_labs_ui_core/src/chart.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-94-gauge",
+      "scene_declared": true,
+      "scenes": [
+        "v2-94-gauge"
+      ],
+      "symbols": [
+        "Gauge"
+      ]
     }
   ],
   "version": 2

@@ -93,3 +93,4 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 91	data	Carousel	Carousel,CarouselSlide		r:carousel.rs,e:vitrine_v2/c.rs	v2-91-carousel	candidate	pending
 92	data	Masonry	Masonry,MasonryItem		r:masonry.rs,e:vitrine_v2/c.rs	v2-92-masonry	candidate	pending
 93	data	SplitPane	SplitPane,SplitAxis		r:split_pane.rs,e:vitrine_v2/c.rs	v2-93-split-pane	candidate	pending
+94	chart	Gauge	Gauge		r:gauge.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-94-gauge	candidate	pending
