@@ -85,6 +85,9 @@ As cenas `v2-45-timeline-trace` e `v2-45-timeline-trace-empty` compõem `Timelin
 ### M06 - Questionário por composição
 
 A cena `v2-11-field-form-questionnaire` do ID11 compõe Form, Stepper (ID30), RadioGroup, CheckBox e TextField. O host mantém as respostas, o progresso e o recibo fictício. A escolha de projeto e a observação são obrigatórias; as preferências são opcionais e escolhas desativadas não são aceitas. Avançar e concluir validam os requisitos, mostram o erro e focam o primeiro controle que precisa de atenção. Voltar e revisitar etapas concluídas preservam o rascunho. A conclusão guarda uma única cópia das respostas originais e exibe o recibo. A receita é local e inteiramente fictícia, sem transporte, coleta ou armazenamento.
+### P03 - fundação por composição
+
+A cena `v2-37-fit-grid-foundation` do ID37 compõe os recursos públicos já existentes. Node row/col organiza títulos e controles, tokens TYPE/SPACE/RADIUS definem a apresentação, Surface agrupa o conteúdo e FitGrid distribui cartões com quebra responsiva. Uma região nomeada de rolagem permite chegar aos cartões inferiores. A dica textual descreve os comandos reais Tab, Enter e Espaço; os botões atualizam a seleção do host, com marcador explícito e status acessível. Cada cartão tem título e ação nomeada. A composição usa somente dados fictícios e nenhuma ação externa.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

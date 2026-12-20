@@ -4039,6 +4039,9 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-37-fit-grid", |s| {
                 vitrine_v2::composition_scene(s, "v2-37-fit-grid")
             }),
+            ("v2-37-fit-grid-foundation", |s| {
+                vitrine_v2::composition_scene(s, "v2-37-fit-grid-foundation")
+            }),
             ("v2-37-fit-grid-narrow", |s| {
                 vitrine_v2::composition_scene(s, "v2-37-fit-grid-narrow")
             }),

@@ -947,6 +947,7 @@
       "scene_declared": true,
       "scenes": [
         "v2-37-fit-grid",
+        "v2-37-fit-grid-foundation",
         "v2-37-fit-grid-narrow"
       ],
       "symbols": [

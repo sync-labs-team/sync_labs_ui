@@ -30,6 +30,7 @@ pub enum Scene {
     TopBar,
     FitGrid,
     FitGridNarrow,
+    Foundation,
     ImageList,
     Carousel,
     Masonry,
@@ -194,6 +195,7 @@ pub struct State {
     time_range: RangeDemo<ui::CivilTime>,
     schedule_view: ui::AgendaView,
     schedule_picked: String,
+    foundation_selected: usize,
 }
 
 impl AsMut<State> for State {
@@ -252,6 +254,7 @@ impl Default for State {
             time_range: new_time_range(RangeMode::Normal),
             schedule_view: ui::AgendaView::Day,
             schedule_picked: String::new(),
+            foundation_selected: 0,
         }
     }
 }
@@ -308,6 +311,7 @@ pub const SCENES: &[SceneSetup] = &[
     ("v2-24-top-bar", |s| start(s, Scene::TopBar)),
     ("v2-37-fit-grid", |s| start(s, Scene::FitGrid)),
     ("v2-37-fit-grid-narrow", |s| start(s, Scene::FitGridNarrow)),
+    ("v2-37-fit-grid-foundation", |s| start(s, Scene::Foundation)),
     ("v2-90-image-list", |s| start(s, Scene::ImageList)),
     ("v2-91-carousel", |s| start(s, Scene::Carousel)),
     ("v2-92-masonry", |s| start(s, Scene::Masonry)),
@@ -933,6 +937,90 @@ fn fit(s: &State, t: &Theme) -> Node {
         ))
 }
 
+const FOUNDATION_ITEMS: [(&str, &str); 6] = [
+    ("Visão geral", "Resumo do projeto"),
+    ("Equipe", "Pessoas e funções"),
+    ("Entrega", "Etapas da entrega"),
+    ("Material", "Referências locais"),
+    ("Revisão", "Itens de conferência"),
+    ("Arquivo", "Histórico fictício"),
+];
+
+fn foundation<S: AsMut<State> + 'static>(s: &State, t: &Theme) -> Node {
+    let q = t.tone();
+    let grid = FitGrid::new("foundation-grid", 175., tok::SPACE.s).cells(
+        FOUNDATION_ITEMS
+            .iter()
+            .enumerate()
+            .map(|(i, (name, detail))| {
+                let mut body = col()
+                    .w_full()
+                    .gap(tok::SPACE.s)
+                    .child(
+                        text(*name)
+                            .style(tok::TYPE.callout_strong)
+                            .color(q.text)
+                            .wrap()
+                            .role(ui::Role::Heading),
+                    )
+                    .child(caption(t, *detail));
+                if s.foundation_selected == i {
+                    body = body.child(
+                        text("Selecionado")
+                            .key(format!("foundation-marker-{i}"))
+                            .style(tok::TYPE.caption_strong)
+                            .color(q.accent_text)
+                            .fill(q.selected)
+                            .radius(tok::RADIUS.control)
+                            .pad(tok::SPACE.xs),
+                    );
+                }
+                body = body.child(
+                    Button::row(
+                        format!("foundation-action-{i}"),
+                        format!("Selecionar {name}"),
+                    )
+                    .on_press(move |host: &mut S, _| host.as_mut().foundation_selected = i)
+                    .build(t),
+                );
+                Surface::flat_card(format!("foundation-card-{i}"), body)
+                    .build(t)
+                    .min_h(118.)
+            }),
+    );
+    col()
+        .w_full()
+        .max_w(680.)
+        .gap(tok::SPACE.m)
+        .child(heading(t, "Seções do projeto fictício").key("foundation-heading"))
+        .child(
+            row().wrap_children().gap(tok::SPACE.s).child(
+                caption(t, "Tab para navegar; Enter ou Espaço para selecionar.")
+                    .key("foundation-key-hint"),
+            ),
+        )
+        .child(
+            col()
+                .key("foundation-scroll")
+                .role(ui::Role::Group)
+                .label("Seções roláveis")
+                .w_full()
+                .h(260.)
+                .scroll_y()
+                .child(grid.build()),
+        )
+        .child(
+            caption(
+                t,
+                format!(
+                    "Seção selecionada: {}",
+                    FOUNDATION_ITEMS[s.foundation_selected].0
+                ),
+            )
+            .key("foundation-status")
+            .role(ui::Role::Status),
+        )
+}
 fn gallery_images() -> Vec<ui::CpuPixelSurface> {
     [
         ([36, 68, 93], [111, 175, 186]),
@@ -1443,6 +1531,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &Ctx) -> Node {
                 .child(draft_edit::<S>(s, &t, "description", &s.description, true)),
         ),
         Scene::FitGrid | Scene::FitGridNarrow => ("FitGrid", fit(s, &t)),
+        Scene::Foundation => ("Composição", foundation::<S>(s, &t)),
         Scene::ImageList => ("ImageList", image_list(s, &t)),
         Scene::Carousel => ("Carousel", carousel::<S>(s, &t)),
         Scene::Masonry => ("Masonry", masonry::<S>(s, &t)),
@@ -1674,7 +1763,7 @@ mod tests {
 
     #[test]
     fn v2_c_scene_manifest_and_identity_surface_live() {
-        assert_eq!(SCENES.len(), 30);
+        assert_eq!(SCENES.len(), 31);
         let mut split = scene(Scene::SplitPane);
         split.frame(1.);
         assert!(split.state().split_extent > 300.);
@@ -1820,5 +1909,51 @@ mod tests {
         assert!(h.find("c-bar-title").unwrap().opacity > 0.9);
         let h = scene(Scene::FitGridNarrow);
         assert!((h.find("c-grid-card-0").unwrap().rect.w - 300.).abs() < 0.5);
+    }
+
+    #[test]
+    fn foundation_composes_responsive_cards_scroll_and_host_keyboard_actions() {
+        for dark in [false, true] {
+            let mut s = State::default();
+            start(&mut s, Scene::Foundation);
+            let mut h = Harness::new(s, view::<State>, (360., 800.), dark);
+            assert_eq!(h.find("foundation-heading").unwrap().role, "heading");
+            assert!(
+                h.find("foundation-key-hint")
+                    .unwrap()
+                    .text
+                    .contains("Enter")
+            );
+            assert_eq!(h.find("foundation-action-0").unwrap().role, "button");
+            assert!(h.find("foundation-marker-0").is_some());
+            let viewport = h.find("foundation-scroll").unwrap().rect;
+            let a = h.find("foundation-card-0").unwrap().rect;
+            let b = h.find("foundation-card-1").unwrap().rect;
+            assert!(a.x >= 0. && a.x + a.w <= 360.5);
+            assert!(b.y > a.y, "narrow cards wrap");
+            h.update(|_, tx| tx.focus("foundation-action-0"));
+            h.frame(0.);
+            h.key(Key::Tab);
+            h.frame(0.);
+            assert!(h.find("foundation-action-1").unwrap().focused);
+            h.key(Key::Enter);
+            h.frame(0.);
+            assert_eq!(h.state().foundation_selected, 1);
+            assert!(h.find("foundation-marker-0").is_none());
+            assert!(h.find("foundation-marker-1").is_some());
+            assert_eq!(h.find("foundation-status").unwrap().role, "status");
+            h.wheel_at(viewport.x + 20., viewport.y + 20., 0., -900.);
+            for _ in 0..30 {
+                h.frame(1. / 60.);
+            }
+            let last = h.find("foundation-action-5").unwrap().rect;
+            assert!(last.y >= viewport.y && last.y + last.h <= viewport.y + viewport.h + 2.);
+            h.update(|_, tx| tx.focus("foundation-action-5"));
+            h.frame(0.);
+            h.key(Key::Space);
+            h.frame(0.);
+            assert_eq!(h.state().foundation_selected, 5);
+            assert!(h.find("foundation-marker-5").is_some());
+        }
     }
 }
