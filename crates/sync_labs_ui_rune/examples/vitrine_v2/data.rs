@@ -3,6 +3,64 @@ use std::rc::Rc;
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 
+struct WindowedDemo {
+    columns: Vec<ui::Column>,
+    master: Rc<[ui::Row]>,
+    shown: Rc<[ui::Row]>,
+    query: ui::TextEdit,
+    applied: String,
+}
+
+impl WindowedDemo {
+    fn new() -> Self {
+        let columns = (0..1000)
+            .map(|i| ui::Column::new(format!("c{i:04}"), format!("Coluna {i:04}")).width(104.))
+            .collect();
+        let master: Rc<[ui::Row]> = (0..1000)
+            .map(|i| {
+                ui::Row::new(
+                    format!("r{i:04}"),
+                    (0..1000).map(|j| format!("{i:04}/{j:04}")).collect(),
+                )
+            })
+            .collect::<Vec<_>>()
+            .into();
+        Self {
+            columns,
+            shown: master.clone(),
+            master,
+            query: ui::TextEdit::new(""),
+            applied: String::new(),
+        }
+    }
+
+    fn refresh(&mut self, sort: Option<&ui::Sort>) {
+        if self.applied.is_empty() && sort.is_none() {
+            self.shown = self.master.clone();
+            return;
+        }
+        let mut rows = self
+            .master
+            .iter()
+            .filter(|r| r.id.contains(&self.applied))
+            .cloned()
+            .collect::<Vec<_>>();
+        if let Some(sort) = sort
+            && let Some(index) = self.columns.iter().position(|c| c.id == sort.column)
+        {
+            rows.sort_by(|a, b| {
+                let ordering = a.cells[index].cmp(&b.cells[index]);
+                if sort.direction == ui::SortDirection::Descending {
+                    ordering.reverse()
+                } else {
+                    ordering
+                }
+            });
+        }
+        self.shown = rows.into();
+    }
+}
+
 struct FilterDemo {
     master: Rc<[ui::Row]>,
     query: ui::TextEdit,
@@ -101,6 +159,7 @@ pub(crate) struct State {
     selected: Vec<String>,
     table_state: ui::TableState,
     large_rows: Option<Rc<[ui::Row]>>,
+    windowed_demo: Option<WindowedDemo>,
     filter_demo: Option<FilterDemo>,
     virtual_list_items: Vec<ui::VirtualListItem>,
     virtual_list_passive: bool,
@@ -130,6 +189,7 @@ impl State {
             selected: Vec::new(),
             table_state: ui::TableState::Ready,
             large_rows: None,
+            windowed_demo: None,
             filter_demo: None,
             virtual_list_items: Vec::new(),
             virtual_list_passive: false,
@@ -191,6 +251,11 @@ impl State {
         s.virtual_list_items.truncate(40);
         s.virtual_list_loading = true;
         s
+    }
+    pub(crate) fn windowed_table() -> Self {
+        let mut state = Self::new(39);
+        state.windowed_demo = Some(WindowedDemo::new());
+        state
     }
     pub(crate) fn virtual_table() -> Self {
         let mut s = Self::new(39);
@@ -540,6 +605,75 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
     let mut body = ui::col().gap(tok::SPACE.l).w_full();
     let mut layer = Vec::new();
     match s.scene {
+        39 if s.windowed_demo.is_some() => {
+            let demo = s.windowed_demo.as_ref().unwrap();
+            let jump = |key: &str, label: &str, x, y, disabled| {
+                ui::bridge::node(
+                    ui::bridge::el(ui::Button::row(key, label).disabled(disabled).build(&t))
+                        .on_press_tx(move |_: &mut super::State, tx| {
+                            tx.scroll_to_instant("h-windowed-table-viewport", x, y);
+                        })
+                        .press_on_return(),
+                )
+            };
+            body = body
+                .child(caption(&t, "1.000 registros fictícios × 1.000 colunas"))
+                .child(
+                    ui::DataTable::from_shared_rows(
+                        "h-windowed-table",
+                        &demo.columns,
+                        demo.shown.clone(),
+                    )
+                    .virtual_cells::<super::State>(264.)
+                    .banded()
+                    .label("Matriz de registros fictícios")
+                    .selected(&s.selected)
+                    .sort(s.sort.clone())
+                    .filter(
+                        ui::TableFilter::new(
+                            "h-windowed-filter",
+                            "Filtrar registro por ID",
+                            &demo.query,
+                        )
+                        .counts(demo.shown.len(), demo.master.len())
+                        .on_edit(|root: &mut super::State| {
+                            &mut root.data.windowed_demo.as_mut().unwrap().query
+                        })
+                        .on_apply(|root: &mut super::State, _| {
+                            let d = root.data.windowed_demo.as_mut().unwrap();
+                            d.applied = d.query.text().trim().into();
+                            d.refresh(root.data.sort.as_ref());
+                        })
+                        .on_clear(|root: &mut super::State, _| {
+                            let d = root.data.windowed_demo.as_mut().unwrap();
+                            d.query.clear();
+                            d.applied.clear();
+                            d.refresh(root.data.sort.as_ref());
+                        }),
+                    )
+                    .on_select(|root: &mut super::State, id, _| {
+                        root.data.selected = vec![id.clone()];
+                        root.data.message = format!("Selecionado {id}");
+                    })
+                    .on_sort(|root: &mut super::State, column, direction, _| {
+                        root.data.sort = Some(ui::Sort { column, direction });
+                        root.data
+                            .windowed_demo
+                            .as_mut()
+                            .unwrap()
+                            .refresh(root.data.sort.as_ref());
+                    })
+                    .build(&t),
+                )
+                .child(jump(
+                    "h-windowed-jump",
+                    "Ir à linha 600 e coluna 800",
+                    104. * 800.,
+                    44. * 600.,
+                    demo.shown.len() <= 600,
+                ))
+                .child(jump("h-windowed-home", "Voltar ao início", 0., 0., false));
+        }
         39 if s.filter_demo.is_some() => {
             let d = s.filter_demo.as_ref().unwrap();
             let cols = columns();

@@ -9,6 +9,9 @@ fn app_spec() -> r::AppSpec<State> {
     r::AppSpec::<State> {
         scenes: &[
             ("v2-39-data-table", |s| s.data = data::State::new(39)),
+            ("v2-39-data-table-windowed", |s| {
+                s.data = data::State::windowed_table()
+            }),
             ("v2-39-data-table-virtual", |s| {
                 s.data = data::State::virtual_table()
             }),

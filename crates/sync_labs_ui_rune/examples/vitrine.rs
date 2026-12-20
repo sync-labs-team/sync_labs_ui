@@ -4309,6 +4309,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(39);
             }),
+            ("v2-39-data-table-windowed", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::windowed_table();
+            }),
             ("v2-39-data-table-virtual", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::virtual_table();
@@ -5283,6 +5287,52 @@ mod tests {
                 .iter()
                 .any(|e| !e.exiting && e.key.as_deref() == Some("d-zone-1-slot"))
         );
+    }
+
+    #[test]
+    fn windowed_data_table_scene_routes_jump_sort_filter_and_selection() {
+        let visible = |rt: &r::Runtime<State>, key: &str| {
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some(key))
+        };
+        let words = |rt: &r::Runtime<State>, text: &str| {
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.text.as_deref() == Some(text))
+        };
+        let mut rt = scene("v2-39-data-table-windowed", false);
+        assert!(visible(&rt, "h-windowed-table-cell-r0000-c0000"));
+        assert!(!visible(&rt, "h-windowed-table-cell-r0600-c0800"));
+        press(&mut rt, "h-windowed-jump");
+        rt.frame(0.);
+        assert!(visible(&rt, "h-windowed-table-head-c0800"));
+        assert!(visible(&rt, "h-windowed-table-cell-r0600-c0800"));
+        press(&mut rt, "h-windowed-table-cell-r0600-c0800");
+        rt.frame(0.);
+        assert!(words(&rt, "Selecionado r0600"));
+        press(&mut rt, "h-windowed-home");
+        press(&mut rt, "h-windowed-filter-field-input");
+        rt.paste("r0600");
+        rt.key(r::KeyEvent::from(r::Key::Enter));
+        rt.frame(0.);
+        assert_eq!(
+            element(&rt, "h-windowed-filter-count").text.as_deref(),
+            Some("1 / 1000 registros")
+        );
+        assert!(visible(&rt, "h-windowed-table-row-r0600"));
+        assert!(!visible(&rt, "h-windowed-table-row-r0000"));
+        press(&mut rt, "h-windowed-filter-clear");
+        rt.frame(0.);
+        assert_eq!(
+            element(&rt, "h-windowed-filter-count").text.as_deref(),
+            Some("1000 / 1000 registros")
+        );
+        press(&mut rt, "h-windowed-home");
+        press(&mut rt, "h-windowed-table-head-c0000");
+        press(&mut rt, "h-windowed-table-head-c0000");
+        rt.frame(0.);
+        assert!(visible(&rt, "h-windowed-table-row-r0999"));
     }
     #[test]
     fn v2_def_central_registry_routes_real_interactions() {

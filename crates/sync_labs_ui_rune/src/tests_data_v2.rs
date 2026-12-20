@@ -1031,3 +1031,172 @@ fn stat_kpi_trend_uses_host_direction_and_keeps_freshness_origin() {
         }
     }
 }
+
+#[test]
+fn data_table_distinct_hyphenated_cell_addresses_have_unique_keys() {
+    let mut h = Harness::new(
+        String::new(),
+        |_, cx| {
+            DataTable::new(
+                "table",
+                &[Column::new("b-c", "BC"), Column::new("c", "C")],
+                &[
+                    Row::new("a", vec!["First".into(), "Second".into()]),
+                    Row::new("a-b", vec!["Third".into(), "Fourth".into()]),
+                ],
+            )
+            .on_select(|s: &mut String, id, _| *s = id)
+            .build(&theme(cx))
+        },
+        (760., 500.),
+        false,
+    );
+    let cells: Vec<_> = h.all().into_iter().filter(|e| e.role == "cell").collect();
+    assert_eq!(cells.len(), 4);
+    for cell in &cells {
+        let occurrences = cells.iter().filter(|e| e.key == cell.key).count();
+        assert_eq!(
+            occurrences, 1,
+            "ambiguous author key {} at {}",
+            cell.key, cell.path
+        );
+    }
+    h.press("table-row-a-b");
+    assert_eq!(h.state(), "a-b");
+}
+
+#[test]
+fn data_table_hyphenated_addresses_keep_callbacks_in_both_windowing_paths() {
+    for (virtual_cells, editable) in [(false, false), (false, true), (true, false), (true, true)] {
+        let mut h = Harness::new(
+            (
+                Vec::<String>::new(),
+                Vec::<CellAddress>::new(),
+                virtual_cells,
+                editable,
+            ),
+            |s, cx| {
+                let columns = [Column::new("b-c", "BC"), Column::new("c", "C")];
+                let rows = [
+                    Row::new("a", vec!["First".into(), "Second".into()]),
+                    Row::new("a-b", vec!["Third".into(), "Fourth".into()]),
+                ];
+                let mut table = DataTable::new("table", &columns, &rows).on_select(
+                    |s: &mut (Vec<String>, Vec<CellAddress>, bool, bool), id, _| s.0.push(id),
+                );
+                if s.2 {
+                    table =
+                        table.virtual_cells::<(Vec<String>, Vec<CellAddress>, bool, bool)>(160.);
+                }
+                if s.3 {
+                    table = table.editable_columns(&["b-c", "c"]).on_edit_cell(
+                        |s: &mut (Vec<String>, Vec<CellAddress>, bool, bool), address, _| {
+                            s.1.push(address);
+                            false
+                        },
+                    );
+                }
+                table.build(&theme(cx))
+            },
+            (360., 500.),
+            false,
+        );
+        assert_eq!(
+            h.find("table-column-window-status").is_some(),
+            virtual_cells && editable
+        );
+        let cells = h
+            .all()
+            .into_iter()
+            .filter(|e| e.role == "cell")
+            .collect::<Vec<_>>();
+        assert_eq!(cells.len(), 4);
+        let keys = cells
+            .iter()
+            .map(|e| e.key.as_str())
+            .collect::<std::collections::HashSet<_>>();
+        assert_eq!(keys.len(), 4);
+        assert!(keys.contains("table-cell@1:ab-c"));
+        assert!(keys.contains("table-cell-a-b-c"));
+        if editable {
+            let a = CellAddress::new("a", "b-c");
+            let b = CellAddress::new("a-b", "c");
+            h.press(&a.edit_control_key("table"));
+            h.frame(0.);
+            h.press(&b.edit_control_key("table"));
+            h.frame(0.);
+            assert_eq!(h.state().1, [a, b]);
+            assert!(h.state().0.is_empty());
+        } else {
+            h.press("table-cell@1:ab-c");
+            h.frame(0.);
+            h.press("table-cell-a-b-c");
+            h.frame(0.);
+            assert_eq!(h.state().0, ["a", "a-b"]);
+        }
+    }
+}
+
+#[test]
+fn data_table_address_encoding_uses_full_schema_and_preserves_unambiguous_hyphens() {
+    let mut h = Harness::new(
+        false,
+        |hidden, cx| {
+            let columns = [
+                Column::new("b-c", "BC"),
+                Column::new("c", "C"),
+                Column::new("value-0", "Legacy value"),
+            ];
+            let specs: Vec<_> = columns.iter().map(Column::spec).collect();
+            let mut presentation = TablePresentation::default();
+            if *hidden {
+                presentation = presentation
+                    .edited(PresentationEdit::Visibility("c".into(), false), &specs)
+                    .unwrap();
+            }
+            DataTable::new(
+                "keys",
+                &columns,
+                &[
+                    Row::new("\u{e9}", vec!["One".into(), "Two".into(), "Legacy".into()]),
+                    Row::new(
+                        "\u{e9}-b",
+                        vec!["Three".into(), "Four".into(), "Legacy 2".into()],
+                    ),
+                ],
+            )
+            .virtual_cells::<bool>(100.)
+            .presentation(&presentation)
+            .build(&theme(cx))
+        },
+        (760., 360.),
+        false,
+    );
+    let encoded = "keys-cell@2:\u{e9}b-c";
+    let legacy = "keys-cell-\u{e9}-value-0";
+    assert_eq!(h.find(encoded).unwrap().text, "One");
+    assert_eq!(h.find("keys-cell-\u{e9}-b-c").unwrap().text, "Four");
+    assert_eq!(h.find(legacy).unwrap().text, "Legacy");
+    h.update(|s, _| *s = true);
+    h.frame(0.);
+    assert_eq!(h.find(encoded).unwrap().text, "One");
+    assert_eq!(h.find(legacy).unwrap().text, "Legacy");
+    assert!(h.find("keys-cell-\u{e9}-b-c").is_none());
+
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            DataTable::new(
+                "invalid",
+                &[Column::new("same", "A"), Column::new("same", "B")],
+                &[],
+            )
+            .virtual_cells::<()>(100.)
+            .build(&theme(cx))
+        },
+        (360., 220.),
+        false,
+    );
+    assert_eq!(h.a11y("invalid-state").unwrap()["role"], "alert");
+    assert!(h.find("invalid-table").is_none());
+}

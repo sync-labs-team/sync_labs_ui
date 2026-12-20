@@ -997,7 +997,8 @@
         "v2-39-data-table",
         "v2-39-data-table-filter-edit",
         "v2-39-data-table-filter-edit-active",
-        "v2-39-data-table-virtual"
+        "v2-39-data-table-virtual",
+        "v2-39-data-table-windowed"
       ],
       "symbols": [
         "DataTable",
