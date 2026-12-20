@@ -94,6 +94,9 @@ A cena `v2-37-fit-grid-foundation` do ID37 compõe os recursos públicos já exi
 
 A cena `v2-34-tree-edit-reorder` do ID34 compõe Tree virtual, TextField e Button. O host mantém nós, IDs, seleção, expansões e o rascunho de um nome vinculado ao ID original: mudar a seleção não altera o alvo nem confirma o rascunho. Enter ou Salvar aplica um nome não branco ao item ainda existente; Cancelar ou Escape preserva o nome anterior. O editor usa a ponte Rune com preview de teclado restrito ao seu grupo para receber Escape mesmo no campo nativo. A composição IME mantém precedência. Mover acima/abaixo troca somente irmãos do mesmo pai dentro de limites, mantendo ID, subárvore e seleção. Após salvar, cancelar ou mover, o foco volta ao contêner da árvore. O fluxo de carga de um ramo permanece explícito e local. A receita não inclui arrastar diretamente linhas da árvore nem mover entre pais; esses gestos e a qualificação nativa continuam pendentes.
 
+### O01 - qualificação do OrgConnector
+
+As cenas existentes `v2-88-org-connector` e `v2-88-org-connector-working` demonstram o conector decorativo ID88. A área do organograma permite rolagem horizontal em tela estreita e os cartões dos agentes informam o estado do host em texto. A geometria rejeita coordenadas não finitas, distâncias ou parâmetros de tracejado não representáveis e limites explícitos de 16.384 pontos lógicos, 4.097 amostras e 4.096 intervalos de tracejado (até 4.097 peças contando a primeira parcial); uma geometria vazia não monta canvas ou limites inválidos. O traço sólido, a curva válida, o tracejado animado e a retenção da primeira fase em movimento reduzido continuam com o comportamento existente. A prova anterior de políticas nativas corresponde à revisão histórica `d6ba5cd`; a qualificação corrente permanece vinculada à revisão local.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

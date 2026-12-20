@@ -124,3 +124,47 @@ fn org_connector_shape_ends_and_colours() {
         );
     }
 }
+
+#[test]
+fn org_connector_malformed_geometry_is_inert_and_finite() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            layers()
+                .w(360.)
+                .h(220.)
+                .child(OrgConnector::new("bad-diagonal", [0., 0.], [f32::NAN, 20.], None).build(&t))
+                .child(
+                    OrgConnector::new(
+                        "bad-aligned",
+                        [20., 0.],
+                        [20., f32::INFINITY],
+                        Some(t.tone().accent),
+                    )
+                    .build(&t),
+                )
+                .child(
+                    OrgConnector::new("bad-overflow", [25., -f32::MAX], [25., f32::MAX], None)
+                        .build(&t),
+                )
+                .child(
+                    OrgConnector::new("bad-budget", [0., 0.], [1e30, 10.], Some(t.tone().accent))
+                        .build(&t),
+                )
+                .child(OrgConnector::new("zero", [50., 50.], [50., 50.], None).build(&t))
+        },
+        (360., 220.),
+        false,
+    );
+    for id in ["bad-diagonal", "bad-aligned", "bad-overflow", "bad-budget"] {
+        let r = h.find(id).unwrap().rect;
+        assert!([r.x, r.y, r.w, r.h].iter().all(|v| v.is_finite()));
+        assert_eq!((r.w, r.h), (0., 0.));
+        assert!(h.find(&format!("{id}-line")).is_none());
+        assert!(h.find(&format!("{id}-0")).is_none());
+        assert!(h.a11y(id).is_none());
+    }
+    assert!(h.find("zero-line").is_some());
+    assert!(h.a11y("zero-line").is_none());
+}

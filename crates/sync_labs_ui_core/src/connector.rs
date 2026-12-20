@@ -1,6 +1,12 @@
 //! The org chart's line: from the middle of a box's bottom edge to the middle of its child's top
 //! edge, as an S curve (org-connector 1), and the dashes a working line runs.
 
+// A connector is drawn in logical UI points. This bound covers the 8192-point
+// span of the graph viewport's accepted coordinates with room for curvature,
+// while keeping generated paths/dashes bounded before allocation.
+const MAX_REACH: f32 = 16_384.;
+const MAX_POINTS: usize = 4_097;
+const MAX_DASHES: usize = 4_096;
 /// The cubic Bézier of the S curve, `[from, c1, c2, to]`: both control points at the height
 /// halfway down, over their own end (the accepted `C x1 ym, x2 ym`).
 pub fn s_curve(from: [f32; 2], to: [f32; 2]) -> [[f32; 2]; 4] {
@@ -10,7 +16,15 @@ pub fn s_curve(from: [f32; 2], to: [f32; 2]) -> [[f32; 2]; 4] {
 
 /// The line as a polyline: a straight segment when the ends are within 1 point across,
 /// the S curve sampled every few points otherwise. Starts at `from` and ends at `to`.
+/// Unsupported geometry above 16,384 logical points of reach yields an empty path.
 pub fn path(from: [f32; 2], to: [f32; 2]) -> Vec<[f32; 2]> {
+    if from.into_iter().chain(to).any(|v| !v.is_finite()) {
+        return Vec::new();
+    }
+    let direct = dist(from, to);
+    if !direct.is_finite() || direct > MAX_REACH {
+        return Vec::new();
+    }
     if (to[0] - from[0]).abs() < 1. {
         return vec![from, to];
     }
@@ -19,7 +33,7 @@ pub fn path(from: [f32; 2], to: [f32; 2]) -> Vec<[f32; 2]> {
     let reach = dist(a, b) + dist(b, c) + dist(c, d);
     // Infinite or NaN reach (also from finite extremes that overflow f32): `n` would saturate at
     // usize::MAX and the collect below would try to allocate it.
-    if !reach.is_finite() {
+    if !reach.is_finite() || reach > MAX_REACH {
         return Vec::new();
     }
     let n = ((reach / 4.).ceil() as usize).max(8);
@@ -42,9 +56,22 @@ fn dist(a: [f32; 2], b: [f32; 2]) -> f32 {
 
 /// The pieces of `points` a dash pattern draws: `on` long, `off` apart, starting `phase` points
 /// along (a larger phase moves the dashes forward, from the first point to the last).
+/// Input paths over 4,097 points or 16,384 logical points of length, and patterns
+/// requiring more than 4,096 base dash intervals, yield no dashes. One partial piece at
+/// the edge can produce at most 4,097 pieces. Gaps must be nonnegative.
 pub fn dashes(points: &[[f32; 2]], on: f32, off: f32, phase: f32) -> Vec<Vec<[f32; 2]>> {
     let period = on + off;
-    if points.len() < 2 || on <= 0. || period <= 0. {
+    if points.len() < 2
+        || points.len() > MAX_POINTS
+        || !on.is_finite()
+        || !off.is_finite()
+        || !phase.is_finite()
+        || !period.is_finite()
+        || off < 0.
+        || on <= 0.
+        || period <= 0.
+        || points.iter().flatten().any(|v| !v.is_finite())
+    {
         return Vec::new();
     }
     let at = |s: f32| -> [f32; 2] {
@@ -52,7 +79,15 @@ pub fn dashes(points: &[[f32; 2]], on: f32, off: f32, phase: f32) -> Vec<Vec<[f3
         for w in points.windows(2) {
             let l = dist(w[0], w[1]);
             if left <= l {
-                let lerp = |a: f32, b: f32| if l > 0. { a + (b - a) * left / l } else { a };
+                let lerp = |a: f32, b: f32| {
+                    if l > 0. {
+                        (f64::from(a)
+                            + (f64::from(b) - f64::from(a)) * (f64::from(left) / f64::from(l)))
+                            as f32
+                    } else {
+                        a
+                    }
+                };
                 return [lerp(w[0][0], w[1][0]), lerp(w[0][1], w[1][1])];
             }
             left -= l;
@@ -65,11 +100,18 @@ pub fn dashes(points: &[[f32; 2]], on: f32, off: f32, phase: f32) -> Vec<Vec<[f3
         acc.push(acc[acc.len() - 1] + dist(w[0], w[1]));
     }
     let total = acc[acc.len() - 1];
+    if !total.is_finite() || total > MAX_REACH {
+        return Vec::new();
+    }
+    let intervals = (total / period).ceil();
+    if !intervals.is_finite() || intervals > MAX_DASHES as f32 {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     // The dash that starts `phase` along; the one before may still show its tail at the start.
     let first = phase.rem_euclid(period) - period;
     // Multiplied, not summed, so long lines keep whole-point dash ends.
-    for start in (0..)
+    for start in (0..=intervals as usize + 1)
         .map(|k| first + k as f32 * period)
         .take_while(|&s| s < total)
     {
@@ -91,7 +133,7 @@ pub fn dashes(points: &[[f32; 2]], on: f32, off: f32, phase: f32) -> Vec<Vec<[f3
 
 #[cfg(test)]
 mod tests {
-    use super::{dashes, path, s_curve};
+    use super::{MAX_DASHES, MAX_POINTS, dashes, path, s_curve};
 
     fn len(p: &[[f32; 2]]) -> f32 {
         p.windows(2)
@@ -218,5 +260,52 @@ mod tests {
             flat.iter().flatten().flatten().all(|v| v.is_finite()),
             "{flat:?}"
         );
+    }
+
+    #[test]
+    fn aligned_connector_rejects_nonfinite_endpoints_before_fast_path() {
+        for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert!(path([5., value], [5., 30.]).is_empty());
+            assert!(path([5., 30.], [5., value]).is_empty());
+        }
+        assert_eq!(path([5., 5.], [5., 5.]), vec![[5., 5.], [5., 5.]]);
+        assert!(path([5., -f32::MAX], [5., f32::MAX]).is_empty());
+    }
+
+    #[test]
+    fn dashes_reject_nonfinite_parameters_coordinates_and_total() {
+        let line = [[0., 0.], [0., 100.]];
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert!(dashes(&line, bad, 8., 0.).is_empty());
+            assert!(dashes(&line, 6., bad, 0.).is_empty());
+            assert!(dashes(&line, 6., 8., bad).is_empty());
+            assert!(dashes(&[[0., 0.], [0., bad]], 6., 8., 0.).is_empty());
+        }
+        assert!(dashes(&[[-f32::MAX, 0.], [f32::MAX, 0.]], 6., 8., 0.).is_empty());
+        assert!(dashes(&line, f32::MAX, f32::MAX, 0.).is_empty());
+    }
+
+    #[test]
+    fn unsupported_astronomical_connector_paths_fail_closed() {
+        assert!(path([0., 0.], [1e30, 10.]).is_empty());
+        assert!(path([0., 0.], [0., 1e30]).is_empty());
+    }
+
+    #[test]
+    fn unsupported_astronomical_dash_geometry_fails_closed() {
+        let large = [[0., 0.], [1e20, 1e20]];
+        assert!(dashes(&large, 8e19, 8e19, 0.).is_empty());
+    }
+
+    #[test]
+    fn pathological_dash_count_is_rejected_and_supported_limits_still_draw() {
+        let short = [[0., 0.], [0., 100.]];
+        assert!(dashes(&short, 1e-30, 1e-30, 0.).is_empty());
+        assert!(dashes(&short, 8., -1., 0.).is_empty());
+        let normal = path([0., 0.], [4096., 4096.]);
+        assert!(normal.len() >= 1024 && normal.len() <= MAX_POINTS);
+        let pieces = dashes(&normal, 6., 8., 0.);
+        assert!(!pieces.is_empty() && pieces.len() <= MAX_DASHES);
+        assert!(pieces.iter().flatten().flatten().all(|v| v.is_finite()));
     }
 }

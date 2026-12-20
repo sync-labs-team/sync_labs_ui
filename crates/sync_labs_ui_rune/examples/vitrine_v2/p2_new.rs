@@ -356,29 +356,47 @@ fn org_scene(left_working: bool, t: &Theme) -> Node {
     const BOX: [f32; 2] = [160., 60.];
     let q = t.tone();
     let agent = ui::avatar_color(t, "alfa");
-    let boxed = |key: &str, label: &str, x: f32, y: f32| {
-        ui::bridge::node(
-            ui::bridge::el(
-                col()
-                    .key(key)
-                    .w(BOX[0])
-                    .h(BOX[1])
-                    .fill(q.card)
-                    .radius(tok::RADIUS.card)
-                    .border(1., q.sep)
-                    .center()
-                    .child(text(label).style(tok::TYPE.body).color(q.text)),
-            )
-            .absolute(x, y),
-        )
+    let boxed = |key: &str, label: &str, status: Option<&str>, x: f32, y: f32| {
+        let mut card = col()
+            .key(key)
+            .w(BOX[0])
+            .h(BOX[1])
+            .fill(q.card)
+            .radius(tok::RADIUS.card)
+            .border(1., q.sep)
+            .center()
+            .child(text(label).style(tok::TYPE.body).color(q.text));
+        if let Some(status) = status {
+            card = card
+                .role(ui::Role::Group)
+                .label(format!("{label}: {status}"))
+                .child(
+                    text(status)
+                        .key(format!("{key}-status"))
+                        .style(tok::TYPE.caption)
+                        .color(q.text2),
+                );
+        }
+        ui::bridge::node(ui::bridge::el(card).absolute(x, y))
     };
     let from = [240., 70.];
-    layers()
+    let chart = layers()
         .w(460.)
+        .min_w(460.)
         .h(210.)
-        .child(boxed("org-parent", "Studio", 160., 10.))
-        .child(boxed("org-left", "Agent Alfa", 20., 140.))
-        .child(boxed("org-right", "Agent Beta", 300., 140.))
+        .child(boxed("org-parent", "Studio", None, 160., 10.))
+        .child(boxed(
+            "org-left",
+            "Agent Alfa",
+            Some(if left_working {
+                "Trabalhando"
+            } else {
+                "Parado"
+            }),
+            20.,
+            140.,
+        ))
+        .child(boxed("org-right", "Agent Beta", Some("Parado"), 300., 140.))
         .child(
             OrgConnector::new(
                 "org-ln-left",
@@ -388,9 +406,15 @@ fn org_scene(left_working: bool, t: &Theme) -> Node {
             )
             .build(t),
         )
-        .child(OrgConnector::new("org-ln-right", from, [380., 140.], None).build(t))
+        .child(OrgConnector::new("org-ln-right", from, [380., 140.], None).build(t));
+    ui::row()
+        .key("org-scroll")
+        .role(ui::Role::Group)
+        .label("Organograma rolável")
+        .w_full()
+        .scroll_x()
+        .child(chart)
 }
-
 #[cfg(test)]
 mod dialog_scene_tests {
     use super::*;
@@ -461,5 +485,36 @@ mod markdown_tests {
         assert!(items.iter().any(|e| e.text == "1."));
         assert_eq!(h.find("notes").unwrap().role, "group");
         assert!(!items.iter().any(|e| e.role == "button" || e.role == "link"));
+    }
+}
+
+#[cfg(test)]
+mod org_scene_tests {
+    use super::*;
+    use ui::testing::Harness;
+
+    #[test]
+    fn org_scene_exposes_agent_state_and_scrolls_to_right_agent() {
+        for dark in [false, true] {
+            for working in [false, true] {
+                let mut state = super::super::State::default();
+                state.p2_new.section = Section::Org(working);
+                let mut h = Harness::new(state, view, (360., 800.), dark);
+                assert_eq!(
+                    h.find("org-left-status").unwrap().text,
+                    if working { "Trabalhando" } else { "Parado" }
+                );
+                assert_eq!(h.find("org-right-status").unwrap().text, "Parado");
+                let scroll = h.find("org-scroll").unwrap().rect;
+                assert!(scroll.w <= 360.);
+                let before = h.find("org-right").unwrap().rect.x;
+                h.wheel_at(scroll.x + 100., scroll.y + 50., -500., 0.);
+                for _ in 0..30 {
+                    h.frame(1. / 60.);
+                }
+                let after = h.find("org-right").unwrap().rect;
+                assert!(after.x < before && after.x + after.w <= scroll.x + scroll.w + 1.);
+            }
+        }
     }
 }

@@ -56,6 +56,15 @@ impl OrgConnector {
     }
     pub fn build(self, t: &Theme) -> Node {
         let pts = connector::path(self.from, self.to);
+        if pts.is_empty() {
+            return Node::from_el(
+                r::el()
+                    .key(self.key)
+                    .absolute(0., 0.)
+                    .size(0., 0.)
+                    .a11y_hidden(),
+            );
+        }
         let pad = WIDTH / 2. + 1.;
         let lo = |i: usize| pts.iter().map(|p| p[i]).fold(f32::INFINITY, f32::min) - pad;
         let hi = |i: usize| pts.iter().map(|p| p[i]).fold(f32::NEG_INFINITY, f32::max) + pad;
