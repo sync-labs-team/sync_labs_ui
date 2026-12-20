@@ -13,6 +13,7 @@ pub struct State {
     banner: bool,
     error: bool,
     menu: Option<[f32; 2]>,
+    menu_anchor: [f32; 2],
     by_keys: bool,
     status: usize,
     palette: bool,
@@ -34,7 +35,8 @@ impl State {
             scene,
             banner: true,
             error: true,
-            menu: (scene == 25).then_some([60., 170.]),
+            menu: (scene == 25).then_some([60., 196.]),
+            menu_anchor: [60., 196.],
             palette: scene == 26,
             sheet: scene == 64,
             progress: 5,
@@ -143,14 +145,50 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                     .key("d-menu-open")
                     .role(ui::Role::Button)
                     .focusable(true)
-                    .w(280.)
-                    .h(50.)
+                    .w_full()
+                    .max_w(620.)
+                    .min_h(72.)
+                    .pad(tok::SPACE.m)
+                    .gap(tok::SPACE.s)
                     .fill(q.card)
+                    .border(1., q.sep)
                     .radius(tok::RADIUS.control)
-                    .child(label(&t, "EX-15 · Acoes da tarefa"))
+                    .label("EX-15 · Ações da tarefa")
+                    .child(
+                        ui::col()
+                            .grow(1.)
+                            .min_w(0.)
+                            .shrink()
+                            .gap(tok::SPACE.xs)
+                            .child(
+                                ui::text("Revisar material")
+                                    .style(tok::TYPE.body_strong)
+                                    .color(q.text)
+                                    .wrap()
+                                    .decorative(),
+                            )
+                            .child(
+                                ui::text("Projeto Alfa fictício · abra por clique ou secundário")
+                                    .style(tok::TYPE.caption)
+                                    .color(q.text2)
+                                    .wrap()
+                                    .decorative(),
+                            ),
+                    )
+                    .child(ui::text("…").color(q.text2).decorative())
+                    .on_layout(|host: &mut S, rect| {
+                        let s = host.as_mut();
+                        let anchor = [rect.x + 28., rect.y + rect.h + 10.];
+                        if anchor != s.menu_anchor {
+                            if s.menu == Some(s.menu_anchor) {
+                                s.menu = Some(anchor);
+                            }
+                            s.menu_anchor = anchor;
+                        }
+                    })
                     .on_press(|host: &mut S, tx| {
                         let s = host.as_mut();
-                        s.menu = Some([60., 170.]);
+                        s.menu = Some(s.menu_anchor);
                         s.by_keys = tx.by_keys();
                     })
                     .on_secondary_press(|host: &mut S, at, tx| {
@@ -170,11 +208,22 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                             .on_pick(|s: &mut S, i, _| s.as_mut().status = i),
                     )
                     .item(
-                        ui::MenuItem::new("open", "Abrir").on_pick(|host: &mut S, _| {
-                            let s = host.as_mut();
-                            s.menu = None;
-                            s.message = "Aberta".into();
-                        }),
+                        ui::MenuItem::new("open-task", "Abrir")
+                            .icon(&ui::icons::VISTO)
+                            .on_pick(|host: &mut S, _| {
+                                let s = host.as_mut();
+                                s.menu = None;
+                                s.message = "Aberta".into();
+                            }),
+                    )
+                    .item(
+                        ui::MenuItem::new("duplicate", "Duplicar")
+                            .icon(&ui::icons::MAIS)
+                            .on_pick(|host: &mut S, _| {
+                                let s = host.as_mut();
+                                s.menu = None;
+                                s.message = "Duplicada".into();
+                            }),
                     )
                     .item(ui::MenuItem::new("disabled", "Atribuir").disabled("Sem agente"))
                     .separator()
@@ -580,6 +629,27 @@ pub const SCENES: &[SceneSetup] = &[
 mod narrow_tests {
     use super::*;
     use ui::testing::Harness;
+
+    #[test]
+    fn context_menu_scene_has_distinct_reference_actions() {
+        let mut h = Harness::new(State::new(25), view::<State>, (360., 800.), false);
+        assert_eq!(h.all().iter().filter(|e| e.key == "d-menu-open").count(), 1);
+        h.frame(0.);
+        let trigger = h.find("d-menu-open").unwrap().rect;
+        let menu = h.find("d-menu").unwrap().rect;
+        assert!(
+            menu.y >= trigger.y + trigger.h,
+            "menu {menu:?}, trigger {trigger:?}"
+        );
+        assert!(h.find("d-menu-open-task").is_some());
+        assert!(h.find("d-menu-duplicate").is_some());
+        assert!(h.find("d-menu-disabled").is_some());
+        h.press("d-menu-duplicate");
+        h.frame(1.);
+        assert!(h.state().menu.is_none());
+        assert_eq!(h.state().message, "Duplicada");
+        assert!(h.find("d-menu-open").unwrap().focused);
+    }
 
     #[test]
     fn toast_scene_uses_pill_and_text_close() {
