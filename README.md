@@ -140,6 +140,10 @@ Consulte [renderização](docs/rendering.md) para contratos, fallback e limites 
 
 ### Dependências
 
+A distribuição funcional inicial seguirá por Git com versão e SHA fixos, conforme a decisão
+de 20/12/2026. A [preparação local da release](docs/release-preparation.md) registra os gates,
+a estratégia de consumo e as dependências ainda pendentes para crates.io.
+
 O histórico do repositório começa no primeiro commit público; revisões anteriores não estão disponíveis.
 Fixe a fachada por Git em um commit completo de 40 dígitos hexadecimais. A casca do aplicativo usa Rune na
 mesma revisão e URL que a biblioteca. O exemplo abaixo corresponde à revisão Rune atual; ao atualizar a
