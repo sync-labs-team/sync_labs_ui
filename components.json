@@ -83,7 +83,9 @@
       "scene": "v2-01-button",
       "scene_declared": true,
       "scenes": [
-        "v2-01-button"
+        "v2-01-button",
+        "v2-01-button-speed-dial",
+        "v2-01-button-speed-dial-open"
       ],
       "symbols": [
         "Button"

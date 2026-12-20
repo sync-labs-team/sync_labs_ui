@@ -198,6 +198,28 @@ impl Node {
     pub fn on_press<S: 'static>(self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
         self.map(|el| el.on_press_tx(move |s, tx| f(s, &mut Tx::new(tx))))
     }
+    /// Handle Escape while this node or a descendant has keyboard focus. Return true to consume
+    /// the key. Existing inner handlers run first, and other keys pass through unchanged.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{col, Button, Theme, Accent, icons};
+    /// let _ = col().on_escape(|open: &mut bool, tx| {
+    ///     if *open { *open = false; tx.focus("actions"); true } else { false }
+    /// }).child(Button::accent_round("actions", &icons::MAIS, "Actions")
+    ///     .on_press(|open: &mut bool, _| *open = !*open)
+    ///     .build(&Theme::new(false, Accent::Blue)));
+    /// ```
+    pub fn on_escape<S: 'static>(self, f: impl Fn(&mut S, &mut Tx<'_>) -> bool + 'static) -> Self {
+        self.map(|el| {
+            el.chain_on_key(move |s, event, tx| {
+                if event.key == r::Key::Escape {
+                    f(s, &mut Tx::new(tx))
+                } else {
+                    false
+                }
+            })
+        })
+    }
     pub fn on_drag<S: 'static>(self, f: impl Fn(&mut S, &Drag, &mut Tx<'_>) + 'static) -> Self {
         self.map(|el| el.on_drag(move |s, d, tx| f(s, &Drag::from_rune(d), &mut Tx::new(tx))))
     }

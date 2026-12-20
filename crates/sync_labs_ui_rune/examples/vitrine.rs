@@ -3907,6 +3907,12 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-01-button", |s| {
                 vitrine_v2::controls_scene(s, "v2-01-button")
             }),
+            ("v2-01-button-speed-dial", |s| {
+                vitrine_v2::controls_scene(s, "v2-01-button-speed-dial")
+            }),
+            ("v2-01-button-speed-dial-open", |s| {
+                vitrine_v2::controls_scene(s, "v2-01-button-speed-dial-open")
+            }),
             ("v2-02-segmented", |s| {
                 vitrine_v2::controls_scene(s, "v2-02-segmented")
             }),
@@ -5271,6 +5277,12 @@ mod tests {
         let mut rt = scene("v2-01-button");
         press(&mut rt, "b-create");
         assert!(has_key(&rt, "b-details"));
+        let mut rt = scene("v2-01-button-speed-dial");
+        press(&mut rt, "dial-trigger");
+        assert!(has_key(&rt, "dial-actions"));
+        press(&mut rt, "dial-search");
+        assert!(!has_key(&rt, "dial-actions"));
+        assert!(has_text(&rt, "Criar: 0 · Buscar: 1 · Revisar: 0"));
         let mut rt = scene("v2-02-segmented");
         press(&mut rt, "b-view-option-1");
         assert_eq!(

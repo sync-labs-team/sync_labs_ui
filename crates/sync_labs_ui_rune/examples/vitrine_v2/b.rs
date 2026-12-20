@@ -8,6 +8,7 @@ use sync_labs_ui_tokens as tok;
 #[derive(Clone, Copy)]
 pub enum Scene {
     Button,
+    SpeedDial(bool),
     Segmented,
     Switch,
     CheckCircle,
@@ -70,7 +71,7 @@ impl State {
         Self {
             scene,
             actions: [0; 3],
-            expanded: false,
+            expanded: matches!(scene, Scene::SpeedDial(true)),
             selected: [0; 3],
             notifications: false,
             circle_done: [false; 2],
@@ -135,6 +136,68 @@ fn title(t: &ui::Theme, value: &str) -> ui::Node {
         .wrap()
 }
 
+fn speed_dial<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
+    let mut trigger = ui::Button::accent_round("dial-trigger", &ui::icons::MAIS, "Ações")
+        .expanded(s.expanded)
+        .on_press(|host: &mut S, _| {
+            let state = host.as_mut();
+            state.expanded = !state.expanded;
+        });
+    if s.expanded {
+        trigger = trigger.controls("dial-actions");
+    }
+    let mut panel = ui::col()
+        .w_full()
+        .gap(tok::SPACE.s)
+        .on_escape(|host: &mut S, tx| {
+            let state = host.as_mut();
+            if state.expanded {
+                state.expanded = false;
+                tx.focus("dial-trigger");
+                true
+            } else {
+                false
+            }
+        })
+        .child(trigger.build(t));
+    if s.expanded {
+        panel = panel.child(
+            ui::col()
+                .key("dial-actions")
+                .role(ui::Role::Group)
+                .label("Ações rápidas")
+                .w_full()
+                .max_w(260.)
+                .children(
+                    [
+                        ("create", "Criar tarefa", &ui::icons::TAREFAS),
+                        ("search", "Buscar", &ui::icons::BUSCAR),
+                        ("review", "Revisar", &ui::icons::PROJETOS),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (id, label, icon))| {
+                        ui::Button::row(format!("dial-{id}"), label)
+                            .leading_icon(icon)
+                            .on_press(move |host: &mut S, tx| {
+                                let state = host.as_mut();
+                                state.actions[i] += 1;
+                                state.expanded = false;
+                                tx.focus("dial-trigger");
+                            })
+                            .build(t)
+                    }),
+                ),
+        );
+    }
+    panel.child(caption(
+        t,
+        format!(
+            "Criar: {} · Buscar: {} · Revisar: {}",
+            s.actions[0], s.actions[1], s.actions[2]
+        ),
+    ))
+}
 fn button<S: AsMut<State> + 'static>(s: &State, t: &ui::Theme) -> ui::Node {
     let mut panel = ui::col()
         .gap(tok::SPACE.m)
@@ -717,6 +780,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
     let mut layer = Vec::new();
     let (name, piece) = match s.scene {
         Scene::Button => ("01 · Button", button::<S>(s, &t)),
+        Scene::SpeedDial(_) => ("SpeedDial", speed_dial::<S>(s, &t)),
         Scene::Segmented => ("02 · Segmented", segmented::<S>(s, &t)),
         Scene::Switch => ("03 · Switch", switch::<S>(s, &t)),
         Scene::CheckCircle => ("04 · CheckCircle", circle::<S>(s, &t)),
@@ -801,6 +865,12 @@ impl Default for State {
 type SceneSetup = (&'static str, fn(&mut State));
 pub const SCENES: &[SceneSetup] = &[
     ("v2-01-button", |s| *s = State::new(Scene::Button)),
+    ("v2-01-button-speed-dial", |s| {
+        *s = State::new(Scene::SpeedDial(false))
+    }),
+    ("v2-01-button-speed-dial-open", |s| {
+        *s = State::new(Scene::SpeedDial(true))
+    }),
     ("v2-02-segmented", |s| *s = State::new(Scene::Segmented)),
     ("v2-03-switch", |s| *s = State::new(Scene::Switch)),
     ("v2-04-check-circle", |s| {

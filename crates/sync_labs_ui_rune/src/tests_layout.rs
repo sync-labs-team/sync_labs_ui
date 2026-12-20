@@ -1062,3 +1062,93 @@ fn rtl_composition_keeps_tab_order_and_text_field_visual_arrow_movement() {
     assert_eq!(h.state().edit.text(), "אבXג");
     assert_eq!(h.a11y("rtl-field-input").unwrap()["name"], "שם");
 }
+
+#[test]
+fn speed_dial_composition_has_host_actions_and_escape_focus_return() {
+    #[derive(Default)]
+    struct Host {
+        open: bool,
+        actions: Vec<&'static str>,
+        escapes: usize,
+    }
+    let mut h = Harness::new(
+        Host::default(),
+        |s, cx| {
+            let theme = Theme::new(cx.system_dark, Accent::Blue);
+            let mut dial = col()
+                .w(200.)
+                .gap(8.)
+                .on_escape(|s: &mut Host, tx| {
+                    if s.open {
+                        s.open = false;
+                        s.escapes += 1;
+                        tx.focus("dial-trigger");
+                        true
+                    } else {
+                        false
+                    }
+                })
+                .child(
+                    Button::accent_round("dial-trigger", &icons::MAIS, "Actions")
+                        .expanded(s.open)
+                        .controls("dial-actions")
+                        .on_press(|s: &mut Host, _| s.open = !s.open)
+                        .build(&theme),
+                );
+            if s.open {
+                dial = dial.child(
+                    col()
+                        .key("dial-actions")
+                        .role(Role::Group)
+                        .label("Actions")
+                        .children(["Create", "Search"].into_iter().map(|name| {
+                            Button::row(format!("dial-{name}"), name)
+                                .on_press(move |s: &mut Host, tx| {
+                                    s.actions.push(name);
+                                    s.open = false;
+                                    tx.focus("dial-trigger");
+                                })
+                                .build(&theme)
+                        })),
+                );
+            }
+            col().child(dial).child(
+                Button::row("after", "After")
+                    .on_press(|_: &mut Host, _| {})
+                    .build(&theme),
+            )
+        },
+        (320., 400.),
+        false,
+    );
+    assert!(h.find("dial-actions").is_none());
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("dial-trigger").unwrap().focused);
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert_eq!(h.state().escapes, 0);
+    h.key(Key::Space);
+    h.frame(0.);
+    assert!(h.state().open);
+    assert_eq!(h.a11y("dial-Create").unwrap()["name"], "Create");
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("dial-Create").unwrap().focused);
+    h.key(Key::Escape);
+    h.frame(0.);
+    assert!(!h.state().open);
+    assert!(h.find("dial-trigger").unwrap().focused);
+    assert!(h.state().actions.is_empty());
+    assert_eq!(h.state().escapes, 1);
+    h.press("dial-trigger");
+    h.frame(1.);
+    h.press("dial-Search");
+    h.frame(0.);
+    assert_eq!(h.state().actions, ["Search"]);
+    assert!(!h.state().open);
+    assert!(h.find("dial-trigger").unwrap().focused);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("after").unwrap().focused);
+}

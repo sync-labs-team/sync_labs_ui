@@ -45,6 +45,9 @@ D01 (ID84, lista virtual de altura fixa) e M03 (ancoragem de anexar/inserir sobr
 
 ID85, `partial-published` no [backlog](component-backlog.tsv) (4fe5bf9; [tests_code_block.rs](../crates/sync_labs_ui_rune/src/tests_code_block.rs); cenas `v2-85-code-block*`). Pendentes: virtualização acima de 1000 linhas (com D01), rolagem horizontal pelo teclado, Ctrl+C real com linhas finais em branco, anúncio do live region, prova nativa das 4 políticas, AX do SO, outras plataformas e aprovação visual humana.
 
+### N02 — composição local de SpeedDial
+
+A receita executável em `vitrine_v2/b.rs` usa o estado expandido pertencente ao app, `Button::accent_round` como acionador com `expanded`, e ações nomeadas com `Button::row` em um grupo. O app monta as ações ao expandir e as desmonta ao fechar. `Node::on_escape` atua quando o foco está dentro da composição e permite consumir Escape. Selecionar uma ação ou fechar por Escape retorna o foco ao acionador com `Tx::focus`. As cenas `v2-01-button-speed-dial` e `v2-01-button-speed-dial-open` pertencem ao ID 01. O teste de composição comprova teclado, ponteiro e estado do host.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |
