@@ -8,8 +8,10 @@ use sync_labs_ui_tokens as tok;
 
 type Close<E> = Box<dyn FnOnce(E, E, String, Option<String>) -> (E, E)>;
 
-/// A centred modal with a fixed title/footer and a scrolling body. The host owns visibility;
-/// Escape, outside press and the close control request dismissal (never the footer action).
+/// A centred modal with a fixed title/footer and a scrolling body. The host owns visibility.
+/// With an `on_close` callback, Escape, outside press and the close control request dismissal
+/// without activating a footer action. Without that callback, the modal traps focus and the host
+/// must supply its own dismissal path, such as a footer action.
 /// ```
 /// use sync_labs_ui_rune::{Accent, Dialog, Theme, text};
 /// let mut layer = vec![];
@@ -83,6 +85,7 @@ impl Dialog {
         self.reduced = reduced;
         self
     }
+    /// Install the host's dismissal request handler and enable the built-in dismissal controls.
     pub fn on_close<S: 'static>(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
         let f: Closer<S> = Rc::new(f);
         self.close = Some(Box::new(move |panel, button, key, opener| {

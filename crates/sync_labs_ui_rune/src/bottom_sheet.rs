@@ -7,7 +7,9 @@ use std::rc::Rc;
 use sync_labs_ui_tokens as tok;
 type Close<S> = Rc<dyn Fn(&mut S, &mut Tx<'_>)>;
 /// Modal bottom sheet: fixed header and footer, scrolling body, host-owned dismissal.
-/// The decorative handle does not claim drag support.
+/// With an `on_close` callback, Escape and the close control request dismissal; outside presses
+/// also request dismissal by default. Without that callback, the modal traps focus and the host
+/// must supply its own dismissal path, such as a footer action. The decorative handle is passive.
 /// ```
 /// use sync_labs_ui_rune::{BottomSheet,Theme,Accent,text};
 /// let mut layer=vec![];
@@ -52,6 +54,7 @@ impl<S: 'static> BottomSheet<S> {
         self.opener = Some(k.into());
         self
     }
+    /// Install the host's dismissal request handler and enable the built-in dismissal controls.
     pub fn on_close(mut self, f: impl Fn(&mut S, &mut Tx<'_>) + 'static) -> Self {
         self.close = Some(Rc::new(f));
         self
