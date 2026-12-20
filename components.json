@@ -1149,7 +1149,9 @@
       "scene": "v2-45-timeline",
       "scene_declared": true,
       "scenes": [
-        "v2-45-timeline"
+        "v2-45-timeline",
+        "v2-45-timeline-trace",
+        "v2-45-timeline-trace-empty"
       ],
       "symbols": [
         "Timeline",

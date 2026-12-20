@@ -74,6 +74,10 @@ O host fornece nós com colunas explícitas e conexões direcionadas com pesos o
 ### G06 - RadialChart
 
 O host fornece eixos ordenados, séries e uma faixa radial finita crescente. O modo linha liga observações adjacentes válidas, preserva lacunas e mantém a sequência aberta. O modo barra agrupa séries por setor angular e usa zero como base quando pertence à faixa; caso contrário usa o mínimo explícito da faixa. Modo, rótulos (com numeração para rótulos vazios), valores originais, base e faixa estão visíveis em texto, com valores ausentes, inválidos e fora da faixa sem projeção falsa. A cena canônica é `v2-100-radial-chart`, com alternância local entre linha e barras e amostras normais, limites e vazias.
+### M07 - rastro de eventos por composição
+
+As cenas `v2-45-timeline-trace` e `v2-45-timeline-trace-empty` compõem `Timeline` (ID45), `Accordion` e `CodeBlock`. O host fornece IDs, ordem, horários, títulos, estados e dados de cada evento, com referências opcionais. Selecionar um evento abre os detalhes mantidos pelo host; fechar, reabrir e Escape seguem o comportamento do Accordion, incluindo retorno de foco. Eventos novos de exemplo são acrescentados ao fim sem selecionar ou executar uma ação externa. Se a seleção não está presente no fluxo atual, os detalhes não aparecem. Copiar registra somente os dados originais no host fictício; o estado Copiado exige o mesmo ID e o mesmo payload atual. O exemplo não infere topologia, não executa dados nem coleta telemetria.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

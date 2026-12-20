@@ -45,6 +45,12 @@ fn main() {
             ("v2-43-badge-status-pill", |s| s.data = data::State::new(43)),
             ("v2-44-chip", |s| s.data = data::State::new(44)),
             ("v2-45-timeline", |s| s.data = data::State::new(45)),
+            ("v2-45-timeline-trace", |s| {
+                s.data = data::State::trace(false)
+            }),
+            ("v2-45-timeline-trace-empty", |s| {
+                s.data = data::State::trace(true)
+            }),
             ("v2-46-graph-data::view", |s| s.data = data::State::new(46)),
             ("v2-47-avatar-group", |s| s.data = data::State::new(47)),
             ("v2-52-divider", |s| s.data = data::State::new(52)),

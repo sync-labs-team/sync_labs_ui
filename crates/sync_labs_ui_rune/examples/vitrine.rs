@@ -4363,6 +4363,14 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(45);
             }),
+            ("v2-45-timeline-trace", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::trace(false);
+            }),
+            ("v2-45-timeline-trace-empty", |s| {
+                s.scene = Scene::DataV2;
+                s.data = vitrine_v2::data::State::trace(true);
+            }),
             ("v2-46-graph-view", |s| {
                 s.scene = Scene::DataV2;
                 s.data = vitrine_v2::data::State::new(46);

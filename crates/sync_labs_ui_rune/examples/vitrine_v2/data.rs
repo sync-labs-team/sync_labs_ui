@@ -15,6 +15,84 @@ struct FilterDemo {
     cell_error: String,
 }
 
+struct TraceEvent {
+    item: ui::TimelineItem,
+    source: &'static str,
+    payload: String,
+    attachments: Vec<String>,
+}
+
+struct TraceState {
+    events: Vec<TraceEvent>,
+    selected: Option<String>,
+    expanded: bool,
+    copied: Option<(String, String)>,
+    serial: usize,
+}
+
+impl TraceState {
+    fn new(empty: bool) -> Self {
+        let events = if empty {
+            Vec::new()
+        } else {
+            vec![
+                TraceEvent {
+                    item: ui::TimelineItem::new("input", "Entrada recebida", "10:03")
+                        .detail("Contexto de exemplo")
+                        .status("Conclu\u{ed}do", ui::StatusKind::Success),
+                    source: "Host local",
+                    payload: r#"{"type":"input","reference":"sample-1"}"#.into(),
+                    attachments: vec!["sample-1".into()],
+                },
+                TraceEvent {
+                    item: ui::TimelineItem::new("check", "Confer\u{ea}ncia", "09:58")
+                        .detail("Aguardando resultado do host")
+                        .status("Pendente", ui::StatusKind::Warn),
+                    source: "Host local",
+                    payload: r#"{"type":"check","status":"pending"}"#.into(),
+                    attachments: Vec::new(),
+                },
+                TraceEvent {
+                    item: ui::TimelineItem::new("error", "Resposta indispon\u{ed}vel", "10:04")
+                        .status("Falha fict\u{ed}cia", ui::StatusKind::Error),
+                    source: "Host local",
+                    payload: r#"{"type":"result","status":"unavailable"}"#.into(),
+                    attachments: Vec::new(),
+                },
+            ]
+        };
+        Self {
+            events,
+            selected: (!empty).then(|| "input".into()),
+            expanded: !empty,
+            copied: None,
+            serial: 0,
+        }
+    }
+
+    fn select(&mut self, id: String) {
+        if self.events.iter().any(|event| event.item.id == id) {
+            self.selected = Some(id);
+            self.expanded = true;
+        }
+    }
+
+    fn append(&mut self) {
+        self.serial += 1;
+        self.events.push(TraceEvent {
+            item: ui::TimelineItem::new(
+                format!("event-{}", self.serial),
+                "Evento fict\u{ed}cio recebido",
+                "10:05",
+            )
+            .status("Recebido", ui::StatusKind::Neutral),
+            source: "Host local",
+            payload: format!(r#"{{"type":"event","sequence":{}}}"#, self.serial),
+            attachments: Vec::new(),
+        });
+    }
+}
+
 pub(crate) struct State {
     scene: u8,
     applied: ui::TablePresentation,
@@ -40,6 +118,7 @@ pub(crate) struct State {
     graph: String,
     members: bool,
     message: String,
+    trace: Option<TraceState>,
 }
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
@@ -68,7 +147,13 @@ impl State {
             graph: String::new(),
             members: false,
             message: String::new(),
+            trace: None,
         }
+    }
+    pub(crate) fn trace(empty: bool) -> Self {
+        let mut s = Self::new(45);
+        s.trace = Some(TraceState::new(empty));
+        s
     }
     pub(crate) fn virtual_list(passive: bool, disabled: bool) -> Self {
         let mut s = Self::new(84);
@@ -355,6 +440,87 @@ fn action(
 fn next(t: &ui::Theme, key: &str, label: &str, max: usize) -> ui::Node {
     action(t, key, label, move |s, _| s.variant = (s.variant + 1) % max)
 }
+fn trace_view<S: 'static>(
+    trace: &TraceState,
+    t: &ui::Theme,
+    reduced_motion: bool,
+    access: fn(&mut S) -> &mut TraceState,
+) -> ui::Node {
+    let items: Vec<_> = trace
+        .events
+        .iter()
+        .map(|event| event.item.clone())
+        .collect();
+    let mut body = ui::col()
+        .w_full()
+        .max_w(680.)
+        .gap(tok::SPACE.m)
+        .child(
+            ui::text("Rastro de eventos")
+                .style(tok::TYPE.headline)
+                .color(t.tone().text)
+                .role(ui::Role::Heading),
+        )
+        .child(
+            ui::Timeline::new("trace-timeline", &items)
+                .selected(trace.selected.as_deref())
+                .on_pick(move |s: &mut S, id, _| access(s).select(id))
+                .build(t),
+        )
+        .child(
+            ui::Button::row("trace-append", "Acrescentar evento fict\u{ed}cio")
+                .on_press(move |s: &mut S, _| access(s).append())
+                .build(t),
+        );
+    if let Some(event) = trace
+        .events
+        .iter()
+        .find(|event| Some(event.item.id.as_str()) == trace.selected.as_deref())
+    {
+        let id = event.item.id.clone();
+        let copied = trace
+            .copied
+            .as_ref()
+            .is_some_and(|(event_id, value)| *event_id == id && value == &event.payload);
+        let mut payload = ui::col()
+            .w_full()
+            .gap(tok::SPACE.s)
+            .child(caption(t, format!("ID: {}", event.item.id)))
+            .child(caption(t, format!("Origem: {}", event.source)));
+        for attachment in &event.attachments {
+            payload = payload.child(caption(t, format!("Refer\u{ea}ncia: {attachment}")));
+        }
+        payload = payload
+            .child(caption(
+                t,
+                "Copiar registra os dados no host fict\u{ed}cio.",
+            ))
+            .child(
+                ui::CodeBlock::new("trace-payload", "Dados do evento", &event.payload)
+                    .title("Dados de exemplo")
+                    .language(Some("json"))
+                    .wrap(true)
+                    .copied(copied)
+                    .on_copy(move |s: &mut S, value, _| {
+                        access(s).copied = Some((id.clone(), value))
+                    })
+                    .build(t),
+            );
+        body = body.child(
+            ui::Accordion::new(
+                "trace-detail",
+                format!("Detalhes: {}", event.item.title),
+                payload,
+            )
+            .open(trace.expanded)
+            .reduced_motion(reduced_motion)
+            .on_toggle(move |s: &mut S, open, _| access(s).expanded = open)
+            .build(t),
+        );
+    }
+    body
+}
+
 fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let title = match s.scene {
@@ -851,6 +1017,14 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                 s.removed = false
             }));
         }
+        45 if s.trace.is_some() => {
+            body = body.child(trace_view(
+                s.trace.as_ref().unwrap(),
+                &t,
+                cx.reduced_motion,
+                |root: &mut super::State| root.data.trace.as_mut().unwrap(),
+            ));
+        }
         45 => {
             let items = [
                 ui::TimelineItem::new("a", "Revisão concluída", "10:03")
@@ -1007,5 +1181,115 @@ pub(crate) fn view(s: &super::State, cx: &mut r::Cx<super::State>) -> r::El {
 impl Default for State {
     fn default() -> Self {
         Self::new(39)
+    }
+}
+
+#[cfg(test)]
+mod trace_tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+
+    fn trace_harness(empty: bool) -> Harness<TraceState> {
+        Harness::new(
+            TraceState::new(empty),
+            |s, cx| {
+                trace_view(
+                    s,
+                    &ui::Theme::new(cx.system_dark, ui::Accent::Blue),
+                    cx.reduced_motion,
+                    |s| s,
+                )
+            },
+            (360., 900.),
+            false,
+        )
+    }
+
+    #[test]
+    fn trace_host_events_select_expand_copy_and_keep_order() {
+        let mut h = trace_harness(false);
+        assert_eq!(h.find("trace-timeline").unwrap().role, "list");
+        assert!(
+            h.find("trace-timeline-input").unwrap().rect.y
+                < h.find("trace-timeline-check").unwrap().rect.y
+        );
+        h.press("trace-timeline-check");
+        assert_eq!(h.state().selected.as_deref(), Some("check"));
+        assert!(h.state().expanded);
+        assert!(h.find("trace-detail-body").is_some());
+        assert!(
+            h.find("trace-timeline-check")
+                .unwrap()
+                .label
+                .contains("Pendente")
+        );
+        let payload = h.state().events[1].payload.clone();
+        h.update(|_, tx| tx.focus("trace-payload-copy"));
+        h.key(Key::Space);
+        h.frame(0.);
+        assert_eq!(h.state().copied, Some(("check".into(), payload)));
+        h.key(Key::Escape);
+        h.frame(0.);
+        assert!(!h.state().expanded);
+        assert!(h.find("trace-detail-body").is_none());
+        assert!(h.find("trace-detail-heading").unwrap().focused);
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert!(h.state().expanded);
+        h.press("trace-append");
+        assert_eq!(h.state().selected.as_deref(), Some("check"));
+        assert!(h.state().expanded);
+        assert_eq!(h.state().events.last().unwrap().item.id, "event-1");
+        h.update(|s, _| {
+            s.events[1].item.status = Some(("Concluido".into(), ui::StatusKind::Success))
+        });
+        h.frame(0.);
+        assert!(
+            h.find("trace-timeline-check")
+                .unwrap()
+                .label
+                .contains("Concluido")
+        );
+        h.update(|_, tx| tx.focus("trace-timeline-input"));
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(h.state().selected.as_deref(), Some("input"));
+        assert!(h.find("trace-detail-body").is_some());
+    }
+
+    #[test]
+    fn trace_empty_and_stale_selection_do_not_invent_details() {
+        let mut h = trace_harness(true);
+        assert!(h.find("trace-timeline-empty").is_some());
+        assert!(h.find("trace-detail-heading").is_none());
+        h.press("trace-append");
+        assert_eq!(h.state().events.len(), 1);
+        assert!(h.find("trace-timeline-event-1").is_some());
+        assert!(h.find("trace-detail-heading").is_none());
+        h.frame(1.);
+        h.press("trace-timeline-event-1");
+        assert_eq!(h.state().selected.as_deref(), Some("event-1"));
+        h.update(|s, _| s.events.clear());
+        h.frame(0.);
+        assert!(h.find("trace-timeline-empty").is_some());
+        assert!(h.find("trace-detail-heading").is_none());
+    }
+
+    #[test]
+    fn trace_copy_status_tracks_exact_payload_revision() {
+        let mut h = trace_harness(false);
+        h.press("trace-payload-copy");
+        let original = h.state().copied.clone().unwrap();
+        assert_eq!(h.find("trace-payload-copy").unwrap().label, "Copiado");
+        h.update(|s, _| s.events[0].payload = "{\"type\":\"changed\"}".into());
+        h.frame(0.);
+        assert_eq!(h.state().copied, Some(original));
+        assert_eq!(h.find("trace-payload-copy").unwrap().label, "Copiar");
+        h.press("trace-payload-copy");
+        assert_eq!(
+            h.state().copied,
+            Some(("input".into(), "{\"type\":\"changed\"}".into()))
+        );
+        assert_eq!(h.find("trace-payload-copy").unwrap().label, "Copiado");
     }
 }
