@@ -1271,15 +1271,22 @@ pub struct ScatterChart<'a> {
     actions: PointActions,
 }
 
-fn scatter_circle([x, y]: [f32; 2], radius: f32) -> Vec<[f32; 2]> {
-    (0..24)
-        .map(|i| {
-            let a = std::f32::consts::TAU * i as f32 / 24.;
-            [x + radius * a.cos(), y + radius * a.sin()]
-        })
-        .collect()
+/// The grid's view box scales horizontally, but dots stay circular in screen pixels.
+fn scatter_marker(point: [f32; 2], size: f32, dot: r::El) -> r::El {
+    r::row()
+        .pin(Some(0.), Some(point[1] - size / 2.), Some(0.), None)
+        .h(size)
+        .a11y_hidden()
+        .child(
+            r::el()
+                .w_frac(point[0] / W)
+                .h(size)
+                .child(
+                    dot.size(size, size)
+                        .pin(None, Some(0.), Some(-size / 2.), None),
+                ),
+        )
 }
-
 fn scatter_ticks(scale: Scale) -> [String; 3] {
     let [min, mid, max] = scale.ticks();
     if min == max {
@@ -1351,23 +1358,43 @@ impl<'a> ScatterChart<'a> {
                 let x = xy([fraction, 0.])[0];
                 shape = shape.stroke([[x, PAD], [x, H - PAD]], 1., colour(t.tone().sep));
             }
+            let mut markers = Vec::new();
             let mut selected_mark = None;
             for (i, pair) in pairs.iter().enumerate() {
                 if let Some((x, y)) = pair
                     && let (Some(px), Some(py)) = (xs.position(*x), ys.position(*y))
                 {
                     let point = xy([px as f32, 1. - py as f32]);
-                    shape = shape.fill(scatter_circle(point, 4.5), paint(t, i));
+                    markers.push(scatter_marker(
+                        point,
+                        9.,
+                        r::el()
+                            .key(format!("{key}-dot-{i}"))
+                            .radius(4.5)
+                            .fill(paint(t, i)),
+                    ));
                     if self.actions.selected == Some((0, i)) {
-                        selected_mark = Some(r::Shape::new().stroke_with(
-                            scatter_circle(point, 6.5),
-                            true,
-                            2.,
-                            r::LineCap::Round,
-                            colour(t.tone().text),
+                        selected_mark = Some(scatter_marker(
+                            point,
+                            13.,
+                            r::el()
+                                .key(format!("{key}-selected-mark"))
+                                .radius(6.5)
+                                .border(2., colour(t.tone().text)),
                         ));
                     }
                 }
+            }
+            let mut plot_frame = r::el()
+                .key(format!("{key}-plot-frame"))
+                .w_full()
+                .h(H)
+                .min_w(0.)
+                .shrink()
+                .child(plot(&key, shape, H))
+                .children(markers);
+            if let Some(mark) = selected_mark {
+                plot_frame = plot_frame.child(mark);
             }
             let [x_min, x_mid, x_max] = scatter_ticks(xs);
             let [y_min, y_mid, y_max] = scatter_ticks(ys);
@@ -1411,7 +1438,7 @@ impl<'a> ScatterChart<'a> {
                         .min_w(0.)
                         .shrink()
                         .gap(tok::SPACE.xs)
-                        .child(plot_with_mark(&key, shape, selected_mark, H))
+                        .child(plot_frame)
                         .child(x_ticks),
                 ),
             );

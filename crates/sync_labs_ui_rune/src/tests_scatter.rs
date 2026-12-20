@@ -130,3 +130,24 @@ fn scatter_constant_extreme_and_empty_domains_are_distinct() {
         "X: Sem dado; Y: Sem dado"
     );
 }
+
+#[test]
+fn scatter_markers_keep_circular_bounds_in_wide_and_narrow_plots() {
+    for width in [240., 1280.] {
+        let mut h = Harness::new(None, scatter, (width, 850.), false);
+        let plot = h.find("scatter-plot").unwrap().rect;
+        let a = h.find("scatter-dot-0").unwrap().rect;
+        let b = h.find("scatter-dot-1").unwrap().rect;
+        assert_eq!((a.w, a.h), (9., 9.));
+        assert_eq!((b.w, b.h), (9., 9.));
+        assert!((a.x + 4.5 - plot.x - plot.w * 8. / 320.).abs() < 1.);
+        assert!((b.x + 4.5 - plot.x - plot.w * 312. / 320.).abs() < 1.);
+        assert!((a.y + 4.5 - plot.y - 8.).abs() < 1.);
+        assert!((b.y + 4.5 - plot.y - 152.).abs() < 1.);
+        h.press("scatter-point-0-1");
+        let mark = h.find("scatter-selected-mark").unwrap().rect;
+        assert_eq!((mark.w, mark.h), (13., 13.));
+        assert!((mark.x + 6.5 - b.x - 4.5).abs() < 1.);
+        assert!((mark.y + 6.5 - b.y - 4.5).abs() < 1.);
+    }
+}
