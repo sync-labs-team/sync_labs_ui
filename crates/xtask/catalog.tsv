@@ -62,7 +62,7 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 60	feedback	InlineAlert	InlineAlert		r:inline_alert.rs,e:vitrine_v2/feedback.rs	v2-60-inline-alert	candidate	pending
 61	feedback	Spinner	Spinner		r:spinner.rs,e:vitrine_v2/feedback.rs	v2-61-spinner	candidate	pending
 62	feedback	Tooltip	Tooltip		r:tooltip.rs,e:vitrine_v2/feedback.rs	v2-62-tooltip	candidate	pending
-63	overlay	Popover and Menu	ChipMenu,Popover	Menu	r:chip_menu.rs,r:popover.rs,e:vitrine_v2/c.rs,e:vitrine_v2/navigation.rs	v2-63-popover-menu	candidate	pending
+63	overlay	Popover and Menu	ChipMenu,Popover	Popover,Menu	r:chip_menu.rs,r:popover.rs,e:vitrine_v2/c.rs,e:vitrine_v2/navigation.rs	v2-63-popover-menu	candidate	pending
 64	overlay	Sheet	Sheet		r:sheet.rs,r:overlay.rs,c:sheet.rs,e:vitrine_v2/d.rs	v2-64-sheet	candidate	pending
 65	overlay	Dialog	Dialog		r:dialog.rs,r:overlay.rs,e:vitrine_v2/p2_new.rs	v2-65-dialog	candidate	pending
 66	overlay	DropZone	DropZone,drag_copy		r:drop_zone.rs,c:drag.rs,e:vitrine_v2/d.rs	v2-66-drop-zone	candidate	pending
