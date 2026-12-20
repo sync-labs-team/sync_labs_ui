@@ -5232,7 +5232,8 @@ mod tests {
         press(&mut rt, "design-toggle");
         assert!(!visible(&rt, "boards"));
         let rt = scene(|s| vitrine_v2::new_p2_scene(s, E::Markdown));
-        assert!(words(&rt, "Fictional project"));
+        assert!(words(&rt, "Planejar uma tarefa"));
+        assert!(words(&rt, "Pendente"));
         let mut rt = scene(|s| vitrine_v2::new_p2_scene(s, E::Dialog));
         press(&mut rt, "done-dialog");
         assert!(!visible(&rt, "detail-dialog"));
