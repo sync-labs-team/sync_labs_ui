@@ -5247,6 +5247,44 @@ mod tests {
     }
 
     #[test]
+    fn drop_zone_scene_drag_shows_insertion_line_and_moves_card() {
+        let mut rt = scene("v2-66-drop-zone", false);
+        let card = element(&rt, "d-card").rect;
+        let dest = element(&rt, "d-column-1").rect;
+        let start = (card[0] + card[2] / 2., card[1] + card[3] / 2.);
+        let end = (dest[0] + dest[2] / 2., dest[1] + dest[3] / 2.);
+        rt.pointer_move(start.0, start.1);
+        rt.pointer_down(start.0, start.1);
+        rt.frame(0.);
+        rt.pointer_move(end.0, end.1);
+        rt.frame(0.);
+        rt.frame(1.);
+        let slot = element(&rt, "d-zone-1-slot");
+        assert!(
+            (slot.rect[3] - 5.).abs() < 0.1,
+            "insertion line: {:?}",
+            slot.rect
+        );
+        assert!(slot.rect[0] >= dest[0] && slot.rect[0] + slot.rect[2] <= dest[0] + dest[2]);
+        assert!(slot.rect[1] >= dest[1] && slot.rect[1] + slot.rect[3] <= dest[1] + dest[3]);
+
+        rt.pointer_up(end.0, end.1);
+        rt.frame(0.);
+        rt.frame(1.);
+        let card = element(&rt, "d-card");
+        assert!(card.rect[0] >= dest[0] && card.rect[0] + card.rect[2] <= dest[0] + dest[2]);
+        assert!(
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.text.as_deref() == Some("Movido"))
+        );
+        assert!(
+            !rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("d-zone-1-slot"))
+        );
+    }
+    #[test]
     fn v2_def_central_registry_routes_real_interactions() {
         use vitrine_v2::{forms::Section as F, p2_new::Section as E};
         let scene = |setup: fn(&mut State)| {
