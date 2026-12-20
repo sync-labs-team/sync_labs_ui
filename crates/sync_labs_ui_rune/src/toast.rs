@@ -23,6 +23,7 @@ pub struct Toast {
     action: Option<(String, Act)>,
     close: Option<(String, Act)>,
     remaining: Option<f32>,
+    pill: bool,
     // No `type` alias: `public_api_is_neutral` rejects any alias that names Rune.
     hold: Option<Box<dyn FnOnce(r::El) -> r::El>>,
 }
@@ -34,6 +35,7 @@ impl Toast {
             action: None,
             close: None,
             remaining: None,
+            pill: false,
             hold: None,
         }
     }
@@ -69,6 +71,11 @@ impl Toast {
                 tx.blur();
             }),
         ));
+        self
+    }
+    /// Use the rounded pill presentation and display the close action's label as text.
+    pub fn pill(mut self, on: bool) -> Self {
+        self.pill = on;
         self
     }
     /// Share of the time left, 1 to 0 (`Notice::fraction`): a 2 line along the foot.
@@ -108,14 +115,18 @@ impl Toast {
         let q = t.tone();
         let key = self.key;
         let s = tok::SPACE;
-        let radius = tok::RADIUS.card;
+        let radius = if self.pill {
+            tok::RADIUS.pill
+        } else {
+            tok::RADIUS.card
+        };
         let mut el = r::row()
             .key(key.clone())
             .items_center()
             .gap(s.m)
             .min_h(tok::SIZE.round_button + 2. * s.s)
             .pt(s.s)
-            .pr(s.s)
+            .pr(if self.pill { s.m } else { s.s })
             .pb(s.s)
             .pl(s.l)
             .radius(radius)
@@ -159,25 +170,37 @@ impl Toast {
             el = el.child(a.apply(undo));
         }
         if let Some((label, a)) = self.close {
-            el = el.child(
-                a.apply(
-                    r::row()
-                        .key(format!("{key}-close"))
-                        .role("button")
-                        .label(label)
-                        .size(tok::SIZE.round_button, tok::SIZE.round_button)
-                        .center()
-                        .radius(tok::RADIUS.control)
-                        .focusable(true)
-                        .focus_ring(3., -3., colour(q.toast_link))
-                        .child(
-                            r::text("×")
-                                .font(text_style(tok::TYPE.ui_strong))
-                                .color(colour(q.toast_fg))
-                                .a11y_hidden(),
-                        ),
-                ),
-            );
+            let button = r::row()
+                .key(format!("{key}-close"))
+                .role("button")
+                .label(label.clone())
+                .center()
+                .radius(tok::RADIUS.control)
+                .focusable(true)
+                .focus_ring(3., -3., colour(q.toast_link));
+            let button = if self.pill {
+                button
+                    .min_h(tok::SIZE.round_button)
+                    .min_w(tok::SIZE.round_button)
+                    .px(s.s)
+                    .child(
+                        r::text(label)
+                            .font(text_style(tok::TYPE.ui_strong))
+                            .color(colour(q.toast_link))
+                            .wrap()
+                            .a11y_hidden(),
+                    )
+            } else {
+                button
+                    .size(tok::SIZE.round_button, tok::SIZE.round_button)
+                    .child(
+                        r::text("×")
+                            .font(text_style(tok::TYPE.ui_strong))
+                            .color(colour(q.toast_fg))
+                            .a11y_hidden(),
+                    )
+            };
+            el = el.child(a.apply(button));
         }
         if let Some(share) = self.remaining {
             el = el.child(

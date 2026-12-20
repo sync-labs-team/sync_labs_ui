@@ -340,6 +340,37 @@ fn toast_action_by_pointer_and_tab() {
 }
 
 #[test]
+fn toast_pill_is_opt_in_with_named_close_and_timer() {
+    let mut h = Harness::new(
+        false,
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            let mut layer = vec![];
+            if !*s {
+                let toast = Toast::new("pill", "Notice")
+                    .pill(true)
+                    .remaining(0.5)
+                    .close("Close", |s: &mut bool, _| *s = true)
+                    .build(&t);
+                toast_stack("stack", [toast], true, &mut layer);
+            }
+            root(col(), layer)
+        },
+        (360., 400.),
+        false,
+    );
+    let pill = h.inspect("pill").unwrap();
+    assert!(pill.radius >= pill.rect[3] / 2.);
+    assert_eq!(h.a11y("pill-close").unwrap()["name"], "Close");
+    assert!(h.find("pill-line").is_some());
+    h.key(crate::testing::Key::Tab);
+    h.frame(0.);
+    h.key(crate::testing::Key::Enter);
+    h.frame(0.);
+    assert!(*h.state());
+}
+
+#[test]
 fn toast_expires_after_4_s_with_notice() {
     let mut h = toasts(&["ALF-15"]);
     let w = h.find("t-1").unwrap().rect.w;

@@ -352,6 +352,7 @@ pub fn view<S: AsMut<State> + 'static>(s: &State, cx: &ui::Ctx) -> ui::Node {
                         *n.item()
                     },
                 )
+                .pill(true)
                 .remaining(n.fraction(s.now) as f32)
                 .close("Fechar", move |host: &mut S, _| {
                     let s = host.as_mut();
@@ -579,6 +580,20 @@ pub const SCENES: &[SceneSetup] = &[
 mod narrow_tests {
     use super::*;
     use ui::testing::Harness;
+
+    #[test]
+    fn toast_scene_uses_pill_and_text_close() {
+        let mut s = State::new(57);
+        s.notices.show("EX-15 removed", 0.);
+        let mut h = Harness::new(s, view::<State>, (360., 800.), false).with_poll(poll);
+        let pill = h.find("d-toast-1").unwrap().rect;
+        assert!(pill.x >= 0. && pill.x + pill.w <= 360.5);
+        assert!(h.all().iter().any(|e| e.text == "Fechar"));
+        assert!(h.find("d-toast-1-line").is_some());
+        h.press("d-toast-1-close");
+        h.frame(1.);
+        assert!(h.state().notices.visible().is_empty());
+    }
 
     #[test]
     fn v2_66_narrow_columns_and_card_fit() {
