@@ -66,6 +66,10 @@ A cena `v2-84-virtual-list-composer` do exemplo `vitrine_v2/b.rs` usa `MessageBu
 
 A fachada `Menubar` (ID98) recebe `MenuTreeItem` com IDs estaveis, caminho aberto e callbacks explicitos do app; submenus usam o toolkit nativo fixado, com navegacao por setas, fechamento por Escape e retorno de foco. `Popover` amplia o ID63 para conteudo arbitrario e estado de abertura do host, com rotulo, ancora e dismiss. `ContextMenu` e `ChipMenu` existentes preservam sua API. Cenas `v2-98-menubar`, `v2-98-menubar-open`, `v2-98-menubar-nested`, `v2-63-popover-menu-arbitrary` e `-open`; nenhuma acao de dominio ou I/O. Qualificacao local e aprovacao humana/publicacao permanecem fluxos separados.
 
+### G05 - SankeyChart
+
+O host fornece nós com colunas explícitas e conexões direcionadas com pesos opcionais. Apenas conexões positivas, finitas, entre nós conhecidos e em colunas crescentes produzem fitas. A ordem das colunas é crescente; a ordem dos nós e o empilhamento seguem o host. A espessura global é normalizada pelo maior peso antes da soma, e cada fita tem a mesma espessura nas duas pontas. Identificadores duplicados ou vazios, destinos inválidos, conexões reversas, pesos ausentes e zero ficam explícitos na lista passiva de conexões. Rótulos dos nós e pesos permanecem visíveis em texto, inclusive em telas estreitas com rolagem horizontal do gráfico. Pesos positivos abaixo da precisão gráfica mantêm o valor original e uma indicação textual. O componente não infere topologia nem balanço de fluxo. A cena interativa é `v2-99-sankey-chart`.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

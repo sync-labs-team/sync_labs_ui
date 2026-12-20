@@ -139,6 +139,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         94 => "Gauge",
         95 => "Scatter",
         97 => "Radar",
+        99 => "Sankey",
         16 => "Upload",
         116 => "Anexos",
         18 => "AudioRecorder",
@@ -183,7 +184,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .build(&t)
                 .max_w(420.),
         );
-    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95 | 97) {
+    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95 | 97 | 99) {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -222,6 +223,33 @@ fn screen(s: &State, cx: &Ctx) -> Node {
             ]
         };
         let chart = match s.scene {
+            99 => {
+                let mut nodes = vec![
+                    SankeyNode::new("web", "Web", 0),
+                    SankeyNode::new("store", "Loja", 0),
+                    SankeyNode::new("review", "Triagem", 2),
+                    SankeyNode::new("ready", "Concluído", 4),
+                    SankeyNode::new("pending", "Pendente", 4),
+                ];
+                let mut edges = vec![
+                    SankeyEdge::new("web-review", "web", "review", Some(70.)),
+                    SankeyEdge::new("store-review", "store", "review", Some(30.)),
+                    SankeyEdge::new("ready", "review", "ready", Some(80.)),
+                    SankeyEdge::new("pending", "review", "pending", Some(20.)),
+                ];
+                if s.mode == 1 {
+                    edges[0].weight = Some(f64::MAX);
+                    edges[1].weight = Some(f64::MAX / 2.);
+                    edges[2].weight = None;
+                    edges[3].weight = Some(0.);
+                    edges.push(SankeyEdge::new("reverse", "ready", "web", Some(2.)));
+                }
+                if s.mode == 2 {
+                    nodes.clear();
+                    edges.clear();
+                }
+                SankeyChart::new("chart", "Fluxos fictícios", &nodes, &edges).build(&t)
+            }
             70 => {
                 body = body.child(button(&t, "bar-direction", "Alternar direcao", |s, _| {
                     s.horizontal = !s.horizontal
@@ -412,12 +440,15 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .build(&t)
             }
         };
-        body = body.child(chart).child(caption(
-            &t,
-            s.selected
-                .map(|(a, b)| format!("Amostra: {a}/{b}"))
-                .unwrap_or_else(|| "Selecione uma amostra".into()),
-        ));
+        body = body.child(chart);
+        if s.scene != 99 {
+            body = body.child(caption(
+                &t,
+                s.selected
+                    .map(|(a, b)| format!("Amostra: {a}/{b}"))
+                    .unwrap_or_else(|| "Selecione uma amostra".into()),
+            ));
+        }
     } else if s.scene == 116 {
         let mut upload = Upload::new("attachment", "Arquivos anexados", &s.files)
             .reduced_motion(cx.reduced_motion)

@@ -1775,3 +1775,229 @@ mod baseline_tests {
         assert_eq!(baseline(s(0.)), 0.5, "the line lies on zero");
     }
 }
+
+pub use sync_labs_ui_core::sankey::{SankeyEdge, SankeyNode};
+
+/// A weighted flow diagram using explicit host columns and input order.
+/// Positive forward edges draw a shared-thickness ribbon; every original
+/// edge has a passive textual row. No callbacks or internal application state.
+/// ```
+/// use sync_labs_ui_rune::{SankeyChart, SankeyNode, SankeyEdge, Theme, Accent};
+/// let nodes = [SankeyNode::new("a", "Input", 0), SankeyNode::new("b", "Output", 1)];
+/// let edges = [SankeyEdge::new("flow", "a", "b", Some(10.))];
+/// let _ = SankeyChart::new("flow", "Transfers", &nodes, &edges).build(&Theme::new(false, Accent::Blue));
+/// ```
+pub struct SankeyChart<'a> {
+    key: &'a str,
+    label: &'a str,
+    nodes: &'a [SankeyNode],
+    edges: &'a [SankeyEdge],
+}
+impl<'a> SankeyChart<'a> {
+    pub fn new(
+        key: &'a str,
+        label: &'a str,
+        nodes: &'a [SankeyNode],
+        edges: &'a [SankeyEdge],
+    ) -> Self {
+        Self {
+            key,
+            label,
+            nodes,
+            edges,
+        }
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        use sync_labs_ui_core::sankey::{EdgeStatus, layout};
+        let g = layout(self.nodes, self.edges);
+        let labels: std::collections::HashMap<_, _> = g
+            .nodes
+            .iter()
+            .map(|n| {
+                let item = &self.nodes[n.index];
+                (
+                    item.id.as_str(),
+                    if item.label.trim().is_empty() {
+                        item.id.as_str()
+                    } else {
+                        item.label.as_str()
+                    },
+                )
+            })
+            .collect();
+        let key = self.key;
+        let mut root = frame(key, self.label, t);
+        if !g.nodes.is_empty() {
+            let step = 168.;
+            let width = step * g.columns as f32;
+            let x = |column: usize| step * column as f32 + step / 2.;
+            let mut shape = r::Shape::new();
+            for ribbon in &g.ribbons {
+                let a = x(g.nodes[ribbon.from].column) + 6.;
+                let b = x(g.nodes[ribbon.to].column) - 6.;
+                let point = |i: usize, offset: f32| {
+                    let f = i as f32 / 20.;
+                    let smooth = f * f * (3. - 2. * f);
+                    [
+                        a + (b - a) * f,
+                        ribbon.from_y + (ribbon.to_y - ribbon.from_y) * smooth + offset,
+                    ]
+                };
+                let points = (0..=20)
+                    .map(|i| point(i, 0.))
+                    .chain((0..=20).rev().map(|i| point(i, ribbon.thickness)))
+                    .collect::<Vec<_>>();
+                if ribbon.from_y + ribbon.thickness > ribbon.from_y
+                    && ribbon.to_y + ribbon.thickness > ribbon.to_y
+                {
+                    shape = shape.fill(points, paint(t, ribbon.from).alpha(0.45));
+                }
+            }
+            for (i, n) in g.nodes.iter().enumerate() {
+                shape = rect(
+                    shape,
+                    x(n.column) - 6.,
+                    n.y,
+                    x(n.column) + 6.,
+                    n.y + n.height,
+                    paint(t, i),
+                );
+            }
+            let mut diagram = r::el()
+                .key(format!("{key}-diagram"))
+                .size(width, g.height)
+                .min_w(width)
+                .child(
+                    r::canvas(shape.view_box(width, g.height))
+                        .key(format!("{key}-plot"))
+                        .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                        .a11y_hidden(),
+                );
+            for n in &g.nodes {
+                diagram = diagram.child(
+                    r::row()
+                        .key(format!("{key}-diagram-label-{}", n.index))
+                        .absolute(x(n.column) - 75., n.y - 24.)
+                        .size(150., 22.)
+                        .center()
+                        .child(
+                            r::text(labels[self.nodes[n.index].id.as_str()])
+                                .font(text_style(tok::TYPE.caption))
+                                .color(colour(t.tone().text))
+                                .truncate()
+                                .a11y_hidden(),
+                        )
+                        .a11y_hidden(),
+                );
+            }
+            root = root.child(
+                r::row()
+                    .key(format!("{key}-scroll"))
+                    .w_full()
+                    .min_w(0.)
+                    .scroll_x()
+                    .child(diagram),
+            );
+        }
+        if g.ribbons.is_empty() {
+            root = root.child(
+                r::text("Sem fluxos positivos válidos")
+                    .key(format!("{key}-status"))
+                    .role("status")
+                    .color(colour(t.tone().text2))
+                    .wrap_anywhere()
+                    .min_w(0.),
+            );
+        }
+        let mut node_list = r::col()
+            .key(format!("{key}-nodes"))
+            .role("list")
+            .label("Nós")
+            .w_full()
+            .gap(tok::SPACE.xs);
+        for (slot, n) in g.nodes.iter().enumerate() {
+            let item = &self.nodes[n.index];
+            let value = format!("{} · Coluna {}", item.id, item.column);
+            node_list = node_list.child(
+                r::row()
+                    .key(format!("{key}-node-{}", n.index))
+                    .role("listitem")
+                    .label(labels[item.id.as_str()])
+                    .a11y_value(value.clone())
+                    .w_full()
+                    .gap(tok::SPACE.s)
+                    .child(
+                        r::el()
+                            .size(8., 8.)
+                            .fill(paint(t, slot))
+                            .radius(4.)
+                            .a11y_hidden(),
+                    )
+                    .child(
+                        r::text(labels[item.id.as_str()])
+                            .color(colour(t.tone().text))
+                            .grow(1.)
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .a11y_hidden(),
+                    )
+                    .child(axis_text(value, t).w_frac(0.42).a11y_hidden()),
+            );
+        }
+        let endpoint = |id: &str| {
+            labels
+                .get(id)
+                .map_or_else(|| id.to_owned(), |label| format!("{label} ({id})"))
+        };
+        let unrenderable: std::collections::HashSet<_> = g
+            .ribbons
+            .iter()
+            .filter(|r| r.from_y + r.thickness == r.from_y || r.to_y + r.thickness == r.to_y)
+            .map(|r| r.index)
+            .collect();
+        let mut edge_list = r::col()
+            .key(format!("{key}-edges"))
+            .role("list")
+            .label("Fluxos")
+            .w_full()
+            .gap(tok::SPACE.xs);
+        for (i, e) in self.edges.iter().enumerate() {
+            let name = format!("{} → {} ({})", endpoint(&e.from), endpoint(&e.to), e.id);
+            let raw = say(e.weight);
+            let value = if g.status[i] == EdgeStatus::Invalid {
+                format!("{raw} (inválido)")
+            } else if unrenderable.contains(&i) {
+                format!("{raw} (abaixo da precisão gráfica)")
+            } else {
+                raw
+            };
+            edge_list = edge_list.child(
+                r::row()
+                    .key(format!("{key}-edge-{i}"))
+                    .role("listitem")
+                    .label(name.clone())
+                    .a11y_value(value.clone())
+                    .w_full()
+                    .gap(tok::SPACE.s)
+                    .child(
+                        r::text(name)
+                            .color(colour(t.tone().text))
+                            .grow(1.)
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .a11y_hidden(),
+                    )
+                    .child(
+                        r::text(value)
+                            .w_frac(0.42)
+                            .font(text_style(tok::TYPE.callout_strong))
+                            .color(colour(t.tone().text))
+                            .wrap_anywhere()
+                            .min_w(0.)
+                            .a11y_hidden(),
+                    ),
+            );
+        }
+        Node::from_el(root.child(node_list).child(edge_list))
+    }
+}

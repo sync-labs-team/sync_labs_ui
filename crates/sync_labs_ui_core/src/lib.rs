@@ -42,3 +42,8 @@ mod tests_market_ui;
 pub mod workspace_layout;
 
 pub mod render_policy;
+
+#[cfg(test)]
+mod tests_sankey;
+
+pub mod sankey;

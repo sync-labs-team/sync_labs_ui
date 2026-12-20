@@ -306,7 +306,7 @@ mod virtual_list;
 pub use audio_recorder::{AudioRecorder, RecorderState};
 pub use charts::{
     BarChart, BarOrientation, ChartPoint, ChartSeries, DonutChart, FunnelChart, Heatmap, LineChart,
-    RadarChart, ScatterChart, ScatterPoint, Sparkline,
+    RadarChart, SankeyChart, SankeyEdge, SankeyNode, ScatterChart, ScatterPoint, Sparkline,
 };
 pub use gauge::Gauge;
 pub use upload::{Upload, UploadFile, UploadStatus};
@@ -406,3 +406,6 @@ mod agenda_schedule;
 #[cfg(test)]
 mod tests_agenda_schedule;
 pub use agenda_schedule::{AgendaSchedule, AgendaView, ScheduledEvent};
+
+#[cfg(test)]
+mod tests_sankey;
