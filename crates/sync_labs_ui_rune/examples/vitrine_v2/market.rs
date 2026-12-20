@@ -997,8 +997,9 @@ mod scene_tests {
 
     #[test]
     fn series_scene_opens_in_line_and_station_keeps_candles() {
+        let series = State::new(77);
         assert_eq!(
-            State::new(77).modes,
+            [series.mode_for_test(0), series.mode_for_test(1)],
             [SupportedView::Line, SupportedView::Line]
         );
         assert_eq!(
