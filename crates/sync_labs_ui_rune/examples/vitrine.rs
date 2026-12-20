@@ -4269,6 +4269,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::NavigationV2;
                 s.navigation = vitrine_v2::navigation::State::tree_virtual();
             }),
+            ("v2-34-tree-edit-reorder", |s| {
+                s.scene = Scene::NavigationV2;
+                s.navigation = vitrine_v2::navigation::State::tree_edit();
+            }),
             ("v2-34-tree-lazy-loading", |s| {
                 s.scene = Scene::NavigationV2;
                 s.navigation = vitrine_v2::navigation::State::tree_lazy(

@@ -88,6 +88,10 @@ A cena `v2-11-field-form-questionnaire` do ID11 compõe Form, Stepper (ID30), Ra
 ### P03 - fundação por composição
 
 A cena `v2-37-fit-grid-foundation` do ID37 compõe os recursos públicos já existentes. Node row/col organiza títulos e controles, tokens TYPE/SPACE/RADIUS definem a apresentação, Surface agrupa o conteúdo e FitGrid distribui cartões com quebra responsiva. Uma região nomeada de rolagem permite chegar aos cartões inferiores. A dica textual descreve os comandos reais Tab, Enter e Espaço; os botões atualizam a seleção do host, com marcador explícito e status acessível. Cada cartão tem título e ação nomeada. A composição usa somente dados fictícios e nenhuma ação externa.
+### D04 - renomear e reordenar por composição
+
+A cena `v2-34-tree-edit-reorder` do ID34 compõe Tree virtual, TextField e Button. O host mantém nós, IDs, seleção, expansões e o rascunho de um nome vinculado ao ID original: mudar a seleção não altera o alvo nem confirma o rascunho. Enter ou Salvar aplica um nome não branco ao item ainda existente; Cancelar ou Escape preserva o nome anterior. O editor usa a ponte Rune com preview de teclado restrito ao seu grupo para receber Escape mesmo no campo nativo. A composição IME mantém precedência. Mover acima/abaixo troca somente irmãos do mesmo pai dentro de limites, mantendo ID, subárvore e seleção. Após salvar, cancelar ou mover, o foco volta ao contêner da árvore. O fluxo de carga de um ramo permanece explícito e local. A receita não inclui arrastar diretamente linhas da árvore nem mover entre pais; esses gestos e a qualificação nativa continuam pendentes.
+
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

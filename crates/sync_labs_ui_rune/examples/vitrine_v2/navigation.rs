@@ -6,6 +6,156 @@ struct TreeDemo {
     nodes: Vec<ui::TreeNode>,
     lazy: Option<ui::TreeLoadState>,
 }
+struct RenameDraft {
+    id: String,
+    value: ui::TextEdit,
+    error: String,
+}
+
+struct TreeEdit {
+    nodes: Vec<ui::TreeNode>,
+    selected: String,
+    expanded: Vec<String>,
+    rename: Option<RenameDraft>,
+    lazy: Option<ui::TreeLoadState>,
+}
+
+fn siblings<'a>(nodes: &'a [ui::TreeNode], id: &str) -> Option<&'a [ui::TreeNode]> {
+    if nodes.iter().any(|node| node.id == id) {
+        return Some(nodes);
+    }
+    nodes.iter().find_map(|node| siblings(&node.children, id))
+}
+
+fn siblings_mut<'a>(nodes: &'a mut [ui::TreeNode], id: &str) -> Option<&'a mut [ui::TreeNode]> {
+    if nodes.iter().any(|node| node.id == id) {
+        return Some(nodes);
+    }
+    nodes
+        .iter_mut()
+        .find_map(|node| siblings_mut(&mut node.children, id))
+}
+
+impl TreeEdit {
+    fn new() -> Self {
+        Self {
+            nodes: vec![
+                ui::TreeNode::new("projects", "Projetos").children(vec![
+                    ui::TreeNode::new("alpha", "Alfa"),
+                    ui::TreeNode::new("beta", "Beta")
+                        .children(vec![ui::TreeNode::new("note", "Anota\u{e7}\u{f5}es")]),
+                    ui::TreeNode::new("gamma", "Gama"),
+                ]),
+                ui::TreeNode::new("archive", "Arquivo"),
+            ],
+            selected: "beta".into(),
+            expanded: vec!["projects".into()],
+            rename: None,
+            lazy: Some(ui::TreeLoadState::Unloaded),
+        }
+    }
+
+    fn visible_selected(&self) -> Option<&ui::TreeNode> {
+        sync_labs_ui_core::tree::visible_rows(&self.nodes, &self.expanded)
+            .into_iter()
+            .find(|row| row.node.id == self.selected)
+            .map(|row| row.node)
+    }
+
+    fn begin_rename(&mut self, tx: &mut ui::Tx<'_>) {
+        if self.rename.is_some() {
+            return;
+        }
+        if let Some(node) = self.visible_selected() {
+            self.rename = Some(RenameDraft {
+                id: node.id.clone(),
+                value: ui::TextEdit::new(&node.label),
+                error: String::new(),
+            });
+            tx.focus_when_shown("tree-edit-name-input");
+        }
+    }
+
+    fn save(&mut self, tx: &mut ui::Tx<'_>) {
+        let Some(draft) = &mut self.rename else {
+            return;
+        };
+        let value = draft.value.text();
+        if value.trim().is_empty() {
+            draft.error = "Informe um nome.".into();
+            tx.focus("tree-edit-name-input");
+            return;
+        }
+        let Some(node) = siblings_mut(&mut self.nodes, &draft.id)
+            .and_then(|nodes| nodes.iter_mut().find(|node| node.id == draft.id))
+        else {
+            draft.error = "O item n\u{e3}o existe mais.".into();
+            tx.focus("tree-edit-name-input");
+            return;
+        };
+        node.label = value.into();
+        self.rename = None;
+        tx.focus("tree-edit");
+    }
+
+    fn cancel(&mut self, tx: &mut ui::Tx<'_>) {
+        self.rename = None;
+        tx.focus("tree-edit");
+    }
+
+    fn can_move(&self, direction: isize) -> bool {
+        self.rename.is_none()
+            && self.visible_selected().is_some()
+            && siblings(&self.nodes, &self.selected).is_some_and(|nodes| {
+                nodes
+                    .iter()
+                    .position(|node| node.id == self.selected)
+                    .and_then(|i| i.checked_add_signed(direction))
+                    .is_some_and(|destination| destination < nodes.len())
+            })
+    }
+
+    fn reorder(&mut self, direction: isize, tx: &mut ui::Tx<'_>) {
+        if !self.can_move(direction) {
+            return;
+        }
+        let nodes = siblings_mut(&mut self.nodes, &self.selected).unwrap();
+        let index = nodes
+            .iter()
+            .position(|node| node.id == self.selected)
+            .unwrap();
+        nodes.swap(index, index.checked_add_signed(direction).unwrap());
+        tx.focus("tree-edit");
+    }
+
+    fn toggle(&mut self, id: String, open: bool) {
+        if open {
+            if !self.expanded.contains(&id) {
+                if id == "archive"
+                    && matches!(
+                        self.lazy,
+                        Some(ui::TreeLoadState::Unloaded | ui::TreeLoadState::Failed(_))
+                    )
+                {
+                    self.lazy = Some(ui::TreeLoadState::Loading);
+                }
+                self.expanded.push(id);
+            }
+        } else {
+            self.expanded.retain(|key| key != &id);
+        }
+    }
+
+    fn complete_load(&mut self) {
+        if self.lazy == Some(ui::TreeLoadState::Loading) {
+            if let Some(archive) = self.nodes.iter_mut().find(|node| node.id == "archive") {
+                archive.children = vec![ui::TreeNode::new("archived", "Registro local")];
+                self.lazy = None;
+            }
+        }
+    }
+}
+
 pub(crate) struct State {
     scene: u8,
     selected: usize,
@@ -24,6 +174,7 @@ pub(crate) struct State {
     menu_path: Vec<String>,
     popover_open: bool,
     popover_filter: bool,
+    edit_demo: Option<TreeEdit>,
 }
 impl State {
     pub(crate) fn new(scene: u8) -> Self {
@@ -42,6 +193,7 @@ impl State {
             tree_id: "alpha".into(),
             remove: false,
             tree_demo: None,
+            edit_demo: None,
             menu_path: vec![],
             popover_open: false,
             popover_filter: false,
@@ -60,6 +212,11 @@ impl State {
         let mut state = Self::new(163);
         state.popover_open = true;
         state
+    }
+    pub(crate) fn tree_edit() -> Self {
+        let mut s = Self::new(34);
+        s.edit_demo = Some(TreeEdit::new());
+        s
     }
     pub(crate) fn tree_virtual() -> Self {
         let mut s = Self::new(34);
@@ -106,6 +263,101 @@ fn action(
         .on_press(move |s: &mut super::State, tx| f(&mut s.navigation, tx))
         .build(t)
 }
+fn tree_edit_view<S: 'static>(
+    host: &TreeEdit,
+    t: &ui::Theme,
+    access: fn(&mut S) -> &mut TreeEdit,
+) -> ui::Node {
+    let mut tree = ui::Tree::new(
+        "tree-edit",
+        "Projetos edit\u{e1}veis fict\u{ed}cios",
+        &host.nodes,
+    )
+    .expanded(&host.expanded)
+    .selected(Some(&host.selected))
+    .kind_badges(true)
+    .virtual_rows::<S>(264.)
+    .on_pick(move |s: &mut S, id, _| access(s).selected = id)
+    .on_toggle(move |s: &mut S, id, open, _| access(s).toggle(id, open));
+    if let Some(lazy) = &host.lazy {
+        tree = tree.lazy_branch("archive", lazy.clone());
+    }
+    let mut body = ui::col()
+        .w_full()
+        .max_w(680.)
+        .gap(tok::SPACE.s)
+        .child(tree.build(t))
+        .child(caption(
+            t,
+            host.visible_selected().map_or_else(
+                || "Selecione um item vis\u{ed}vel".into(),
+                |node| format!("Selecionado: {}", node.label),
+            ),
+        ))
+        .child(
+            ui::Button::row("tree-edit-rename", "Renomear")
+                .disabled(host.rename.is_some() || host.visible_selected().is_none())
+                .on_press(move |s: &mut S, tx| access(s).begin_rename(tx))
+                .build(t),
+        )
+        .child(
+            ui::Button::row("tree-edit-up", "Mover acima")
+                .disabled(!host.can_move(-1))
+                .on_press(move |s: &mut S, tx| access(s).reorder(-1, tx))
+                .build(t),
+        )
+        .child(
+            ui::Button::row("tree-edit-down", "Mover abaixo")
+                .disabled(!host.can_move(1))
+                .on_press(move |s: &mut S, tx| access(s).reorder(1, tx))
+                .build(t),
+        );
+    if let Some(draft) = &host.rename {
+        let mut field = ui::TextField::new("tree-edit-name", &draft.value, false)
+            .label("Novo nome")
+            .on_edit(move |s: &mut S| &mut access(s).rename.as_mut().unwrap().value)
+            .on_submit(move |s: &mut S, tx| access(s).save(tx));
+        if !draft.error.is_empty() {
+            field = field.error(&draft.error);
+        }
+        let editor = ui::col()
+            .w_full()
+            .gap(tok::SPACE.s)
+            .role(ui::Role::Group)
+            .label("Editar nome")
+            .child(caption(t, format!("Renomear item: {}", draft.id)))
+            .child(field.build(t))
+            .child(
+                ui::Button::primary_row("tree-edit-save", "Salvar nome")
+                    .on_press(move |s: &mut S, tx| access(s).save(tx))
+                    .build(t),
+            )
+            .child(
+                ui::Button::row("tree-edit-cancel", "Cancelar")
+                    .on_press(move |s: &mut S, tx| access(s).cancel(tx))
+                    .build(t),
+            );
+        // Preview is scoped to the editor, including its focused TextField. Rune guards IME first.
+        body = body.child(ui::bridge::node(ui::bridge::el(editor).on_key_preview(
+            move |s: &mut S, event, tx| {
+                if event.key != r::Key::Escape {
+                    return false;
+                }
+                access(s).cancel(&mut ui::bridge::tx(tx));
+                true
+            },
+        )));
+    }
+    if host.lazy == Some(ui::TreeLoadState::Loading) {
+        body = body.child(
+            ui::Button::row("tree-edit-load", "Concluir carga fict\u{ed}cia")
+                .on_press(move |s: &mut S, _| access(s).complete_load())
+                .build(t),
+        );
+    }
+    body
+}
+
 fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
     let t = ui::Theme::new(cx.system_dark, ui::Accent::Blue);
     let name = match s.scene {
@@ -348,6 +600,13 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                         })
                         .build(&t),
                 );
+        }
+        34 if s.edit_demo.is_some() => {
+            body = body.child(tree_edit_view(
+                s.edit_demo.as_ref().unwrap(),
+                &t,
+                |root: &mut super::State| root.navigation.edit_demo.as_mut().unwrap(),
+            ));
         }
         34 if s.tree_demo.is_some() => {
             let demo = s.tree_demo.as_ref().expect("tree demo");
@@ -612,5 +871,125 @@ mod tests {
         assert_eq!(h.find("g-tree-row-4-note-kind").unwrap().text, "Item");
         h.press("g-tree-row-4-note");
         assert_eq!(h.state().navigation.tree_id, "note");
+    }
+}
+
+#[cfg(test)]
+mod tree_edit_tests {
+    use super::*;
+    use ui::testing::{Harness, Key};
+
+    fn tree_harness() -> Harness<TreeEdit> {
+        Harness::new(
+            TreeEdit::new(),
+            |s, cx| tree_edit_view(s, &ui::Theme::new(cx.system_dark, ui::Accent::Blue), |s| s),
+            (360., 1000.),
+            false,
+        )
+    }
+
+    #[test]
+    fn tree_edit_rename_and_sibling_reorder_preserve_identity_and_focus() {
+        let mut h = tree_harness();
+        assert_eq!(h.find("tree-edit").unwrap().role, "tree");
+        assert_eq!(h.state().selected, "beta");
+        h.press("tree-edit-rename");
+        h.frame(0.);
+        assert!(h.find("tree-edit-name-input").unwrap().focused);
+        h.key(Key::Ctrl('a'));
+        h.paste("   ");
+        h.press("tree-edit-save");
+        assert_eq!(h.state().nodes[0].children[1].label, "Beta");
+        assert!(h.find("tree-edit-name-error").is_some());
+        h.key(Key::Ctrl('a'));
+        h.paste("  Beta revisado  ");
+        h.key(Key::Enter);
+        h.frame(0.);
+        assert_eq!(h.state().nodes[0].children[1].id, "beta");
+        assert_eq!(h.state().nodes[0].children[1].label, "  Beta revisado  ");
+        assert!(h.state().rename.is_none());
+        assert!(h.find("tree-edit").unwrap().focused);
+        h.press("tree-edit-up");
+        h.frame(0.);
+        assert_eq!(
+            h.state().nodes[0]
+                .children
+                .iter()
+                .map(|n| n.id.as_str())
+                .collect::<Vec<_>>(),
+            ["beta", "alpha", "gamma"]
+        );
+        assert_eq!(h.state().selected, "beta");
+        assert_eq!(h.state().nodes[0].children[0].children[0].id, "note");
+        assert!(h.find("tree-edit").unwrap().focused);
+        h.press("tree-edit-up");
+        assert_eq!(h.state().nodes[0].children[0].id, "beta");
+        h.update(|_, tx| tx.focus("tree-edit"));
+        h.key(Key::Down);
+        h.frame(0.);
+        assert_eq!(h.state().selected, "alpha");
+        h.update(|_, tx| tx.focus("tree-edit-down"));
+        h.key(Key::Space);
+        h.frame(0.);
+        assert_eq!(
+            h.state().nodes[0]
+                .children
+                .iter()
+                .map(|n| n.id.as_str())
+                .collect::<Vec<_>>(),
+            ["beta", "gamma", "alpha"]
+        );
+        assert_eq!(h.state().selected, "alpha");
+        h.update(|s, _| s.expanded.clear());
+        h.frame(0.);
+        h.press("tree-edit-rename");
+        assert!(h.state().rename.is_none());
+        assert_eq!(h.state().selected, "alpha");
+    }
+
+    #[test]
+    fn tree_edit_cancel_stale_target_and_lazy_branch_are_host_owned() {
+        let mut h = tree_harness();
+        h.press("tree-edit-rename");
+        h.key(Key::Ctrl('a'));
+        h.paste("discard");
+        h.press("tree-edit-row-5-alpha");
+        assert_eq!(h.state().selected, "alpha");
+        assert_eq!(h.state().rename.as_ref().unwrap().id, "beta");
+        h.update(|_, tx| tx.focus("tree-edit-name-input"));
+        h.key(Key::Escape);
+        h.frame(0.);
+        assert!(h.find("tree-edit").unwrap().focused);
+        assert_eq!(h.state().nodes[0].children[1].label, "Beta");
+        assert!(h.state().rename.is_none());
+        h.press("tree-edit-rename");
+        h.key(Key::Ctrl('a'));
+        h.paste("Alpha updated");
+        h.press("tree-edit-row-4-beta");
+        h.press("tree-edit-save");
+        assert_eq!(h.state().nodes[0].children[0].label, "Alpha updated");
+        assert_eq!(h.state().nodes[0].children[1].label, "Beta");
+        assert_eq!(h.state().selected, "beta");
+        h.press("tree-edit-row-5-alpha");
+        h.press("tree-edit-rename");
+        h.update(|s, _| s.nodes[0].children.retain(|n| n.id != "alpha"));
+        h.frame(0.);
+        h.press("tree-edit-save");
+        assert!(h.state().rename.is_some());
+        assert!(h.find("tree-edit-name-error").is_some());
+        h.press("tree-edit-cancel");
+
+        h.update(|s, tx| {
+            s.selected = "archive".into();
+            tx.focus("tree-edit");
+        });
+        h.key(Key::Right);
+        h.frame(0.);
+        assert_eq!(h.state().lazy, Some(ui::TreeLoadState::Loading));
+        h.press("tree-edit-load");
+        h.frame(1.);
+        assert!(h.state().lazy.is_none());
+        assert_eq!(h.state().nodes[1].children[0].id, "archived");
+        assert!(h.find("tree-edit-row-8-archived").is_some());
     }
 }

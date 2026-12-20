@@ -873,6 +873,7 @@
       "scene_declared": true,
       "scenes": [
         "v2-34-tree",
+        "v2-34-tree-edit-reorder",
         "v2-34-tree-lazy-error",
         "v2-34-tree-lazy-loading",
         "v2-34-tree-virtual"

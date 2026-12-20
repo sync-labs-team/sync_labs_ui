@@ -27,6 +27,9 @@ fn main() {
             ("v2-34-tree-virtual", |s| {
                 s.navigation = navigation::State::tree_virtual()
             }),
+            ("v2-34-tree-edit-reorder", |s| {
+                s.navigation = navigation::State::tree_edit()
+            }),
             ("v2-34-tree-lazy-loading", |s| {
                 s.navigation = navigation::State::tree_lazy(ui::TreeLoadState::Loading)
             }),
