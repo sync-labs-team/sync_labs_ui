@@ -24,6 +24,8 @@ pub struct ConfirmDestructive<S: 'static = ()> {
     cancel: Option<Action<S>>,
     confirm: Option<Action<S>>,
     reduced: bool,
+    max_height: Option<f32>,
+    details: Option<Node>,
 }
 impl<S: 'static> ConfirmDestructive<S> {
     pub fn new(
@@ -40,6 +42,8 @@ impl<S: 'static> ConfirmDestructive<S> {
             cancel: None,
             confirm: None,
             reduced: false,
+            max_height: None,
+            details: None,
         }
     }
     pub fn opener(mut self, k: impl Into<String>) -> Self {
@@ -62,6 +66,18 @@ impl<S: 'static> ConfirmDestructive<S> {
         self.reduced = on;
         self
     }
+    /// Optional additional host-controlled content below the consequence.
+    pub fn details(mut self, node: Node) -> Self {
+        self.details = Some(node);
+        self
+    }
+    /// Set the dialog height cap; uses the same bounds as Dialog::max_height.
+    pub fn max_height(mut self, height: f32) -> Self {
+        if height.is_finite() {
+            self.max_height = Some(height);
+        }
+        self
+    }
     pub fn build(self, t: &Theme, layer: &mut Vec<Node>) {
         // A modal without a host cancellation path is never mounted.
         if self.cancel.is_none() {
@@ -79,7 +95,8 @@ impl<S: 'static> ConfirmDestructive<S> {
             .radius(tok::RADIUS.control)
             .padding(tok::SPACE.s)
             .center()
-            .fill(colour(q.fill))
+            .fill(colour(q.card))
+            .border(1., colour(q.sep))
             .child(r::text("Cancelar").color(colour(q.text)).a11y_hidden());
         let to = self.opener.clone();
         if let Some(f) = &self.cancel {
@@ -101,10 +118,12 @@ impl<S: 'static> ConfirmDestructive<S> {
             .radius(tok::RADIUS.control)
             .padding(tok::SPACE.s)
             .center()
-            .fill(colour(q.red))
+            .fill(colour(q.card))
+            .border(2., colour(q.red_text))
             .child(
                 r::text(self.confirm_label)
-                    .color(colour(q.on_status))
+                    .font(crate::theme::text_style(tok::TYPE.body_strong))
+                    .color(colour(q.red_text))
                     .wrap()
                     .a11y_hidden(),
             );
@@ -127,11 +146,22 @@ impl<S: 'static> ConfirmDestructive<S> {
                 .child(cancel)
                 .child(confirm),
         );
+        let mut body = crate::col()
+            .w_full()
+            .gap(tok::SPACE.s)
+            .child(text(self.description).wrap().color(q.text));
+        if let Some(details) = self.details {
+            body = body.child(details);
+        }
         let mut dialog = Dialog::new(key, self.title)
-            .body(text(self.description).wrap().color(q.text))
+            .warning_mark()
+            .body(body)
             .footer(footer)
             .reduced_motion(self.reduced)
             .initial_focus(cancel_key);
+        if let Some(height) = self.max_height {
+            dialog = dialog.max_height(height);
+        }
         if let Some(to) = self.opener {
             dialog = dialog.opener(to);
         }

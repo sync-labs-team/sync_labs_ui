@@ -24,6 +24,7 @@ pub struct Dialog {
     footer: Option<Node>,
     reduced: bool,
     max_height: f32,
+    warning_mark: bool,
     close: Option<Close<r::El>>,
 }
 impl Dialog {
@@ -37,6 +38,7 @@ impl Dialog {
             footer: None,
             reduced: false,
             max_height: 680.,
+            warning_mark: false,
             close: None,
         }
     }
@@ -63,6 +65,10 @@ impl Dialog {
         if height.is_finite() {
             self.max_height = height.clamp(160., 680.);
         }
+        self
+    }
+    pub(crate) fn warning_mark(mut self) -> Self {
+        self.warning_mark = true;
         self
     }
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
@@ -120,15 +126,23 @@ impl Dialog {
             .border_sides([0., 0., 1., 0.], colour(q.sep))
             .padding(s.l)
             .gap(s.s)
-            .center_y()
-            .child(
-                r::text(self.label)
+            .center_y();
+        if self.warning_mark {
+            head = head.child(
+                r::text("!")
                     .font(text_style(tok::TYPE.section))
                     .color(colour(q.text))
-                    .grow(1.)
-                    .shrink()
-                    .wrap(),
+                    .a11y_hidden(),
             );
+        }
+        head = head.child(
+            r::text(self.label)
+                .font(text_style(tok::TYPE.section))
+                .color(colour(q.text))
+                .grow(1.)
+                .shrink()
+                .wrap(),
+        );
         if let Some(close) = self.close {
             let button = overlay::close_button(
                 format!("{key}-close"),

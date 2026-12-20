@@ -17,6 +17,7 @@ pub(crate) struct State {
     open: bool,
     preview: ui::PreviewState,
     confirmed: bool,
+    reason_open: bool,
     confirm_calls: u32,
     message: String,
 }
@@ -40,6 +41,7 @@ impl State {
             open: matches!(scene, 67 | 69),
             preview: ui::PreviewState::default(),
             confirmed: false,
+            reason_open: false,
             confirm_calls: 0,
             message: String::new(),
         }
@@ -464,10 +466,29 @@ fn screen(s: &State, cx: &ui::Ctx) -> ui::Node {
                     format!("Callbacks explícitos: {}", s.confirm_calls),
                 ));
             if s.open {
+                let mut reason = ui::col()
+                    .w_full()
+                    .radius(tok::RADIUS.card)
+                    .border(1., t.tone().sep)
+                    .child(
+                        ui::Button::row("i-confirm-reason", "Ver motivo")
+                            .expanded(s.reason_open)
+                            .chevron(true)
+                            .on_press(|root: &mut super::State, _| {
+                                root.feedback.reason_open = !root.feedback.reason_open
+                            })
+                            .build(&t),
+                    );
+                if s.reason_open {
+                    reason = reason.child(caption(&t, "Motivo: a amostra permite testar uma remoção explícita e reversível pelo comando Restaurar.")
+                        .key("i-confirm-reason-text").pad(tok::SPACE.s));
+                }
                 ui::ConfirmDestructive::new("i-confirm","Confirmar ação fictícia","Confirmação altera somente o estado de exemplo desta vitrine. Nenhum arquivo ou dado real é modificado.")
+                    .max_height(if s.reason_open { 322. } else { 266. })
+                    .details(reason)
                     .confirm_label("Confirmar ação fictícia").opener("i-confirm-open").reduced_motion(cx.reduced_motion)
-                    .on_cancel(|root: &mut super::State,_| { let s = &mut root.feedback; s.open=false })
-                    .on_confirm(|root: &mut super::State,tx| { let s = &mut root.feedback; if s.open&&!s.confirmed{s.open=false;s.confirmed=true;s.confirm_calls+=1;tx.focus_when_shown("i-confirm-restore");} }).build(&t,&mut layer);
+                    .on_cancel(|root: &mut super::State,_| { let s = &mut root.feedback; s.open=false; s.reason_open=false; })
+                    .on_confirm(|root: &mut super::State,tx| { let s = &mut root.feedback; if s.open&&!s.confirmed{s.open=false;s.reason_open=false;s.confirmed=true;s.confirm_calls+=1;tx.focus_when_shown("i-confirm-restore");} }).build(&t,&mut layer);
             }
         }
         _ => {}
@@ -647,6 +668,30 @@ mod demo_tests {
         assert!(arc.rect[1] + arc.rect[3] <= label.rect[1]);
         assert_eq!(arc.rect[2], 46.);
         assert!((arc.rect[0] + arc.rect[2] / 2. - label.rect[0] - label.rect[2] / 2.).abs() < 1.);
+    }
+
+    #[test]
+    fn confirm_scene_compact_reason_and_explicit_action() {
+        let mut state = super::super::State::default();
+        state.feedback = State::new(69);
+        let mut h =
+            ui::testing::Harness::new(state, |s, cx| screen(&s.feedback, cx), (1280., 800.), false);
+        assert!(h.find("i-confirm").unwrap().rect.h <= 266.5);
+        assert!(h.find("i-confirm-reason-text").is_none());
+        h.press("i-confirm-reason");
+        h.frame(1.);
+        assert!(h.find("i-confirm-reason-text").is_some());
+        assert_eq!(h.state().feedback.confirm_calls, 0);
+        h.key(ui::testing::Key::Escape);
+        h.frame(1.);
+        assert!(!h.state().feedback.open);
+        assert_eq!(h.state().feedback.confirm_calls, 0);
+        h.press("i-confirm-open");
+        h.frame(1.);
+        assert!(h.find("i-confirm-reason-text").is_none());
+        h.press("i-confirm-do");
+        h.frame(1.);
+        assert_eq!(h.state().feedback.confirm_calls, 1);
     }
 
     #[test]
