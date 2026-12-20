@@ -4816,6 +4816,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sync_labs_ui_rune::SupportedView;
 
     fn scene(name: &str, dark: bool) -> r::Runtime<State> {
         let spec = app_spec();
@@ -5022,7 +5023,8 @@ mod tests {
         }
     }
 
-    fn assert_series_mode(rt: &r::Runtime<State>, chart: usize, candles: bool) {
+    fn assert_series_mode(rt: &r::Runtime<State>, chart: usize, mode: SupportedView, volume: bool) {
+        assert_eq!(rt.state.market.mode_for_test(chart), mode);
         let prefix = format!("chart-{chart}-point-");
         let observations: Vec<_> = rt
             .elements()
@@ -5032,23 +5034,74 @@ mod tests {
         assert!(!observations.is_empty(), "missing {prefix} observations");
         for observation in observations {
             let label = observation.label.unwrap();
-            // Candle rows, valid or missing, always describe the volume; line rows never do.
-            assert_eq!(label.contains("; Volume"), candles, "{label}");
+            assert_eq!(label.contains("; Volume"), volume, "{label}");
+            if mode != SupportedView::Candles {
+                assert!(!label.contains(" H ") && !label.contains(" C "), "{label}");
+            }
+        }
+        let volume_key = format!("chart-{chart}-volume");
+        assert_eq!(
+            rt.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some(&volume_key)),
+            volume
+        );
+        if volume {
+            assert!(element(rt, &volume_key).rect[3] > 0.);
         }
     }
 
     #[test]
     fn interactive_series_scene_opens_in_line_mode() {
-        assert_series_mode(&scene("v2-77-interactive-series-chart", false), 0, false);
+        let mut rt = scene("v2-77-interactive-series-chart", false);
+        assert_series_mode(&rt, 0, SupportedView::Line, true);
+        assert!(
+            element(&rt, "chart-0-point-0-0")
+                .label
+                .unwrap()
+                .contains("Volume 0")
+        );
+        assert!(
+            element(&rt, "chart-0-point-0-2")
+                .label
+                .unwrap()
+                .contains("Volume Sem dado")
+        );
+        assert!(
+            element(&rt, "chart-0-point-0-4")
+                .label
+                .unwrap()
+                .contains("Volume Sem dado")
+        );
+        press(&mut rt, "chart-mode-0");
+        assert_series_mode(&rt, 0, SupportedView::Area, true);
+        press(&mut rt, "chart-mode-0");
+        assert_series_mode(&rt, 0, SupportedView::Candles, true);
+        press(&mut rt, "chart-mode-0");
+        assert_series_mode(&rt, 0, SupportedView::Line, true);
+        press(&mut rt, "empty-0");
+        assert!(element(&rt, "chart-0-empty").rect[3] > 0.);
+        assert!(element(&rt, "chart-0-volume").rect[3] > 0.);
+        assert!(
+            rt.elements()
+                .iter()
+                .any(|e| e.role == "status"
+                    && e.text.as_deref() == Some("Volume: Sem dados validos"))
+        );
+        assert!(!rt.elements().iter().any(|e| {
+            !e.exiting
+                && e.key
+                    .as_deref()
+                    .is_some_and(|key| key.starts_with("chart-0-point-"))
+        }));
     }
 
     #[test]
     fn synthetic_station_keeps_candles_and_line() {
         let rt = scene("v2-o4-synthetic-station", false);
-        assert_series_mode(&rt, 0, true);
-        assert_series_mode(&rt, 1, false);
+        assert_series_mode(&rt, 0, SupportedView::Candles, true);
+        assert_series_mode(&rt, 1, SupportedView::Line, false);
     }
-
     #[test]
     fn context_menu_status_keeps_filled_thumb() {
         for dark in [false, true] {

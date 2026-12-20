@@ -1,5 +1,6 @@
 //! Generic synthetic desktop station. It never reads live data.
 use rune as r;
+use std::collections::HashMap;
 use sync_labs_ui_rune as ui;
 use sync_labs_ui_tokens as tok;
 use ui::*;
@@ -146,6 +147,11 @@ const ALTERNATE_SOURCES: [&str; 5] = [
 ];
 const ALTERNATE_OBSERVED: [&str; 5] = ["T11", "T12", "T13", "T14", "T15"];
 impl State {
+    #[cfg(test)]
+    pub(crate) fn mode_for_test(&self, chart: usize) -> SupportedView {
+        self.modes[chart]
+    }
+
     pub(crate) fn new(scene: u8) -> Self {
         let mut layout = initial_layout(scene);
         if scene == 83 {
@@ -326,6 +332,31 @@ fn chart_view(s: &State, i: usize, t: &Theme) -> Node {
         IntervalOption::new("demo-b", "Interval B"),
     ];
     let key = format!("chart-{i}");
+    // The host provides a separate keyed volume dataset for the selected chart.
+    // The synthetic station and other examples keep their existing volume contract.
+    let series_volume: Option<HashMap<String, Option<f64>>> = (s.scene == 77).then(|| {
+        if s.sources[i].empty {
+            HashMap::new()
+        } else {
+            (0..8)
+                .map(|n| {
+                    let volume = match n {
+                        0 => Some(0.),
+                        2 => None,
+                        4 => Some(-1.),
+                        _ => Some((n * 4) as f64),
+                    };
+                    (format!("{i}-{n}"), volume)
+                })
+                .collect()
+        }
+    });
+    let chart = InteractiveSeriesChart::new(key, format!("Series {i}"), &data);
+    let chart = if let Some(volume) = &series_volume {
+        chart.series_volume(volume)
+    } else {
+        chart
+    };
     let controls = row()
         .w_full()
         .wrap_children()
@@ -346,7 +377,7 @@ fn chart_view(s: &State, i: usize, t: &Theme) -> Node {
         .w_full()
         .gap(tok::SPACE.s)
         .child(
-            InteractiveSeriesChart::new(key, format!("Series {i}"), &data)
+            chart
                 .mode(s.modes[i])
                 .viewport(s.windows[i])
                 .intervals(&intervals)

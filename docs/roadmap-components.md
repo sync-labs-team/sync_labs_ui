@@ -103,6 +103,11 @@ A cena `v2-34-tree-edit-reorder` do ID34 compõe Tree virtual, TextField e Butto
 ### O01 - qualificação do OrgConnector
 
 As cenas existentes `v2-88-org-connector` e `v2-88-org-connector-working` demonstram o conector decorativo ID88. A área do organograma permite rolagem horizontal em tela estreita e os cartões dos agentes informam o estado do host em texto. A geometria rejeita coordenadas não finitas, distâncias ou parâmetros de tracejado não representáveis e limites explícitos de 16.384 pontos lógicos, 4.097 amostras e 4.096 intervalos de tracejado (até 4.097 peças contando a primeira parcial); uma geometria vazia não monta canvas ou limites inválidos. O traço sólido, a curva válida, o tracejado animado e a retenção da primeira fase em movimento reduzido continuam com o comportamento existente. A prova anterior de políticas nativas corresponde à revisão histórica `d6ba5cd`; a qualificação corrente permanece vinculada à revisão local.
+
+### ID77 - InteractiveSeriesChart, série e volume em painel
+
+O escopo deferido de SYN-47 e P7fix passa a incluir volume nos modos linha e área da cena `v2-77-interactive-series-chart`. A API `series_volume` recebe um mapa opcional do host por ID estável de `SeriesPoint`. A janela usa esse mapa sem associar barras OHLC por índice ou horário. Volume zero tem marca na base e valor textual, enquanto valores ausentes, negativos ou não finitos ficam sem marca e com indicação de indisponibilidade. A primeira ocorrência de um ID ocupa a identidade acionável em todo o conjunto de dados, inclusive após rolagem da janela. O painel é controlado por `volume`; o texto continua descrevendo as observações fornecidas. Aplicações que usam linha ou área sem o mapa preservam a apresentação anterior, e candles mantêm seus próprios volumes. A qualificação das cenas e a aprovação visual humana são gates separados.
+
 ## Decisões de escopo de 20/12/2026
 
 Kayo decidiu literalmente "Sim, manter o escopo portátil e adiar as especializações" para D05 (agrupamento/agregação especializada de grid), D06 (servidor/pivot/fórmula/IA/export), M08 (elementos de IA especializados), G07 (mapas) e P02 (utilidades específicas de DOM). As cinco entradas ficam fora do escopo atual até uma demanda genérica concreta ou contrato de plataforma aplicável. São decisões de escopo, sem promoção de implementação ou publicação.

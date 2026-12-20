@@ -504,6 +504,140 @@ fn series_duplicate_identity_stays_passive_when_original_is_outside_window() {
     assert_eq!(h.state().1, ["invalid-0"]);
 }
 #[test]
+fn series_volume_is_explicit_keyed_and_windowed_in_line_and_area() {
+    let mut h = Harness::new(
+        (
+            SupportedView::Line,
+            true,
+            true,
+            ChartWindow { start: 0, end: 8 },
+        ),
+        |s, cx| {
+            let mut chart_data = data();
+            chart_data.series = [
+                ("a", "Zero", Some(9.)),
+                ("b", "Explicit missing", Some(8.)),
+                ("c", "Negative volume", Some(7.)),
+                ("d", "Positive volume", None),
+                ("e", "Invalid volume", Some(6.)),
+                ("a", "Duplicate", Some(5.)),
+                ("", "Malformed", Some(4.)),
+                ("f", "Absent key", Some(3.)),
+            ]
+            .into_iter()
+            .map(|(id, label, value)| SeriesPoint {
+                id: id.into(),
+                time_label: label.into(),
+                value,
+            })
+            .collect();
+            let provided = std::collections::HashMap::from([
+                ("a".into(), Some(0.)),
+                ("b".into(), None),
+                ("c".into(), Some(-1.)),
+                ("d".into(), Some(12.)),
+                ("e".into(), Some(f64::NAN)),
+                ("unmatched".into(), Some(9999.)),
+            ]);
+            let chart = InteractiveSeriesChart::new("chart", "Series", &chart_data)
+                .mode(s.0)
+                .volume(s.1)
+                .viewport(s.3);
+            let chart = if s.2 {
+                chart.series_volume(&provided)
+            } else {
+                chart
+            };
+            chart.build(&theme(cx))
+        },
+        (760., 1350.),
+        false,
+    );
+    let observations = [
+        ("chart-point-a", "9; Volume 0"),
+        ("chart-point-b", "8; Volume Sem dado"),
+        ("chart-point-c", "7; Volume Sem dado"),
+        ("chart-point-d", "Sem dado; Volume 12"),
+        ("chart-point-e", "6; Volume Sem dado"),
+        ("chart-invalid-point@5", "5; Volume Sem dado"),
+        ("chart-invalid-point@6", "4; Volume Sem dado"),
+        ("chart-point-f", "3; Volume Sem dado"),
+    ];
+    for mode in [SupportedView::Line, SupportedView::Area] {
+        h.update(|s, _| s.0 = mode);
+        h.frame(0.);
+        assert_eq!(h.find("chart-volume").unwrap().rect.h, 64.);
+        for (key, value) in observations {
+            assert_eq!(h.a11y(key).unwrap()["value"], value, "{key}");
+        }
+        h.update(|s, _| s.1 = false);
+        h.frame(0.);
+        assert!(h.find("chart-volume").is_none());
+        assert_eq!(h.a11y("chart-point-a").unwrap()["value"], "9; Volume 0");
+        h.update(|s, _| {
+            s.1 = true;
+            s.2 = false;
+        });
+        h.frame(0.);
+        assert!(h.find("chart-volume").is_none());
+        assert_eq!(h.a11y("chart-point-c").unwrap()["value"], "7");
+        h.update(|s, _| s.2 = true);
+    }
+    h.update(|s, _| s.3 = ChartWindow { start: 3, end: 8 });
+    h.frame(0.);
+    assert!(h.find("chart-volume").is_some());
+    assert!(h.find("chart-point-a").is_none());
+    assert_eq!(
+        h.a11y("chart-point-d").unwrap()["value"],
+        "Sem dado; Volume 12"
+    );
+    assert_eq!(
+        h.a11y("chart-invalid-point@5").unwrap()["value"],
+        "5; Volume Sem dado"
+    );
+    h.update(|s, _| s.3 = ChartWindow { start: 6, end: 8 });
+    h.frame(0.);
+    assert!(h.find("chart-volume").is_some());
+    assert!(
+        h.all()
+            .iter()
+            .any(|e| e.role == "status" && e.text == "Volume: Sem dados validos")
+    );
+    h.update(|s, _| {
+        s.0 = SupportedView::Candles;
+        s.3 = ChartWindow { start: 0, end: 3 };
+    });
+    h.frame(0.);
+    assert!(h.find("chart-volume").is_some());
+    assert!(
+        h.a11y("chart-point-a").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Volume 0")
+    );
+    assert!(
+        h.a11y("chart-point-b").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Volume Sem dado")
+    );
+    assert!(
+        h.a11y("chart-point-c").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Volume 2")
+    );
+    h.update(|s, _| s.1 = false);
+    h.frame(0.);
+    assert!(h.find("chart-volume").is_none());
+    assert!(
+        h.a11y("chart-point-c").unwrap()["value"]
+            .as_str()
+            .unwrap()
+            .contains("Volume 2")
+    );
+}
+#[test]
 fn depth_and_tape_pick_and_status_are_host_owned() {
     let mut h = Harness::new(
         (None::<String>, false),

@@ -2,7 +2,11 @@ use crate::button::{act, ring};
 use crate::theme::{colour, text_style};
 use crate::{Button, Freshness, Node, StatusPill, Theme, Tx};
 use rune as r;
-use std::{any::Any, collections::HashSet, rc::Rc};
+use std::{
+    any::Any,
+    collections::{HashMap, HashSet},
+    rc::Rc,
+};
 pub use sync_labs_ui_core::chart::ValueScale;
 use sync_labs_ui_core::chart::{Scale, line_runs};
 pub use sync_labs_ui_core::series_view::{
@@ -293,6 +297,7 @@ pub struct InteractiveSeriesChart<'a> {
     layers: &'a [ChartLayer],
     crosshair: Option<String>,
     volume: bool,
+    series_volume: Option<&'a HashMap<String, Option<f64>>>,
     freshness: Freshness,
     origin: (Option<String>, Option<String>),
     view: Option<ViewWire>,
@@ -316,6 +321,7 @@ impl<'a> InteractiveSeriesChart<'a> {
             layers: &[],
             crosshair: None,
             volume: true,
+            series_volume: None,
             freshness: Freshness::Missing,
             origin: (None, None),
             view: None,
@@ -378,6 +384,14 @@ impl<'a> InteractiveSeriesChart<'a> {
         self.freshness = v;
         self
     }
+    /// Supply volume for scalar series points by their stable host IDs.
+    /// Line and area modes use only this explicit map; OHLC bars remain independent.
+    /// Missing, nonfinite or negative values are unavailable, and zero is a valid value.
+    pub fn series_volume(mut self, values: &'a HashMap<String, Option<f64>>) -> Self {
+        self.series_volume = Some(values);
+        self
+    }
+    /// Show the optional volume panel. Provided observations keep their textual values.
     pub fn volume(mut self, on: bool) -> Self {
         self.volume = on;
         self
@@ -1039,8 +1053,24 @@ impl<'a> InteractiveSeriesChart<'a> {
             plot_frame = plot_frame.child(completion(h));
         }
         root = root.child(plot_frame);
-        if candle && self.volume {
-            let vol: Vec<_> = bars.iter().map(|b| valid_volume(b.volume)).collect();
+        let volumes: Option<Vec<_>> = if candle {
+            Some(bars.iter().map(|b| valid_volume(b.volume)).collect())
+        } else {
+            self.series_volume.map(|provided| {
+                identities
+                    .iter()
+                    .map(|id| {
+                        valid_volume(
+                            id.as_deref()
+                                .and_then(|id| provided.get(id).copied().flatten()),
+                        )
+                    })
+                    .collect()
+            })
+        };
+        if self.volume
+            && let Some(vol) = &volumes
+        {
             let max = vol.iter().flatten().copied().fold(0., f64::max);
             let mut volume =
                 r::Shape::new().stroke([[PAD, H - PAD], [W - PAD, H - PAD]], 1., colour(q.text2));
@@ -1058,15 +1088,18 @@ impl<'a> InteractiveSeriesChart<'a> {
                     }
                 }
             }
-            root = root
-                .child(r::text("Volume fornecido pelo host").color(colour(q.text2)))
-                .child(
-                    r::canvas(volume.view_box(W, H))
-                        .key(format!("{key}-volume"))
-                        .w_full()
-                        .h(64.)
-                        .a11y_hidden(),
-                );
+            let caption = if !candle && vol.iter().all(Option::is_none) {
+                r::text("Volume: Sem dados validos").role("status")
+            } else {
+                r::text("Volume fornecido pelo host")
+            };
+            root = root.child(caption.color(colour(q.text2))).child(
+                r::canvas(volume.view_box(W, H))
+                    .key(format!("{key}-volume"))
+                    .w_full()
+                    .h(64.)
+                    .a11y_hidden(),
+            );
         }
         root = root.child(layers);
         let mut observations = r::col()
@@ -1095,7 +1128,11 @@ impl<'a> InteractiveSeriesChart<'a> {
                 )
             } else {
                 let p = &points[i];
-                (p.time_label.clone(), value(p.value))
+                let mut description = value(p.value);
+                if let Some(volumes) = &volumes {
+                    description.push_str(&format!("; Volume {}", value(volumes[i])));
+                }
+                (p.time_label.clone(), description)
             };
             if log
                 && (if candle {
