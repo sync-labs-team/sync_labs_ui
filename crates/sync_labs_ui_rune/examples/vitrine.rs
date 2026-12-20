@@ -4180,6 +4180,9 @@ fn app_spec() -> r::AppSpec<State> {
             ("v2-10-select-combobox-grouped-disabled", |s| {
                 vitrine_v2::grouped_combobox_scene(s, vitrine_v2::forms::GroupedScene::Disabled)
             }),
+            ("v2-11-field-form-questionnaire", |s| {
+                vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Questionnaire)
+            }),
             ("v2-11-field-form", |s| {
                 vitrine_v2::forms_scene(s, vitrine_v2::forms::Section::Form)
             }),

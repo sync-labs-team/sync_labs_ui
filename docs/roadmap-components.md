@@ -78,6 +78,9 @@ O host fornece eixos ordenados, séries e uma faixa radial finita crescente. O m
 
 As cenas `v2-45-timeline-trace` e `v2-45-timeline-trace-empty` compõem `Timeline` (ID45), `Accordion` e `CodeBlock`. O host fornece IDs, ordem, horários, títulos, estados e dados de cada evento, com referências opcionais. Selecionar um evento abre os detalhes mantidos pelo host; fechar, reabrir e Escape seguem o comportamento do Accordion, incluindo retorno de foco. Eventos novos de exemplo são acrescentados ao fim sem selecionar ou executar uma ação externa. Se a seleção não está presente no fluxo atual, os detalhes não aparecem. Copiar registra somente os dados originais no host fictício; o estado Copiado exige o mesmo ID e o mesmo payload atual. O exemplo não infere topologia, não executa dados nem coleta telemetria.
 
+### M06 - Questionário por composição
+
+A cena `v2-11-field-form-questionnaire` do ID11 compõe Form, Stepper (ID30), RadioGroup, CheckBox e TextField. O host mantém as respostas, o progresso e o recibo fictício. A escolha de projeto e a observação são obrigatórias; as preferências são opcionais e escolhas desativadas não são aceitas. Avançar e concluir validam os requisitos, mostram o erro e focam o primeiro controle que precisa de atenção. Voltar e revisitar etapas concluídas preservam o rascunho. A conclusão guarda uma única cópia das respostas originais e exibe o recibo. A receita é local e inteiramente fictícia, sem transporte, coleta ou armazenamento.
 ## Ondas de evolução
 
 | Onda | Famílias | Escopo |

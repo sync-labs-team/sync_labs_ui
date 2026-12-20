@@ -328,7 +328,8 @@
       "scene": "v2-11-field-form",
       "scene_declared": true,
       "scenes": [
-        "v2-11-field-form"
+        "v2-11-field-form",
+        "v2-11-field-form-questionnaire"
       ],
       "symbols": [
         "Field",

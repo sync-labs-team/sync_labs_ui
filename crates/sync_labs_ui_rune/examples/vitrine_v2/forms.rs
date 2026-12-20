@@ -9,6 +9,7 @@ pub(crate) enum Section {
     Select,
     Grouped,
     Form,
+    Questionnaire,
     Mask,
     Number,
     Date,
@@ -110,6 +111,83 @@ impl GroupedDemo {
     }
 }
 
+const QUESTIONNAIRE_CHOICES: [&str; 3] = ["Projeto Alfa", "Projeto Beta", "Projeto indisponível"];
+const QUESTIONNAIRE_EXTRAS: [&str; 2] = ["Resumo", "Exemplos"];
+const QUESTIONNAIRE_STEPS: [&str; 3] = ["choice", "options", "note"];
+const QUESTIONNAIRE_STEP_LABELS: [&str; 3] = ["Projeto", "Preferências", "Observação"];
+
+struct QuestionnaireReceipt {
+    choice: usize,
+    extras: [bool; 2],
+    note: String,
+}
+
+#[derive(Default)]
+struct QuestionnaireDraft {
+    step: usize,
+    completed: [bool; 3],
+    choice: Option<usize>,
+    extras: [bool; 2],
+    note: TextEdit,
+    attempted: bool,
+    receipt: Option<QuestionnaireReceipt>,
+}
+impl QuestionnaireDraft {
+    fn valid_choice(&self) -> bool {
+        self.choice.is_some_and(|choice| choice < 2)
+    }
+
+    fn error(&self) -> Option<&'static str> {
+        match self.step {
+            0 if !self.valid_choice() => Some("Selecione um projeto disponível."),
+            2 if self.note.text().trim().is_empty() => Some("Preencha a observação."),
+            _ => None,
+        }
+    }
+
+    fn focus_field(&self, tx: &mut Tx<'_>) {
+        let focus = match self.step {
+            0 => "questionnaire-choice-option-0",
+            1 => "questionnaire-extra-0",
+            _ => "questionnaire-note-input",
+        };
+        tx.focus(focus);
+    }
+
+    fn go(&mut self, step: usize, tx: &mut Tx<'_>) {
+        self.step = step;
+        self.attempted = false;
+        self.focus_field(tx);
+    }
+
+    fn advance(&mut self, tx: &mut Tx<'_>) {
+        if self.receipt.is_some() {
+            return;
+        }
+        if self.error().is_some() {
+            self.attempted = true;
+            self.focus_field(tx);
+            return;
+        }
+        if self.step == 2 && !self.valid_choice() {
+            self.completed[0] = false;
+            self.go(0, tx);
+            self.attempted = true;
+            return;
+        }
+        self.completed[self.step] = true;
+        if self.step < 2 {
+            self.go(self.step + 1, tx);
+        } else {
+            self.receipt = Some(QuestionnaireReceipt {
+                choice: self.choice.unwrap(),
+                extras: self.extras,
+                note: self.note.text().to_owned(),
+            });
+            self.attempted = false;
+        }
+    }
+}
 pub(crate) struct SampleState {
     pub section: Section,
     selected: Option<usize>,
@@ -127,6 +205,7 @@ pub(crate) struct SampleState {
     form_kind_open: bool,
     form_note: TextEdit,
     form_attempted: bool,
+    questionnaire: QuestionnaireDraft,
     sent: bool,
     mask: [TextEdit; 4],
     digits: [String; 4],
@@ -165,6 +244,7 @@ impl Default for SampleState {
             form_kind_open: false,
             form_note: TextEdit::new(""),
             form_attempted: false,
+            questionnaire: QuestionnaireDraft::default(),
             sent: false,
             mask: std::array::from_fn(|_| TextEdit::new("")),
             digits: std::array::from_fn(|_| String::new()),
@@ -207,6 +287,181 @@ impl SampleState {
     }
 }
 
+fn questionnaire_view(s: &super::State, t: &Theme) -> Node {
+    let draft = &s.forms.questionnaire;
+    let q = t.tone();
+    let header = text("Questionário fictício")
+        .style(tok::TYPE.large_title)
+        .color(q.text)
+        .wrap();
+    let mut content = col()
+        .key("questionnaire-content")
+        .w_full()
+        .max_w(640.)
+        .gap(tok::SPACE.m)
+        .child(header);
+    let status = |message: String| {
+        text(message)
+            .key("questionnaire-status")
+            .role(Role::Status)
+            .style(tok::TYPE.callout)
+            .color(q.text2)
+            .wrap()
+    };
+    if let Some(receipt) = &draft.receipt {
+        let extras = QUESTIONNAIRE_EXTRAS
+            .iter()
+            .zip(receipt.extras)
+            .filter_map(|(label, selected)| selected.then_some(*label))
+            .collect::<Vec<_>>();
+        return content
+            .child(status("Respostas fictícias aceitas.".into()))
+            .child(
+                text(format!(
+                    "Projeto: {}",
+                    QUESTIONNAIRE_CHOICES[receipt.choice]
+                ))
+                .color(q.text)
+                .wrap(),
+            )
+            .child(
+                text(format!(
+                    "Preferências: {}",
+                    if extras.is_empty() {
+                        "Nenhuma".into()
+                    } else {
+                        extras.join(", ")
+                    }
+                ))
+                .color(q.text)
+                .wrap(),
+            )
+            .child(
+                text("Observação")
+                    .style(tok::TYPE.caption_strong)
+                    .color(q.text),
+            )
+            .child(text(&receipt.note).color(q.text).wrap());
+    }
+    let steps: Vec<_> = QUESTIONNAIRE_STEPS
+        .iter()
+        .zip(QUESTIONNAIRE_STEP_LABELS)
+        .enumerate()
+        .map(|(i, (id, label))| {
+            let state = if i == draft.step && draft.attempted && draft.error().is_some() {
+                StepStatus::Error
+            } else if i == draft.step {
+                StepStatus::Current
+            } else if draft.completed[i] {
+                StepStatus::Completed
+            } else {
+                StepStatus::Pending
+            };
+            StepItem::new(*id, label, state)
+        })
+        .collect();
+    content = content.child(
+        Stepper::new(
+            "questionnaire-steps",
+            "Etapas do questionário",
+            &steps,
+            draft.step,
+        )
+        .horizontal(true)
+        .on_pick(|s: &mut super::State, i, tx| {
+            let draft = &mut s.forms.questionnaire;
+            if i < draft.completed.len() && (i == draft.step || draft.completed[i]) {
+                draft.go(i, tx);
+            }
+        })
+        .build(t),
+    );
+    let field = match draft.step {
+        0 => RadioGroup::new(
+            "questionnaire-choice",
+            "Projeto (obrigatório)",
+            &QUESTIONNAIRE_CHOICES,
+        )
+        .selected(draft.choice)
+        .disabled_indices(&[2])
+        .on_pick(|s: &mut super::State, i, _| {
+            if i < 2 {
+                s.forms.questionnaire.choice = Some(i);
+            }
+        })
+        .build(t),
+        1 => {
+            let mut options = col()
+                .role(Role::Group)
+                .label("Preferências opcionais")
+                .gap(tok::SPACE.s)
+                .child(
+                    text("Preferências (opcional)")
+                        .style(tok::TYPE.callout_strong)
+                        .color(q.text),
+                );
+            for (i, label) in QUESTIONNAIRE_EXTRAS.iter().enumerate() {
+                options = options.child(
+                    row()
+                        .gap(tok::SPACE.s)
+                        .align(Align::Center)
+                        .child(
+                            CheckBox::new(
+                                format!("questionnaire-extra-{i}"),
+                                draft.extras[i],
+                                *label,
+                            )
+                            .on_toggle(move |s: &mut super::State, _| {
+                                s.forms.questionnaire.extras[i] = !s.forms.questionnaire.extras[i]
+                            })
+                            .build(t),
+                        )
+                        .child(text(*label).color(q.text).decorative()),
+                );
+            }
+            options
+        }
+        _ => {
+            let mut field = Field::editor(
+                "questionnaire-note-field",
+                "Observação",
+                TextField::new("questionnaire-note", &draft.note, false)
+                    .label("Observação")
+                    .on_edit(|s: &mut super::State| &mut s.forms.questionnaire.note),
+            )
+            .input_key("questionnaire-note-input")
+            .required(true);
+            if draft.attempted && draft.error().is_some() {
+                field = field.error("Preencha a observação.");
+            }
+            field.build(t)
+        }
+    };
+    let back = Button::row("questionnaire-back", "Voltar")
+        .disabled(draft.step == 0)
+        .on_press(|s: &mut super::State, tx| {
+            let draft = &mut s.forms.questionnaire;
+            if draft.step > 0 {
+                draft.go(draft.step - 1, tx);
+            }
+        })
+        .build(t);
+    let form = Form::new("questionnaire")
+        .field(field)
+        .footer(back)
+        .primary_submit(if draft.step == 2 {
+            "Concluir"
+        } else {
+            "Avançar"
+        })
+        .on_submit(|s: &mut super::State, tx| s.forms.questionnaire.advance(tx))
+        .build(t);
+    content.child(form).child(status(if draft.attempted {
+        draft.error().unwrap_or("Resposta válida.").to_owned()
+    } else {
+        format!("Etapa {} de 3", draft.step + 1)
+    }))
+}
 const OPTIONS: [&str; 3] = ["Design", "Quality assurance", "Documentation"];
 pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
     let a = &s.forms;
@@ -375,6 +630,7 @@ pub(crate) fn view(s: &super::State, cx: &Ctx) -> Node {
                     demo.request_generation, demo.result_generation
                 )))
         }
+        Section::Questionnaire => base.scroll_y().child(questionnaire_view(s, &t)),
         Section::Form => {
             let name_invalid = a.field.text().trim().is_empty();
             let kind_invalid = a.form_kind.is_none();
@@ -752,5 +1008,107 @@ mod tests {
         assert!(!h.state().forms.sent);
         assert!(h.state().forms.field.text().is_empty());
         assert!(h.find("name-field-error").is_none());
+    }
+
+    #[test]
+    fn questionnaire_validates_host_steps_and_preserves_drafts_on_revisit() {
+        use ui::testing::Key;
+        for dark in [false, true] {
+            let mut state = super::super::State::default();
+            state.forms.section = Section::Questionnaire;
+            let mut h = Harness::new(state, super::view, (360., 900.), dark);
+            assert_eq!(h.find("questionnaire-steps").unwrap().role, "navigation");
+            assert_eq!(h.find("questionnaire-choice").unwrap().role, "radiogroup");
+            h.press("questionnaire-steps-note");
+            assert_eq!(h.state().forms.questionnaire.step, 0);
+            h.press("questionnaire-choice-option-2");
+            assert_eq!(h.state().forms.questionnaire.choice, None);
+            h.update(|_, tx| tx.focus("questionnaire-submit"));
+            h.frame(0.);
+            h.key(Key::Enter);
+            h.frame(0.);
+            assert_eq!(h.state().forms.questionnaire.step, 0);
+            assert!(h.find("questionnaire-choice-option-0").unwrap().focused);
+            assert_eq!(h.find("questionnaire-status").unwrap().role, "status");
+            h.key(Key::Space);
+            h.frame(0.);
+            assert_eq!(h.state().forms.questionnaire.choice, Some(0));
+            h.update(|_, tx| tx.focus("questionnaire-submit"));
+            h.frame(0.);
+            h.key(Key::Space);
+            h.frame(0.);
+            assert_eq!(h.state().forms.questionnaire.step, 1);
+            h.update(|_, tx| tx.focus("questionnaire-extra-1"));
+            h.frame(0.);
+            h.key(Key::Space);
+            h.frame(0.);
+            assert_eq!(h.state().forms.questionnaire.extras, [false, true]);
+            h.press("questionnaire-back");
+            assert_eq!(h.state().forms.questionnaire.choice, Some(0));
+            h.press("questionnaire-choice-option-1");
+            h.press("questionnaire-submit");
+            assert_eq!(h.state().forms.questionnaire.step, 1);
+            assert_eq!(h.state().forms.questionnaire.extras, [false, true]);
+            h.press("questionnaire-submit");
+            h.frame(0.);
+            assert_eq!(h.state().forms.questionnaire.step, 2);
+            h.press("questionnaire-submit");
+            h.frame(0.);
+            assert!(h.state().forms.questionnaire.receipt.is_none());
+            assert!(h.find("questionnaire-note-input").unwrap().focused);
+            h.paste("  texto fictício  ");
+            h.frame(0.);
+            assert_eq!(
+                h.state().forms.questionnaire.note.text(),
+                "  texto fictício  "
+            );
+            h.update(|_, tx| tx.focus("questionnaire-steps-choice"));
+            h.frame(0.);
+            h.key(Key::Enter);
+            h.frame(0.);
+            h.press("questionnaire-steps-options");
+            h.press("questionnaire-submit");
+            assert_eq!(
+                h.state().forms.questionnaire.note.text(),
+                "  texto fictício  "
+            );
+            h.update(|_, tx| tx.focus("questionnaire-submit"));
+            h.frame(0.);
+            h.key(Key::Space);
+            h.frame(0.);
+            let receipt = h.state().forms.questionnaire.receipt.as_ref().unwrap();
+            assert_eq!(receipt.choice, 1);
+            assert_eq!(receipt.extras, [false, true]);
+            assert_eq!(receipt.note, "  texto fictício  ");
+            assert_eq!(h.find("questionnaire-status").unwrap().role, "status");
+            assert!(h.find("questionnaire-submit").is_none());
+        }
+    }
+
+    #[test]
+    fn questionnaire_optional_answers_can_be_skipped_and_required_text_is_not_whitespace() {
+        let mut state = super::super::State::default();
+        state.forms.section = Section::Questionnaire;
+        let mut h = Harness::new(state, super::view, (360., 900.), false);
+        h.press("questionnaire-choice-option-0");
+        h.press("questionnaire-submit");
+        h.press("questionnaire-submit");
+        assert_eq!(h.state().forms.questionnaire.step, 2);
+        h.press("questionnaire-note-input");
+        h.paste("   ");
+        h.press("questionnaire-submit");
+        assert!(h.state().forms.questionnaire.receipt.is_none());
+        h.paste("example");
+        h.press("questionnaire-submit");
+        assert_eq!(
+            h.state()
+                .forms
+                .questionnaire
+                .receipt
+                .as_ref()
+                .unwrap()
+                .extras,
+            [false, false]
+        );
     }
 }
