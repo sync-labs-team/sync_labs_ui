@@ -2480,6 +2480,29 @@
         "SankeyNode",
         "SankeyEdge"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-100-radial-chart --theme light",
+      "family": "chart",
+      "id": "100",
+      "implementation": "candidate",
+      "name": "RadialChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-100-radial-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-100-radial-chart"
+      ],
+      "symbols": [
+        "RadialChart",
+        "RadialMode"
+      ]
     }
   ],
   "version": 2

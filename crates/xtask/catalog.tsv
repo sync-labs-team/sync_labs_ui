@@ -99,3 +99,4 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 97	chart	RadarChart	RadarChart		r:charts.rs,e:vitrine_v2/charts_media.rs	v2-97-radar-chart	candidate	pending
 98	navigation	Menubar	Menubar,MenuTreeItem		r:menu_tree.rs,e:vitrine_v2/navigation.rs	v2-98-menubar	candidate	pending
 99	chart	SankeyChart	SankeyChart,SankeyNode,SankeyEdge		r:charts.rs,c:sankey.rs,e:vitrine_v2/charts_media.rs	v2-99-sankey-chart	candidate	pending
+100	chart	RadialChart	RadialChart,RadialMode		r:charts.rs,e:vitrine_v2/charts_media.rs	v2-100-radial-chart	candidate	pending
