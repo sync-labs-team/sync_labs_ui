@@ -273,7 +273,9 @@ struct CrossWire {
     hover: HoverWire<r::El>,
 }
 /// Visual OHLC/series and optional volume. Every observation, interval, viewport and layer is
-/// app-owned; invalid observations leave gaps. This component performs no market analysis.
+/// app-owned; invalid observations leave gaps. The first occurrence of a nonempty ID
+/// owns its action across the whole dataset; duplicate or missing IDs are passive rows.
+/// This component performs no market analysis.
 /// ```
 /// use sync_labs_ui_rune::{InteractiveSeriesChart,ChartData,Theme,Accent,ValueScale};
 /// let _=InteractiveSeriesChart::new("chart","Series",&ChartData::default()).value_scale(ValueScale::Logarithmic).build(&Theme::new(false,Accent::Blue));
@@ -840,7 +842,12 @@ impl<'a> InteractiveSeriesChart<'a> {
                 .color(colour(q.text2)),
             )
         }
-        let mut used = HashSet::new();
+        // A duplicate remains malformed when its original scrolls outside the active window.
+        let mut used: HashSet<_> = if candle {
+            self.data.bars[..w.start].iter().map(|b| &b.id).collect()
+        } else {
+            self.data.series[..w.start].iter().map(|p| &p.id).collect()
+        };
         let identities: Vec<_> = if candle {
             bars.iter().map(|b| &b.id).collect::<Vec<_>>()
         } else {
@@ -1101,11 +1108,12 @@ impl<'a> InteractiveSeriesChart<'a> {
             }
             let id = identities[i].as_deref();
             let selected = id.is_some() && id == self.crosshair.as_deref();
-            let stable = id
-                .map(str::to_owned)
-                .unwrap_or_else(|| format!("invalid-{i}"));
+            let author_key = match id {
+                Some(id) => format!("{key}-point-{id}"),
+                None => format!("{key}-invalid-point@{}", w.start + i),
+            };
             let mut row = r::col()
-                .key(format!("{key}-point-{stable}"))
+                .key(author_key)
                 .role("listitem")
                 .label(format!("{time}: {description}"))
                 .a11y_value(description.clone())

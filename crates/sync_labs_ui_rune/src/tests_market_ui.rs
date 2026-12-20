@@ -418,6 +418,91 @@ fn series_window_crosshair_and_invalid_bar_explicit() {
     h.press("chart-point-c");
     assert_eq!(h.state().1.as_deref(), Some("c"));
 }
+fn malformed_series_data() -> ChartData {
+    ChartData {
+        bars: vec![],
+        series: vec![
+            SeriesPoint {
+                id: String::new(),
+                time_label: "Malformed".into(),
+                value: Some(1.),
+            },
+            SeriesPoint {
+                id: "invalid-0".into(),
+                time_label: "Valid ID".into(),
+                value: Some(2.),
+            },
+            SeriesPoint {
+                id: "invalid-0".into(),
+                time_label: "Duplicate".into(),
+                value: Some(3.),
+            },
+        ],
+    }
+}
+
+fn malformed_series_view(s: &(ChartWindow, Vec<String>), cx: &Ctx) -> Node {
+    InteractiveSeriesChart::new("chart", "Series", &malformed_series_data())
+        .mode(SupportedView::Line)
+        .viewport(s.0)
+        .crosshair(s.1.last().map(String::as_str))
+        .on_crosshair(|s: &mut (ChartWindow, Vec<String>), id, _| s.1.push(id))
+        .build(&theme(cx))
+}
+
+#[test]
+fn series_invalid_synthetic_key_cannot_steal_valid_host_selection() {
+    let mut h = Harness::new(
+        (ChartWindow { start: 0, end: 3 }, Vec::new()),
+        malformed_series_view,
+        (600., 700.),
+        false,
+    );
+    h.press("chart-point-invalid-0");
+    assert_eq!(
+        h.state().1.last().map(String::as_str),
+        Some("invalid-0"),
+        "valid host key selected malformed row"
+    );
+    assert!(h.find("chart-point-invalid-0").unwrap().focused);
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().1, ["invalid-0", "invalid-0"]);
+    assert_eq!(
+        h.all()
+            .iter()
+            .filter(|e| e.key == "chart-point-invalid-0")
+            .count(),
+        1
+    );
+    assert_eq!(h.find("chart-invalid-point@0").unwrap().role, "listitem");
+    assert_eq!(h.find("chart-invalid-point@2").unwrap().role, "listitem");
+    assert!(
+        h.a11y("chart-point-invalid-0").unwrap()["name"]
+            .as_str()
+            .unwrap()
+            .contains("Valid ID")
+    );
+}
+
+#[test]
+fn series_duplicate_identity_stays_passive_when_original_is_outside_window() {
+    let mut h = Harness::new(
+        (ChartWindow { start: 2, end: 3 }, vec!["invalid-0".into()]),
+        malformed_series_view,
+        (600., 700.),
+        false,
+    );
+    assert!(
+        h.find("chart-point-invalid-0").is_none(),
+        "duplicate became an actionable host ID after pan"
+    );
+    let invalid = h.find("chart-invalid-point@2").unwrap();
+    assert_eq!(invalid.role, "listitem");
+    assert!(invalid.label.contains("Duplicate"));
+    h.press("chart-invalid-point@2");
+    assert_eq!(h.state().1, ["invalid-0"]);
+}
 #[test]
 fn depth_and_tape_pick_and_status_are_host_owned() {
     let mut h = Harness::new(
