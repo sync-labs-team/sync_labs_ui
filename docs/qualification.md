@@ -17,6 +17,10 @@
 - [Windows — revisão b11977c: preferência de GPU pela API do Rune, padrão na Intel e alto desempenho na RTX 3070](qualification/windows-native-b11977c.md).
 - [Windows — revisão d6ba5cd: janela nativa de ButtonGroup, InputGroup e OrgConnector, escuro e claro](qualification/windows-native-d6ba5cd.md).
 
+## Evidência local de revisão
+
+- [Windows UI Automation - revisão 6ee00bb: sete grupos, oito ações nativas e limites](qualification/windows-uia-6ee00bb.md).
+
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
 O catálogo é um inventário de candidatos, não uma prova de runtime nem uma aprovação visual. A qualificação é feita por revisão exata, ID, cena/estado, tema, tamanho, plataforma e política de renderização. As cenas adicionais não duplicam a cena primária na contagem.
