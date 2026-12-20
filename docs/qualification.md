@@ -20,6 +20,7 @@
 ## Evidência local de revisão
 
 - [Windows UI Automation - revisão 6ee00bb: sete grupos, oito ações nativas e limites](qualification/windows-uia-6ee00bb.md).
+- [Linux local WSL2 - revisão 6ee00bb: biblioteca, quatro políticas em X11 e AT-SPI](qualification/linux-wsl-6ee00bb.md).
 
 O registro também referencia o checker headless, a regressão de capturas, as asserções selecionadas e as provas delimitadas em Web/macOS. Não altera automaticamente o estado de maturidade do catálogo.
 
