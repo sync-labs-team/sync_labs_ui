@@ -204,3 +204,5 @@
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-95-scatter-chart --theme light`
 - 96 · AgendaSchedule — candidate (runtime pending, approval pending); `AgendaSchedule, AgendaView, ScheduledEvent` · `v2-96-agenda-schedule`
   - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-96-agenda-schedule --theme light`
+- 97 · RadarChart — candidate (runtime pending, approval pending); `RadarChart` · `v2-97-radar-chart`
+  - Example: `cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-97-radar-chart --theme light`

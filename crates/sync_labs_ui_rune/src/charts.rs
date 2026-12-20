@@ -1471,9 +1471,301 @@ impl<'a> ScatterChart<'a> {
     }
 }
 
+/// Radar chart on an explicit common range. Axes and series are in host order; the first
+/// axis points up and the following axes proceed clockwise. Series points map by index.
+/// Values outside the range or missing coordinates never draw a mark or close a polygon.
+/// For invalid bounds or fewer than three axes, the textual observations remain available.
+/// The host owns the selection; unmapped extra points and missing axis entries without a corresponding host point are passive.
+///
+/// ```
+/// use sync_labs_ui_rune::{RadarChart, ChartSeries, ChartPoint, Theme, Accent};
+/// let series = [ChartSeries::new("a", "A", vec![
+///     ChartPoint::new("Speed", 4.), ChartPoint::new("Quality", 8.), ChartPoint::new("Cost", 6.)
+/// ])];
+/// let _ = RadarChart::new("radar", "Comparison", &["Speed", "Quality", "Cost"], [0., 10.], &series)
+///     .build(&Theme::new(false, Accent::Blue));
+/// ```
+pub struct RadarChart<'a> {
+    key: String,
+    label: String,
+    axes: Vec<String>,
+    range: [f64; 2],
+    series: &'a [ChartSeries],
+    actions: PointActions,
+}
+
+const RADAR_SIDE: f32 = 240.;
+const RADAR_RADIUS: f32 = 100.;
+
+fn radar_xy(index: usize, count: usize, fraction: f32) -> [f32; 2] {
+    let a = std::f32::consts::TAU * index as f32 / count as f32;
+    [
+        RADAR_SIDE / 2. + RADAR_RADIUS * fraction * a.sin(),
+        RADAR_SIDE / 2. - RADAR_RADIUS * fraction * a.cos(),
+    ]
+}
+
+fn radar_edges(points: &[Option<[f32; 2]>]) -> Vec<[[f32; 2]; 2]> {
+    let mut edges: Vec<_> = points
+        .windows(2)
+        .filter_map(|pair| Some([pair[0]?, pair[1]?]))
+        .collect();
+    if points.len() >= 3 && points.iter().all(Option::is_some) {
+        edges.push([points[points.len() - 1].unwrap(), points[0].unwrap()]);
+    }
+    edges
+}
+
+impl<'a> RadarChart<'a> {
+    /// Supply clockwise axis labels, a finite increasing common range, and host series.
+    pub fn new<A: AsRef<str>>(
+        key: impl Into<String>,
+        label: impl Into<String>,
+        axes: &[A],
+        range: [f64; 2],
+        series: &'a [ChartSeries],
+    ) -> Self {
+        Self {
+            key: key.into(),
+            label: label.into(),
+            axes: axes.iter().map(|axis| axis.as_ref().into()).collect(),
+            range,
+            series,
+            actions: PointActions::default(),
+        }
+    }
+    /// Selected (series index, original point index), controlled by the host.
+    pub fn selected(mut self, selected: Option<(usize, usize)>) -> Self {
+        self.actions.selected = selected;
+        self
+    }
+    /// Request selection of an existing host point by pointer or keyboard.
+    pub fn on_pick<S: 'static>(
+        mut self,
+        f: impl Fn(&mut S, usize, usize, &mut Tx<'_>) + 'static,
+    ) -> Self {
+        self.actions.bind(f);
+        self
+    }
+    pub fn build(self, t: &Theme) -> Node {
+        let key = self.key;
+        let [min, max] = self.range;
+        let range_valid = crate::gauge::valid_range(min, max);
+        let count = self.axes.len();
+        let positions: Vec<Vec<_>> = self
+            .series
+            .iter()
+            .map(|series| {
+                (0..count)
+                    .map(|i| {
+                        let value = series.points.get(i)?.value?;
+                        let fraction = crate::gauge::bounded_position(min, max, value)?;
+                        Some(radar_xy(i, count, fraction as f32))
+                    })
+                    .collect()
+            })
+            .collect();
+        let valid = positions.iter().flatten().filter(|p| p.is_some()).count();
+        let expected = count.saturating_mul(self.series.len());
+        let summary = format!("{valid} de {expected} valores v\u{e1}lidos");
+        let domain = if range_valid {
+            format!("Faixa: {} a {}", say(Some(min)), say(Some(max)))
+        } else {
+            "Intervalo inv\u{e1}lido".into()
+        };
+        let mut root = frame(&key, &self.label, t)
+            .description(domain.clone())
+            .a11y_value(summary.clone())
+            .child(axis_text(domain, t).key(format!("{key}-range")))
+            .child(
+                axis_text(summary, t)
+                    .key(format!("{key}-summary"))
+                    .a11y_hidden(),
+            );
+        let mut axes = r::row()
+            .key(format!("{key}-axes"))
+            .role("group")
+            .label("Eixos")
+            .w_full()
+            .flex_wrap()
+            .gap(tok::SPACE.s);
+        for (i, axis) in self.axes.iter().enumerate() {
+            axes = axes.child(
+                r::row()
+                    .gap(tok::SPACE.xs)
+                    .min_w(0.)
+                    .shrink()
+                    .child(axis_text(format!("{}.", i + 1), t))
+                    .child(axis_text(axis.clone(), t).key(format!("{key}-axis-{i}"))),
+            );
+        }
+        root = root
+            .child(axis_text(
+                "Eixos em sentido hor\u{e1}rio, a partir de cima",
+                t,
+            ))
+            .child(axes)
+            .child(chart_legend(&key, self.series, t));
+        let status = if !range_valid {
+            Some("Intervalo inv\u{e1}lido")
+        } else if count < 3 {
+            Some("S\u{e3}o necess\u{e1}rios pelo menos tr\u{ea}s eixos")
+        } else if valid == 0 {
+            Some("Sem dados v\u{e1}lidos")
+        } else {
+            None
+        };
+        if let Some(status) = status {
+            root = root.child(
+                axis_text(status, t)
+                    .key(format!("{key}-status"))
+                    .role("status"),
+            );
+        } else {
+            let mut shape = r::Shape::new();
+            for fraction in [0.25, 0.5, 0.75, 1.] {
+                shape = shape.stroke_with(
+                    (0..count)
+                        .map(|i| radar_xy(i, count, fraction))
+                        .collect::<Vec<_>>(),
+                    true,
+                    1.,
+                    r::LineCap::Round,
+                    colour(t.tone().sep),
+                );
+            }
+            for i in 0..count {
+                shape = shape.stroke(
+                    [radar_xy(i, count, 0.), radar_xy(i, count, 1.)],
+                    1.,
+                    colour(t.tone().sep),
+                );
+            }
+            let mut selected_mark = None;
+            for (s, points) in positions.iter().enumerate() {
+                for edge in radar_edges(points) {
+                    shape = shape.stroke(edge, 2., paint(t, s));
+                }
+                for (i, point) in points.iter().enumerate() {
+                    if let Some([x, y]) = point {
+                        let dot = |radius: f32| {
+                            (0..24)
+                                .map(|n| {
+                                    let angle = std::f32::consts::TAU * n as f32 / 24.;
+                                    [x + radius * angle.cos(), y + radius * angle.sin()]
+                                })
+                                .collect::<Vec<_>>()
+                        };
+                        shape = shape.fill(dot(3.), paint(t, s));
+                        if self.actions.selected == Some((s, i)) {
+                            selected_mark = Some(r::Shape::new().stroke_with(
+                                dot(6.),
+                                true,
+                                2.,
+                                r::LineCap::Round,
+                                colour(t.tone().text),
+                            ));
+                        }
+                    }
+                }
+            }
+            let mut plot = r::el().w_full().max_w(RADAR_SIDE).aspect_ratio(1.).child(
+                r::canvas(shape.view_box(RADAR_SIDE, RADAR_SIDE))
+                    .key(format!("{key}-plot"))
+                    .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                    .a11y_hidden(),
+            );
+            if let Some(mark) = selected_mark {
+                plot = plot.child(
+                    r::canvas(mark.view_box(RADAR_SIDE, RADAR_SIDE))
+                        .key(format!("{key}-selected-mark"))
+                        .pin(Some(0.), Some(0.), Some(0.), Some(0.))
+                        .a11y_hidden(),
+                );
+            }
+            root = root.child(
+                r::row()
+                    .key(format!("{key}-plot-holder"))
+                    .w_full()
+                    .justify_center()
+                    .child(plot),
+            );
+        }
+        let mut list = r::col()
+            .key(format!("{key}-observations"))
+            .role("list")
+            .label("Valores")
+            .w_full()
+            .gap(tok::SPACE.xs);
+        if self.actions.pick.is_some() {
+            list = list.focus_group();
+        }
+        let passive = PointActions::default();
+        for (s, series) in self.series.iter().enumerate() {
+            for i in 0..count.max(series.points.len()) {
+                let point = series.points.get(i);
+                let axis = self
+                    .axes
+                    .get(i)
+                    .map(|name| format!("{}: {}", i + 1, name))
+                    .unwrap_or_else(|| {
+                        point
+                            .map(|p| format!("Sem eixo: {}", p.label))
+                            .unwrap_or_else(|| "Sem eixo".into())
+                    });
+                let value = point.and_then(|p| p.value);
+                let mut display = say(value);
+                if count <= i {
+                    display = format!("{display} (Sem eixo)");
+                } else if range_valid
+                    && value.is_some_and(|v| v.is_finite() && (v < min || v > max))
+                {
+                    display = format!("{display} (Fora da faixa)");
+                }
+                list = list.child(observation(
+                    &key,
+                    (s, i),
+                    format!("{}: {}", series.label, axis),
+                    display,
+                    t,
+                    s,
+                    if i < count && point.is_some() {
+                        &self.actions
+                    } else {
+                        &passive
+                    },
+                ));
+            }
+        }
+        Node::from_el(root.child(list))
+    }
+}
+
 #[cfg(test)]
 mod baseline_tests {
     use super::*;
+
+    #[test]
+    fn radar_geometry_preserves_extreme_endpoints_and_leaves_missing_edges_open() {
+        let position =
+            |value| crate::gauge::bounded_position(-f64::MAX, f64::MAX, value).unwrap() as f32;
+        assert_eq!(radar_xy(0, 4, position(-f64::MAX)), [120., 120.]);
+        assert_eq!(radar_xy(0, 4, position(f64::MAX)), [120., 20.]);
+        assert_eq!(radar_xy(0, 4, position(0.)), [120., 70.]);
+        let a = radar_xy(0, 4, 0.5);
+        let b = radar_xy(1, 4, 0.5);
+        let c = radar_xy(2, 4, 0.5);
+        let d = radar_xy(3, 4, 0.5);
+        assert_eq!(
+            radar_edges(&[Some(a), Some(b), Some(c), Some(d)]),
+            vec![[a, b], [b, c], [c, d], [d, a]]
+        );
+        assert_eq!(
+            radar_edges(&[Some(a), None, Some(c), Some(d)]),
+            vec![[c, d]]
+        );
+        assert!(radar_edges(&[Some(a), None, Some(c), None]).is_empty());
+    }
 
     #[test]
     fn constant_axis_area_baseline_faces_zero() {

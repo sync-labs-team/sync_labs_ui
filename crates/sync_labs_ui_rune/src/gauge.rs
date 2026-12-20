@@ -22,11 +22,11 @@ pub struct Gauge {
     value: Option<f64>,
 }
 
-fn valid_range(min: f64, max: f64) -> bool {
+pub(crate) fn valid_range(min: f64, max: f64) -> bool {
     min.is_finite() && max.is_finite() && min < max
 }
 
-fn bounded_position(min: f64, max: f64, value: f64) -> Option<f64> {
+pub(crate) fn bounded_position(min: f64, max: f64, value: f64) -> Option<f64> {
     if !valid_range(min, max) || !value.is_finite() || value < min || value > max {
         return None;
     }

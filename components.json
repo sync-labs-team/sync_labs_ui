@@ -2397,6 +2397,28 @@
         "AgendaView",
         "ScheduledEvent"
       ]
+    },
+    {
+      "aliases": [],
+      "approval": "pending",
+      "example": "cargo run -p sync_labs_ui_rune --example vitrine -- --scene v2-97-radar-chart --theme light",
+      "family": "chart",
+      "id": "97",
+      "implementation": "candidate",
+      "name": "RadarChart",
+      "paths": [
+        "crates/sync_labs_ui_rune/src/charts.rs",
+        "crates/sync_labs_ui_rune/examples/vitrine_v2/charts_media.rs"
+      ],
+      "runtime_proof": "pending",
+      "scene": "v2-97-radar-chart",
+      "scene_declared": true,
+      "scenes": [
+        "v2-97-radar-chart"
+      ],
+      "symbols": [
+        "RadarChart"
+      ]
     }
   ],
   "version": 2

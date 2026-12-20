@@ -32,6 +32,9 @@ fn main() {
             ("v2-94-gauge", |s| {
                 s.charts_media = charts_media::State::new(94)
             }),
+            ("v2-97-radar-chart", |s| {
+                s.charts_media = charts_media::State::new(97)
+            }),
             ("v2-95-scatter-chart", |s| {
                 s.charts_media = charts_media::State::new(95)
             }),

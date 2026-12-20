@@ -96,3 +96,4 @@ theme	theme	Theme	Theme,Tone,ColorTheme,Accent,Preset,Appearance,ThemeMode,Theme
 94	chart	Gauge	Gauge		r:gauge.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-94-gauge	candidate	pending
 95	chart	ScatterChart	ScatterChart,ScatterPoint		r:charts.rs,c:chart.rs,e:vitrine_v2/charts_media.rs	v2-95-scatter-chart	candidate	pending
 96	data	AgendaSchedule	AgendaSchedule,AgendaView,ScheduledEvent		r:agenda_schedule.rs,e:vitrine_v2/c.rs	v2-96-agenda-schedule	candidate	pending
+97	chart	RadarChart	RadarChart		r:charts.rs,e:vitrine_v2/charts_media.rs	v2-97-radar-chart	candidate	pending

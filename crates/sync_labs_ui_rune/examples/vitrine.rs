@@ -4409,6 +4409,10 @@ fn app_spec() -> r::AppSpec<State> {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(94);
             }),
+            ("v2-97-radar-chart", |s| {
+                s.scene = Scene::ChartsMediaV2;
+                s.charts_media = vitrine_v2::charts_media::State::new(97);
+            }),
             ("v2-95-scatter-chart", |s| {
                 s.scene = Scene::ChartsMediaV2;
                 s.charts_media = vitrine_v2::charts_media::State::new(95);

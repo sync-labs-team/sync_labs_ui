@@ -116,6 +116,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
         175 => "Heatmap com sinais",
         94 => "Gauge",
         95 => "Scatter",
+        97 => "Radar",
         16 => "Upload",
         18 => "AudioRecorder",
         _ => "Example",
@@ -158,7 +159,7 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                 .build(&t)
                 .max_w(420.),
         );
-    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95) {
+    } else if (70..=75).contains(&s.scene) || matches!(s.scene, 174 | 175 | 95 | 97) {
         let controls = row()
             .w_full()
             .wrap_children()
@@ -247,6 +248,56 @@ fn screen(s: &State, cx: &Ctx) -> Node {
                     choose_point(&mut s.charts_media, a, b, tx)
                 })
                 .build(&t),
+            97 => {
+                let axes = [
+                    "Velocidade",
+                    "Qualidade",
+                    "Custo",
+                    "Precis\u{e3}o",
+                    "Capacidade",
+                ];
+                let values = |data: &[f64]| {
+                    data.iter()
+                        .enumerate()
+                        .map(|(i, v)| ChartPoint::new(axes[i], *v))
+                        .collect()
+                };
+                let (range, data) = match s.mode {
+                    0 => (
+                        [0., 100.],
+                        vec![
+                            ChartSeries::new("a", "Equipe A", values(&[80., 55., 72., 90., 48.])),
+                            ChartSeries::new("b", "Equipe B", values(&[45., 90., 65., 50., 83.])),
+                        ],
+                    ),
+                    1 => (
+                        [-f64::MAX, f64::MAX],
+                        vec![
+                            ChartSeries::new(
+                                "a",
+                                "Extremos",
+                                values(&[f64::MAX, 0., -f64::MAX, f64::NAN, 0.]),
+                            ),
+                            ChartSeries::new(
+                                "b",
+                                "Parcial",
+                                vec![
+                                    ChartPoint::new(axes[0], 0.),
+                                    ChartPoint::missing(axes[1]),
+                                    ChartPoint::new(axes[2], f64::MAX),
+                                ],
+                            ),
+                        ],
+                    ),
+                    _ => ([0., 100.], vec![]),
+                };
+                RadarChart::new("chart", "Comparativo fict\u{ed}cio", &axes, range, &data)
+                    .selected(s.selected)
+                    .on_pick(|s: &mut super::State, a, b, tx| {
+                        choose_point(&mut s.charts_media, a, b, tx)
+                    })
+                    .build(&t)
+            }
             95 => {
                 let data = match s.mode {
                     0 => vec![
