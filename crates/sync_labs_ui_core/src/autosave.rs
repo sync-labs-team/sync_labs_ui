@@ -157,10 +157,11 @@ impl<K: Clone + Eq + Hash> Autosave<K> {
     }
 
     /// Submit all edited drafts that are ready, including structured drafts.
+    /// A failed draft requires an explicit [Draft::submit] and is not flushed.
     pub fn flush_all(&mut self) -> Vec<(K, String)> {
         self.drafts
             .iter_mut()
-            .filter_map(|(key, draft)| draft.submit().map(|text| (key.clone(), text)))
+            .filter_map(|(key, draft)| draft.blur().map(|text| (key.clone(), text)))
             .collect()
     }
 }
@@ -341,5 +342,49 @@ mod tests {
             expected.push((Key(key), "value".into()));
         }
         assert_eq!(autosave.tick_all(0.8), expected);
+    }
+
+    #[test]
+    fn flush_all_preserves_failed_drafts_for_explicit_retry_and_sends_only_ready() {
+        let mut autosave = Autosave::default();
+        let mut failed = loaded(false);
+        failed.edit("  failed local  ".into(), 0.);
+        assert_eq!(failed.submit().as_deref(), Some("  failed local  "));
+        failed.failed();
+        let mut structured = loaded(true);
+        structured.edit("structured".into(), 0.);
+        let mut pending = loaded(false);
+        pending.edit("already sent".into(), 0.);
+        assert_eq!(pending.submit().as_deref(), Some("already sent"));
+        let mut unloaded = Draft::new(false);
+        unloaded.edit("waiting for load".into(), 0.);
+        autosave.drafts.insert("failed", failed);
+        autosave.drafts.insert("structured", structured);
+        autosave.drafts.insert("pending", pending);
+        autosave.drafts.insert("unloaded", unloaded);
+        autosave.drafts.insert("clean", loaded(false));
+        assert_eq!(
+            autosave.flush_all(),
+            vec![("structured", "structured".into())]
+        );
+        let failed = &autosave.drafts["failed"];
+        assert!(failed.retry_needed());
+        assert!(!failed.pending());
+        assert_eq!(failed.text, "  failed local  ");
+        assert!(autosave.drafts["pending"].pending());
+        assert!(autosave.drafts["structured"].pending());
+        assert!(!autosave.drafts["unloaded"].pending());
+        assert!(autosave.flush_all().is_empty());
+        assert!(autosave.tick_all(100.).is_empty());
+        assert_eq!(
+            autosave
+                .drafts
+                .get_mut("failed")
+                .unwrap()
+                .submit()
+                .as_deref(),
+            Some("  failed local  ")
+        );
+        assert!(autosave.flush_all().is_empty());
     }
 }
