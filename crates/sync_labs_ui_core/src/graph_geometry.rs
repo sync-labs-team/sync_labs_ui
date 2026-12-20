@@ -34,9 +34,11 @@ impl Viewport {
             zoom: bound(self.zoom, 1., 0.5, 3.),
         }
     }
-    /// Pan increment in logical points.
+    /// Pan increment in logical points. A nonfinite increment leaves its axis unchanged.
     pub fn pan_by(self, x: f32, y: f32) -> Self {
         let v = self.bounded();
+        let x = if x.is_finite() { x } else { 0. };
+        let y = if y.is_finite() { y } else { 0. };
         Self {
             pan_x: v.pan_x + x,
             pan_y: v.pan_y + y,
@@ -44,14 +46,16 @@ impl Viewport {
         }
         .bounded()
     }
-    /// Zoom by a factor.
+    /// Zoom by a factor. A nonfinite factor leaves the bounded viewport unchanged.
     pub fn zoom_by(self, factor: f32) -> Self {
         let v = self.bounded();
+        if !factor.is_finite() {
+            return v;
+        }
         Self {
-            zoom: v.zoom * factor,
+            zoom: (v.zoom * factor).clamp(0.5, 3.),
             ..v
         }
-        .bounded()
     }
     /// Transform a supplied finite point; invalid/outlandish input is omitted.
     pub fn point(self, x: f32, y: f32) -> Option<[f32; 2]> {
@@ -93,5 +97,49 @@ mod tests {
             .point(2., 3.),
             Some([9., 4.])
         );
+    }
+
+    #[test]
+    fn invalid_pan_components_do_not_reset_valid_viewport_or_other_axis() {
+        let v = Viewport {
+            pan_x: 32.,
+            pan_y: -48.,
+            zoom: 2.,
+        };
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(v.pan_by(bad, 8.), Viewport { pan_y: -40., ..v });
+            assert_eq!(v.pan_by(-12., bad), Viewport { pan_x: 20., ..v });
+            assert_eq!(v.pan_by(bad, bad), v);
+        }
+        assert_eq!(
+            v.pan_by(f32::MAX, -f32::MAX),
+            Viewport {
+                pan_x: 1024.,
+                pan_y: -1024.,
+                ..v
+            }
+        );
+    }
+
+    #[test]
+    fn invalid_zoom_preserves_viewport_and_finite_overflow_clamps() {
+        let v = Viewport {
+            pan_x: 32.,
+            pan_y: -48.,
+            zoom: 2.,
+        };
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(v.zoom_by(bad), v);
+        }
+        assert_eq!(v.zoom_by(f32::MAX), Viewport { zoom: 3., ..v });
+        assert_eq!(v.zoom_by(-f32::MAX), Viewport { zoom: 0.5, ..v });
+        assert_eq!(v.zoom_by(0.), Viewport { zoom: 0.5, ..v });
+        assert_eq!(v.zoom_by(0.75), Viewport { zoom: 1.5, ..v });
+        let malformed = Viewport {
+            pan_x: f32::NAN,
+            pan_y: 5000.,
+            zoom: f32::NAN,
+        };
+        assert_eq!(malformed.zoom_by(f32::NAN), malformed.bounded());
     }
 }
