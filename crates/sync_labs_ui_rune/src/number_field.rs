@@ -78,6 +78,10 @@ impl<'a> NumberField<'a> {
         self.draft = Some(Box::new(move |field| field.on_edit(move |s| get(s))));
         self
     }
+    /// Request a stepped value from the host. With an editable draft, the proposed
+    /// value is written before the callback. If the host rejects or replaces the
+    /// proposal, it must reset its TextEdit to the chosen committed value here;
+    /// otherwise the next draft submission (including blur) can request the proposal again.
     pub fn on_change<S: 'static>(mut self, f: impl Fn(&mut S, i64, &mut Tx<'_>) + 'static) -> Self {
         let (value, min, max, step) = (self.value, self.min, self.max, self.step);
         self.bind = Some(Box::new(move |lo, hi, el, sync, scale| {

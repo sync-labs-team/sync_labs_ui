@@ -812,3 +812,47 @@ fn rating_stars_have_individual_card_boundaries() {
         }
     }
 }
+
+#[test]
+fn number_rejected_step_does_not_reappear_on_blur_when_host_reconciles_draft() {
+    let mut h = Harness::new(
+        (TextEdit::new("1.00"), 100i64, 0usize),
+        |s, cx| {
+            let t = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    NumberField::new("num", "Value", s.1, -1000, 1000, 1)
+                        .scale(2)
+                        .edit(&s.0, |s: &mut (TextEdit, i64, usize)| &mut s.0)
+                        .on_change(|s: &mut (TextEdit, i64, usize), _candidate, _| {
+                            // Reject the proposed step and reconcile the editable draft.
+                            s.0.set_text(
+                                &sync_labs_ui_core::fields::display_scaled(s.1, 2).unwrap(),
+                            );
+                        })
+                        .on_draft_submit(
+                            |s: &mut (TextEdit, i64, usize)| &mut s.0,
+                            |s: &mut (TextEdit, i64, usize), value, _| {
+                                s.1 = value;
+                                s.2 += 1;
+                            },
+                        )
+                        .build(&t),
+                )
+                .child(
+                    Button::row("other", "Other")
+                        .on_press(|_: &mut (TextEdit, i64, usize), _| {})
+                        .build(&t),
+                )
+        },
+        (360., 180.),
+        false,
+    );
+    h.press("num-up");
+    assert_eq!(h.state().1, 100);
+    assert_eq!(h.state().0.text(), "1,00");
+    h.press("num-draft-input");
+    h.press("other");
+    assert_eq!(h.state().1, 100);
+    assert_eq!(h.state().2, 0);
+}
