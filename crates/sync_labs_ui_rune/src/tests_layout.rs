@@ -948,3 +948,117 @@ fn secondary_press_reports_window_point_and_menu_key() {
         eq(y, r.y + r.h);
     }
 }
+
+#[test]
+fn layout_direction_mirrors_rows_and_preserves_ltr_islands_and_logical_ax() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let theme = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .child(
+                    row()
+                        .w(260.)
+                        .direction(LayoutDirection::Rtl)
+                        .child(text("שלום 123").key("rtl-text").w(80.))
+                        .child(
+                            row()
+                                .w(100.)
+                                .direction(LayoutDirection::Ltr)
+                                .child(text("A").key("island-a").w(40.))
+                                .child(text("B").key("island-b").w(40.)),
+                        ),
+                )
+                .child(
+                    row()
+                        .w(260.)
+                        .direction(LayoutDirection::Auto)
+                        .child(text("שלום").key("auto-first").w(80.))
+                        .child(text("123").key("auto-second").w(80.)),
+                )
+                .child(
+                    row()
+                        .w(260.)
+                        .direction(LayoutDirection::Rtl)
+                        .child(Button::row("rtl-button-a", "ראשון").build(&theme).w(100.))
+                        .child(Button::row("rtl-button-b", "שני").build(&theme).w(100.)),
+                )
+        },
+        (640., 480.),
+        false,
+    );
+    assert!(h.find("rtl-text").unwrap().rect.x > h.find("island-a").unwrap().rect.x);
+    assert!(h.find("island-a").unwrap().rect.x < h.find("island-b").unwrap().rect.x);
+    assert!(h.find("auto-first").unwrap().rect.x > h.find("auto-second").unwrap().rect.x);
+    assert_eq!(h.find("rtl-text").unwrap().text, "שלום 123");
+    assert_eq!(h.a11y("rtl-button-a").unwrap()["name"], "ראשון");
+    assert_eq!(h.a11y("rtl-button-b").unwrap()["name"], "שני");
+    assert!(h.find("rtl-button-a").unwrap().rect.x > h.find("rtl-button-b").unwrap().rect.x);
+}
+
+#[test]
+fn rtl_composition_keeps_tab_order_and_text_field_visual_arrow_movement() {
+    struct State {
+        edit: TextEdit,
+        requests: Vec<&'static str>,
+    }
+    let mut h = Harness::new(
+        State {
+            edit: TextEdit::new("אבג"),
+            requests: Vec::new(),
+        },
+        |s, cx| {
+            let theme = Theme::new(cx.system_dark, Accent::Blue);
+            col()
+                .direction(LayoutDirection::Rtl)
+                .child(
+                    row()
+                        .w(240.)
+                        .child(
+                            Button::row("first", "ראשון")
+                                .on_press(|s: &mut State, _| s.requests.push("first"))
+                                .build(&theme)
+                                .w(100.),
+                        )
+                        .child(
+                            Button::row("second", "שני")
+                                .on_press(|s: &mut State, _| s.requests.push("second"))
+                                .build(&theme)
+                                .w(100.),
+                        ),
+                )
+                .child(
+                    TextField::new("rtl-field", &s.edit, false)
+                        .label("שם")
+                        .on_edit(|s: &mut State| &mut s.edit)
+                        .build(&theme),
+                )
+        },
+        (400., 420.),
+        false,
+    );
+    for (key, label) in [("first", "ראשון"), ("second", "שני")] {
+        h.key(Key::Tab);
+        h.frame(0.);
+        assert!(h.find(key).unwrap().focused);
+        assert_eq!(h.a11y(key).unwrap()["name"], label);
+        h.key(Key::Space);
+        h.frame(0.);
+    }
+    assert_eq!(h.state().requests, ["first", "second"]);
+    h.key(Key::Tab);
+    h.frame(0.);
+    assert!(h.find("rtl-field-input").unwrap().focused);
+    h.update(|s, _| {
+        s.edit.inner_mut().anchor = 2;
+        s.edit.inner_mut().focus = 2;
+    });
+    h.frame(0.);
+    h.key(Key::Left);
+    h.frame(0.);
+    assert_eq!(h.state().edit.inner().focus, 4);
+    h.key(Key::Char('X'));
+    h.frame(0.);
+    assert_eq!(h.state().edit.text(), "אבXג");
+    assert_eq!(h.a11y("rtl-field-input").unwrap()["name"], "שם");
+}

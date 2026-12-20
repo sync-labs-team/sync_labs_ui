@@ -1,4 +1,4 @@
-use crate::layout::{Align, Drag, Enter, Rect, Role, Side};
+use crate::layout::{Align, Drag, Enter, LayoutDirection, Rect, Role, Side};
 use crate::theme::{colour, shadow, text_style};
 use crate::{Ic, Icon, IconSize, Theme, Tx};
 use rune as r;
@@ -65,6 +65,18 @@ impl Node {
     }
     pub fn margin_sides(self, top: f32, right: f32, bottom: f32, left: f32) -> Self {
         self.map(|el| el.mt(top).mr(right).mb(bottom).ml(left))
+    }
+    /// Set layout and paragraph direction for this subtree, including mixed-direction islands.
+    /// The engine resolves inherited direction; component-specific keyboard behavior may vary.
+    ///
+    /// ```
+    /// use sync_labs_ui_rune::{LayoutDirection, row, text};
+    /// let _ = row().direction(LayoutDirection::Rtl)
+    ///     .child(text("שלום"))
+    ///     .child(text("123").direction(LayoutDirection::Ltr));
+    /// ```
+    pub fn direction(self, direction: LayoutDirection) -> Self {
+        self.map(|el| el.dir(direction.rune()))
     }
     pub fn align(self, a: Align) -> Self {
         self.map(|el| match a {

@@ -32,7 +32,7 @@ pub mod testing;
 mod tests_layout;
 mod tx;
 pub use edit::TextEdit;
-pub use layout::{Align, Drag, Enter, Phase, Rect, Role, Side};
+pub use layout::{Align, Drag, Enter, LayoutDirection, Phase, Rect, Role, Side};
 pub use node::{Node, col, icon, layers, row, spacer, text};
 pub use root::root;
 pub use tx::Tx;

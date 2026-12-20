@@ -1,5 +1,24 @@
 use rune as r;
 use sync_labs_ui_tokens as tok;
+/// Direction of a node's layout and text. Unspecified nodes inherit their parent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayoutDirection {
+    /// Left to right, including an island inside RTL content.
+    Ltr,
+    /// Right to left, including mirrored logical layout.
+    Rtl,
+    /// Resolve from the first strong character, or inherit if none exists.
+    Auto,
+}
+impl LayoutDirection {
+    pub(crate) fn rune(self) -> r::Direction {
+        match self {
+            Self::Ltr => r::Direction::Ltr,
+            Self::Rtl => r::Direction::Rtl,
+            Self::Auto => r::Direction::Auto,
+        }
+    }
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Align {
     Start,
