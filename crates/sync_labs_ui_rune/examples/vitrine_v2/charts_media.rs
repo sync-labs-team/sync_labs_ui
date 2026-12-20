@@ -327,7 +327,6 @@ fn screen(s: &State, cx: &Ctx) -> Node {
             }
             72 => FunnelChart::new("chart", "Etapas", &parts)
                 .align_start(true)
-                .denominator(parts.first().and_then(|p| p.value).unwrap_or(0.))
                 .selected(s.selected)
                 .on_pick(|s: &mut super::State, a, b, tx| {
                     choose_point(&mut s.charts_media, a, b, tx)

@@ -1030,3 +1030,69 @@ fn upload_attachment_removal_key_does_not_collide_with_other_file_ids() {
     h.press("attach-remove-a-remove");
     assert_eq!(h.state(), &["a", "a-remove"]);
 }
+
+#[test]
+fn funnel_negative_implicit_base_is_disclosed_as_invalid() {
+    let h = Harness::new(
+        (),
+        |_, cx| {
+            let stages = [ChartPoint::new("A", -5.), ChartPoint::new("B", 4.)];
+            let zero = [ChartPoint::new("A", 0.), ChartPoint::new("B", 4.)];
+            let missing = [ChartPoint::missing("A"), ChartPoint::new("B", 4.)];
+            let valid = [ChartPoint::new("A", 8.), ChartPoint::new("B", 4.)];
+            let t = theme(cx);
+            col()
+                .child(FunnelChart::new("negative", "Stages", &stages).build(&t))
+                .child(FunnelChart::new("zero", "Stages", &zero).build(&t))
+                .child(FunnelChart::new("missing", "Stages", &missing).build(&t))
+                .child(
+                    FunnelChart::new("explicit", "Stages", &valid)
+                        .denominator(f64::NAN)
+                        .build(&t),
+                )
+                .child(
+                    FunnelChart::new("infinite", "Stages", &valid)
+                        .denominator(f64::INFINITY)
+                        .build(&t),
+                )
+                .child(FunnelChart::new("valid", "Stages", &valid).build(&t))
+                .child(
+                    FunnelChart::new("override", "Stages", &stages)
+                        .denominator(8.)
+                        .build(&t),
+                )
+        },
+        (800., 1800.),
+        false,
+    );
+    for (key, base, share) in [
+        ("negative", "Base: Inv\u{e1}lida", "\u{2014}"),
+        ("zero", "Base: Inv\u{e1}lida", "\u{2014}"),
+        ("missing", "Base: Sem dado", "\u{2014}"),
+        ("explicit", "Base: Inv\u{e1}lida", "\u{2014}"),
+        ("infinite", "Base: Inv\u{e1}lida", "\u{2014}"),
+        ("valid", "Base: 8", "50%"),
+        ("override", "Base: 8", "50%"),
+    ] {
+        let prefix = h.find(key).unwrap().path;
+        let elements = h.all();
+        assert!(
+            elements
+                .iter()
+                .any(|e| e.path.starts_with(&format!("{prefix}/")) && e.text == base),
+            "{key}: {base}"
+        );
+        let point = h.find(&format!("{key}-point-0-1")).unwrap();
+        assert!(
+            point.label.contains(&format!("4 ({share})")),
+            "{key}: {}",
+            point.label
+        );
+        let bar = h.find(&format!("{key}-stage-1")).unwrap();
+        if share == "50%" {
+            assert!(bar.rect.w > 0.);
+        } else {
+            assert_eq!(bar.rect.w, 0.);
+        }
+    }
+}

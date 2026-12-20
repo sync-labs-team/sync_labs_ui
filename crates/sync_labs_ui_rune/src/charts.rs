@@ -748,6 +748,7 @@ impl<'a> FunnelChart<'a> {
         self.align_start = on;
         self
     }
+    /// Explicit positive, finite base. An invalid value is disclosed and never replaced by a stage.
     pub fn denominator(mut self, d: f64) -> Self {
         self.denominator = Some(d);
         self
@@ -768,11 +769,17 @@ impl<'a> FunnelChart<'a> {
     pub fn build(self, t: &Theme) -> Node {
         let mut root = compact_frame(&self.key, &self.label, t);
         let q = t.tone();
-        let d = self
+        let candidate = self
             .denominator
             .or_else(|| self.stages.first().and_then(|p| p.value));
+        let d = candidate.filter(|v| v.is_finite() && *v > 0.);
+        let base = if candidate.is_some() && d.is_none() {
+            "Inv\u{e1}lida".into()
+        } else {
+            say(d)
+        };
         root = root.child(
-            r::text(format!("Base: {}", say(d)))
+            r::text(format!("Base: {base}"))
                 .color(colour(q.text2))
                 .wrap_anywhere()
                 .min_w(0.)
