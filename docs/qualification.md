@@ -26,6 +26,10 @@ O registro também referencia o checker headless, a regressão de capturas, as a
 
 O catálogo é um inventário de candidatos, não uma prova de runtime nem uma aprovação visual. A qualificação é feita por revisão exata, ID, cena/estado, tema, tamanho, plataforma e política de renderização. As cenas adicionais não duplicam a cena primária na contagem.
 
+## Escopo de release decidido em 20/12/2026
+
+Kayo selecionou literalmente "Windows e Linux qualificados; documentar macOS, Web e mobile como pendentes (recomendado)" para a release Git 2.1. A qualificação do candidato final deve usar sua revisão exata, com gates e provas representativas reais de Windows e Linux e consumo pelo app. macOS, Web e mobile continuam pendentes, sem alegar suporte qualificado nesta revisão. Os resultados históricos continuam vinculados a suas revisões. A decisão de escopo não é autorização de push, tag ou publicação.
+
 ## Provas independentes
 
 | Prova | O que estabelece | O que não estabelece |
