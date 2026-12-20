@@ -573,7 +573,12 @@ fn tags_add_button_retains_duplicate_draft() {
     h.frame(0.);
     assert_eq!(h.state().0.len(), 1);
     assert_eq!(h.state().1.text(), "draft");
-    assert!(h.find("tags-duplicate").is_some());
+    assert_eq!(h.all().iter().filter(|e| e.role == "alert").count(), 1);
+    assert_eq!(
+        h.a11y("tags-add-error").unwrap()["name"],
+        "Tag already exists"
+    );
+    assert!(h.find("tags-duplicate").is_none());
 }
 
 #[test]
@@ -855,4 +860,43 @@ fn number_rejected_step_does_not_reappear_on_blur_when_host_reconciles_draft() {
     h.press("other");
     assert_eq!(h.state().1, 100);
     assert_eq!(h.state().2, 0);
+}
+
+#[test]
+fn tags_duplicate_and_host_validation_have_one_alert_preserving_both_messages() {
+    let mut h = Harness::new(
+        (
+            vec![Tag {
+                id: "draft".into(),
+                label: "Draft".into(),
+            }],
+            TextEdit::new("DRAFT"),
+            0usize,
+        ),
+        |s, cx| {
+            Tags::new("tags", "Labels", &s.0)
+                .edit(&s.1)
+                .error("Host validation")
+                .on_add(
+                    |s: &mut (Vec<Tag>, TextEdit, usize)| &mut s.1,
+                    |s: &mut (Vec<Tag>, TextEdit, usize), _, _| s.2 += 1,
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 250.),
+        false,
+    );
+    h.press("tags-add-button");
+    h.press("tags-add-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().2, 0);
+    assert_eq!(h.state().1.text(), "DRAFT");
+    let alerts = h.all().iter().filter(|e| e.role == "alert").count();
+    assert_eq!(alerts, 1);
+    let error = h.a11y("tags-add-error").unwrap()["name"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(error.contains("Host validation") && error.contains("Tag already exists"));
 }

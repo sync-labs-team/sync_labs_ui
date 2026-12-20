@@ -343,7 +343,11 @@ fn i_21_tags_unique_add_by_enter_and_button_rejects_duplicate() {
     h.frame(0.);
     assert_eq!(h.state().calls, ["Alpha", "Beta"]);
     assert_eq!(h.state().edit.text(), "alpha");
-    assert!(h.find("tags-duplicate").is_some());
+    assert_eq!(
+        h.a11y("tags-add-error").unwrap()["name"],
+        "Tag already exists"
+    );
+    assert!(h.find("tags-duplicate").is_none());
 }
 
 #[test]

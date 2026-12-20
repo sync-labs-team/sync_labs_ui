@@ -177,9 +177,21 @@ impl<'a> Tags<'a> {
                 (field, button) = f(field, button, duplicates)
             }
             if duplicate {
-                field = field.error("Tag already exists");
-            }
-            if let Some(err) = self.error {
+                const DUPLICATE_ERROR: &str = "Tag already exists";
+                let message = self
+                    .error
+                    .filter(|err| !err.is_empty() && err != DUPLICATE_ERROR)
+                    .map_or_else(
+                        || DUPLICATE_ERROR.to_owned(),
+                        |err| {
+                            format!(
+                                "{err}
+{DUPLICATE_ERROR}"
+                            )
+                        },
+                    );
+                field = field.error(message)
+            } else if let Some(err) = self.error {
                 field = field.error(err)
             }
             wrap = wrap.child(
@@ -189,14 +201,6 @@ impl<'a> Tags<'a> {
                     .child(field.build(t).el.grow(1.).shrink())
                     .child(button.build(t).el.w(96.)),
             );
-            if duplicate {
-                wrap = wrap.child(
-                    r::text("Tag already exists")
-                        .key(format!("{key}-duplicate"))
-                        .role("alert")
-                        .color(colour(q.red_text)),
-                );
-            }
         }
         Node::from_el(wrap.child(list))
     }
