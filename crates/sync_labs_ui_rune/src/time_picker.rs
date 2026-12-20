@@ -182,9 +182,23 @@ impl<'a> TimePicker<'a> {
                 let mut h = TextField::new(format!("{key}-hour-draft"), hour, false).label("Hour");
                 let mut m =
                     TextField::new(format!("{key}-minute-draft"), minute, false).label("Minute");
-                if !valid {
-                    h = h.error("Invalid hour or minute");
-                    m = m.error("Use HH:MM");
+                // A still-empty draft is incomplete. Only a populated invalid member
+                // has a validation error, independently from its valid companion.
+                if !hour.text().is_empty()
+                    && CivilTime::parse(&format!("{}:00", hour.text())).is_none()
+                {
+                    const ERROR: &str = "Use HH (00-23)";
+                    h = h
+                        .error(ERROR)
+                        .map_input(|el| el.invalid(true).description(ERROR));
+                }
+                if !minute.text().is_empty()
+                    && CivilTime::parse(&format!("00:{}", minute.text())).is_none()
+                {
+                    const ERROR: &str = "Use MM (00-59)";
+                    m = m
+                        .error(ERROR)
+                        .map_input(|el| el.invalid(true).description(ERROR));
                 }
                 let apply = Button::primary_row(format!("{key}-apply"), "Apply").disabled(!valid);
                 let (h, m, apply) = bind(h, m, apply);

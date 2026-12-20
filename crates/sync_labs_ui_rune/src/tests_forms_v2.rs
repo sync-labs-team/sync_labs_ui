@@ -988,3 +988,125 @@ fn date_calendar_owns_gridcells_in_rows_with_weekday_headers() {
     assert!(h.a11y("date-calendar").is_none());
     assert!(h.find("date").unwrap().focused);
 }
+
+fn time_validation_harness(
+    hour: &str,
+    minute: &str,
+) -> Harness<(TextEdit, TextEdit, Option<CivilTime>, usize)> {
+    Harness::new(
+        (TextEdit::new(hour), TextEdit::new(minute), None, 0),
+        |s, cx| {
+            TimePicker::new("time", "Time", s.2)
+                .open(true)
+                .drafts(
+                    &s.0,
+                    &s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize)| &mut s.0,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize)| &mut s.1,
+                    |s: &mut (TextEdit, TextEdit, Option<CivilTime>, usize), v, _| {
+                        s.2 = Some(v);
+                        s.3 += 1;
+                    },
+                )
+                .build(&Theme::new(cx.system_dark, Accent::Blue))
+        },
+        (360., 800.),
+        false,
+    )
+}
+
+#[test]
+fn time_picker_blank_drafts_start_without_invalid_fields() {
+    let mut h = time_validation_harness("", "");
+    assert!(
+        h.a11y("time-hour-draft-error").is_none(),
+        "initial empty hour is not a validation error"
+    );
+    assert!(h.a11y("time-minute-draft-error").is_none());
+    for key in ["time-hour-draft-input", "time-minute-draft-input"] {
+        let field = h.a11y(key).unwrap();
+        assert!(
+            !field["states"]
+                .as_array()
+                .is_some_and(|states| states.iter().any(|v| v == "invalid"))
+        );
+    }
+    assert!(h.all().iter().all(|e| e.role != "alert"));
+    let apply = h.a11y("time-apply").unwrap();
+    assert!(
+        apply["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|state| state == "disabled")
+    );
+    h.press("time-apply");
+    h.press("time-hour-draft-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().2, None);
+    assert_eq!(h.state().3, 0);
+    h.paste("09");
+    h.frame(0.);
+    assert!(h.a11y("time-minute-draft-error").is_none());
+    h.press("time-minute-draft-input");
+    h.paste("30");
+    h.frame(0.);
+    h.press("time-apply");
+    h.frame(0.);
+    assert_eq!(h.state().2, CivilTime::new(9, 30));
+    assert_eq!(h.state().3, 1);
+}
+
+#[test]
+fn time_picker_invalid_fields_are_independent_and_submit_remains_guarded() {
+    let mut h = time_validation_harness("24", "30");
+    let invalid = |h: &Harness<_>, field| {
+        h.a11y(field).unwrap()["states"]
+            .as_array()
+            .is_some_and(|states| states.iter().any(|v| v == "invalid"))
+    };
+    assert!(invalid(&h, "time-hour-draft-input"));
+    assert_eq!(
+        h.a11y("time-hour-draft-input").unwrap()["description"],
+        "Use HH (00-23)"
+    );
+    assert!(
+        !invalid(&h, "time-minute-draft-input"),
+        "the valid minute was marked invalid by the malformed hour"
+    );
+    assert_eq!(h.a11y("time-hour-draft-error").unwrap()["role"], "alert");
+    assert!(h.a11y("time-minute-draft-error").is_none());
+    h.press("time-apply");
+    h.press("time-hour-draft-input");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().3, 0);
+    h.key(Key::Ctrl('a'));
+    h.paste("09");
+    h.frame(0.);
+    assert!(!invalid(&h, "time-hour-draft-input"));
+    h.press("time-minute-draft-input");
+    h.key(Key::Ctrl('a'));
+    h.paste("60");
+    h.frame(0.);
+    assert!(!invalid(&h, "time-hour-draft-input"));
+    assert!(invalid(&h, "time-minute-draft-input"));
+    assert_eq!(
+        h.a11y("time-minute-draft-input").unwrap()["description"],
+        "Use MM (00-59)"
+    );
+    assert!(h.a11y("time-hour-draft-error").is_none());
+    assert_eq!(h.a11y("time-minute-draft-error").unwrap()["role"], "alert");
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().3, 0);
+    h.key(Key::Ctrl('a'));
+    h.paste("59");
+    h.frame(0.);
+    assert!(h.all().iter().all(|e| e.role != "alert"));
+    h.key(Key::Enter);
+    h.frame(0.);
+    assert_eq!(h.state().2, CivilTime::new(9, 59));
+    assert_eq!(h.state().3, 1);
+}
